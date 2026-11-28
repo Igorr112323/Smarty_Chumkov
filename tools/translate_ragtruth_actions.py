@@ -73,6 +73,18 @@ def load_sources():
     return {row["source_id"]: row for row in read_jsonl(SRC_PATH)}
 
 
+def source_text(source):
+    """Текст документа: строка как есть, словарь — JSON-текст (Data2txt в RAGTruth structured).
+
+    В RAGTruth 2 022 из 2 965 документов — словари (name/address/city/...). Их нельзя отдать в
+    переводчик как есть, поэтому сериализуем в JSON-строку и переводим как текст.
+    """
+    value = (source or {}).get("source_info")
+    if isinstance(value, dict):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return value or ""
+
+
 def load_responses():
     return read_jsonl(RESP_PATH)
 
@@ -158,7 +170,7 @@ def build_plan(responses, sources, scope, shards, limit=0):
         if source is not None:
             docs[row["source_id"]] = source
     for source_id in sorted(docs, key=lambda value: int(value) if str(value).isdigit() else value):
-        items.append({"kind": "doc", "key": str(source_id), "chars": len(docs[source_id].get("source_info") or "")})
+        items.append({"kind": "doc", "key": str(source_id), "chars": len(source_text(docs[source_id]))})
     for row in chosen:
         items.append({"kind": "response", "key": str(row["id"]), "chars": len(row.get("response") or "")})
         for index, label in enumerate(row.get("labels") or []):
@@ -556,7 +568,7 @@ def translate_shard(args):
 
     def en_text(item):
         if item["kind"] == "doc":
-            return sources[item["key"]].get("source_info") or ""
+            return source_text(sources[item["key"]])
         if item["kind"] == "response":
             return by_response[item["key"]].get("response") or ""
         response_id, index = item["key"].split(":")
@@ -606,7 +618,7 @@ def translate_shard(args):
 
 def text_of(item, sources, by_response):
     if item["kind"] == "doc":
-        return sources[item["key"]].get("source_info") or ""
+        return source_text(sources[item["key"]])
     return by_response[item["key"]].get("response") or ""
 
 
@@ -685,7 +697,7 @@ def align(args):
             stats["pairs_dropped"]["документ не переведён"] = stats["pairs_dropped"].get("документ не переведён", 0) + 1
             continue
         document_ru = document_record["ru"]
-        document_en = (sources.get(row["source_id"]) or {}).get("source_info") or ""
+        document_en = source_text(sources.get(row["source_id"]))
         key = sha256_text(normalize_with_map(document_en)[0])
         if key in foreign:
             stats["overlap_discarded"].append({"id": row["id"], "source_id": row["source_id"],
@@ -801,7 +813,7 @@ def align(args):
                 "pair_id": row["pair_id"], "id": original["id"], "source_id": str(original["source_id"]),
                 "model": original.get("model"), "split": original.get("split"),
                 "quality": original.get("quality"),
-                "document_text": (sources.get(original["source_id"]) or {}).get("source_info") or "",
+                "document_text": source_text(sources.get(original["source_id"])),
                 "model_output": original.get("response") or "",
                 "spans": [{"start": int(label.get("start", 0)),
                            "end_exclusive": int(label.get("end", 0)),
