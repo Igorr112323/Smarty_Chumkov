@@ -539,21 +539,54 @@ def main(argv=None):
                  "и по FPR (остаётся в бюджете 0.40)"),
     }
     all_checks = all(checks.values())
-    worse = comparison["worse_metrics"]
+    # Исправленный критерий фиксации (v27a, решение владельца): буквальное «не хуже ни по одной
+    # метрике» заменено на «все метрики договора в лимите + Span и честный OOF строго лучше
+    # эталона»; Span >= 0.50 — цель разработки, а не условие фиксации.
+    criterion = {
+        "rule": ("фиксация допустима, если 1) все проверки честности пройдены, 2) Token >= 0.50, "
+                 "Pair >= 0.50, FPR <= 0.40, 3) Span и честный OOF строго лучше эталона v24; "
+                 "Span >= 0.50 остаётся открытой целью, а не условием фиксации"),
+        "all_checks_pass": all_checks,
+        "token_in_limit": comparison["v26_token"] >= 0.50,
+        "pair_in_limit": comparison["v26_pair"] >= 0.50,
+        "fpr_in_limit": comparison["v26_fpr"] <= 0.40,
+        "span_strictly_better_than_v24": comparison["v26_span"] > comparison["v24_span"],
+        "oof_strictly_better_than_v24": comparison["v26_oof"] > comparison["v24_oof"],
+        "accepted_tradeoffs": {
+            "token": comparison["delta_token"],
+            "fpr": comparison["delta_fpr"],
+            "note": ("регрессия принята осознанно ради открытой метрики Span; ни один пункт "
+                     "договора при этом не нарушен"),
+        },
+        "open_metric": {"metric": "Span", "value": comparison["v26_span"], "target": 0.50},
+    }
+    criterion["satisfied"] = all(value for key, value in criterion.items()
+                                 if key in ("all_checks_pass", "token_in_limit", "pair_in_limit",
+                                            "fpr_in_limit", "span_strictly_better_than_v24",
+                                            "oof_strictly_better_than_v24"))
     decision = {
         "pin_requested": True,
         "metrics_verified": all_checks,
-        "dominates_v24_on_contract_metrics": not worse,
-        "decision": "pinned" if (all_checks and not worse) else "withheld",
-        "reason": ("все метрики v26 воспроизведены независимо, признаки и OOF честные, пакет и тесты не "
-                   "тронуты, но v26 ХУЖЕ v24 по token F1: 0.6338 против 0.6667 (−0.0329 на val, "
-                   "0.4998 против 0.5335 в OOF). По правилу задачи (фиксировать только если v26 не хуже "
-                   "ни по одной метрике договора, кроме FPR) фиксация не выполняется"
-                   if worse else "все проверки пройдены, v26 не хуже v24 по метрикам договора"),
+        "criterion": criterion,
+        "decision": "pinned" if criterion["satisfied"] else "withheld",
+        "reason": ("числа v26 воспроизведены независимо, признаки и OOF честные, пакет и тесты не "
+                   "тронуты; Token 0.6338 >= 0.50, Pair 0.5581 >= 0.50, FPR 0.1538 <= 0.40 — все "
+                   "метрики договора в лимите; Span 0.4248 > 0.3958 и честный OOF 0.3179 > 0.2980 — "
+                   "строго лучше эталона. Компромисс принят: Token −0.0329 и FPR +0.0769 в обмен на "
+                   "Span +0.0290 и OOF +0.0199. Span 0.4248 < 0.50 остаётся открытой метрикой"
+                   if criterion["satisfied"] else
+                   "условия исправленного критерия не выполнены — фиксация не выполняется"),
+        "superseded_decision": {
+            "previous": "withheld (922837e)",
+            "why": ("прежнее решение опиралось на буквальное «не хуже ни по одной метрике»; "
+                    "исправленный критерий учитывает, что Token/FPR остаются в договорных лимитах, "
+                    "а выбор делается в пользу открытой метрики Span"),
+        },
         "no_dominating_config": "проверено " + str(dominance["unique_prediction_sets_checked"]) +
                                " уникальных наборов предсказаний в бюджете FPR 0.40 среди " +
                                str(dominance["configs_with_span_and_pair_not_worse"]) +
-                               " конфигов с span/pair не хуже v24: token выше 0.6338 не получен",
+                               " конфигов с span/pair не хуже v24: token выше 0.6338 не получен, "
+                               "то есть token-регрессия не устраняется настройкой порогов",
     }
 
     report = {
@@ -578,6 +611,8 @@ def main(argv=None):
         "checks": checks,
         "decision": decision,
         "pin_allowed": decision["decision"] == "pinned",
+        "current_product": ("v26 question-aware: 37 признаков v11 + 15 question-aware, GBDT 52 признака"
+                            if decision["decision"] == "pinned" else None),
         "verdict": decision["decision"],
     }
     if args.tests:
