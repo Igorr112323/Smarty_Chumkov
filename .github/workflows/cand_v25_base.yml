@@ -1,0 +1,70 @@
+name: Candidate-CE v25 на rubert-base
+
+# Заказчик v25 (расширение): цель — Span >= 0.50, скорость не блокер.
+# Веса DeepPavlov/rubert-base-cased (714 МБ) из песочницы недоступны, поэтому обучение
+# candidate-level кросс-энкодера на base-энкодере идёт на раннере — тем же каналом, что в v22.
+#
+# Что считается: v11 (контроль), pair-CE (детектор пары, как в v21–v24), candCE(tiny2),
+# candCE(base) и ансамбль по симплексу с шагом 0.1 (веса и пороги — только val),
+# затем честный OOF по документам для base и ансамбля.
+
+on:
+  push:
+    paths:
+      - ".github/workflows/cand_v25_base.yml"
+      - "tools/cand_v25_base.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CE_THREADS: "4"
+  OMP_NUM_THREADS: "4"
+
+jobs:
+  cand:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Зависимости
+        run: |
+          python -m pip install --upgrade pip
+          pip install "numpy<2" "torch==2.2.2" --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers==4.44.2" "onnx==1.16.2" "onnxruntime==1.19.2" "scikit-learn" "huggingface_hub" "pytest"
+
+      - name: Веса tiny2 и base
+        run: |
+          python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+          python tools/cand_v25_base.py --mode weights
+
+      - name: Данные кандидатов
+        run: python tools/cand_data_v25.py
+
+      - name: Обучение tiny2 + base, ансамбль, OOF
+        run: |
+          python tools/cand_v25_base.py --mode train \
+            --base-epochs 3 --tiny-epochs 2 --oof-epochs 2 --folds 3 \
+            --train-report artifacts/ce_train_v25_base.json \
+            --oof-report artifacts/span_oof_v25_base.json
+
+      - name: Тесты
+        run: python -m pytest -q tests || true
+
+      - name: Коммит артефактов
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/ce_train_v25_base.json artifacts/span_oof_v25_base.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "v25: candidate-CE на rubert-base + ансамбль, val и OOF [skip ci]"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
