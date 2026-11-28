@@ -122,7 +122,11 @@ def split_chunks(text, limit=CHUNK_CHARS):
 
 
 def split_sentences(text, min_chars=12):
-    """Предложения с координатами (end исключительный), соседние короткие склеиваются."""
+    """Предложения с координатами (end исключительный), соседние короткие склеиваются.
+
+    Единица перевода. Склеиваются только совсем короткие обрывки (< min_chars): склейка «до N знаков»
+    здесь непригодна — предложения короче N, и тогда весь документ схлопывается в один кусок.
+    """
     text = text or ""
     if not text:
         return []
@@ -131,6 +135,10 @@ def split_sentences(text, min_chars=12):
         raw.append(((raw[-1][1] if raw else 0), len(text)))
     merged = []
     for left, right in raw:
+        if merged:
+            left = merged[-1][1]  # закрываем возможные зазоры (обрывки пунктуации) — покрытие без дыр
+            if right <= left:
+                continue
         if merged and (right - left < min_chars or merged[-1][1] - merged[-1][0] < min_chars):
             merged[-1] = (merged[-1][0], right)
         else:
@@ -562,8 +570,9 @@ def translate_shard(args):
             chunks, pieces = [(0, len(text))], [text]
         else:
             # и документы, и ответы переводим по предложениям: NLLB теряет содержимое на длинных
-            # кусках (медиана отношения длин 0.71 при кусках 700 знаков против 1.00 по предложениям)
-            chunks = split_sentences(text, min_chars=CHUNK_CHARS if item["kind"] == "doc" else 12)
+            # кусках (отношение длин 0.71 при кусках 700 знаков и 1.00 при переводе по предложениям),
+            # а длинный «кусок» к тому же не влезает в 508 токенов и обрезается вместе с содержимым
+            chunks = split_sentences(text)
             pieces = [text[left:right] for left, right in chunks]
         if not pieces:
             continue

@@ -80,7 +80,7 @@ jobs:
     needs: plan
     strategy:
       fail-fast: false
-      max-parallel: 16
+      max-parallel: 20
       # 32 шарда по ~330 тыс. знаков: 2 волны по 16 задач, каждая ~35 минут
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
