@@ -1,0 +1,588 @@
+{
+  "rule": "v27a: перепроверка v26 question-aware перед фиксацией — метрики пересчитаны независимой реализацией и сверены с продуктовой; признаки проверены на зависимость от вопроса и независимость от gold; OOF пересобран по фолдам с проверкой исключения документов; held-out не читался",
+  "data": {
+    "train_pairs": 549,
+    "val_pairs": 150,
+    "train_spans": 235,
+    "val_spans": 54,
+    "doc_overlap_train_val": 0,
+    "splits_in_gold": {
+      "train": 549,
+      "val": 150
+    },
+    "only_train_val_splits": true,
+    "heldout_files_present": []
+  },
+  "features": {
+    "question_dependent_total_rows": 314,
+    "question_dependent_by_feature": [
+      132,
+      192,
+      0,
+      132,
+      192,
+      76,
+      129,
+      0,
+      13,
+      1,
+      0,
+      314,
+      0,
+      314,
+      0
+    ],
+    "question_dependent_features": 10,
+    "question_dependent_feature_names": [
+      "bm25_question_candidate",
+      "bm25_question_window",
+      "question_overlap_candidate",
+      "question_overlap_window",
+      "type_match",
+      "type_neutral",
+      "type_date_match",
+      "type_person_match",
+      "len_candidate_over_question",
+      "question_content_words"
+    ],
+    "structural_feature_names": [
+      "bm25_candidate_window",
+      "type_number_match",
+      "len_candidate_over_answer",
+      "log_len_candidate",
+      "position_in_answer"
+    ],
+    "core_question_features_depend_on_question": true,
+    "question_dependent_features_min_8": true,
+    "features_independent_of_gold": true,
+    "features_local_per_pair": true,
+    "label_positives_train": 454,
+    "label_positives_subset_my_iou": 23,
+    "label_rule_matches_gold": true,
+    "features_finite": true,
+    "feature_matrix": [
+      5687,
+      52
+    ]
+  },
+  "val": {
+    "control_37": {
+      "auc": 0.7511,
+      "auc_stored": 0.7511,
+      "single": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.1,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "independent": {
+          "span": 0.3761,
+          "token": 0.6076,
+          "pair": 0.5176,
+          "fpr": 0.1635,
+          "span_p": 0.3492,
+          "span_r": 0.4074
+        },
+        "product": {
+          "span": 0.3761,
+          "token": 0.6076,
+          "pair": 0.5176,
+          "fpr": 0.1635,
+          "span_p": 0.3492,
+          "span_r": 0.4074
+        },
+        "stored": {
+          "span": 0.3761,
+          "token": 0.6076,
+          "pair": 0.5176,
+          "fpr": 0.1635,
+          "span_p": 0.3492,
+          "span_r": 0.4074,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.1,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        "metrics_agree": true,
+        "matches_stored": true
+      },
+      "blend": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.5,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "independent": {
+          "span": 0.4356,
+          "token": 0.6602,
+          "pair": 0.55,
+          "fpr": 0.1154,
+          "span_p": 0.4681,
+          "span_r": 0.4074
+        },
+        "product": {
+          "span": 0.4356,
+          "token": 0.6602,
+          "pair": 0.55,
+          "fpr": 0.1154,
+          "span_p": 0.4681,
+          "span_r": 0.4074
+        },
+        "stored": {
+          "span": 0.4356,
+          "token": 0.6602,
+          "pair": 0.55,
+          "fpr": 0.1154,
+          "span_p": 0.4681,
+          "span_r": 0.4074,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.4,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        "metrics_agree": true,
+        "matches_stored": true
+      }
+    },
+    "plus_question_aware": {
+      "auc": 0.7748,
+      "auc_stored": 0.7748,
+      "single": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.15,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "independent": {
+          "span": 0.4248,
+          "token": 0.6338,
+          "pair": 0.5581,
+          "fpr": 0.1538,
+          "span_p": 0.4068,
+          "span_r": 0.4444
+        },
+        "product": {
+          "span": 0.4248,
+          "token": 0.6338,
+          "pair": 0.5581,
+          "fpr": 0.1538,
+          "span_p": 0.4068,
+          "span_r": 0.4444
+        },
+        "stored": {
+          "span": 0.4248,
+          "token": 0.6338,
+          "pair": 0.5581,
+          "fpr": 0.1538,
+          "span_p": 0.4068,
+          "span_r": 0.4444,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.15,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        "metrics_agree": true,
+        "matches_stored": true
+      },
+      "blend": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.15,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "independent": {
+          "span": 0.4248,
+          "token": 0.6338,
+          "pair": 0.5581,
+          "fpr": 0.1538,
+          "span_p": 0.4068,
+          "span_r": 0.4444
+        },
+        "product": {
+          "span": 0.4248,
+          "token": 0.6338,
+          "pair": 0.5581,
+          "fpr": 0.1538,
+          "span_p": 0.4068,
+          "span_r": 0.4444
+        },
+        "stored": {
+          "span": 0.4248,
+          "token": 0.6338,
+          "pair": 0.5581,
+          "fpr": 0.1538,
+          "span_p": 0.4068,
+          "span_r": 0.4444,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.15,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        "metrics_agree": true,
+        "matches_stored": true
+      }
+    }
+  },
+  "permutation_test": {
+    "shuffled_train_labels_val_auc": 0.5547,
+    "real_val_auc": 0.7748
+  },
+  "oof": {
+    "control_37": {
+      "fold_sizes": [
+        183,
+        182,
+        184
+      ],
+      "fold_span_single": [
+        0.3151,
+        0.2623,
+        0.3448
+      ],
+      "fold_span_blend": [
+        0.2963,
+        0.2533,
+        0.3077
+      ],
+      "fold_auc": [
+        0.7799,
+        0.7961,
+        0.8061
+      ],
+      "mean_single": {
+        "span": 0.3074,
+        "token": 0.5139,
+        "pair": 0.4096,
+        "fpr": 0.3259
+      },
+      "mean_blend": {
+        "span": 0.2858,
+        "token": 0.4994,
+        "pair": 0.3609,
+        "fpr": 0.2883
+      },
+      "stored_mean_single": {
+        "span": 0.3074,
+        "token": 0.5139,
+        "pair": 0.4096,
+        "fpr": 0.3259
+      },
+      "stored_mean_blend": {
+        "span": 0.2858,
+        "token": 0.4994,
+        "pair": 0.3609,
+        "fpr": 0.2883
+      },
+      "stored_fold_span_single": [
+        0.3151,
+        0.2623,
+        0.3448
+      ],
+      "folds_all_docs_excluded_from_train": true,
+      "matches_stored_single": true,
+      "matches_stored_blend": true
+    },
+    "plus_question_aware": {
+      "fold_sizes": [
+        183,
+        182,
+        184
+      ],
+      "fold_span_single": [
+        0.3259,
+        0.2857,
+        0.3422
+      ],
+      "fold_span_blend": [
+        0.3259,
+        0.2857,
+        0.3422
+      ],
+      "fold_auc": [
+        0.7744,
+        0.7969,
+        0.7858
+      ],
+      "mean_single": {
+        "span": 0.3179,
+        "token": 0.4998,
+        "pair": 0.4049,
+        "fpr": 0.2892
+      },
+      "mean_blend": {
+        "span": 0.3179,
+        "token": 0.4998,
+        "pair": 0.4049,
+        "fpr": 0.2892
+      },
+      "stored_mean_single": {
+        "span": 0.3179,
+        "token": 0.4998,
+        "pair": 0.4049,
+        "fpr": 0.2892
+      },
+      "stored_mean_blend": {
+        "span": 0.3179,
+        "token": 0.4998,
+        "pair": 0.4049,
+        "fpr": 0.2892
+      },
+      "stored_fold_span_single": [
+        0.3259,
+        0.2857,
+        0.3422
+      ],
+      "folds_all_docs_excluded_from_train": true,
+      "matches_stored_single": true,
+      "matches_stored_blend": true
+    }
+  },
+  "package": {
+    "path": "artifacts/spanver-0.2.0.zip",
+    "size": 523986,
+    "package_extras": [
+      "README.txt"
+    ],
+    "same_module_set": true,
+    "modules_on_disk": 40,
+    "sha256": "6bbc50448aeb9deadfb44df35e98023fc0132ac3e59e18c590ace9698ff7d73a",
+    "size_ok": true,
+    "sha_ok": true,
+    "zip_matches_worktree": true,
+    "mismatched": []
+  },
+  "speed": {
+    "pairs": 150,
+    "candidates": 1374,
+    "seconds": 0.3745,
+    "ms_per_pair": 2.497,
+    "ms_per_candidate": 0.2726,
+    "stored": {
+      "rule": "замер стоимости question-aware признаков (BM25, покрытие, типы, длины) на 150 val-парах, 1 поток Python",
+      "pairs": 150,
+      "candidates": 1374,
+      "seconds": 0.3609,
+      "ms_per_pair": 2.41,
+      "ms_per_candidate": 0.263,
+      "note": "признаки считаются без обучения и без модели; в сравнении с кросс-энкодером (2-7 мс на кандидата) это ~0.1 мс"
+    },
+    "same_order_of_magnitude": true
+  },
+  "contract": {
+    "token_pass": true,
+    "pair_pass": true,
+    "fpr_pass": true,
+    "oof_pass": true,
+    "span_pass": false
+  },
+  "open_metric": {
+    "stored": 0.4248,
+    "independent": 0.4248,
+    "need": 0.5,
+    "verdict": "OPEN — не достигнут"
+  },
+  "same_decoder_config_comparison": {
+    "control_37": {
+      "span": 0.1875,
+      "token": 0.3105,
+      "pair": 0.2182,
+      "fpr": 0.0288,
+      "span_p": 0.6,
+      "span_r": 0.1111
+    },
+    "plus_question_aware": {
+      "span": 0.2388,
+      "token": 0.4172,
+      "pair": 0.2807,
+      "fpr": 0.0288,
+      "span_p": 0.6154,
+      "span_r": 0.1481
+    },
+    "v24_chosen_stored": {
+      "span": 0.3958,
+      "token": 0.6667,
+      "pair": 0.5205,
+      "fpr": 0.0769
+    },
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.6,
+      "max_spans": 1,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    },
+    "note": "не показательно как сравнение качества: порог 0.6 калиброван под шкалу v11+ce, у GBDT-вероятностей другая шкала, поэтому режим работы другой; сравнение по метрикам договора делается на конфигах, выбранных на val для каждого варианта отдельно"
+  },
+  "dominance_search": {
+    "base_v24": {
+      "span": 0.3958,
+      "token": 0.6667,
+      "pair": 0.5205,
+      "fpr": 0.0769
+    },
+    "configs_in_fpr_budget": 5184,
+    "configs_with_span_and_pair_not_worse": 128,
+    "unique_prediction_sets_checked": 16,
+    "best_token_among_checked": 0.6338,
+    "best_span_among_checked": 0.4248,
+    "dominators": [],
+    "has_dominator": false
+  },
+  "comparison_v24": {
+    "v26_span": 0.4248,
+    "v24_span": 0.3958,
+    "delta_span": 0.029,
+    "v26_token": 0.6338,
+    "v24_token": 0.6667,
+    "delta_token": -0.0329,
+    "v26_pair": 0.5581,
+    "v24_pair": 0.5205,
+    "delta_pair": 0.0376,
+    "v26_fpr": 0.1538,
+    "v24_fpr": 0.0769,
+    "delta_fpr": 0.0769,
+    "v26_oof": 0.3179,
+    "v24_oof": 0.298,
+    "delta_oof": 0.0199,
+    "worse_metrics": [
+      "token"
+    ],
+    "oof_v24": {
+      "span": 0.298,
+      "token": 0.5335,
+      "pair": 0.3768,
+      "fpr": 0.2511
+    },
+    "oof_v26": {
+      "span": 0.3179,
+      "token": 0.4998,
+      "pair": 0.4049,
+      "fpr": 0.2892
+    },
+    "worse_oof_metrics": [
+      "token",
+      "fpr"
+    ],
+    "note": "v26 лучше по span и pair (val и OOF) и по OOF-span, но хуже по token F1 и по FPR (остаётся в бюджете 0.40)"
+  },
+  "guard_stored": {
+    "span": {
+      "value": 0.4248,
+      "need": 0.5,
+      "pass": false,
+      "note": "вариант qa_plus_question_aware_single выбран по OOF; лучший по val — qa_control_37_blend_v11 (0.4356)"
+    },
+    "token": {
+      "value": 0.6338,
+      "need": 0.5,
+      "pass": true
+    },
+    "pair": {
+      "value": 0.5581,
+      "need": 0.5,
+      "pass": true
+    },
+    "fpr": {
+      "value": 0.1538,
+      "need": 0.4,
+      "pass": true
+    },
+    "oof": {
+      "value": 0.3179,
+      "need": 0.2637,
+      "pass": true,
+      "note": "baseline v11 OOF 0.2393; лучший OOF до цикла 0.2980 (v24)"
+    },
+    "package": {
+      "value": 523986,
+      "need": 629145.6,
+      "pass": true
+    },
+    "tests": {
+      "value": "147 passed",
+      "pass": true
+    },
+    "speed": {
+      "value": {
+        "rule": "замер стоимости question-aware признаков (BM25, покрытие, типы, длины) на 150 val-парах, 1 поток Python",
+        "pairs": 150,
+        "candidates": 1374,
+        "seconds": 0.3609,
+        "ms_per_pair": 2.41,
+        "ms_per_candidate": 0.263,
+        "note": "признаки считаются без обучения и без модели; в сравнении с кросс-энкодером (2-7 мс на кандидата) это ~0.1 мс"
+      },
+      "need": "не блокер в v26",
+      "pass": null,
+      "note": "question-aware признаки стоят 0.26 мс на кандидата без модели"
+    },
+    "pass_all": false
+  },
+  "checks": {
+    "data_only_train_val": true,
+    "no_heldout_artifacts": true,
+    "doc_overlap_train_val_zero": true,
+    "features_question_dependent": true,
+    "features_ignore_gold": true,
+    "features_local": true,
+    "features_finite": true,
+    "labels_rule_matches_gold": true,
+    "val_auc_reproduced": true,
+    "val_metrics_match_product": true,
+    "val_metrics_match_stored": true,
+    "oof_folds_leak_free": true,
+    "oof_reproduced": true,
+    "permutation_test_sane": true,
+    "package_size_and_sha": true,
+    "package_matches_worktree": true
+  },
+  "decision": {
+    "pin_requested": true,
+    "metrics_verified": true,
+    "dominates_v24_on_contract_metrics": false,
+    "decision": "withheld",
+    "reason": "все метрики v26 воспроизведены независимо, признаки и OOF честные, пакет и тесты не тронуты, но v26 ХУЖЕ v24 по token F1: 0.6338 против 0.6667 (−0.0329 на val, 0.4998 против 0.5335 в OOF). По правилу задачи (фиксировать только если v26 не хуже ни по одной метрике договора, кроме FPR) фиксация не выполняется",
+    "no_dominating_config": "проверено 16 уникальных наборов предсказаний в бюджете FPR 0.40 среди 128 конфигов с span/pair не хуже v24: token выше 0.6338 не получен"
+  },
+  "pin_allowed": false,
+  "verdict": "withheld",
+  "tests": "147 passed"
+}
