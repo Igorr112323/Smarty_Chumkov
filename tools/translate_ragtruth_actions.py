@@ -171,8 +171,31 @@ def build_plan(responses, sources, scope, shards, limit=0):
 class BaseTranslator:
     name = "base"
     max_batch = 8
+    max_chars = 3500
+
+    def sub_batches(self, texts):
+        """Дробит список текстов: не больше `max_batch` последовательностей и `max_chars` знаков.
+
+        Без этого батч из ~180 коротких предложений (документ, нарезанный по предложениям) роняет
+        процесс по памяти: энкодер NLLB-600M на таком батче занимает десятки гигабайт.
+        """
+        batch, chars = [], 0
+        for text in texts:
+            if batch and (len(batch) >= self.max_batch or chars + len(text) > self.max_chars):
+                yield batch
+                batch, chars = [], 0
+            batch.append(text)
+            chars += len(text)
+        if batch:
+            yield batch
 
     def translate_batch(self, texts):
+        results = []
+        for part in self.sub_batches(texts):
+            results.extend(self.translate_part(part))
+        return results
+
+    def translate_part(self, texts):
         raise NotImplementedError
 
 
@@ -197,7 +220,7 @@ class Ct2Nllb(BaseTranslator):
         self.name = f"ct2-nllb-{quantization}"
         self.max_batch = 16
 
-    def translate_batch(self, texts):
+    def translate_part(self, texts):
         batches = [self.tokenizer(text, truncation=True, max_length=508)["input_ids"] for text in texts]
         tokens = [self.tokenizer.convert_ids_to_tokens(batch) for batch in batches]
         results = self.engine.translate_batch(tokens, target_prefix=[[self.target]] * len(tokens),
@@ -222,13 +245,15 @@ class HfNllb(BaseTranslator):
         self.bos = self.tokenizer.convert_tokens_to_ids("rus_Cyrl")
         self.tokenizer.src_lang = "eng_Latn"
         self.name = "hf-nllb"
-        self.max_batch = 8
+        self.max_batch = 12
 
-    def translate_batch(self, texts):
+    def translate_part(self, texts):
         batch = self.tokenizer(texts, return_tensors="pt", padding=True, truncation=True, max_length=508)
+        longest = int(batch["input_ids"].shape[1])
+        limit = max(32, min(512, int(longest * 2.2) + 8))
         with self.torch.no_grad():
             output = self.model.generate(**batch, forced_bos_token_id=self.bos, num_beams=1,
-                                         max_length=520)
+                                         max_length=limit)
         return self.tokenizer.batch_decode(output, skip_special_tokens=True)
 
 
@@ -251,7 +276,7 @@ class Ct2Marian(BaseTranslator):
         self.name = f"ct2-{hub_id.split('/')[-1]}-{quantization}"
         self.max_batch = 16
 
-    def translate_batch(self, texts):
+    def translate_part(self, texts):
         batches = [self.tokenizer(text, truncation=True, max_length=504)["input_ids"] for text in texts]
         tokens = [self.tokenizer.convert_ids_to_tokens(batch) for batch in batches]
         results = self.engine.translate_batch(tokens, beam_size=1, max_decoding_length=520,
@@ -273,10 +298,12 @@ class HfMarian(BaseTranslator):
         self.name = "hf-opus-mt-en-ru"
         self.max_batch = 8
 
-    def translate_batch(self, texts):
+    def translate_part(self, texts):
         batch = self.tokenizer(texts, return_tensors="pt", padding=True, truncation=True, max_length=504)
+        longest = int(batch["input_ids"].shape[1])
+        limit = max(32, min(512, int(longest * 2.2) + 8))
         with self.torch.no_grad():
-            output = self.model.generate(**batch, num_beams=1, max_length=520)
+            output = self.model.generate(**batch, num_beams=1, max_length=limit)
         return self.tokenizer.batch_decode(output, skip_special_tokens=True)
 
 
@@ -541,7 +568,9 @@ def translate_shard(args):
         if not pieces:
             continue
         pending.append((item, chunks, pieces))
-        if len(pending) >= 12 or sum(len(piece) for _, _, parts in pending for piece in parts) >= 9000:
+        pieces_total = sum(len(parts) for _, _, parts in pending)
+        if len(pending) >= 12 or pieces_total >= 24 or \
+                sum(len(piece) for _, _, parts in pending for piece in parts) >= 9000:
             flush()
         if time.time() - last_report > 30:
             elapsed = time.time() - started
