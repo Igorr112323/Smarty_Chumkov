@@ -502,8 +502,12 @@ def translate_shard(args):
         for item, chunks, _pieces in pending:
             ru_parts = results[cursor:cursor + len(chunks)]
             cursor += len(chunks)
-            chunks_out = [{"start": left, "end": right, "ru": value}
-                          for (left, right), value in zip(chunks, ru_parts)]
+            chunks_out = []
+            for index, ((left, right), value) in enumerate(zip(chunks, ru_parts)):
+                piece = (value or "").strip()
+                if index < len(chunks) - 1:
+                    piece += " "
+                chunks_out.append({"start": left, "end": right, "ru": piece})
             record = {"kind": item["kind"], "key": item["key"], "en_chars": item["chars"],
                       "chunks": chunks_out, "ru": "".join(part["ru"] for part in chunks_out),
                       "engine": translator.name}
@@ -529,11 +533,10 @@ def translate_shard(args):
         text = en_text(item)
         if item["kind"] == "span":
             chunks, pieces = [(0, len(text))], [text]
-        elif item["kind"] == "response":
-            chunks = split_sentences(text)
-            pieces = [text[left:right] for left, right in chunks]
         else:
-            chunks = split_chunks(text, CHUNK_CHARS)
+            # и документы, и ответы переводим по предложениям: NLLB теряет содержимое на длинных
+            # кусках (медиана отношения длин 0.71 при кусках 700 знаков против 1.00 по предложениям)
+            chunks = split_sentences(text, min_chars=CHUNK_CHARS if item["kind"] == "doc" else 12)
             pieces = [text[left:right] for left, right in chunks]
         if not pieces:
             continue
@@ -627,7 +630,7 @@ def align(args):
     stats = {
         "method": {}, "by_label_type": {}, "unverified_by_label_type": {},
         "pairs_total": len(chosen), "pairs_written": 0, "pairs_dropped": {},
-        "spans_total": 0, "spans_verified": 0, "spans_unverified": 0,
+        "spans_total": 0, "spans_verified": 0, "spans_unverified": 0, "spans_relaxed": 0,
         "overlap_discarded": [], "documents_missing": 0, "responses_missing": 0,
         "cyrillic": {"lt_0.6": 0, "lt_0.85": 0, "samples": []},
         "length_ratio": [], "response_ratio": [], "score_fuzzy": [],
@@ -683,7 +686,7 @@ def align(args):
                     left = starts[max(0, owner_index - 1)]
                     right = starts[min(len(chunks) - 1, owner_index + 1)] + \
                         len(chunks[min(len(chunks) - 1, owner_index + 1)]["ru"])
-                    local = fuzzy_ratio_window(text_ru, hint, left, right, 0.62)
+                    local = fuzzy_ratio_window(text_ru, hint, left, right, 0.65)
                     if local is not None:
                         found = (local[0], local[1], "fuzzy_local", round(local[2], 4), "window")
                     else:
@@ -706,14 +709,17 @@ def align(args):
             if found is not None:
                 start, end, method, score, where = found
                 entry.update({"start": start, "end": end - 1, "text": text_ru[start:end],
-                              "verified": True, "method": method, "where": where, "score": score})
+                              "verified": True, "method": method, "where": where, "score": score,
+                              "relaxed": bool(method.startswith("fuzzy") and score < 0.75)})
                 stats["spans_verified"] += 1
+                if entry["relaxed"]:
+                    stats["spans_relaxed"] = stats.get("spans_relaxed", 0) + 1
                 stats["method"][method] = stats["method"].get(method, 0) + 1
                 if method == "fuzzy":
                     stats["score_fuzzy"].append(score)
             else:
                 entry.update({"start": None, "end": None, "text": None, "verified": False,
-                              "method": "unverified", "where": None, "score": 0.0})
+                              "method": "unverified", "where": None, "score": 0.0, "relaxed": False})
                 stats["spans_unverified"] += 1
                 stats["unverified_by_label_type"][label_type] = \
                     stats["unverified_by_label_type"].get(label_type, 0) + 1
@@ -737,7 +743,7 @@ def align(args):
             "source": (sources.get(row["source_id"]) or {}).get("source"),
             "document_text": document_ru, "model_output": text_ru,
             "spans": [{key: span[key] for key in ("start", "end", "text", "label_type", "meta",
-                                                  "verified", "method", "where", "score",
+                                                  "verified", "method", "where", "score", "relaxed",
                                                   "text_hint_ru", "text_en")}
                       for span in spans_out],
             "n_spans": len(spans_out),
@@ -819,6 +825,7 @@ def write_report(stats, rows, samples=60):
     lines.append(f"| спанов всего | {stats['spans_total']} |")
     lines.append(f"| спанов перенесено (verified) | {stats['spans_verified']} |")
     lines.append(f"| спанов unverified | {stats['spans_unverified']} |")
+    lines.append(f"| из перенесённых — низкая уверенность (fuzzy < 0.75) | {stats.get('spans_relaxed', 0)} |")
     lines.append(f"| доля перенесённых | {stats['span_match_rate'] * 100:.2f}% |")
     lines.append(f"| методы сопоставления | {json.dumps(stats['method'], ensure_ascii=False)} |")
     lines.append(f"| нечёткие совпадения, медиана score | {stats['score_fuzzy']['median']} |")
