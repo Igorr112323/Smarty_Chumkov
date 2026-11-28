@@ -1,0 +1,294 @@
+{
+  "rule": "v26: три рычага без новых данных — question-aware признаки (без обучения), синтетика в стиле RusHallu, claim-level постановка; выбор варианта — по честному OOF, а не по val (v25b показал переобучение выбора на 150 парах); held-out не читался",
+  "variants": {
+    "qa_control_37_blend_v11": {
+      "span": 0.4356,
+      "token": 0.6602,
+      "pair": 0.55,
+      "fpr": 0.1154,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.5,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "auc": 0.7511,
+      "weight": 0.35,
+      "oof": 0.2858,
+      "source": "question_aware_v26.json"
+    },
+    "qa_plus_question_aware_single": {
+      "span": 0.4248,
+      "token": 0.6338,
+      "pair": 0.5581,
+      "fpr": 0.1538,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.15,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "auc": 0.7748,
+      "oof": 0.3179,
+      "source": "question_aware_v26.json"
+    },
+    "qa_plus_question_aware_blend_v11": {
+      "span": 0.4248,
+      "token": 0.6338,
+      "pair": 0.5581,
+      "fpr": 0.1538,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.15,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "auc": 0.7748,
+      "weight": 1.0,
+      "oof": 0.3179,
+      "source": "question_aware_v26.json"
+    },
+    "claim_level": {
+      "span": 0.4074,
+      "token": 0.6302,
+      "pair": 0.5238,
+      "fpr": 0.1538,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.4,
+        "threshold": 0.5,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "auc": 0.684,
+      "oof": 0.2398,
+      "source": "claim_level_v26.json",
+      "note": "вес claim 0.2"
+    },
+    "qa_control_37_single": {
+      "span": 0.3761,
+      "token": 0.6076,
+      "pair": 0.5176,
+      "fpr": 0.1635,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.1,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "auc": 0.7511,
+      "oof": 0.3074,
+      "source": "question_aware_v26.json"
+    },
+    "synth_real": {
+      "span": 0.3725,
+      "token": 0.6305,
+      "pair": 0.4872,
+      "fpr": 0.125,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "auc": 0.7065,
+      "oof": null,
+      "source": "synth_rushallu_style_v26.json",
+      "note": "candidate-CE tiny2, эпоха по val Span"
+    },
+    "synth_real_plus_rh": {
+      "span": 0.2385,
+      "token": 0.4746,
+      "pair": 0.3768,
+      "fpr": 0.0962,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.5,
+        "threshold": 0.1,
+        "max_spans": 2,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      },
+      "auc": 0.6627,
+      "oof": null,
+      "source": "synth_rushallu_style_v26.json",
+      "note": "candidate-CE tiny2, эпоха по val Span"
+    }
+  },
+  "ranked_by_oof": [
+    {
+      "name": "qa_plus_question_aware_single",
+      "oof": 0.3179,
+      "val_span": 0.4248
+    },
+    {
+      "name": "qa_plus_question_aware_blend_v11",
+      "oof": 0.3179,
+      "val_span": 0.4248
+    },
+    {
+      "name": "qa_control_37_single",
+      "oof": 0.3074,
+      "val_span": 0.3761
+    },
+    {
+      "name": "qa_control_37_blend_v11",
+      "oof": 0.2858,
+      "val_span": 0.4356
+    },
+    {
+      "name": "claim_level",
+      "oof": 0.2398,
+      "val_span": 0.4074
+    }
+  ],
+  "chosen_by_oof": {
+    "name": "qa_plus_question_aware_single",
+    "span": 0.4248,
+    "token": 0.6338,
+    "pair": 0.5581,
+    "fpr": 0.1538,
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.15,
+      "max_spans": 2,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    },
+    "auc": 0.7748,
+    "oof": 0.3179,
+    "source": "question_aware_v26.json"
+  },
+  "best_by_val": {
+    "name": "qa_control_37_blend_v11",
+    "span": 0.4356,
+    "token": 0.6602,
+    "pair": 0.55,
+    "fpr": 0.1154,
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.4,
+      "threshold": 0.5,
+      "max_spans": 1,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    },
+    "auc": 0.7511,
+    "weight": 0.35,
+    "oof": 0.2858,
+    "source": "question_aware_v26.json"
+  },
+  "reference": {
+    "v24_best": {
+      "span": 0.3958,
+      "token": 0.6667,
+      "pair": 0.5205,
+      "fpr": 0.0769,
+      "oof": 0.298,
+      "source": "v24"
+    },
+    "v25b_best_nested": {
+      "span": 0.3679,
+      "oof": 0.2584,
+      "source": "v25b"
+    }
+  },
+  "guard": {
+    "span": {
+      "value": 0.4248,
+      "need": 0.5,
+      "pass": false,
+      "note": "вариант qa_plus_question_aware_single выбран по OOF; лучший по val — qa_control_37_blend_v11 (0.4356)"
+    },
+    "token": {
+      "value": 0.6338,
+      "need": 0.5,
+      "pass": true
+    },
+    "pair": {
+      "value": 0.5581,
+      "need": 0.5,
+      "pass": true
+    },
+    "fpr": {
+      "value": 0.1538,
+      "need": 0.4,
+      "pass": true
+    },
+    "oof": {
+      "value": 0.3179,
+      "need": 0.2637,
+      "pass": true,
+      "note": "baseline v11 OOF 0.2393; лучший OOF до цикла 0.2980 (v24)"
+    },
+    "package": {
+      "value": 523986,
+      "need": 629145.6,
+      "pass": true,
+      "sha256": "6bbc50448aeb9deadfb44df35e98023fc0132ac3e59e18c590ace9698ff7d73a"
+    },
+    "tests": {
+      "value": "147 passed",
+      "pass": true
+    },
+    "speed": {
+      "value": {
+        "rule": "замер стоимости question-aware признаков (BM25, покрытие, типы, длины) на 150 val-парах, 1 поток Python",
+        "pairs": 150,
+        "candidates": 1374,
+        "seconds": 0.3609,
+        "ms_per_pair": 2.41,
+        "ms_per_candidate": 0.263,
+        "note": "признаки считаются без обучения и без модели; в сравнении с кросс-энкодером (2-7 мс на кандидата) это ~0.1 мс"
+      },
+      "need": "не блокер в v26",
+      "pass": null,
+      "note": "question-aware признаки стоят 0.26 мс на кандидата без модели"
+    },
+    "pass_all": false
+  },
+  "verdict": "reject_by_guard",
+  "previous_cycle": {
+    "chosen": {
+      "name": "ensemble_best",
+      "span": 0.4348,
+      "token": 0.6862,
+      "pair": 0.5556,
+      "fpr": 0.0577,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.5,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "source": "ce_train_v25_base.json",
+      "oof": null,
+      "note": "{\"v11\": 0.2, \"candce_tiny2\": 0.3, \"candce_base\": 0.2, \"pair_ce\": 0.3}"
+    },
+    "verdict": "reject_by_guard"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "rule": "синтетика из документов самого RusHallu: клауза чужого train-документа вставляется в ответ; gold = вставленная клауза; документ синтетической пары — train-документ, поэтому doc_overlap с val = 0 по построению",
+  "generated": {
+    "pairs": 512,
+    "styles": {
+      "whole": 177,
+      "clause": 166,
+      "short": 169
+    },
+    "candidates": 6610,
+    "positives": 1301,
+    "trainable": 3173
+  },
+  "doc_overlap": {
+    "rh_vs_val": 0,
+    "rh_docs_total": 503,
+    "rh_in_train_docs": 503,
+    "note": "документы синтетики берутся только из train-части, val не участвует"
+  },
+  "arms": {
+    "real": {
+      "arms": [
+        "real"
+      ],
+      "history": [
+        {
+          "epoch": 0,
+          "loss": 0.8564,
+          "train": 1326,
+          "positives": 454,
+          "val_auc": 0.7065,
+          "val_span": 0.3725,
+          "seconds": 50.2
+        },
+        {
+          "epoch": 1,
+          "loss": 0.7535,
+          "train": 1326,
+          "positives": 454,
+          "val_auc": 0.6927,
+          "val_span": 0.3673,
+          "seconds": 45.6
+        }
+      ],
+      "val_auc": 0.7065,
+      "single": {
+        "span": 0.3725,
+        "token": 0.6305,
+        "pair": 0.4872,
+        "fpr": 0.125,
+        "span_p": 0.3958,
+        "span_r": 0.3519,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "blend_best_weight": 0.85,
+      "blend_best": {
+        "span": 0.3725,
+        "token": 0.6305,
+        "pair": 0.4872,
+        "fpr": 0.125,
+        "span_p": 0.3958,
+        "span_r": 0.3519,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "selected_epoch": 0
+    },
+    "real_plus_rh": {
+      "arms": [
+        "real",
+        "rh"
+      ],
+      "history": [
+        {
+          "epoch": 0,
+          "loss": 0.6726,
+          "train": 3946,
+          "positives": 1755,
+          "val_auc": 0.6627,
+          "val_span": 0.2385,
+          "seconds": 125.6
+        },
+        {
+          "epoch": 1,
+          "loss": 0.5319,
+          "train": 3946,
+          "positives": 1755,
+          "val_auc": 0.674,
+          "val_span": 0.2381,
+          "seconds": 124.7
+        }
+      ],
+      "val_auc": 0.6627,
+      "single": {
+        "span": 0.2385,
+        "token": 0.4746,
+        "pair": 0.3768,
+        "fpr": 0.0962,
+        "span_p": 0.2364,
+        "span_r": 0.2407,
+        "config": {
+          "mode_cut": 0.6,
+          "gate": 0.5,
+          "threshold": 0.1,
+          "max_spans": 2,
+          "local_threshold": 0.5,
+          "local_max_spans": 3,
+          "nms_iou": 0.1
+        }
+      },
+      "blend_best_weight": 0.0,
+      "blend_best": {
+        "span": 0.3621,
+        "token": 0.6247,
+        "pair": 0.5122,
+        "fpr": 0.1442,
+        "span_p": 0.3387,
+        "span_r": 0.3889,
+        "config": {
+          "mode_cut": 0.6,
+          "gate": 0.4,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.5,
+          "local_max_spans": 3,
+          "nms_iou": 0.1
+        }
+      },
+      "selected_epoch": 0
+    }
+  },
+  "comparison_v25": {
+    "real_auc": 0.729,
+    "real_span": 0.3619,
+    "real_plus_v19_auc": 0.7127,
+    "real_plus_v19_span": 0.2635
+  },
+  "verdict": {
+    "better_than_real_auc": false,
+    "better_than_real_span": false,
+    "transfers_better_than_v19": false,
+    "delta_auc": -0.0438,
+    "delta_span": -0.134
+  }
+}
