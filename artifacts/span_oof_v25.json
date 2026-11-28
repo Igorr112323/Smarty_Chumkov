@@ -1,53 +1,47 @@
 {
-  "rule": "candidate-level кросс-энкодер rubert-tiny2: [CLS] вопрос [SEP] кандидат [SEP] окно документа [SEP] -> логит; обучение на train/v19/synth, пороги только на val, OOF по документам, held-out не читался",
-  "data": {
-    "val_candidates": 1374,
-    "val_positives": 98
-  },
-  "best_arm": "real",
-  "chosen": {
-    "variant": "blend_v11_candce",
-    "span": 0.3853,
-    "token": 0.632,
-    "pair": 0.506,
-    "fpr": 0.1538,
-    "config": {
-      "mode_cut": 0.7,
-      "gate": 0.5,
-      "threshold": 0.2,
-      "max_spans": 2,
-      "local_threshold": 0.3,
-      "local_max_spans": 1,
-      "nms_iou": 0.1
-    },
-    "blend_weight": 0.3
-  },
-  "val_auc": 0.7009,
-  "val_variants": {
-    "candce_single": {
-      "span": 0.3846,
-      "token": 0.6353,
-      "pair": 0.5063,
-      "fpr": 0.125,
-      "span_p": 0.4,
-      "span_r": 0.3704,
+  "rule": "v25b: цель — Span >= 0.50; варианты — v11, pair-CE, candidate-CE(tiny2), candidate-CE(rubert-base), стек GBDT, ансамбль; пороги и веса — только val, OOF — честный per-fold (модель фолда не видит документов фолда), held-out не читался",
+  "variants": {
+    "ensemble_best": {
+      "span": 0.4348,
+      "token": 0.6862,
+      "pair": 0.5556,
+      "fpr": 0.0577,
       "config": {
         "mode_cut": 0.7,
         "gate": 0.5,
-        "threshold": 0.0,
+        "threshold": 0.5,
         "max_spans": 2,
         "local_threshold": 0.3,
         "local_max_spans": 1,
         "nms_iou": 0.1
-      }
+      },
+      "source": "ce_train_v25_base.json",
+      "oof": null,
+      "note": "{\"v11\": 0.2, \"candce_tiny2\": 0.3, \"candce_base\": 0.2, \"pair_ce\": 0.3}"
     },
-    "blend_best": {
+    "stack_blend_v11": {
+      "span": 0.3913,
+      "token": 0.638,
+      "pair": 0.5,
+      "fpr": 0.0769,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.4,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "source": "stack_v25.json",
+      "oof": 0.2314,
+      "note": null
+    },
+    "candce_tiny2_blend_v25a": {
       "span": 0.3853,
       "token": 0.632,
       "pair": 0.506,
       "fpr": 0.1538,
-      "span_p": 0.3818,
-      "span_r": 0.3889,
       "config": {
         "mode_cut": 0.7,
         "gate": 0.5,
@@ -56,192 +50,547 @@
         "local_threshold": 0.3,
         "local_max_spans": 1,
         "nms_iou": 0.1
-      }
+      },
+      "source": "span_oof_v25 (v25a)",
+      "oof": 0.2584,
+      "note": null
+    },
+    "candce_tiny2": {
+      "span": 0.3689,
+      "token": 0.6261,
+      "pair": 0.481,
+      "fpr": 0.1346,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.5,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "source": "ce_train_v25_base.json",
+      "oof": null,
+      "note": null
+    },
+    "ensemble_split_honest": {
+      "span": 0.3679,
+      "token": null,
+      "pair": null,
+      "fpr": null,
+      "config": null,
+      "source": "ensemble_split_v25.json",
+      "oof": null,
+      "note": "среднее по двум половинам val, веса выбраны на другой половине"
+    },
+    "v11_control": {
+      "span": 0.3621,
+      "token": 0.6247,
+      "pair": 0.5122,
+      "fpr": 0.1442,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.4,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      },
+      "source": "ce_train_v25_base.json",
+      "oof": null,
+      "note": null
+    },
+    "ablation_real": {
+      "span": 0.3619,
+      "token": 0.6105,
+      "pair": 0.4691,
+      "fpr": 0.1538,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.1,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "source": "ce_train_v25.json",
+      "oof": null,
+      "note": "прогон ablation_bce_2ep"
+    },
+    "pair_ce": {
+      "span": 0.3609,
+      "token": 0.6351,
+      "pair": 0.5679,
+      "fpr": 0.1154,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.5,
+        "threshold": 0.4,
+        "max_spans": 5,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      },
+      "source": "ce_train_v25_base.json",
+      "oof": null,
+      "note": null
+    },
+    "stack_gbdt_single": {
+      "span": 0.3579,
+      "token": 0.6262,
+      "pair": 0.4722,
+      "fpr": 0.0865,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.2,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "source": "stack_v25.json",
+      "oof": 0.2314,
+      "note": null
+    },
+    "ablation_real_plus_v19_plus_synth": {
+      "span": 0.2647,
+      "token": 0.4613,
+      "pair": 0.4675,
+      "fpr": 0.125,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.5,
+        "threshold": 0.0,
+        "max_spans": 2,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      },
+      "source": "ce_train_v25.json",
+      "oof": null,
+      "note": "прогон ablation_bce_2ep"
+    },
+    "ablation_real_plus_v19": {
+      "span": 0.2635,
+      "token": 0.5822,
+      "pair": 0.4314,
+      "fpr": 0.3269,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.15,
+        "max_spans": 3,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "source": "ce_train_v25.json",
+      "oof": null,
+      "note": "прогон ablation_bce_2ep"
+    },
+    "candce_base": {
+      "span": 0.1644,
+      "token": 0.3293,
+      "pair": 0.2264,
+      "fpr": 0.0096,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.0,
+        "threshold": 0.0,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      },
+      "source": "ce_train_v25_base.json",
+      "oof": 0.2282,
+      "note": "эпоха None, val AUC 0.3192, encoder sha256 e5691c9cb13c98d3…"
     }
   },
-  "v24_reference": {
-    "span": 0.3958,
-    "token": 0.6667,
-    "pair": 0.5205,
-    "fpr": 0.0769
+  "reference": {
+    "v24_best": {
+      "span": 0.3958,
+      "token": 0.6667,
+      "pair": 0.5205,
+      "fpr": 0.0769,
+      "source": "artifacts/span_oof_v23.json / v24"
+    }
   },
-  "bootstrap": {
-    "samples": 300,
-    "mean": 0.3847,
-    "ci95": [
-      0.2727,
-      0.487
-    ]
+  "chosen": {
+    "name": "ensemble_best",
+    "span": 0.4348,
+    "token": 0.6862,
+    "pair": 0.5556,
+    "fpr": 0.0577,
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.5,
+      "max_spans": 2,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    },
+    "source": "ce_train_v25_base.json",
+    "oof": null,
+    "note": "{\"v11\": 0.2, \"candce_tiny2\": 0.3, \"candce_base\": 0.2, \"pair_ce\": 0.3}"
   },
-  "oof": {
-    "folds": [
+  "oof_table": {
+    "candce_base": 0.2282,
+    "stack_gbdt_single": 0.2314,
+    "stack_blend_v11": 0.2314,
+    "candce_tiny2_blend_v25a": 0.2584
+  },
+  "auc_curve": {
+    "rule": "oracle-разметка кандидатов + гауссов шум, σ подбирается под целевой AUC; декодер с полным перебором порогов и бюджетом FPR <= 0.40; val используется как измерительная линейка, held-out не читается",
+    "curve": [
       {
-        "fold": 0,
-        "pairs": 183,
-        "candidates": 1902,
-        "history": [
-          {
-            "epoch": 0,
-            "loss": 0.9344,
-            "train": 1142,
-            "positives": 336,
-            "pos_weight": 2.4,
-            "seconds": 33.0
-          },
-          {
-            "epoch": 1,
-            "loss": 0.8299,
-            "train": 1142,
-            "positives": 336,
-            "pos_weight": 2.4,
-            "seconds": 29.8
-          }
-        ],
-        "seconds": 71.8,
-        "candce": {
-          "span": 0.2483,
-          "token": 0.4818,
-          "pair": 0.3396,
-          "fpr": 0.291,
-          "span_p": 0.2195,
-          "span_r": 0.2857
+        "target_auc": 0.72,
+        "auc_mean": 0.72,
+        "span_mean": 0.3687,
+        "span_min": 0.3231,
+        "span_max": 0.4381,
+        "token_mean": 0.5369,
+        "pair_mean": 0.4811,
+        "fpr_mean": 0.2147,
+        "seeds": 3
+      },
+      {
+        "target_auc": 0.75,
+        "auc_mean": 0.75,
+        "span_mean": 0.3999,
+        "span_min": 0.3448,
+        "span_max": 0.4762,
+        "token_mean": 0.5611,
+        "pair_mean": 0.5107,
+        "fpr_mean": 0.2179,
+        "seeds": 3
+      },
+      {
+        "target_auc": 0.78,
+        "auc_mean": 0.78,
+        "span_mean": 0.4178,
+        "span_min": 0.3788,
+        "span_max": 0.4952,
+        "token_mean": 0.5658,
+        "pair_mean": 0.5282,
+        "fpr_mean": 0.2179,
+        "seeds": 3
+      },
+      {
+        "target_auc": 0.8,
+        "auc_mean": 0.8,
+        "span_mean": 0.4275,
+        "span_min": 0.3793,
+        "span_max": 0.5,
+        "token_mean": 0.5663,
+        "pair_mean": 0.5346,
+        "fpr_mean": 0.2404,
+        "seeds": 3
+      },
+      {
+        "target_auc": 0.82,
+        "auc_mean": 0.82,
+        "span_mean": 0.441,
+        "span_min": 0.3793,
+        "span_max": 0.5082,
+        "token_mean": 0.5703,
+        "pair_mean": 0.5481,
+        "fpr_mean": 0.234,
+        "seeds": 3
+      },
+      {
+        "target_auc": 0.85,
+        "auc_mean": 0.85,
+        "span_mean": 0.4754,
+        "span_min": 0.434,
+        "span_max": 0.5167,
+        "token_mean": 0.5797,
+        "pair_mean": 0.5689,
+        "fpr_mean": 0.2243,
+        "seeds": 3
+      },
+      {
+        "target_auc": 0.88,
+        "auc_mean": 0.88,
+        "span_mean": 0.4967,
+        "span_min": 0.4381,
+        "span_max": 0.5378,
+        "token_mean": 0.6033,
+        "pair_mean": 0.5962,
+        "fpr_mean": 0.1731,
+        "seeds": 3
+      },
+      {
+        "target_auc": 0.9,
+        "auc_mean": 0.9,
+        "span_mean": 0.5464,
+        "span_min": 0.4952,
+        "span_max": 0.5862,
+        "token_mean": 0.6519,
+        "pair_mean": 0.6409,
+        "fpr_mean": 0.1602,
+        "seeds": 3
+      },
+      {
+        "target_auc": 0.95,
+        "auc_mean": 0.95,
+        "span_mean": 0.6075,
+        "span_min": 0.5714,
+        "span_max": 0.6316,
+        "token_mean": 0.6823,
+        "pair_mean": 0.6907,
+        "fpr_mean": 0.1699,
+        "seeds": 3
+      }
+    ],
+    "auc_needed_for_span_050": 0.9,
+    "known_points": {
+      "v11_auc": 0.7425,
+      "v11_span": 0.3621,
+      "blend_v24_auc": 0.742,
+      "blend_v24_span": 0.3958,
+      "oracle_auc": 1.0,
+      "oracle_span": 0.6729
+    },
+    "note": "кривая показывает, какой AUC кандидатного ранжирования реально нужен на этом пуле: это заменяет прежнюю оценку «AUC ≈ 0.85» измерением"
+  },
+  "ensemble_split": {
+    "rule": "вложенная проверка выбора весов: веса и пороги выбираются на одной половине val и измеряются на другой; компоненты — v11, candCE(tiny2), pair-CE",
+    "full_val_selection": {
+      "best": {
+        "weights": {
+          "v11": 0.0,
+          "candce": 1.0,
+          "pair_ce": 0.0
         },
-        "auc": 0.7373,
-        "v11_reference": {
-          "span": 0.1921,
-          "token": 0.4915,
-          "pair": 0.3238,
-          "fpr": 0.291,
-          "span_p": 0.1491,
-          "span_r": 0.2698
+        "span": 0.3846,
+        "token": 0.6353,
+        "pair": 0.5063,
+        "fpr": 0.125,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "top": [
+        {
+          "weights": {
+            "v11": 0.0,
+            "candce": 1.0,
+            "pair_ce": 0.0
+          },
+          "span": 0.3846,
+          "token": 0.6353,
+          "pair": 0.5063,
+          "fpr": 0.125,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weights": {
+            "v11": 0.1,
+            "candce": 0.9,
+            "pair_ce": 0.0
+          },
+          "span": 0.3774,
+          "token": 0.6284,
+          "pair": 0.4938,
+          "fpr": 0.1442,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weights": {
+            "v11": 0.7,
+            "candce": 0.0,
+            "pair_ce": 0.3
+          },
+          "span": 0.375,
+          "token": 0.6168,
+          "pair": 0.5185,
+          "fpr": 0.1346,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weights": {
+            "v11": 0.0,
+            "candce": 0.8,
+            "pair_ce": 0.2
+          },
+          "span": 0.3738,
+          "token": 0.6208,
+          "pair": 0.5063,
+          "fpr": 0.125,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weights": {
+            "v11": 0.5,
+            "candce": 0.1,
+            "pair_ce": 0.4
+          },
+          "span": 0.3729,
+          "token": 0.5989,
+          "pair": 0.5176,
+          "fpr": 0.1635,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        }
+      ],
+      "grid": 66
+    },
+    "split": [
+      {
+        "direction": "a→b",
+        "selected_on_pairs": 76,
+        "test_pairs": 74,
+        "selected_span": 0.4074,
+        "selected_weights": {
+          "v11": 0.7,
+          "candce": 0.0,
+          "pair_ce": 0.3
+        },
+        "test": {
+          "span": 0.3929,
+          "token": 0.663,
+          "pair": 0.5366,
+          "fpr": 0.1538,
+          "span_p": 0.3548,
+          "span_r": 0.44,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 5,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
         }
       },
       {
-        "fold": 1,
-        "pairs": 182,
-        "candidates": 1959,
-        "history": [
-          {
-            "epoch": 0,
-            "loss": 0.9473,
-            "train": 1062,
-            "positives": 295,
-            "pos_weight": 2.6,
-            "seconds": 28.9
-          },
-          {
-            "epoch": 1,
-            "loss": 0.7941,
-            "train": 1062,
-            "positives": 295,
-            "pos_weight": 2.6,
-            "seconds": 26.1
-          }
-        ],
-        "seconds": 63.4,
-        "candce": {
-          "span": 0.1955,
-          "token": 0.3999,
-          "pair": 0.2549,
-          "fpr": 0.1913,
-          "span_p": 0.2549,
-          "span_r": 0.1585
+        "direction": "b→a",
+        "selected_on_pairs": 74,
+        "test_pairs": 76,
+        "selected_span": 0.4706,
+        "selected_weights": {
+          "v11": 0.0,
+          "candce": 0.8,
+          "pair_ce": 0.2
         },
-        "auc": 0.6937,
-        "v11_reference": {
-          "span": 0.2392,
-          "token": 0.4872,
-          "pair": 0.3582,
-          "fpr": 0.3739,
-          "span_p": 0.1969,
-          "span_r": 0.3049
-        }
-      },
-      {
-        "fold": 2,
-        "pairs": 184,
-        "candidates": 1826,
-        "history": [
-          {
-            "epoch": 0,
-            "loss": 0.9674,
-            "train": 1048,
-            "positives": 277,
-            "pos_weight": 2.78,
-            "seconds": 27.5
-          },
-          {
-            "epoch": 1,
-            "loss": 0.8176,
-            "train": 1048,
-            "positives": 277,
-            "pos_weight": 2.78,
-            "seconds": 28.2
+        "test": {
+          "span": 0.3429,
+          "token": 0.5376,
+          "pair": 0.4286,
+          "fpr": 0.3846,
+          "span_p": 0.2927,
+          "span_r": 0.4138,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.3,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
           }
-        ],
-        "seconds": 63.4,
-        "candce": {
-          "span": 0.3314,
-          "token": 0.5702,
-          "pair": 0.4203,
-          "fpr": 0.2991,
-          "span_p": 0.3412,
-          "span_r": 0.3222
-        },
-        "auc": 0.6989,
-        "v11_reference": {
-          "span": 0.2143,
-          "token": 0.5326,
-          "pair": 0.3453,
-          "fpr": 0.3551,
-          "span_p": 0.1791,
-          "span_r": 0.2667
         }
       }
     ],
-    "mean_candce": {
-      "span": 0.2584,
-      "token": 0.484,
-      "pair": 0.3383,
-      "fpr": 0.2605
-    },
-    "baseline_v11_oof": 0.2393,
-    "required": 0.2637,
-    "note": "модель фолда не видит документов фолда ни в одном арме; пороги — с val; held-out не читался",
-    "pass": false
+    "honest_span_mean": 0.3679,
+    "optimism": 0.0167,
+    "note": "разница между Span, выбранным на всём val, и Span на отложенной половине — оценка переобучения на процедуре выбора; именно она объясняет, почему ансамбль на раннере показывал 0.4348"
   },
   "guard": {
-    "span": {
-      "value": 0.3853,
+    "span_selected_on_val": {
+      "value": 0.4348,
       "need": 0.5,
-      "pass": false
+      "pass": false,
+      "note": "лучший вариант, выбранный на val; на 150 парах это оптимистично — см. span_nested_honest"
+    },
+    "span_nested_honest": {
+      "value": 0.3679,
+      "need": 0.5,
+      "pass": false,
+      "note": "вложенная проверка: веса выбраны на одной половине val, Span измерен на другой"
     },
     "token": {
-      "value": 0.632,
+      "value": 0.6862,
       "need": 0.5,
       "pass": true
     },
     "pair": {
-      "value": 0.506,
+      "value": 0.5556,
       "need": 0.5,
       "pass": true
     },
     "fpr": {
-      "value": 0.1538,
+      "value": 0.0577,
       "need": 0.4,
       "pass": true
     },
     "oof": {
       "value": 0.2584,
       "need": 0.2637,
-      "pass": false
+      "pass": false,
+      "note": "лучший честный OOF среди вариантов; baseline v11 OOF 0.2393"
     },
-    "pass_all": false,
     "package": {
       "value": 523986,
       "need": 629145.6,
       "pass": true,
       "sha256": "6bbc50448aeb9deadfb44df35e98023fc0132ac3e59e18c590ace9698ff7d73a"
+    },
+    "tests": {
+      "value": "147 passed",
+      "pass": true,
+      "note": "pytest -q tests"
     },
     "speed": {
       "value": {
@@ -250,14 +599,16 @@
         "2M_top5": 9.46244
       },
       "need": "0.03 / 1 / 60 с (1k / 50k / 2M)",
-      "pass": true,
-      "note": "каскад top-5, int8 ONNX, фактическая длина входа (медиана 142 токена); полный перебор 8 кандидатов на 1k не влезает (0.0378 с)"
+      "pass": null,
+      "note": "в цикле v25b скорость не блокер (решение заказчика); числа — для tiny2, base-энкодер не квантифицирован, это следующий шаг"
     },
-    "tests": {
-      "value": "147 passed",
-      "pass": true,
-      "note": "pytest -q tests, прогон v25"
-    }
+    "pass_all": false
   },
-  "verdict": "reject_by_guard"
+  "verdict": "reject_by_guard",
+  "sources": {
+    "base_run": true,
+    "base_oof": true,
+    "tiny_run": true,
+    "stack": true
+  }
 }

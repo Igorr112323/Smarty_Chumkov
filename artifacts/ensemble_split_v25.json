@@ -1,0 +1,189 @@
+{
+  "rule": "вложенная проверка выбора весов: веса и пороги выбираются на одной половине val и измеряются на другой; компоненты — v11, candCE(tiny2), pair-CE",
+  "full_val_selection": {
+    "best": {
+      "weights": {
+        "v11": 0.0,
+        "candce": 1.0,
+        "pair_ce": 0.0
+      },
+      "span": 0.3846,
+      "token": 0.6353,
+      "pair": 0.5063,
+      "fpr": 0.125,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.4,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "top": [
+      {
+        "weights": {
+          "v11": 0.0,
+          "candce": 1.0,
+          "pair_ce": 0.0
+        },
+        "span": 0.3846,
+        "token": 0.6353,
+        "pair": 0.5063,
+        "fpr": 0.125,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weights": {
+          "v11": 0.1,
+          "candce": 0.9,
+          "pair_ce": 0.0
+        },
+        "span": 0.3774,
+        "token": 0.6284,
+        "pair": 0.4938,
+        "fpr": 0.1442,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weights": {
+          "v11": 0.7,
+          "candce": 0.0,
+          "pair_ce": 0.3
+        },
+        "span": 0.375,
+        "token": 0.6168,
+        "pair": 0.5185,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.6,
+          "gate": 0.5,
+          "threshold": 0.5,
+          "max_spans": 1,
+          "local_threshold": 0.5,
+          "local_max_spans": 3,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weights": {
+          "v11": 0.0,
+          "candce": 0.8,
+          "pair_ce": 0.2
+        },
+        "span": 0.3738,
+        "token": 0.6208,
+        "pair": 0.5063,
+        "fpr": 0.125,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weights": {
+          "v11": 0.5,
+          "candce": 0.1,
+          "pair_ce": 0.4
+        },
+        "span": 0.3729,
+        "token": 0.5989,
+        "pair": 0.5176,
+        "fpr": 0.1635,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      }
+    ],
+    "grid": 66
+  },
+  "split": [
+    {
+      "direction": "a→b",
+      "selected_on_pairs": 76,
+      "test_pairs": 74,
+      "selected_span": 0.4074,
+      "selected_weights": {
+        "v11": 0.7,
+        "candce": 0.0,
+        "pair_ce": 0.3
+      },
+      "test": {
+        "span": 0.3929,
+        "token": 0.663,
+        "pair": 0.5366,
+        "fpr": 0.1538,
+        "span_p": 0.3548,
+        "span_r": 0.44,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 5,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      }
+    },
+    {
+      "direction": "b→a",
+      "selected_on_pairs": 74,
+      "test_pairs": 76,
+      "selected_span": 0.4706,
+      "selected_weights": {
+        "v11": 0.0,
+        "candce": 0.8,
+        "pair_ce": 0.2
+      },
+      "test": {
+        "span": 0.3429,
+        "token": 0.5376,
+        "pair": 0.4286,
+        "fpr": 0.3846,
+        "span_p": 0.2927,
+        "span_r": 0.4138,
+        "config": {
+          "mode_cut": 0.6,
+          "gate": 0.4,
+          "threshold": 0.3,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      }
+    }
+  ],
+  "honest_span_mean": 0.3679,
+  "optimism": 0.0167,
+  "note": "разница между Span, выбранным на всём val, и Span на отложенной половине — оценка переобучения на процедуре выбора; именно она объясняет, почему ансамбль на раннере показывал 0.4348"
+}

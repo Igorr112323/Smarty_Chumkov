@@ -1,0 +1,229 @@
+{
+  "rule": "стек: 37 признаков v11 + скор candCE(tiny2) + ранг/отступ/z внутри пары + абсолютный риск v11; гиперпараметры — групповой CV по документам, пороги — val, OOF — 3 фолда по документам",
+  "cv": [
+    {
+      "max_iter": 150,
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "min_samples_leaf": 20,
+      "cv_auc": 0.9638
+    },
+    {
+      "max_iter": 250,
+      "learning_rate": 0.06,
+      "max_depth": 4,
+      "min_samples_leaf": 12,
+      "cv_auc": 0.9612
+    }
+  ],
+  "chosen_params": {
+    "max_iter": 150,
+    "learning_rate": 0.05,
+    "max_depth": 3,
+    "min_samples_leaf": 20
+  },
+  "features": 42,
+  "train": {
+    "candidates": 5687,
+    "positives": 454
+  },
+  "val": {
+    "candidates": 1374,
+    "positives": 98,
+    "auc": 0.6849,
+    "single": {
+      "span": 0.3579,
+      "token": 0.6262,
+      "pair": 0.4722,
+      "fpr": 0.0865,
+      "span_p": 0.4146,
+      "span_r": 0.3148,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.2,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "blend_best_weight": 0.6,
+    "blend_best": {
+      "span": 0.3913,
+      "token": 0.638,
+      "pair": 0.5,
+      "fpr": 0.0769,
+      "span_p": 0.4737,
+      "span_r": 0.3333,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.4,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "blend_curve": [
+      {
+        "weight": 0.0,
+        "span": 0.3621,
+        "fpr": 0.1442
+      },
+      {
+        "weight": 0.05,
+        "span": 0.354,
+        "fpr": 0.1346
+      },
+      {
+        "weight": 0.1,
+        "span": 0.3636,
+        "fpr": 0.1058
+      },
+      {
+        "weight": 0.15,
+        "span": 0.3704,
+        "fpr": 0.0962
+      },
+      {
+        "weight": 0.2,
+        "span": 0.3871,
+        "fpr": 0.0865
+      },
+      {
+        "weight": 0.25,
+        "span": 0.3689,
+        "fpr": 0.1346
+      },
+      {
+        "weight": 0.3,
+        "span": 0.3654,
+        "fpr": 0.125
+      },
+      {
+        "weight": 0.35,
+        "span": 0.3505,
+        "fpr": 0.0962
+      },
+      {
+        "weight": 0.4,
+        "span": 0.3617,
+        "fpr": 0.0865
+      },
+      {
+        "weight": 0.45,
+        "span": 0.3736,
+        "fpr": 0.0673
+      },
+      {
+        "weight": 0.5,
+        "span": 0.3838,
+        "fpr": 0.1058
+      },
+      {
+        "weight": 0.55,
+        "span": 0.375,
+        "fpr": 0.0865
+      },
+      {
+        "weight": 0.6,
+        "span": 0.3913,
+        "fpr": 0.0769
+      },
+      {
+        "weight": 0.65,
+        "span": 0.3556,
+        "fpr": 0.0769
+      },
+      {
+        "weight": 0.7,
+        "span": 0.3529,
+        "fpr": 0.0962
+      },
+      {
+        "weight": 0.75,
+        "span": 0.3636,
+        "fpr": 0.0865
+      },
+      {
+        "weight": 0.8,
+        "span": 0.3434,
+        "fpr": 0.0865
+      },
+      {
+        "weight": 0.85,
+        "span": 0.3542,
+        "fpr": 0.0865
+      },
+      {
+        "weight": 0.9,
+        "span": 0.3596,
+        "fpr": 0.0865
+      },
+      {
+        "weight": 0.95,
+        "span": 0.3579,
+        "fpr": 0.0865
+      },
+      {
+        "weight": 1.0,
+        "span": 0.3579,
+        "fpr": 0.0865
+      }
+    ]
+  },
+  "oof_rule": "в OOF скор candCE берётся из модели фолда (cand_oof_25), иначе признак был бы утечкой: прогон без этого давал AUC 0.97 при val AUC 0.69",
+  "oof": {
+    "folds": [
+      {
+        "fold": 0,
+        "pairs": 183,
+        "stack": {
+          "span": 0.2636,
+          "token": 0.5286,
+          "pair": 0.3434,
+          "fpr": 0.2463,
+          "span_p": 0.2576,
+          "span_r": 0.2698
+        },
+        "auc": 0.7445
+      },
+      {
+        "fold": 1,
+        "pairs": 182,
+        "stack": {
+          "span": 0.1806,
+          "token": 0.345,
+          "pair": 0.2321,
+          "fpr": 0.2783,
+          "span_p": 0.2097,
+          "span_r": 0.1585
+        },
+        "auc": 0.6912
+      },
+      {
+        "fold": 2,
+        "pairs": 184,
+        "stack": {
+          "span": 0.25,
+          "token": 0.5168,
+          "pair": 0.315,
+          "fpr": 0.2804,
+          "span_p": 0.2857,
+          "span_r": 0.2222
+        },
+        "auc": 0.7417
+      }
+    ],
+    "mean": {
+      "span": 0.2314,
+      "token": 0.4635,
+      "pair": 0.2968,
+      "fpr": 0.2683
+    },
+    "required": 0.2637,
+    "pass": false
+  }
+}
