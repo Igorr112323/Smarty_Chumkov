@@ -39,7 +39,8 @@ SRC_PATH = ROOT / "Dataset/RAGTruth_en/source_info.jsonl"
 OUT_DIR = ROOT / "artifacts/ragtruth_ru"
 SHARD_DIR = OUT_DIR / "shards"
 
-CHUNK_CHARS = 1200
+CHUNK_CHARS = 700          # документы: куски по предложениям ≤ 700 знаков
+RESPONSE_UNIT = "sentence"  # ответы: единица перевода — предложение (нужно для переноса спанов)
 SENT_RE = re.compile(r"[^.!?…]+[.!?…]*\s*")
 WORD_RE = re.compile(r"[0-9A-Za-zА-Яа-яЁё]+(?:[-'][0-9A-Za-zА-Яа-яЁё]+)*")
 LABEL_TYPES = ("Evident Conflict", "Evident Baseless Info", "Subtle Baseless Info", "Subtle Conflict")
@@ -118,6 +119,23 @@ def split_chunks(text, limit=CHUNK_CHARS):
             left = cut
         final.append((left, right))
     return [(left, right) for left, right in final if text[left:right].strip()]
+
+
+def split_sentences(text, min_chars=12):
+    """Предложения с координатами (end исключительный), соседние короткие склеиваются."""
+    text = text or ""
+    if not text:
+        return []
+    raw = [(match.start(), match.end()) for match in SENT_RE.finditer(text)]
+    if not raw or raw[-1][1] < len(text):
+        raw.append(((raw[-1][1] if raw else 0), len(text)))
+    merged = []
+    for left, right in raw:
+        if merged and (right - left < min_chars or merged[-1][1] - merged[-1][0] < min_chars):
+            merged[-1] = (merged[-1][0], right)
+        else:
+            merged.append((left, right))
+    return [(left, right) for left, right in merged if text[left:right].strip()]
 
 
 def build_plan(responses, sources, scope, shards, limit=0):
@@ -380,6 +398,56 @@ def match_span(ru_text, candidate, exact_only=False):
     return None
 
 
+def positions_of(haystack, needle):
+    found = []
+    index = haystack.find(needle)
+    while index >= 0:
+        found.append(index)
+        if len(found) > 200:
+            break
+        index = haystack.find(needle, index + 1)
+    return found
+
+
+def nearest_position(text, needle, expected):
+    """Ближайшее к ожидаемой позиции вхождение (в т.ч. нечувствительное к регистру)."""
+    needle = (needle or "").strip()
+    if not needle:
+        return None
+    spots = positions_of(text, needle)
+    if not spots:
+        spots = positions_of(text.lower(), needle.lower())
+    if not spots:
+        return None
+    return min(spots, key=lambda value: abs(value - expected))
+
+
+def fuzzy_ratio_window(text, needle, low, high, threshold):
+    """Нечёткое окно в пределах [low, high): возвращает (start, end, score) или None."""
+    needle = (needle or "").strip()
+    if not needle or not text:
+        return None
+    words = [(match.start(), match.end(), match.group(0).lower())
+             for match in WORD_RE.finditer(text) if low <= match.start() < high]
+    tokens = [match.group(0).lower() for match in WORD_RE.finditer(needle)]
+    if not words or not tokens:
+        return None
+    size = len(tokens)
+    best = (0.0, None, None)
+    target = " ".join(tokens)
+    for width in {max(2, size - 2), max(2, size - 1), size, size + 1, size + 2}:
+        if width > len(words):
+            continue
+        for offset in range(0, len(words) - width + 1):
+            window = " ".join(item[2] for item in words[offset:offset + width])
+            score = SequenceMatcher(None, target, window).ratio()
+            if score > best[0]:
+                best = (score, words[offset][0], words[offset + width - 1][1])
+    if best[0] >= threshold:
+        return best[1], best[2], best[0]
+    return None
+
+
 def cyrillic_share(text):
     letters = [char for char in text if char.isalpha()]
     if not letters:
@@ -461,8 +529,11 @@ def translate_shard(args):
         text = en_text(item)
         if item["kind"] == "span":
             chunks, pieces = [(0, len(text))], [text]
+        elif item["kind"] == "response":
+            chunks = split_sentences(text)
+            pieces = [text[left:right] for left, right in chunks]
         else:
-            chunks = split_chunks(text)
+            chunks = split_chunks(text, CHUNK_CHARS)
             pieces = [text[left:right] for left, right in chunks]
         if not pieces:
             continue
@@ -595,18 +666,38 @@ def align(args):
                 if chunk["start"] <= start_en < chunk["end"]:
                     owner_index = position
                     break
+            starts = [0]
+            for chunk in chunks[:-1]:
+                starts.append(starts[-1] + len(chunk["ru"]))
+            span_ru_len = max(len((label.get("text") or "")) , 1)
             found = None
             if owner_index is not None:
-                owner = chunks[owner_index]
-                offset = sum(len(chunk["ru"]) for chunk in chunks[:owner_index])
-                found = match_span(owner["ru"], hint)
+                # 1) своё предложение/кусок: точное → нормализованное → нечёткое
+                lo = starts[owner_index]
+                hi = lo + len(chunks[owner_index]["ru"])
+                found = match_span(chunks[owner_index]["ru"], hint)
                 if found is not None:
-                    found = (found[0] + offset, found[1] + offset, found[2], found[3],
-                             "chunk")
+                    found = (found[0] + lo, found[1] + lo, found[2], found[3], "own")
                 else:
-                    found = match_span(text_ru, hint)
-                    if found is not None:
-                        found = (found[0], found[1], found[2], found[3], "response")
+                    # 2) окно из соседних предложений (±1): локальный поиск по позиции
+                    left = starts[max(0, owner_index - 1)]
+                    right = starts[min(len(chunks) - 1, owner_index + 1)] + \
+                        len(chunks[min(len(chunks) - 1, owner_index + 1)]["ru"])
+                    local = fuzzy_ratio_window(text_ru, hint, left, right, 0.62)
+                    if local is not None:
+                        found = (local[0], local[1], "fuzzy_local", round(local[2], 4), "window")
+                    else:
+                        # 3) весь ответ, но привязка к ожидаемой позиции
+                        expected = lo + int(len(chunks[owner_index]["ru"]) *
+                                            (start_en - chunks[owner_index]["start"]) /
+                                            max(chunks[owner_index]["end"] - chunks[owner_index]["start"], 1))
+                        near = nearest_position(text_ru, hint, expected)
+                        if near is not None:
+                            found = (near, near + len(hint), "nearest", 1.0, "response")
+                        else:
+                            far = fuzzy_ratio_window(text_ru, hint, 0, len(text_ru), 0.78)
+                            if far is not None:
+                                found = (far[0], far[1], "fuzzy_global", round(far[2], 4), "response")
             entry = {"label_type": label_type, "meta": label.get("meta") or "",
                      "implicit_true": bool(label.get("implicit_true")),
                      "due_to_null": bool(label.get("due_to_null")),
@@ -690,7 +781,8 @@ def align(args):
     stats["score_fuzzy"] = {"median": fuzzy[len(fuzzy) // 2] if fuzzy else None,
                             "min": fuzzy[0] if fuzzy else None, "samples": len(fuzzy)}
     stats["engines"] = [{key: meta.get(key) for key in ("shard", "engine", "chars", "items", "seconds",
-                                                        "chars_per_second")} for meta in metas]
+                                                        "chars_per_second", "engine_attempts")}
+                        for meta in metas]
     stats["sha256"] = {
         "response_en": sha256_file(RESP_PATH), "source_info_en": sha256_file(SRC_PATH),
         "data_ru": sha256_file(OUT_DIR / "data_ru.jsonl"),
