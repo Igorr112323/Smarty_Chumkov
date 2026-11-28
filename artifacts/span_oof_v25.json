@@ -1,0 +1,263 @@
+{
+  "rule": "candidate-level кросс-энкодер rubert-tiny2: [CLS] вопрос [SEP] кандидат [SEP] окно документа [SEP] -> логит; обучение на train/v19/synth, пороги только на val, OOF по документам, held-out не читался",
+  "data": {
+    "val_candidates": 1374,
+    "val_positives": 98
+  },
+  "best_arm": "real",
+  "chosen": {
+    "variant": "blend_v11_candce",
+    "span": 0.3853,
+    "token": 0.632,
+    "pair": 0.506,
+    "fpr": 0.1538,
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.2,
+      "max_spans": 2,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    },
+    "blend_weight": 0.3
+  },
+  "val_auc": 0.7009,
+  "val_variants": {
+    "candce_single": {
+      "span": 0.3846,
+      "token": 0.6353,
+      "pair": 0.5063,
+      "fpr": 0.125,
+      "span_p": 0.4,
+      "span_r": 0.3704,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.0,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "blend_best": {
+      "span": 0.3853,
+      "token": 0.632,
+      "pair": 0.506,
+      "fpr": 0.1538,
+      "span_p": 0.3818,
+      "span_r": 0.3889,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.2,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    }
+  },
+  "v24_reference": {
+    "span": 0.3958,
+    "token": 0.6667,
+    "pair": 0.5205,
+    "fpr": 0.0769
+  },
+  "bootstrap": {
+    "samples": 300,
+    "mean": 0.3847,
+    "ci95": [
+      0.2727,
+      0.487
+    ]
+  },
+  "oof": {
+    "folds": [
+      {
+        "fold": 0,
+        "pairs": 183,
+        "candidates": 1902,
+        "history": [
+          {
+            "epoch": 0,
+            "loss": 0.9344,
+            "train": 1142,
+            "positives": 336,
+            "pos_weight": 2.4,
+            "seconds": 33.0
+          },
+          {
+            "epoch": 1,
+            "loss": 0.8299,
+            "train": 1142,
+            "positives": 336,
+            "pos_weight": 2.4,
+            "seconds": 29.8
+          }
+        ],
+        "seconds": 71.8,
+        "candce": {
+          "span": 0.2483,
+          "token": 0.4818,
+          "pair": 0.3396,
+          "fpr": 0.291,
+          "span_p": 0.2195,
+          "span_r": 0.2857
+        },
+        "auc": 0.7373,
+        "v11_reference": {
+          "span": 0.1921,
+          "token": 0.4915,
+          "pair": 0.3238,
+          "fpr": 0.291,
+          "span_p": 0.1491,
+          "span_r": 0.2698
+        }
+      },
+      {
+        "fold": 1,
+        "pairs": 182,
+        "candidates": 1959,
+        "history": [
+          {
+            "epoch": 0,
+            "loss": 0.9473,
+            "train": 1062,
+            "positives": 295,
+            "pos_weight": 2.6,
+            "seconds": 28.9
+          },
+          {
+            "epoch": 1,
+            "loss": 0.7941,
+            "train": 1062,
+            "positives": 295,
+            "pos_weight": 2.6,
+            "seconds": 26.1
+          }
+        ],
+        "seconds": 63.4,
+        "candce": {
+          "span": 0.1955,
+          "token": 0.3999,
+          "pair": 0.2549,
+          "fpr": 0.1913,
+          "span_p": 0.2549,
+          "span_r": 0.1585
+        },
+        "auc": 0.6937,
+        "v11_reference": {
+          "span": 0.2392,
+          "token": 0.4872,
+          "pair": 0.3582,
+          "fpr": 0.3739,
+          "span_p": 0.1969,
+          "span_r": 0.3049
+        }
+      },
+      {
+        "fold": 2,
+        "pairs": 184,
+        "candidates": 1826,
+        "history": [
+          {
+            "epoch": 0,
+            "loss": 0.9674,
+            "train": 1048,
+            "positives": 277,
+            "pos_weight": 2.78,
+            "seconds": 27.5
+          },
+          {
+            "epoch": 1,
+            "loss": 0.8176,
+            "train": 1048,
+            "positives": 277,
+            "pos_weight": 2.78,
+            "seconds": 28.2
+          }
+        ],
+        "seconds": 63.4,
+        "candce": {
+          "span": 0.3314,
+          "token": 0.5702,
+          "pair": 0.4203,
+          "fpr": 0.2991,
+          "span_p": 0.3412,
+          "span_r": 0.3222
+        },
+        "auc": 0.6989,
+        "v11_reference": {
+          "span": 0.2143,
+          "token": 0.5326,
+          "pair": 0.3453,
+          "fpr": 0.3551,
+          "span_p": 0.1791,
+          "span_r": 0.2667
+        }
+      }
+    ],
+    "mean_candce": {
+      "span": 0.2584,
+      "token": 0.484,
+      "pair": 0.3383,
+      "fpr": 0.2605
+    },
+    "baseline_v11_oof": 0.2393,
+    "required": 0.2637,
+    "note": "модель фолда не видит документов фолда ни в одном арме; пороги — с val; held-out не читался",
+    "pass": false
+  },
+  "guard": {
+    "span": {
+      "value": 0.3853,
+      "need": 0.5,
+      "pass": false
+    },
+    "token": {
+      "value": 0.632,
+      "need": 0.5,
+      "pass": true
+    },
+    "pair": {
+      "value": 0.506,
+      "need": 0.5,
+      "pass": true
+    },
+    "fpr": {
+      "value": 0.1538,
+      "need": 0.4,
+      "pass": true
+    },
+    "oof": {
+      "value": 0.2584,
+      "need": 0.2637,
+      "pass": false
+    },
+    "pass_all": false,
+    "package": {
+      "value": 523986,
+      "need": 629145.6,
+      "pass": true,
+      "sha256": "6bbc50448aeb9deadfb44df35e98023fc0132ac3e59e18c590ace9698ff7d73a"
+    },
+    "speed": {
+      "value": {
+        "1k_top5": 0.02634,
+        "50k_top5": 0.20614,
+        "2M_top5": 9.46244
+      },
+      "need": "0.03 / 1 / 60 с (1k / 50k / 2M)",
+      "pass": true,
+      "note": "каскад top-5, int8 ONNX, фактическая длина входа (медиана 142 токена); полный перебор 8 кандидатов на 1k не влезает (0.0378 с)"
+    },
+    "tests": {
+      "value": "147 passed",
+      "pass": true,
+      "note": "pytest -q tests, прогон v25"
+    }
+  },
+  "verdict": "reject_by_guard"
+}

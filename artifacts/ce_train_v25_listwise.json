@@ -1,0 +1,452 @@
+{
+  "rule": "candidate-level кросс-энкодер rubert-tiny2: [CLS] вопрос [SEP] кандидат [SEP] окно документа [SEP] -> логит; обучение на train/v19/synth, пороги только на val, OOF по документам, held-out не читался",
+  "data": {
+    "val_candidates": 1374,
+    "val_positives": 98
+  },
+  "ablations": {},
+  "best_arm": "real",
+  "final": {
+    "arms": [
+      "real"
+    ],
+    "objective": "listwise",
+    "selected_epoch": 1,
+    "history": [
+      {
+        "epoch": 0,
+        "loss": 1.425,
+        "groups_or_candidates": 193,
+        "positives": null,
+        "seconds": 42.9,
+        "val_span": 0.3551,
+        "val_pair": 0.4634,
+        "val_fpr": 0.1635
+      },
+      {
+        "epoch": 1,
+        "loss": 1.3672,
+        "groups_or_candidates": 193,
+        "positives": null,
+        "seconds": 43.8,
+        "val_span": 0.3725,
+        "val_pair": 0.4872,
+        "val_fpr": 0.125
+      },
+      {
+        "epoch": 2,
+        "loss": 1.3139,
+        "groups_or_candidates": 193,
+        "positives": null,
+        "seconds": 44.1,
+        "val_span": 0.3696,
+        "val_pair": 0.4789,
+        "val_fpr": 0.0769
+      },
+      {
+        "epoch": 3,
+        "loss": 1.1424,
+        "groups_or_candidates": 193,
+        "positives": null,
+        "seconds": 43.0,
+        "val_span": 0.3636,
+        "val_pair": 0.4638,
+        "val_fpr": 0.0673
+      },
+      {
+        "epoch": 4,
+        "loss": 1.0009,
+        "groups_or_candidates": 193,
+        "positives": null,
+        "seconds": 43.6,
+        "val_span": 0.3516,
+        "val_pair": 0.4507,
+        "val_fpr": 0.0865
+      },
+      {
+        "epoch": 5,
+        "loss": 0.9805,
+        "groups_or_candidates": 193,
+        "positives": null,
+        "seconds": 43.3,
+        "val_span": 0.3488,
+        "val_pair": 0.4412,
+        "val_fpr": 0.0673
+      }
+    ],
+    "val_auc": 0.7189,
+    "single": {
+      "span": 0.3725,
+      "token": 0.6293,
+      "pair": 0.4872,
+      "fpr": 0.125,
+      "span_p": 0.3958,
+      "span_r": 0.3519,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "blend_best_weight": 0.8,
+    "blend_best": {
+      "span": 0.3725,
+      "token": 0.6293,
+      "pair": 0.4872,
+      "fpr": 0.125,
+      "span_p": 0.3958,
+      "span_r": 0.3519,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "blend_curve": [
+      {
+        "weight": 0.0,
+        "span": 0.3621,
+        "token": 0.6247,
+        "pair": 0.5122,
+        "fpr": 0.1442,
+        "config": {
+          "mode_cut": 0.6,
+          "gate": 0.4,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.5,
+          "local_max_spans": 3,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.05,
+        "span": 0.3571,
+        "token": 0.6093,
+        "pair": 0.4651,
+        "fpr": 0.1923,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.1,
+        "span": 0.3689,
+        "token": 0.6425,
+        "pair": 0.475,
+        "fpr": 0.1442,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.15,
+        "span": 0.3725,
+        "token": 0.6329,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.2,
+        "span": 0.3654,
+        "token": 0.6236,
+        "pair": 0.475,
+        "fpr": 0.1442,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.25,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.3,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.35,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.4,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.45,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.5,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.5,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.5,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.55,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.5,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.6,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.5,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.65,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.5,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.7,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.75,
+        "span": 0.3689,
+        "token": 0.6263,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.8,
+        "span": 0.3725,
+        "token": 0.6293,
+        "pair": 0.4872,
+        "fpr": 0.125,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.85,
+        "span": 0.3725,
+        "token": 0.6293,
+        "pair": 0.4872,
+        "fpr": 0.125,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.9,
+        "span": 0.3725,
+        "token": 0.6293,
+        "pair": 0.4872,
+        "fpr": 0.125,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 0.95,
+        "span": 0.3725,
+        "token": 0.6293,
+        "pair": 0.4872,
+        "fpr": 0.125,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weight": 1.0,
+        "span": 0.3725,
+        "token": 0.6293,
+        "pair": 0.4872,
+        "fpr": 0.125,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      }
+    ]
+  }
+}

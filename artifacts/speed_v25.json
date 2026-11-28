@@ -1,0 +1,216 @@
+{
+  "rule": "шаг 4.3 v25: стоимость candidate-level кросс-энкодера (int8 ONNX, 2 потока) против лимитов §4.1; каскад = дешёвый риск v11 отбирает top-k, кросс-энкодер считает только их",
+  "setup": {
+    "threads": 2,
+    "provider": "CPUExecutionProvider",
+    "onnx_int8": "artifacts/cand_model_v25_int8.onnx",
+    "bytes": 29269843,
+    "input": "[CLS] вопрос [SEP] кандидат [SEP] окно документа [SEP]",
+    "note": "в отличие от v21–v23 документ не подаётся целиком: в модель идёт окно вокруг кандидата, поэтому длина входа — 96…244 токена"
+  },
+  "latency": [
+    {
+      "seq_len": 96,
+      "batch": 1,
+      "median_seconds": 0.00221,
+      "min_seconds": 0.00216
+    },
+    {
+      "seq_len": 128,
+      "batch": 1,
+      "median_seconds": 0.00299,
+      "min_seconds": 0.00281
+    },
+    {
+      "seq_len": 192,
+      "batch": 1,
+      "median_seconds": 0.00557,
+      "min_seconds": 0.00471
+    },
+    {
+      "seq_len": 244,
+      "batch": 1,
+      "median_seconds": 0.00724,
+      "min_seconds": 0.00694
+    }
+  ],
+  "points": {
+    "1k": {
+      "runtime_seconds": 0.0081,
+      "candidates": 8,
+      "answer_chars": 160,
+      "document_chars": 1000,
+      "seq_len": 244,
+      "candce_full_seconds": 0.0579,
+      "candce_full_total": 0.066,
+      "candce_full_fits": false,
+      "limit_seconds": 0.03
+    },
+    "50k": {
+      "runtime_seconds": 0.1879,
+      "candidates": 12,
+      "answer_chars": 320,
+      "document_chars": 50000,
+      "seq_len": 244,
+      "candce_full_seconds": 0.0869,
+      "candce_full_total": 0.2748,
+      "candce_full_fits": true,
+      "limit_seconds": 1.0
+    },
+    "2M": {
+      "runtime_seconds": 9.4442,
+      "candidates": 19,
+      "answer_chars": 520,
+      "document_chars": 2000000,
+      "seq_len": 244,
+      "candce_full_seconds": 0.1376,
+      "candce_full_total": 9.5818,
+      "candce_full_fits": true,
+      "limit_seconds": 60.0
+    }
+  },
+  "cascade_top_k": {
+    "1k_top1": {
+      "total_seconds": 0.0153,
+      "limit_seconds": 0.03,
+      "fits": true,
+      "headroom_x": 1.96
+    },
+    "1k_top3": {
+      "total_seconds": 0.0298,
+      "limit_seconds": 0.03,
+      "fits": true,
+      "headroom_x": 1.01
+    },
+    "1k_top5": {
+      "total_seconds": 0.0443,
+      "limit_seconds": 0.03,
+      "fits": false,
+      "headroom_x": 0.68
+    },
+    "50k_top1": {
+      "total_seconds": 0.1951,
+      "limit_seconds": 1.0,
+      "fits": true,
+      "headroom_x": 5.12
+    },
+    "50k_top3": {
+      "total_seconds": 0.2096,
+      "limit_seconds": 1.0,
+      "fits": true,
+      "headroom_x": 4.77
+    },
+    "50k_top5": {
+      "total_seconds": 0.2241,
+      "limit_seconds": 1.0,
+      "fits": true,
+      "headroom_x": 4.46
+    },
+    "2M_top1": {
+      "total_seconds": 9.4514,
+      "limit_seconds": 60.0,
+      "fits": true,
+      "headroom_x": 6.35
+    },
+    "2M_top3": {
+      "total_seconds": 9.4659,
+      "limit_seconds": 60.0,
+      "fits": true,
+      "headroom_x": 6.34
+    },
+    "2M_top5": {
+      "total_seconds": 9.4804,
+      "limit_seconds": 60.0,
+      "fits": true,
+      "headroom_x": 6.33
+    }
+  },
+  "realistic_val_widths": {
+    "sample": 64,
+    "median_seconds": 0.00365,
+    "mean_width": 142.0,
+    "max_width": 202,
+    "points": {
+      "1k": {
+        "total_seconds": 0.03728,
+        "limit_seconds": 0.03,
+        "fits": false,
+        "headroom_x": 0.8
+      },
+      "50k": {
+        "total_seconds": 0.23167,
+        "limit_seconds": 1.0,
+        "fits": true,
+        "headroom_x": 4.32
+      },
+      "2M": {
+        "total_seconds": 9.51349,
+        "limit_seconds": 60.0,
+        "fits": true,
+        "headroom_x": 6.31
+      }
+    },
+    "1k_top1": {
+      "total_seconds": 0.01175,
+      "limit_seconds": 0.03,
+      "fits": true
+    },
+    "1k_top3": {
+      "total_seconds": 0.01904,
+      "limit_seconds": 0.03,
+      "fits": true
+    },
+    "1k_top5": {
+      "total_seconds": 0.02634,
+      "limit_seconds": 0.03,
+      "fits": true
+    },
+    "50k_top1": {
+      "total_seconds": 0.19155,
+      "limit_seconds": 1.0,
+      "fits": true
+    },
+    "50k_top3": {
+      "total_seconds": 0.19884,
+      "limit_seconds": 1.0,
+      "fits": true
+    },
+    "50k_top5": {
+      "total_seconds": 0.20614,
+      "limit_seconds": 1.0,
+      "fits": true
+    },
+    "2M_top1": {
+      "total_seconds": 9.44785,
+      "limit_seconds": 60.0,
+      "fits": true
+    },
+    "2M_top3": {
+      "total_seconds": 9.45514,
+      "limit_seconds": 60.0,
+      "fits": true
+    },
+    "2M_top5": {
+      "total_seconds": 9.46244,
+      "limit_seconds": 60.0,
+      "fits": true
+    }
+  },
+  "verdict": {
+    "full_scan_fits": {
+      "1k": false,
+      "50k": true,
+      "2M": true
+    },
+    "cascade_fits": {
+      "1k": false,
+      "50k": true,
+      "2M": true
+    },
+    "realistic_val_widths_fits": {
+      "1k": false,
+      "50k": true,
+      "2M": true
+    }
+  }
+}

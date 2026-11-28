@@ -1,0 +1,1303 @@
+{
+  "rule": "candidate-level кросс-энкодер rubert-tiny2: [CLS] вопрос [SEP] кандидат [SEP] окно документа [SEP] -> логит «спорный кандидат». Обучение — только train-армы, пороги и выбор эпохи — только val, OOF по документам, held-out не читался",
+  "data": {
+    "real": {
+      "pairs": 549,
+      "candidates": 5687,
+      "positives": 454,
+      "kinds": {
+        "hard": 272,
+        "pos": 454,
+        "easy": 4961
+      },
+      "trainable": 5687,
+      "unique_documents": 539,
+      "candidates_per_pair": 10.36,
+      "tokens": {
+        "max_len": 244,
+        "mean_real": 74.4
+      }
+    },
+    "v19": {
+      "pairs": 1652,
+      "candidates": 23746,
+      "positives": 3028,
+      "kinds": {
+        "easy": 18382,
+        "hard": 2336,
+        "pos": 3028
+      },
+      "trainable": 9394,
+      "unique_documents": 1652,
+      "candidates_per_pair": 14.37,
+      "tokens": {
+        "max_len": 244,
+        "mean_real": 57.4
+      }
+    },
+    "synth": {
+      "pairs": 3563,
+      "candidates": 63265,
+      "positives": 7644,
+      "kinds": {
+        "easy": 53254,
+        "hard": 2367,
+        "pos": 7644
+      },
+      "trainable": 20661,
+      "unique_documents": 203,
+      "candidates_per_pair": 17.76,
+      "tokens": {
+        "max_len": 244,
+        "mean_real": 75.8
+      }
+    },
+    "val": {
+      "pairs": 150,
+      "candidates": 1374,
+      "positives": 98,
+      "kinds": {
+        "easy": 1200,
+        "pos": 98,
+        "hard": 76
+      },
+      "trainable": 1374,
+      "unique_documents": 135,
+      "candidates_per_pair": 9.16,
+      "tokens": {
+        "max_len": 244,
+        "mean_real": 73.5
+      }
+    }
+  },
+  "data_rule": "кандидаты — пул `candidate_spans` (тот же, что у боевого декодера); позитив = IoU >= 0.5 с gold, hard = 0.3..0.7, easy = прочее; для реального арма и val сохранены ВСЕ кандидаты, для синтетики easy урезаны до 3 на пару",
+  "runs": {
+    "ablation_bce_2ep": {
+      "note": "арм-аблюция, 2 эпохи, без выбора эпохи",
+      "ablations": {
+        "real": {
+          "arms": [
+            "real"
+          ],
+          "history": [
+            {
+              "epoch": 0,
+              "loss": 0.8747,
+              "train": 1326,
+              "positives": 454,
+              "pos_weight": 1.92,
+              "seconds": 59.4
+            },
+            {
+              "epoch": 1,
+              "loss": 0.7834,
+              "train": 1326,
+              "positives": 454,
+              "pos_weight": 1.92,
+              "seconds": 32.9
+            }
+          ],
+          "val_auc": 0.729,
+          "val": {
+            "span": 0.3619,
+            "token": 0.6105,
+            "pair": 0.4691,
+            "fpr": 0.1538,
+            "span_p": 0.3725,
+            "span_r": 0.3519,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.1,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          "seconds": 99.7
+        },
+        "real_plus_v19": {
+          "arms": [
+            "real",
+            "v19"
+          ],
+          "history": [
+            {
+              "epoch": 0,
+              "loss": 0.8639,
+              "train": 4026,
+              "positives": 1154,
+              "pos_weight": 2.49,
+              "seconds": 99.5
+            },
+            {
+              "epoch": 1,
+              "loss": 0.7033,
+              "train": 4026,
+              "positives": 1154,
+              "pos_weight": 2.49,
+              "seconds": 96.8
+            }
+          ],
+          "val_auc": 0.7127,
+          "val": {
+            "span": 0.2635,
+            "token": 0.5822,
+            "pair": 0.4314,
+            "fpr": 0.3269,
+            "span_p": 0.1947,
+            "span_r": 0.4074,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.4,
+              "threshold": 0.15,
+              "max_spans": 3,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          "seconds": 203.4
+        },
+        "real_plus_v19_plus_synth": {
+          "arms": [
+            "real",
+            "v19",
+            "synth"
+          ],
+          "history": [
+            {
+              "epoch": 0,
+              "loss": 0.9038,
+              "train": 6726,
+              "positives": 1854,
+              "pos_weight": 2.63,
+              "seconds": 167.1
+            },
+            {
+              "epoch": 1,
+              "loss": 0.7316,
+              "train": 6726,
+              "positives": 1854,
+              "pos_weight": 2.63,
+              "seconds": 166.0
+            }
+          ],
+          "val_auc": 0.5503,
+          "val": {
+            "span": 0.2647,
+            "token": 0.4613,
+            "pair": 0.4675,
+            "fpr": 0.125,
+            "span_p": 0.2195,
+            "span_r": 0.3333,
+            "config": {
+              "mode_cut": 0.6,
+              "gate": 0.5,
+              "threshold": 0.0,
+              "max_spans": 2,
+              "local_threshold": 0.5,
+              "local_max_spans": 3,
+              "nms_iou": 0.1
+            }
+          },
+          "seconds": 341.2
+        }
+      },
+      "best_arm": "real"
+    },
+    "final_bce_select_epoch": {
+      "note": "арм real, 4 эпохи, эпоха выбирается по val Span",
+      "final": {
+        "arms": [
+          "real"
+        ],
+        "objective": "bce",
+        "selected_epoch": 2,
+        "history": [
+          {
+            "epoch": 0,
+            "loss": 0.8783,
+            "groups_or_candidates": 1326,
+            "positives": 454,
+            "seconds": 33.9,
+            "val_span": 0.3689,
+            "val_pair": 0.481,
+            "val_fpr": 0.1346
+          },
+          {
+            "epoch": 1,
+            "loss": 0.7743,
+            "groups_or_candidates": 1326,
+            "positives": 454,
+            "seconds": 34.4,
+            "val_span": 0.3654,
+            "val_pair": 0.475,
+            "val_fpr": 0.1442
+          },
+          {
+            "epoch": 2,
+            "loss": 0.6302,
+            "groups_or_candidates": 1326,
+            "positives": 454,
+            "seconds": 34.2,
+            "val_span": 0.3846,
+            "val_pair": 0.5063,
+            "val_fpr": 0.125
+          },
+          {
+            "epoch": 3,
+            "loss": 0.4773,
+            "groups_or_candidates": 1326,
+            "positives": 454,
+            "seconds": 33.5,
+            "val_span": 0.3636,
+            "val_pair": 0.48,
+            "val_fpr": 0.1058
+          }
+        ],
+        "val_auc": 0.7009,
+        "single": {
+          "span": 0.3846,
+          "token": 0.6353,
+          "pair": 0.5063,
+          "fpr": 0.125,
+          "span_p": 0.4,
+          "span_r": 0.3704,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.0,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        "blend_best_weight": 0.3,
+        "blend_best": {
+          "span": 0.3853,
+          "token": 0.632,
+          "pair": 0.506,
+          "fpr": 0.1538,
+          "span_p": 0.3818,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.2,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        "blend_curve": [
+          {
+            "weight": 0.0,
+            "span": 0.3621,
+            "token": 0.6247,
+            "pair": 0.5122,
+            "fpr": 0.1442,
+            "config": {
+              "mode_cut": 0.6,
+              "gate": 0.4,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.5,
+              "local_max_spans": 3,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.05,
+            "span": 0.3429,
+            "token": 0.6173,
+            "pair": 0.4557,
+            "fpr": 0.1442,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.5,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.1,
+            "span": 0.3564,
+            "token": 0.63,
+            "pair": 0.4737,
+            "fpr": 0.1154,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.15,
+            "span": 0.36,
+            "token": 0.6273,
+            "pair": 0.4737,
+            "fpr": 0.1154,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.2,
+            "span": 0.3529,
+            "token": 0.6184,
+            "pair": 0.4675,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.25,
+            "span": 0.3762,
+            "token": 0.6455,
+            "pair": 0.4935,
+            "fpr": 0.1154,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.3,
+            "span": 0.3853,
+            "token": 0.632,
+            "pair": 0.506,
+            "fpr": 0.1538,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.2,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.35,
+            "span": 0.3762,
+            "token": 0.6388,
+            "pair": 0.4935,
+            "fpr": 0.1154,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.4,
+            "span": 0.3762,
+            "token": 0.6388,
+            "pair": 0.4935,
+            "fpr": 0.1154,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.45,
+            "span": 0.3762,
+            "token": 0.6388,
+            "pair": 0.4935,
+            "fpr": 0.1154,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.5,
+            "span": 0.3774,
+            "token": 0.6284,
+            "pair": 0.4938,
+            "fpr": 0.1442,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.2,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.55,
+            "span": 0.3774,
+            "token": 0.6284,
+            "pair": 0.4938,
+            "fpr": 0.1442,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.15,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.6,
+            "span": 0.381,
+            "token": 0.6322,
+            "pair": 0.5,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.2,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.65,
+            "span": 0.381,
+            "token": 0.6322,
+            "pair": 0.5,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.15,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.7,
+            "span": 0.3846,
+            "token": 0.6353,
+            "pair": 0.5063,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.2,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.75,
+            "span": 0.3846,
+            "token": 0.6353,
+            "pair": 0.5063,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.15,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.8,
+            "span": 0.3846,
+            "token": 0.6353,
+            "pair": 0.5063,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.15,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.85,
+            "span": 0.3846,
+            "token": 0.6353,
+            "pair": 0.5063,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.1,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.9,
+            "span": 0.3846,
+            "token": 0.6353,
+            "pair": 0.5063,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.05,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.95,
+            "span": 0.3846,
+            "token": 0.6353,
+            "pair": 0.5063,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.0,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 1.0,
+            "span": 0.3846,
+            "token": 0.6353,
+            "pair": 0.5063,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.0,
+              "max_spans": 2,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          }
+        ]
+      }
+    },
+    "listwise_select_epoch": {
+      "note": "listwise-лосс (softmax внутри пары), 6 эпох, эпоха по val Span",
+      "final": {
+        "arms": [
+          "real"
+        ],
+        "objective": "listwise",
+        "selected_epoch": 1,
+        "history": [
+          {
+            "epoch": 0,
+            "loss": 1.425,
+            "groups_or_candidates": 193,
+            "positives": null,
+            "seconds": 42.9,
+            "val_span": 0.3551,
+            "val_pair": 0.4634,
+            "val_fpr": 0.1635
+          },
+          {
+            "epoch": 1,
+            "loss": 1.3672,
+            "groups_or_candidates": 193,
+            "positives": null,
+            "seconds": 43.8,
+            "val_span": 0.3725,
+            "val_pair": 0.4872,
+            "val_fpr": 0.125
+          },
+          {
+            "epoch": 2,
+            "loss": 1.3139,
+            "groups_or_candidates": 193,
+            "positives": null,
+            "seconds": 44.1,
+            "val_span": 0.3696,
+            "val_pair": 0.4789,
+            "val_fpr": 0.0769
+          },
+          {
+            "epoch": 3,
+            "loss": 1.1424,
+            "groups_or_candidates": 193,
+            "positives": null,
+            "seconds": 43.0,
+            "val_span": 0.3636,
+            "val_pair": 0.4638,
+            "val_fpr": 0.0673
+          },
+          {
+            "epoch": 4,
+            "loss": 1.0009,
+            "groups_or_candidates": 193,
+            "positives": null,
+            "seconds": 43.6,
+            "val_span": 0.3516,
+            "val_pair": 0.4507,
+            "val_fpr": 0.0865
+          },
+          {
+            "epoch": 5,
+            "loss": 0.9805,
+            "groups_or_candidates": 193,
+            "positives": null,
+            "seconds": 43.3,
+            "val_span": 0.3488,
+            "val_pair": 0.4412,
+            "val_fpr": 0.0673
+          }
+        ],
+        "val_auc": 0.7189,
+        "single": {
+          "span": 0.3725,
+          "token": 0.6293,
+          "pair": 0.4872,
+          "fpr": 0.125,
+          "span_p": 0.3958,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        "blend_best_weight": 0.8,
+        "blend_best": {
+          "span": 0.3725,
+          "token": 0.6293,
+          "pair": 0.4872,
+          "fpr": 0.125,
+          "span_p": 0.3958,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        "blend_curve": [
+          {
+            "weight": 0.0,
+            "span": 0.3621,
+            "token": 0.6247,
+            "pair": 0.5122,
+            "fpr": 0.1442,
+            "config": {
+              "mode_cut": 0.6,
+              "gate": 0.4,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.5,
+              "local_max_spans": 3,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.05,
+            "span": 0.3571,
+            "token": 0.6093,
+            "pair": 0.4651,
+            "fpr": 0.1923,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.4,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.1,
+            "span": 0.3689,
+            "token": 0.6425,
+            "pair": 0.475,
+            "fpr": 0.1442,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.15,
+            "span": 0.3725,
+            "token": 0.6329,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.2,
+            "span": 0.3654,
+            "token": 0.6236,
+            "pair": 0.475,
+            "fpr": 0.1442,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.25,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.3,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.35,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.4,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.45,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.5,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.5,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.5,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.55,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.5,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.6,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.5,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.65,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.5,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.7,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.4,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.75,
+            "span": 0.3689,
+            "token": 0.6263,
+            "pair": 0.481,
+            "fpr": 0.1346,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.4,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.8,
+            "span": 0.3725,
+            "token": 0.6293,
+            "pair": 0.4872,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.85,
+            "span": 0.3725,
+            "token": 0.6293,
+            "pair": 0.4872,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.9,
+            "span": 0.3725,
+            "token": 0.6293,
+            "pair": 0.4872,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 0.95,
+            "span": 0.3725,
+            "token": 0.6293,
+            "pair": 0.4872,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          },
+          {
+            "weight": 1.0,
+            "span": 0.3725,
+            "token": 0.6293,
+            "pair": 0.4872,
+            "fpr": 0.125,
+            "config": {
+              "mode_cut": 0.7,
+              "gate": 0.5,
+              "threshold": 0.6,
+              "max_spans": 1,
+              "local_threshold": 0.3,
+              "local_max_spans": 1,
+              "nms_iou": 0.1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "run_variance": {
+    "note": "один и тот же арм `real`, одна и та же команда, два запуска дают разные val Span: модель на 454 позитивах нестабильна, torch на CPU не бит-в-бит детерминирован",
+    "real_arm_first_run_span": 0.3883,
+    "real_arm_second_run_span": 0.3619
+  },
+  "val_and_oof": {
+    "chosen": {
+      "variant": "blend_v11_candce",
+      "span": 0.3853,
+      "token": 0.632,
+      "pair": 0.506,
+      "fpr": 0.1538,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.2,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "blend_weight": 0.3
+    },
+    "val_auc": 0.7009,
+    "bootstrap": {
+      "samples": 300,
+      "mean": 0.3847,
+      "ci95": [
+        0.2727,
+        0.487
+      ]
+    },
+    "oof": {
+      "folds": [
+        {
+          "fold": 0,
+          "pairs": 183,
+          "candidates": 1902,
+          "history": [
+            {
+              "epoch": 0,
+              "loss": 0.9344,
+              "train": 1142,
+              "positives": 336,
+              "pos_weight": 2.4,
+              "seconds": 33.0
+            },
+            {
+              "epoch": 1,
+              "loss": 0.8299,
+              "train": 1142,
+              "positives": 336,
+              "pos_weight": 2.4,
+              "seconds": 29.8
+            }
+          ],
+          "seconds": 71.8,
+          "candce": {
+            "span": 0.2483,
+            "token": 0.4818,
+            "pair": 0.3396,
+            "fpr": 0.291,
+            "span_p": 0.2195,
+            "span_r": 0.2857
+          },
+          "auc": 0.7373,
+          "v11_reference": {
+            "span": 0.1921,
+            "token": 0.4915,
+            "pair": 0.3238,
+            "fpr": 0.291,
+            "span_p": 0.1491,
+            "span_r": 0.2698
+          }
+        },
+        {
+          "fold": 1,
+          "pairs": 182,
+          "candidates": 1959,
+          "history": [
+            {
+              "epoch": 0,
+              "loss": 0.9473,
+              "train": 1062,
+              "positives": 295,
+              "pos_weight": 2.6,
+              "seconds": 28.9
+            },
+            {
+              "epoch": 1,
+              "loss": 0.7941,
+              "train": 1062,
+              "positives": 295,
+              "pos_weight": 2.6,
+              "seconds": 26.1
+            }
+          ],
+          "seconds": 63.4,
+          "candce": {
+            "span": 0.1955,
+            "token": 0.3999,
+            "pair": 0.2549,
+            "fpr": 0.1913,
+            "span_p": 0.2549,
+            "span_r": 0.1585
+          },
+          "auc": 0.6937,
+          "v11_reference": {
+            "span": 0.2392,
+            "token": 0.4872,
+            "pair": 0.3582,
+            "fpr": 0.3739,
+            "span_p": 0.1969,
+            "span_r": 0.3049
+          }
+        },
+        {
+          "fold": 2,
+          "pairs": 184,
+          "candidates": 1826,
+          "history": [
+            {
+              "epoch": 0,
+              "loss": 0.9674,
+              "train": 1048,
+              "positives": 277,
+              "pos_weight": 2.78,
+              "seconds": 27.5
+            },
+            {
+              "epoch": 1,
+              "loss": 0.8176,
+              "train": 1048,
+              "positives": 277,
+              "pos_weight": 2.78,
+              "seconds": 28.2
+            }
+          ],
+          "seconds": 63.4,
+          "candce": {
+            "span": 0.3314,
+            "token": 0.5702,
+            "pair": 0.4203,
+            "fpr": 0.2991,
+            "span_p": 0.3412,
+            "span_r": 0.3222
+          },
+          "auc": 0.6989,
+          "v11_reference": {
+            "span": 0.2143,
+            "token": 0.5326,
+            "pair": 0.3453,
+            "fpr": 0.3551,
+            "span_p": 0.1791,
+            "span_r": 0.2667
+          }
+        }
+      ],
+      "mean_candce": {
+        "span": 0.2584,
+        "token": 0.484,
+        "pair": 0.3383,
+        "fpr": 0.2605
+      },
+      "baseline_v11_oof": 0.2393,
+      "required": 0.2637,
+      "note": "модель фолда не видит документов фолда ни в одном арме; пороги — с val; held-out не читался",
+      "pass": false
+    },
+    "guard": {
+      "span": {
+        "value": 0.3853,
+        "need": 0.5,
+        "pass": false
+      },
+      "token": {
+        "value": 0.632,
+        "need": 0.5,
+        "pass": true
+      },
+      "pair": {
+        "value": 0.506,
+        "need": 0.5,
+        "pass": true
+      },
+      "fpr": {
+        "value": 0.1538,
+        "need": 0.4,
+        "pass": true
+      },
+      "oof": {
+        "value": 0.2584,
+        "need": 0.2637,
+        "pass": false
+      },
+      "pass_all": false,
+      "package": {
+        "value": 523986,
+        "need": 629145.6,
+        "pass": true,
+        "sha256": "6bbc50448aeb9deadfb44df35e98023fc0132ac3e59e18c590ace9698ff7d73a"
+      },
+      "speed": {
+        "value": {
+          "1k_top5": 0.02634,
+          "50k_top5": 0.20614,
+          "2M_top5": 9.46244
+        },
+        "need": "0.03 / 1 / 60 с (1k / 50k / 2M)",
+        "pass": true,
+        "note": "каскад top-5, int8 ONNX, фактическая длина входа (медиана 142 токена); полный перебор 8 кандидатов на 1k не влезает (0.0378 с)"
+      },
+      "tests": {
+        "value": "147 passed",
+        "pass": true,
+        "note": "pytest -q tests, прогон v25"
+      }
+    },
+    "verdict": "reject_by_guard"
+  }
+}
