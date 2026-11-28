@@ -158,8 +158,10 @@ jobs:
       - name: Перенос разметки
         env:
           SCOPE: ${{ github.event.inputs.scope || 'spans' }}
+          SHARDS: ${{ github.event.inputs.shards || '1' }}
           LIMIT: ${{ github.event.inputs.limit || '40' }}
         run: |
+          python tools/translate_ragtruth_actions.py plan --scope "$SCOPE" --shards "$SHARDS" --limit "$LIMIT"
           ls -la artifacts/ragtruth_ru/shards | head -20
           python tools/translate_ragtruth_actions.py align --scope "$SCOPE" --limit "$LIMIT"
           python tools/translate_ragtruth_actions.py verify
@@ -197,9 +199,8 @@ jobs:
         run: |
           git config user.name "arena-agent"
           git config user.email "agent@arena.ai"
-          git add artifacts/ragtruth_ru/data_ru.jsonl artifacts/ragtruth_ru/original_en.jsonl \
-                  artifacts/ragtruth_ru/stats.json artifacts/ragtruth_ru/verify.json \
-                  artifacts/ragtruth_ru/check_report.md artifacts/ragtruth_ru/plan.json
+          git add -A artifacts/ragtruth_ru
+          git status --short | head -20
           git diff --cached --quiet || git commit -m "ragtruth_ru: перевод RAGTruth_en и перенос разметки [skip ci]"
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
           git push origin "HEAD:${GITHUB_REF_NAME}"
