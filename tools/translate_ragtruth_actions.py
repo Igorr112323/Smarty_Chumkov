@@ -467,7 +467,7 @@ def translate_shard(args):
         if not pieces:
             continue
         pending.append((item, chunks, pieces))
-        if len(pending) >= 8 or sum(len(piece) for _, _, parts in pending for piece in parts) >= 6000:
+        if len(pending) >= 12 or sum(len(piece) for _, _, parts in pending for piece in parts) >= 9000:
             flush()
         if time.time() - last_report > 30:
             elapsed = time.time() - started

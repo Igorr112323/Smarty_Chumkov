@@ -9,15 +9,9 @@ name: RAGTruth EN→RU (перевод на раннере)
 # затем opus-mt-en-ru (CT2 / transformers). Длинные тексты режутся на границах предложений (лимит NLLB
 # 1024 позиции), куски сохраняются с координатами — по ним переносится разметка.
 #
-# Пуш файла запускает только дымовой прогон (40 пар, 1 шард). Полный прогон — workflow_dispatch.
+# Запуск только вручную (workflow_dispatch), чтобы дымовые прогоны не занимали очередь.
 
 on:
-  push:
-    paths:
-      - ".github/workflows/translate_ragtruth.yml"
-      - "tools/translate_ragtruth_actions.py"
-    branches:
-      - "arena/963b6d7a-smarty-chumkov"
   workflow_dispatch:
     inputs:
       scope:
