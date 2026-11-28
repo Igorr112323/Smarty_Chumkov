@@ -1,0 +1,113 @@
+{
+  "val": {
+    "name": "val",
+    "pairs": 150,
+    "unique_documents": 135,
+    "spans": 54,
+    "spans_per_pair": {
+      "0": 104,
+      "1": 38,
+      "2": 8
+    },
+    "answer_chars": {
+      "mean": 264.8,
+      "min": 10,
+      "max": 1147
+    },
+    "span_chars": {
+      "mean": 246.3,
+      "min": 14,
+      "max": 835
+    },
+    "styles": {
+      "1_rushallu_rag_gold/sberquad-rag.csv": 120,
+      "1_rushallu_rag_gold/ruscibench-rag.csv": 30
+    },
+    "documents_shared_with_val": 135
+  },
+  "train": {
+    "name": "train",
+    "pairs": 549,
+    "unique_documents": 539,
+    "spans": 235,
+    "spans_per_pair": {
+      "0": 356,
+      "1": 158,
+      "2": 30,
+      "3": 3,
+      "4": 2
+    },
+    "answer_chars": {
+      "mean": 308.4,
+      "min": 12,
+      "max": 1554
+    },
+    "span_chars": {
+      "mean": 279.5,
+      "min": 20,
+      "max": 1363
+    },
+    "styles": {
+      "1_rushallu_rag_gold/sberquad-rag.csv": 328,
+      "1_rushallu_rag_gold/ruscibench-rag.csv": 221
+    },
+    "documents_shared_with_val": 0
+  },
+  "mfava": {
+    "name": "mfava_train_v3",
+    "pairs": 148,
+    "unique_documents": 87,
+    "spans": 391,
+    "spans_per_pair": {
+      "1": 33,
+      "2": 43,
+      "3": 36,
+      "4": 21,
+      "5": 10,
+      "6": 5
+    },
+    "answer_chars": {
+      "mean": 868.8,
+      "min": 348,
+      "max": 1192
+    },
+    "span_chars": {
+      "mean": 108.5,
+      "min": 18,
+      "max": 949
+    },
+    "styles": {
+      "Dataset/mFAVA_ru/test.json": 148
+    },
+    "documents_shared_with_val": 0
+  },
+  "duplicate_answer_document_pairs": {
+    "count": 1,
+    "examples": [
+      [
+        "sber000316",
+        "sber000463"
+      ]
+    ]
+  },
+  "heldout_manifest_only": {
+    "note": "held-out читается ТОЛЬКО по манифесту: пары и gold-спаны не открывались, тюнинга на нём не было",
+    "manifest_keys": [
+      "counts",
+      "doc_overlap_held_v2_vs_v3",
+      "doc_overlap_train_vs_held",
+      "excluded_train_pairs_due_to_doc_overlap",
+      "old_versions_kept",
+      "outputs",
+      "rule",
+      "sources"
+    ],
+    "pairs": null,
+    "sha256": null
+  },
+  "mfava_role": {
+    "pairs_in_train_file": 148,
+    "note": "mFAVA_ru — ручная разметка (267 пар / 793 спана), используется как дополнительный train-источник и как внутренняя проверка; в договоре не является блокером",
+    "doc_overlap_with_val": 0
+  }
+}

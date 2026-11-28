@@ -1,0 +1,216 @@
+{
+  "rule": "v24: независимая перепроверка метрик, потолка кандидатов и инженерных артефактов. Метрики переписаны с нуля, held-out не читался",
+  "metrics": {
+    "tokenization_note": "независимая реализация повторяет контрактную токенизацию spanver (\\S+); вариант с \\w+-токенами даёт другой token-F1 — это чувствительность метрики к определению токена, а не ошибка расчёта",
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.6,
+      "max_spans": 1,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    },
+    "independent": {
+      "span": {
+        "precision": 0.4091,
+        "recall": 0.3333,
+        "f1": 0.3673,
+        "tp": 18,
+        "fp": 26,
+        "fn": 36
+      },
+      "token": {
+        "precision": 0.5366,
+        "recall": 0.7828,
+        "f1": 0.6367,
+        "tp": 1189,
+        "fp": 1027,
+        "fn": 330
+      },
+      "pair": {
+        "precision": 0.6429,
+        "recall": 0.3913,
+        "f1": 0.4865,
+        "tp": 18,
+        "fp": 10,
+        "fn": 28
+      },
+      "fpr": 0.0962,
+      "negatives": 104,
+      "flagged": 10
+    },
+    "battle": {
+      "span": {
+        "f1": 0.3673,
+        "precision": 0.4091,
+        "recall": 0.3333,
+        "tp": 18,
+        "fp": 26,
+        "fn": 36
+      },
+      "token": {
+        "f1": 0.6367,
+        "precision": 0.5366,
+        "recall": 0.7828
+      },
+      "pair": {
+        "f1": 0.4865,
+        "precision": 0.6429,
+        "recall": 0.3913
+      },
+      "fpr": 0.0962
+    },
+    "differences": {},
+    "alternative_definitions": {
+      "iou_0.3": {
+        "precision": 0.5455,
+        "recall": 0.4444,
+        "f1": 0.4898,
+        "tp": 24,
+        "fp": 20,
+        "fn": 30
+      },
+      "iou_0.5": {
+        "precision": 0.4091,
+        "recall": 0.3333,
+        "f1": 0.3673,
+        "tp": 18,
+        "fp": 26,
+        "fn": 36
+      },
+      "iou_0.7": {
+        "precision": 0.3636,
+        "recall": 0.2963,
+        "f1": 0.3265,
+        "tp": 16,
+        "fp": 28,
+        "fn": 38
+      },
+      "token_f1_with_word_regex": 0.6418
+    },
+    "matching_variant_gold_first": {
+      "tp": 18,
+      "fp": 26,
+      "note": "жадный матчинг от gold, а не от предсказаний"
+    },
+    "verdict": "расхождений нет"
+  },
+  "candidates": {
+    "gold_spans": 54,
+    "with_candidate_iou_0.5": 54,
+    "with_candidate_iou_0.8": 54,
+    "with_exact_candidate": 54,
+    "unreachable": [],
+    "oracle_recall_0.5": 1.0,
+    "oracle_span_f1": 0.7105,
+    "oracle_note": "идеальное ранжирование = все кандидаты с IoU >= 0.5 и ничего лишнего; именно эта величина ранее называлась потолком 0.6165"
+  },
+  "package": {
+    "size_bytes": null,
+    "sha256_recorded": "6bbc50448aeb9deadfb44df35e98023fc0132ac3e59e18c590ace9698ff7d73a"
+  },
+  "git": {
+    "head": "56bbd1d428f8a2f3261327b529bee299641088b2",
+    "branch": "arena/963b6d7a-smarty-chumkov",
+    "dirty": true
+  },
+  "runtime_torch_free": {
+    "imports_runtime": [
+      "spanver.module",
+      "spanver.cli",
+      "spanver.api",
+      "spanver.local_ranker",
+      "spanver.evaluate",
+      "spanver.ranker"
+    ],
+    "torch_loaded_by_runtime": false,
+    "transformers_loaded_by_runtime": false,
+    "textual_matches": [
+      "spanver/lexfeat.py",
+      "spanver/local_model.py",
+      "spanver/model_features.py",
+      "spanver/span_detector.py",
+      "spanver/lt/compat.py",
+      "spanver/lt/evaluator.py",
+      "spanver/lt/trainer.py",
+      "spanver/lt/transformer.py"
+    ],
+    "note": "текстовые совпадения — ленивые импорты внутри функций и модули spanver/lt, которые рантайм не тянет; фактический импорт рантайма torch не загружает"
+  },
+  "recorded_results": {
+    "v23": {
+      "file": "artifacts/span_oof_v23.json",
+      "guard": {
+        "span": {
+          "value": 0.3958,
+          "need": 0.5,
+          "pass": false
+        },
+        "token": {
+          "value": 0.6663,
+          "need": 0.5,
+          "pass": true
+        },
+        "pair": {
+          "value": 0.5135,
+          "need": 0.5,
+          "pass": true
+        },
+        "fpr": {
+          "value": 0.0865,
+          "need": 0.4,
+          "pass": true
+        },
+        "oof": {
+          "value": 0.3234,
+          "need": 0.2637,
+          "pass": true
+        },
+        "pass_all": false,
+        "speed": {
+          "value": {
+            "1k_top5": true,
+            "50k_top5": true,
+            "2M_top5": true
+          },
+          "need": "0.03 / 1 / 60 с",
+          "pass": true
+        }
+      },
+      "verdict": "reject_by_guard"
+    },
+    "v21": {
+      "file": "artifacts/span_oof_v21.json",
+      "guard": {
+        "span": {
+          "value": 0.3818,
+          "need": 0.5,
+          "pass": false
+        },
+        "token": {
+          "value": 0.6365,
+          "need": 0.5,
+          "pass": true
+        },
+        "pair": {
+          "value": 0.5455,
+          "need": 0.5,
+          "pass": true
+        },
+        "fpr": {
+          "value": 0.0962,
+          "need": 0.4,
+          "pass": true
+        },
+        "oof": {
+          "value": 0.3205,
+          "need": 0.2637,
+          "pass": true
+        },
+        "pass_all": false
+      },
+      "verdict": "reject_by_span"
+    }
+  }
+}
