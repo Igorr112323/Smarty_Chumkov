@@ -265,7 +265,8 @@ class HfNllb(BaseTranslator):
         self.bos = self.tokenizer.convert_tokens_to_ids("rus_Cyrl")
         self.tokenizer.src_lang = "eng_Latn"
         self.name = "hf-nllb"
-        self.max_batch = 12
+        self.max_batch = 24
+        self.max_chars = 5000
 
     def translate_part(self, texts):
         batch = self.tokenizer(texts, return_tensors="pt", padding=True, truncation=True, max_length=508)
@@ -528,6 +529,9 @@ def translate_shard(args):
     SHARD_DIR.mkdir(parents=True, exist_ok=True)
     out_path = SHARD_DIR / f"shard_{args.shard:03d}.jsonl"
     done = set()
+    shared = set() if args.ignore_progress else load_progress()
+    if shared:
+        print(f"  общий прогресс: уже переведено {len(shared)} элементов", flush=True)
     if out_path.exists() and not args.fresh:
         for row in read_jsonl(out_path):
             done.add((row["kind"], row["key"]))
@@ -577,6 +581,8 @@ def translate_shard(args):
     for item in mine:
         if (item["kind"], item["key"]) in done:
             continue
+        if f"{item['kind']}:{item['key']}" in shared:
+            continue
         text = en_text(item)
         if item["kind"] == "span":
             chunks, pieces = [(0, len(text))], [text]
@@ -623,6 +629,28 @@ def text_of(item, sources, by_response):
 
 
 # ------------------------------------------------------------------ align
+def progress_path():
+    return OUT_DIR / "progress.json"
+
+
+def load_progress():
+    path = progress_path()
+    if not path.is_file():
+        return set()
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return set()
+    return {f"{item['kind']}:{item['key']}" for item in payload.get("items", [])}
+
+
+def save_progress(keys):
+    payload = {"items": [{"kind": kind, "key": key} for kind, key in sorted(keys)],
+               "count": len(keys), "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    progress_path().write_text(json.dumps(payload, ensure_ascii=False) + "\n", encoding="utf-8")
+    return payload
+
+
 def load_shards(shard_filter=None):
     data = {"doc": {}, "response": {}, "span": {}}
     metas = []
@@ -672,6 +700,11 @@ def align(args):
     if args.limit:
         chosen = chosen[:args.limit]
     data, metas = load_shards()
+    keys = {f"doc:{key}" for key in data["doc"]} | {f"response:{key}" for key in data["response"]} \
+        | {f"span:{key}" for key in data["span"]}
+    progress = load_progress() | keys
+    payload = save_progress(progress)
+    print(f"прогресс: {payload['count']} элементов (в этом прогоне {len(keys)})", flush=True)
     foreign = our_documents()
     print(f"шардов: {len(metas)}, документов переведено {len(data['doc'])}, "
           f"ответов {len(data['response'])}, спанов-подсказок {len(data['span'])}", flush=True)
@@ -1049,6 +1082,7 @@ def main(argv=None):
     p_tr.add_argument("--threads", type=int, default=4)
     p_tr.add_argument("--workdir", default=None)
     p_tr.add_argument("--fresh", action="store_true")
+    p_tr.add_argument("--ignore-progress", action="store_true", dest="ignore_progress")
     p_tr.set_defaults(func=translate_shard)
 
     p_al = sub.add_parser("align")
