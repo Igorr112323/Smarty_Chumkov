@@ -1,31 +1,30 @@
 # RAGTruth_en → ru: проверка перевода и переноса разметки
 
-Сгенерировано: 2026-11-29T15:23:37Z
+Сгенерировано: 2026-11-29T16:01:23Z
 
 ## Числа
 
 | показатель | значение |
 |---|---|
 | пар в области перевода | 7664 |
-| переведено и записано пар | 7364 |
-| отброшено пар | 300 |
-| спанов всего | 13823 |
-| спанов перенесено (verified) | 11687 |
-| спанов unverified | 2136 |
-| из перенесённых — низкая уверенность (fuzzy < 0.75) | 1201 |
-| доля перенесённых | 84.55% |
-| методы сопоставления | {"exact": 3607, "fuzzy_local": 5555, "casefold": 448, "normalized": 491, "fuzzy": 1471, "fuzzy_global": 107, "nearest": 8} |
+| переведено и записано пар | 7664 |
+| отброшено пар | 0 |
+| спанов всего | 14289 |
+| спанов перенесено (verified) | 12103 |
+| спанов unverified | 2186 |
+| из перенесённых — низкая уверенность (fuzzy < 0.75) | 1244 |
+| доля перенесённых | 84.70% |
+| методы сопоставления | {"exact": 3744, "fuzzy_local": 5744, "casefold": 465, "normalized": 513, "fuzzy": 1522, "fuzzy_global": 107, "nearest": 8} |
 | нечёткие совпадения, медиана score | 0.8696 |
 | отношение длин документ ru/en, медиана | 1.007 |
 | отношение длин ответ ru/en, медиана | 1.0 |
 | ответов с долей кириллицы < 0.6 | 2 |
-| ответов с долей кириллицы < 0.85 | 37 |
-| движки | [] |
+| ответов с долей кириллицы < 0.85 | 38 |
+| движки | [{"shard": 0, "engine": "hf-nllb", "chars": 65284, "items": 58, "seconds": 1216.0, "chars_per_second": 53.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.1}]}, {"shard": 1, "engine": "hf-nllb", "chars": 46965, "items": 53, "seconds": 596.3, "chars_per_second": 78.8, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 2, "engine": "hf-nllb", "chars": 80934, "items": 59, "seconds": 1011.1, "chars_per_second": 80.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.5}]}, {"shard": 3, "engine": "hf-nllb", "chars": 72737, "items": 68, "seconds": 1147.9, "chars_per_second": 63.4, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.0}]}, {"shard": 4, "engine": "hf-nllb", "chars": 53040, "items": 57, "seconds": 919.8, "chars_per_second": 57.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.8}]}, {"shard": 5, "engine": "hf-nllb", "chars": 77015, "items": 67, "seconds": 1316.3, "chars_per_second": 58.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.7}]}] |
 
 ## Почему пары отброшены
 
-- документ не переведён: 194
-- ответ не переведён: 106
+- отброшенных пар нет
 
 ## Пересечение документов с нашими корпусами
 
@@ -33,76 +32,76 @@
 
 ## Unverified по типам разметки
 
-- Evident Conflict: 947
-- Evident Baseless Info: 875
-- Subtle Baseless Info: 283
-- Subtle Conflict: 31
+- Evident Conflict: 977
+- Evident Baseless Info: 889
+- Subtle Baseless Info: 288
+- Subtle Conflict: 32
 
-## Примеры для ручной проверки (60 из 11687)
+## Примеры для ручной проверки (60 из 12103)
 
 | # | тип | метод | score | английский спан | русский спан |
 |---|---|---|---|---|---|
-| 1 | Evident Conflict | exact | 1.0 | the provided data does not specify the exact opening and closing hours. | предоставленные данные не указывают точные часы открытия и закрытия. |
-| 2 | Evident Baseless Info | fuzzy_local | 0.9691 | some reviewers have noted that the service can be slow, particularly during busier times | некоторые рецензенты отметили, что служба может быть медленной, особенно в более оживленные времена |
-| 3 | Subtle Baseless Info | exact | 1.0 | Kate Middleton | Кейт Миддлтон |
-| 4 | Evident Conflict | fuzzy_local | 0.7586 | varying hours for each day. | разными часами для каждого дня |
-| 5 | Evident Conflict | fuzzy_local | 0.6667 | trendy | модное |
-| 6 | Evident Baseless Info | fuzzy_local | 0.95 | with options for vegetarians and vegans. | с вариантами для вегетариантов и веганов |
-| 7 | Evident Conflict | normalized | 1.0 | 1983 | 1983 г |
-| 8 | Evident Conflict | normalized | 1.0 | Chick-fil-A is open Monday through Saturday from 6:30 am to 10:30 pm | Chick-fil-A открыт с понедельника по субботу с 6:30 до 10:30 вечера |
-| 9 | Evident Baseless Info | exact | 1.0 | every day of the week | каждый день недели |
-| 10 | Evident Conflict | fuzzy_local | 0.8571 | the business does not offer adoption services | компания не предлагает услуги по усыновлению |
-| 11 | Evident Baseless Info | fuzzy_local | 0.9086 | 5. Add any additional decorative elements: Depending on the type of joint and your desired design, you may want to add decorative elements such as carvings or i | 5. Добавьте дополнительные декоративные элементы: в зависимости от типа сустава и желаемого дизайна, вы можете добавить декоративные элементы, такие как резьбы  |
-| 12 | Evident Baseless Info | fuzzy_local | 0.7222 | seafood dishes | и морепродукты |
-| 13 | Evident Conflict | fuzzy_local | 0.6875 | atmosphere is casual and inviting | Атмосфера спокойная и приятная |
-| 14 | Evident Baseless Info | casefold | 1.0 | but the owner promises to maintain the same level of quality and service at the new spot. | но владелец обещает сохранить тот же уровень качества и обслуживания на новом месте. |
-| 15 | Evident Conflict | fuzzy_local | 0.7692 | use validated parking options | воспользоваться проверенными параметрами парковки |
-| 16 | Evident Baseless Info | fuzzy_local | 0.8333 | Mexican cuisine | мексиканскую кухню |
-| 17 | Evident Baseless Info | exact | 1.0 | The best viewing times were between midnight and 4 am local time. | Лучшие часы просмотра были между полуночью и 4 утра по местному времени. |
-| 18 | Evident Baseless Info | fuzzy_local | 0.961 | 6. Remove the aluminum foil after about 2 hours and continue roasting until the skin is crispy and golden brown. | 6. Вынесите алюминиевую фольгу через 2 часа и продолжайте печь, пока кожа не станет хрупкой и золотисто-коричневой |
-| 19 | Evident Conflict | exact | 1.0 | outdoor seating. | на открытом воздухе. |
-| 20 | Evident Conflict | fuzzy_local | 0.9286 | casual gatherings, events, and parties | случайных собраний, мероприятий и вечеринки |
-| 21 | Subtle Baseless Info | exact | 1.0 | After cooking, let the eggs cool down to room temperature before refrigerating them. | После приготовления яйца, прежде чем охладить, пусть охлаждаются до комнатной температуры. |
-| 22 | Subtle Baseless Info | fuzzy_local | 0.7627 | by soaking sesame seeds in water and blending them with water. | молоко, просочив семена сеза в воду и смешивая их с водой |
-| 23 | Evident Baseless Info | fuzzy | 0.9756 | customers appreciate the attention to detail and commitment to quality made by the owners. | клиенты ценят внимание к деталям и приверженность к качеству, оказанные владельцами |
-| 24 | Evident Baseless Info | exact | 1.0 | the option to create your own pizza with various toppings. | возможность создать свою собственную пиццу с различными топинг-запасами. |
-| 25 | Evident Conflict | fuzzy_local | 0.7273 | Friends and family | Друзья и |
-| 26 | Subtle Baseless Info | fuzzy | 0.9032 | semi-professional football player | полупрофессионального футболиста |
-| 27 | Evident Baseless Info | fuzzy_local | 0.6883 | it is recommended to ask for a progress report from your child's teacher once every two weeks to keep informed about their academic performance. | рекомендуется раз в две недели запрашивать от учителя ребенка отчет о ходе обучения, чтобы быть в курсе его успешной |
-| 28 | Evident Conflict | fuzzy_local | 0.8333 | intimate atmosphere | интимную атмосферу |
-| 29 | Evident Conflict | fuzzy_local | 0.8462 | open seven days a week | работает семь дней в неделю |
-| 30 | Subtle Baseless Info | exact | 1.0 | °F | °F |
-| 31 | Evident Conflict | fuzzy | 0.9515 | with backing from influential figures like Elon Musk. | поддержку влиятельных деятелей, таких как Илон Маск |
-| 32 | Evident Baseless Info | fuzzy | 0.75 | intimate | интимная |
-| 33 | Evident Conflict | fuzzy_local | 0.8134 | The business offers parking facilities such as street parking, validated lot parking, and valet parking. | Компания предлагает парковочные услуги, такие как уличная парковка, проверенная парковка и парковка |
-| 34 | Subtle Conflict | exact | 1.0 | The restaurant is open Tuesday through Saturday from 5pm to 10pm and Sunday from 5pm to 9pm, with happy hour specials available during certain hours. | Ресторан открыт с вторника по субботу с 17:00 до 22:00 и в воскресенье с 17:00 до 21:00, с специальными часами счастливого времени в определенные часы. |
-| 35 | Evident Baseless Info | exact | 1.0 | For more detailed information, you may want to consult other resources or refer to the instructions provided with your specific grill model. | Для получения более подробной информации вы можете обратиться к другим ресурсам или ознакомиться с инструкциями, приведенными в конкретной модели гриля. |
-| 36 | Subtle Baseless Info | fuzzy | 0.9531 | Give your dog a gentle bath to keep their coat clean and healthy | Дайте собаке нежную ванну, чтобы ее пальто было чистым и здоровым |
-| 37 | Evident Baseless Info | fuzzy_local | 0.8696 | as well as its friendly service. | дружественный сервис |
-| 38 | Evident Baseless Info | exact | 1.0 | offers music. | предлагает музыку. |
-| 39 | Evident Baseless Info | fuzzy | 0.8333 | music. | музыку |
-| 40 | Evident Baseless Info | exact | 1.0 | 150 | 150 |
-| 41 | Evident Conflict | fuzzy_local | 0.9398 | from 8:00 AM to 8:00 PM on Friday and Sunday. | с 8:00 до 20:00 в пятницу и воскресенье |
-| 42 | Evident Baseless Info | fuzzy_local | 0.6897 | is wheelchair accessible | доступ к инвалидному кресле |
-| 43 | Evident Conflict | exact | 1.0 | Elvis Presley | Элвис Пресли |
-| 44 | Evident Baseless Info | fuzzy_local | 0.725 | some customers have had positive experiences with the staff being friendly and helpful | некоторые клиенты имеют положительные опыт, когда персонал оказывает дружелюбность и |
-| 45 | Evident Baseless Info | casefold | 1.0 | but the outcomes were different due to his fame and wealth. | но результаты были разными из-за его славы и богатства. |
-| 46 | Evident Conflict | exact | 1.0 | According to several sources, | По некоторым источникам, |
-| 47 | Evident Baseless Info | fuzzy | 0.8205 | beautiful ocean views | прекрасный океан |
-| 48 | Subtle Baseless Info | fuzzy_local | 0.8669 | The cooled wort is transferred to a fermentation vessel, where yeast is added to convert the sugars into alcohol through fermentation. | охлажденный сорняк переносится в сосуд для ферментации, где добавляется дрожь, чтобы превратить сахар в алкоголь путем ферментации |
-| 49 | Evident Baseless Info | exact | 1.0 | Video guides showing what each skill move looks like are available at the top of the relevant page. | Видео-показатели, показывающие, как выглядит каждый шаг навыков, доступны в верхней части соответствующей страницы. |
-| 50 | Evident Baseless Info | fuzzy_local | 0.9213 | baking at 300°F for 2 hours. | запечь на температуре 300°F в течение 2 часов |
-| 51 | Evident Conflict | exact | 1.0 | On November 1, 2020, | 1 ноября 2020 года |
-| 52 | Subtle Baseless Info | exact | 1.0 | They are also available in different colors and styles to suit individual preferences. | Они также доступны в разных цветах и стилях, чтобы соответствовать индивидуальным предпочтениям. |
-| 53 | Subtle Baseless Info | fuzzy | 0.96 | portions are generous | порции щедры |
-| 54 | Evident Baseless Info | fuzzy | 0.8642 | all made with fresh ingredients | все изготовленные с свежими ингредиентами |
-| 55 | Evident Baseless Info | exact | 1.0 | There are several positive reviews of the business on Google. | В Google есть несколько положительных отзывов о бизнесе. |
-| 56 | Evident Conflict | fuzzy_local | 0.9474 | great spot for both casual and upscale dining experiences. | отличным местом для случайных и роскошных ужинов |
-| 57 | Subtle Baseless Info | fuzzy_local | 0.6667 | poach it for 3-5 minutes. | течение 3-5 минут |
-| 58 | Evident Baseless Info | exact | 1.0 | The reason for these executions is believed to be due to Kim's desire to maintain control and suppress dissent | По мнению экспертов, причина этих казней связана с желанием Ким сохранить контроль и подавить инакомыслие. |
-| 59 | Evident Conflict | exact | 1.0 | They are open from 7am to 9:30pm on weekdays and 7am to 10pm on weekends | Они открыты с 7 утра до 21:30 в рабочие дни и с 7 утра до 10 вечера в выходные дни. |
-| 60 | Evident Conflict | fuzzy_local | 0.6815 | * Contribution limits are higher than a traditional IRA, with a maximum contribution of $18,000/year plus an additional $6,000 for those 50 or older.
-* No incom | Roth IRA по сравнению с 401 ((k): Преимущества Roth IRA: * Пределы вклада выше традиционной IRA, с максимальным взносом в 18 000 долларов в год плюс дополнитель |
+| 1 | Evident Conflict | exact | 1.0 | Customers can park their cars on the street or in a lot nearby. | Клиенты могут парковать свои машины на улице или на близлежащем парке. |
+| 2 | Evident Conflict | fuzzy | 0.8421 | ambiance | атмосферой |
+| 3 | Subtle Baseless Info | exact | 1.0 | 80 km northwest of the capital city of Kathmandu | 80 км к северо-западу от столицы Катманду |
+| 4 | Evident Baseless Info | exact | 1.0 | has been open for several years | открыт уже несколько лет. |
+| 5 | Subtle Baseless Info | casefold | 1.0 | many customers have praised the outdoor seating area | многие клиенты высоко оценили зону для открытых сидений |
+| 6 | Evident Baseless Info | fuzzy_local | 0.6984 | with a casual and intimate atmosphere | спокойная и интимная атмосфера |
+| 7 | Subtle Baseless Info | fuzzy_local | 0.9008 | this restaurant is a top choice for locals and visitors alike | этот ресторан является лучшим выбором для местных жителей и посетителей |
+| 8 | Evident Baseless Info | exact | 1.0 | the restaurant accepts takeout orders | ресторан принимает заказы на takeout |
+| 9 | Evident Conflict | normalized | 1.0 | Wi-Fi, | Wi-Fi |
+| 10 | Evident Conflict | exact | 1.0 | there are validated street parking spots nearby | вблизи есть проверенные уличные парковочные места |
+| 11 | Evident Baseless Info | fuzzy_local | 0.9524 | such as those found in nuts, seeds, and avocados, as they help the body process vitamins and minerals essential for hair growth. (Passage 2) | такие как те, которые содержатся в орехах, семенах и авокадо, поскольку они помогают организму перерабатывать витамины и минералы, необходимые для роста волос |
+| 12 | Evident Conflict | fuzzy_local | 0.8539 | Monday to Friday (10:00 AM - 10:00 PM) | с понедельника по пятницу (10:00 AM - 10:00 |
+| 13 | Evident Conflict | fuzzy | 0.7879 | street parking | уличной парковкой |
+| 14 | Evident Conflict | exact | 1.0 | 11 am to 8 pm | 11 утра до 8 вечера |
+| 15 | Evident Conflict | fuzzy_local | 0.7143 | Monday through Saturday from 0:00 AM to 0:00 PM, and Sunday from 0:00 AM to 0:00 PM. | с понедельника по субботу с 0:00 до 0:00 вечера и с 0:00 до 0:00 вечера в воскресенье. Хотя WiFi нет, в |
+| 16 | Evident Baseless Info | normalized | 1.0 | The restaurant has a convenient location in a business park | Ресторан располагается в удобном месте в бизнес-парке |
+| 17 | Evident Conflict | fuzzy | 0.88 | "logical next step" | логическим следующим шагом |
+| 18 | Evident Conflict | exact | 1.0 | To complete level 131, you need to rescue 4 pets and score 15,000 points. (Passage 1) | Чтобы завершить уровень 131, нужно спасти 4 домашних животных и набрать 15 000 очков. |
+| 19 | Evident Baseless Info | exact | 1.0 | However, other reviewers have had positive experiences, mentioning good food, attentive service, and a romantic atmosphere. | Однако другие рецензенты имели положительные ощущения, упомянув о хорошей еде, внимательном служении и романтической атмосфере. |
+| 20 | Evident Conflict | fuzzy_local | 0.8511 | romantic atmosphere | романтической атмосферой |
+| 21 | Evident Conflict | casefold | 1.0 | but it does not mention anything about the severity of the condition | но в нем ничего не говорится о серьезности заболевания. |
+| 22 | Evident Baseless Info | fuzzy_local | 0.9722 | and the tail should be long and slender. | а хвост должен быть длинным и тонким |
+| 23 | Evident Conflict | exact | 1.0 | 10pm | 10 вечера |
+| 24 | Evident Baseless Info | fuzzy_local | 0.8325 | convenient location near the city's industrial area, making it a popular spot for lunchtime diners | удобным расположением вблизи промышленной зоны города, что делает его популярным местом для обеда |
+| 25 | Evident Baseless Info | fuzzy_local | 0.7642 | Despite being in the final stages of cancer | Несмотря на то, что раковый приступ был на последних стадиях, Раптон |
+| 26 | Evident Baseless Info | fuzzy_global | 0.8627 | 2. Find the folder containing the photo you want to copy and right-click on it.
+3. Select Copy or press Ctrl+C to copy the folder to the clipboard. | Выберите Копировать или нажмите на кнопку Ctrl+C, чтобы скопировать папку на клипборд |
+| 27 | Subtle Baseless Info | exact | 1.0 | for rebuilding homes, providing medical care, and addressing other needs. | для восстановления домов, оказания медицинской помощи и удовлетворения других потребностей. |
+| 28 | Subtle Baseless Info | exact | 1.0 | a process known as iodization | процесс, известный как йодизация |
+| 29 | Subtle Baseless Info | normalized | 1.0 | The reviewers mention that the atmosphere is relaxed and romantic, | Рецензенты отмечают, что атмосфера спокойная и романтичная |
+| 30 | Evident Baseless Info | exact | 1.0 | but does not offer Wi-Fi | но не предлагает Wi-Fi |
+| 31 | Subtle Baseless Info | fuzzy_local | 0.8929 | a popular local restaurant | популярным местным рестораном |
+| 32 | Evident Baseless Info | fuzzy_local | 0.7632 | Tucker, who is dealing with his own problems. | Текер, который занимается своими проблемами |
+| 33 | Evident Baseless Info | fuzzy_local | 0.8354 | It offers a wide range of menu options, including vegetarian and vegan choices, and has a convenient location | Он предлагает широкий спектр вариантов меню, включая варианты вегетарианского и веганского питания, и имеет удобное место |
+| 34 | Subtle Conflict | fuzzy_local | 0.9136 | helpful nature of the owners, Betty and Paul | полезный характер владельцев, Бетти и Пола |
+| 35 | Subtle Baseless Info | fuzzy | 0.8687 | Reservations are accepted for parties of six or more | Заказ принимается для сторон в шесть и более |
+| 36 | Evident Baseless Info | fuzzy_local | 1.0 | 6. Proofread your cover letter carefully to ensure it is error-free and polished. | 6. Прочитайте сопроводительное письмо внимательно, чтобы убедиться, что оно чистое и без ошибок |
+| 37 | Subtle Baseless Info | normalized | 1.0 | (27°C) | 27°C |
+| 38 | Subtle Baseless Info | exact | 1.0 | Google | Google |
+| 39 | Evident Baseless Info | fuzzy_local | 0.8593 | Some customers have praised the restaurant for its ambiance, music, and WiFi. | Некоторые клиенты высоко оценили ресторан за его атмосферу, музыку и WiFi |
+| 40 | Evident Conflict | fuzzy_local | 0.8598 | except Sunday when it closes at 8 pm. | кроме воскресенья, когда он закрывается в 8 вечера |
+| 41 | Evident Conflict | casefold | 1.0 | 5:30am to 9:00pm Monday through Sunday | с 5:30 до 21:00 с понедельника по воскресенье |
+| 42 | Subtle Baseless Info | fuzzy | 0.9565 | live and entertaining | живой и развлекательной |
+| 43 | Evident Baseless Info | fuzzy_local | 0.8722 | Some customers have noted that the portions can be a bit small | Некоторые покупатели отметили, что порции могут быть немного малыми |
+| 44 | Evident Baseless Info | fuzzy_local | 0.8447 | The United Nations has launched an appeal for $1.6 billion in aid | Организация Объединенных Наций обратилась за 1 доллара. 6 миллиардов долларов |
+| 45 | Subtle Baseless Info | exact | 1.0 | pastries | печенье |
+| 46 | Evident Baseless Info | fuzzy_local | 0.931 | has been in prison for the past seven years | в тюрьме последние семь лет |
+| 47 | Evident Conflict | fuzzy_local | 0.9688 | attended her cousin's trial | присутствовали на суде ее кузена |
+| 48 | Evident Baseless Info | fuzzy_local | 0.8852 | a fast-paced weight loss program | быстрорастущая программа по |
+| 49 | Subtle Baseless Info | fuzzy | 0.9143 | authentic and deliciously | подлинный и вкусно |
+| 50 | Subtle Conflict | exact | 1.0 | stone | камень |
+| 51 | Evident Baseless Info | fuzzy_local | 0.7714 | 4. Eligibility: Both IRAs and Roth IRAs have eligibility requirements, but Roth IRAs have stricter eligibility rules than Traditional IRAs. For example, Roth IR | IRA, так и Roth IRA имеют требования к подходу, но Roth IRA имеют более строгие правила подхода к участию в конкурсе, чем традиционные IRA |
+| 52 | Evident Baseless Info | fuzzy_local | 0.8495 | the chances of success decrease as time passes and more data is written to the drive. Therefore, it's essential to act quickly and use specialized software to m | мере того, как время проходит и больше данных записывается на диск. Поэтому важно действовать быстро и использовать специализированное программное обеспечение д |
+| 53 | Evident Conflict | exact | 1.0 | On November 1, 2020, | 1 ноября 2020 года |
+| 54 | Evident Baseless Info | exact | 1.0 | However, it's important to note that smoothies alone may not lead to significant weight loss, and a balanced diet and regular physical activity are also essenti | Однако важно отметить, что сам смузи не может привести к значительной потере веса, а сбалансированная диета и регулярная физическая активность также необходимы  |
+| 55 | Evident Baseless Info | exact | 1.0 | The menu includes a variety of Korean dishes such as bibimbap, bulgogi, and kimchi stew, as well as other Asian-inspired dishes. | В меню входят различные корейские блюда, такие как бибимбап, булогоги и кимчи, а также другие блюда, вдохновленные азиатскими традициями. |
+| 56 | Subtle Conflict | fuzzy_local | 0.7397 | offers high-quality food | предлагается высококачественная питьевая и |
+| 57 | Evident Conflict | normalized | 1.0 | Wednesday through Sunday operating from 4:00 PM to 1:30 AM. | с среды по воскресенье работают с 16:00 до 01:30 |
+| 58 | Evident Conflict | exact | 1.0 | 2-3 hours | 2-3 часа |
+| 59 | Evident Conflict | exact | 1.0 | They offer both indoor and outdoor seating | Они предлагают как внутренние, так и наружные сидения |
+| 60 | Evident Baseless Info | fuzzy_local | 0.8679 | dry season (June to December) | сухой сезон (июнь - декабрь |
 
 ## Примеры unverified (30)
 
