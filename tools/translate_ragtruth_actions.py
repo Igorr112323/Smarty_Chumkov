@@ -646,15 +646,27 @@ def load_progress():
 
 
 def bundle_shards():
-    """Собрать переводы всех шардов в один gz-файл, чтобы падение merge не теряло прогон."""
-    rows = 0
+    """Дополнить сборку переводов шардами текущего прогона.
+
+    Сборка не перезаписывается: прогон, который перевёл 5 элементов (остальное уже в прогрессе),
+    не должен затирать 20 000 переводов прошлых прогонов — именно так был потерян полный набор.
+    """
+    rows = {}
+    if BUNDLE_PATH.is_file():
+        with gzip.open(BUNDLE_PATH, "rt", encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    row = json.loads(line)
+                    rows[(row["kind"], row["key"])] = row
+    before = len(rows)
+    for path in sorted(SHARD_DIR.glob("shard_*.jsonl")):
+        for row in read_jsonl(path):
+            rows[(row["kind"], row["key"])] = row
     BUNDLE_PATH.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(BUNDLE_PATH, "wt", encoding="utf-8") as out:
-        for path in sorted(SHARD_DIR.glob("shard_*.jsonl")):
-            for row in read_jsonl(path):
-                out.write(json.dumps(row, ensure_ascii=False) + "\n")
-                rows += 1
-    return {"file": str(BUNDLE_PATH.relative_to(ROOT)), "rows": rows,
+        for key in sorted(rows):
+            out.write(json.dumps(rows[key], ensure_ascii=False) + "\n")
+    return {"file": str(BUNDLE_PATH.relative_to(ROOT)), "rows": len(rows), "rows_before": before,
             "bytes": BUNDLE_PATH.stat().st_size, "sha256": sha256_file(BUNDLE_PATH)}
 
 

@@ -184,6 +184,7 @@ jobs:
           status=${PIPESTATUS[0]}
           cp /tmp/align.log artifacts/ragtruth_ru/align.log
           python tools/translate_ragtruth_actions.py verify 2>&1 | tee -a artifacts/ragtruth_ru/align.log
+
           echo "align exit: $status"
           exit $status
 
@@ -227,6 +228,12 @@ jobs:
         run: |
           python tools/translate_ragtruth_actions.py plan --scope "$SCOPE" --shards "$SHARDS" --limit "$LIMIT"
           ls -la artifacts/ragtruth_ru/shards | head -20
+          pairs=$(python -c "import json;print(json.load(open('artifacts/ragtruth_ru/stats.json'))['pairs_written'])" 2>/dev/null || echo 0)
+          if [ "$pairs" -eq 0 ]; then
+            echo "перенесено 0 пар — файлы не перезаписываю, оставляю прежний результат"
+            git checkout -- artifacts/ragtruth_ru/data_ru.jsonl artifacts/ragtruth_ru/original_en.jsonl \
+              artifacts/ragtruth_ru/stats.json artifacts/ragtruth_ru/verify.json artifacts/ragtruth_ru/check_report.md || true
+          fi
           python tools/translate_ragtruth_actions.py bundle || true
           set +e
           python tools/translate_ragtruth_actions.py align --scope "$SCOPE" --limit "$LIMIT" 2>&1 | tee /tmp/align.log
