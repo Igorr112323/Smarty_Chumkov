@@ -1,211 +1,79 @@
 {
-  "method": {},
-  "by_label_type": {},
-  "unverified_by_label_type": {},
-  "pairs_total": 7664,
-  "pairs_written": 0,
-  "pairs_dropped": {
-    "ответ не переведён": 7101,
-    "документ не переведён": 563
+  "method": {
+    "exact": 3193,
+    "fuzzy_local": 4692,
+    "casefold": 403,
+    "normalized": 456,
+    "fuzzy": 1340,
+    "fuzzy_global": 74,
+    "nearest": 8
   },
-  "spans_total": 0,
-  "spans_verified": 0,
-  "spans_unverified": 0,
-  "spans_relaxed": 0,
+  "by_label_type": {
+    "Evident Conflict": 4929,
+    "Evident Baseless Info": 5507,
+    "Subtle Baseless Info": 2234,
+    "Subtle Conflict": 165
+  },
+  "unverified_by_label_type": {
+    "Evident Conflict": 1033,
+    "Subtle Conflict": 37,
+    "Evident Baseless Info": 1162,
+    "Subtle Baseless Info": 437
+  },
+  "pairs_total": 7664,
+  "pairs_written": 6801,
+  "pairs_dropped": {
+    "ответ не переведён": 669,
+    "документ не переведён": 194
+  },
+  "spans_total": 12835,
+  "spans_verified": 10166,
+  "spans_unverified": 2669,
+  "spans_relaxed": 1055,
   "overlap_discarded": [],
-  "documents_missing": 563,
-  "responses_missing": 7101,
+  "documents_missing": 194,
+  "responses_missing": 669,
   "cyrillic": {
-    "lt_0.6": 0,
-    "lt_0.85": 0,
-    "samples": []
+    "lt_0.6": 2,
+    "lt_0.85": 33,
+    "samples": [
+      {
+        "id": "4130",
+        "share": 0.5572,
+        "head": "Amazon предлагает невероятные предложения перед мероприятием Prime Big Deals Days 10 и 11 октября. Мероприятие уже началось, и уже есть много секретных предложений, включая Lottabody Curl Mousse за $4"
+      },
+      {
+        "id": "4132",
+        "share": 0.5662,
+        "head": "Вот краткое изложение в 99 слов: Prime Big Deals Days Amazon начинаются 10 октября, но некоторые сделки уже в режиме. Получите бесплатную членскую запись в Prime и ознакомьтесь с этими лучшими вариант"
+      }
+    ]
   },
   "length_ratio": {
-    "median": null,
-    "min": null,
-    "max": null,
-    "samples": 0
+    "median": 1.006,
+    "min": 0.777,
+    "max": 2.815,
+    "samples": 6801
   },
   "response_ratio": {
-    "median": null,
-    "min": null,
-    "max": null,
-    "samples": 0
+    "median": 0.999,
+    "min": 0.616,
+    "max": 2.479,
+    "samples": 6801
   },
   "score_fuzzy": {
-    "median": null,
-    "min": null,
-    "samples": 0
+    "median": 0.8689,
+    "min": 0.75,
+    "samples": 1340
   },
-  "span_match_rate": 0.0,
-  "progress_count": 24649,
-  "engines": [
-    {
-      "shard": 0,
-      "engine": "hf-nllb",
-      "chars": 72817,
-      "items": 222,
-      "seconds": 1056.3,
-      "chars_per_second": 68.9,
-      "engine_attempts": [
-        {
-          "engine": "ct2-nllb",
-          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
-          "seconds": 0.0
-        },
-        {
-          "engine": "hf-nllb",
-          "error": null,
-          "seconds": 3.0
-        }
-      ]
-    },
-    {
-      "shard": 1,
-      "engine": "hf-nllb",
-      "chars": 80214,
-      "items": 217,
-      "seconds": 1106.6,
-      "chars_per_second": 72.5,
-      "engine_attempts": [
-        {
-          "engine": "ct2-nllb",
-          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
-          "seconds": 0.0
-        },
-        {
-          "engine": "hf-nllb",
-          "error": null,
-          "seconds": 2.5
-        }
-      ]
-    },
-    {
-      "shard": 2,
-      "engine": "hf-nllb",
-      "chars": 72263,
-      "items": 156,
-      "seconds": 790.4,
-      "chars_per_second": 91.4,
-      "engine_attempts": [
-        {
-          "engine": "ct2-nllb",
-          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
-          "seconds": 0.0
-        },
-        {
-          "engine": "hf-nllb",
-          "error": null,
-          "seconds": 3.0
-        }
-      ]
-    },
-    {
-      "shard": 3,
-      "engine": "hf-nllb",
-      "chars": 74645,
-      "items": 249,
-      "seconds": 1426.2,
-      "chars_per_second": 52.3,
-      "engine_attempts": [
-        {
-          "engine": "ct2-nllb",
-          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
-          "seconds": 0.0
-        },
-        {
-          "engine": "hf-nllb",
-          "error": null,
-          "seconds": 3.9
-        }
-      ]
-    },
-    {
-      "shard": 4,
-      "engine": "hf-nllb",
-      "chars": 69878,
-      "items": 166,
-      "seconds": 765.5,
-      "chars_per_second": 91.3,
-      "engine_attempts": [
-        {
-          "engine": "ct2-nllb",
-          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
-          "seconds": 0.0
-        },
-        {
-          "engine": "hf-nllb",
-          "error": null,
-          "seconds": 2.5
-        }
-      ]
-    },
-    {
-      "shard": 5,
-      "engine": "hf-nllb",
-      "chars": 82611,
-      "items": 221,
-      "seconds": 713.0,
-      "chars_per_second": 115.9,
-      "engine_attempts": [
-        {
-          "engine": "ct2-nllb",
-          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
-          "seconds": 0.0
-        },
-        {
-          "engine": "hf-nllb",
-          "error": null,
-          "seconds": 2.5
-        }
-      ]
-    },
-    {
-      "shard": 6,
-      "engine": "hf-nllb",
-      "chars": 87011,
-      "items": 203,
-      "seconds": 1558.7,
-      "chars_per_second": 55.8,
-      "engine_attempts": [
-        {
-          "engine": "ct2-nllb",
-          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
-          "seconds": 0.0
-        },
-        {
-          "engine": "hf-nllb",
-          "error": null,
-          "seconds": 2.7
-        }
-      ]
-    },
-    {
-      "shard": 7,
-      "engine": "hf-nllb",
-      "chars": 74818,
-      "items": 173,
-      "seconds": 1067.6,
-      "chars_per_second": 70.1,
-      "engine_attempts": [
-        {
-          "engine": "ct2-nllb",
-          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
-          "seconds": 0.0
-        },
-        {
-          "engine": "hf-nllb",
-          "error": null,
-          "seconds": 2.9
-        }
-      ]
-    }
-  ],
+  "span_match_rate": 0.7921,
+  "progress_count": 23042,
+  "engines": [],
   "sha256": {
     "response_en": "e4c2e4ac24fff676d8984cc61c35d791612fadc58015335d97dd632375e18073",
     "source_info_en": "0dffc26ea9f3c1c3d7c7e8336b56ef1646e3cec876edffcca3c9c624d12d578b",
-    "data_ru": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "original_en": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "data_ru": "a47579f7fa4b12c07889fd94e2652e4aff46b096c3d8ccf698f9c1912b1b4c4f",
+    "original_en": "0d0839ef483789aaff78105f8eaa9d146632136e228eb950c12c082614a2a6a0"
   },
-  "generated": "2026-11-29T14:34:11Z"
+  "generated": "2026-11-29T13:56:36Z"
 }

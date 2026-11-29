@@ -36,7 +36,7 @@ on:
         description: "коммитить результат в ветку (true/false)"
         default: "false"
       recover_run:
-        description: "ID прошлого прогона: только скачать его шарды и повторить перенос разметки"
+        description: "ID прогонов через запятую: скачать их шарды и повторить перенос разметки"
         default: ""
 
 permissions:
@@ -152,22 +152,24 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Скачать шарды прошлого прогона
+      - name: Скачать шарды прошлых прогонов
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.inputs.recover_run }}
+          RUN_IDS: ${{ github.event.inputs.recover_run }}
         run: |
           set -e
           mkdir -p artifacts/ragtruth_ru/shards
-          gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/artifacts?per_page=100" \
-            --jq '.artifacts[] | select(.name|startswith("shard-")) | "\(.id) \(.name)"' > /tmp/list.txt
-          echo "артефактов шардов: $(wc -l < /tmp/list.txt)"
-          while read -r id name; do
-            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "/tmp/$name.zip"
-            mkdir -p "/tmp/$name"
-            unzip -q -o "/tmp/$name.zip" -d "/tmp/$name"
-            find "/tmp/$name" -name 'shard_*.jsonl' -exec cp {} artifacts/ragtruth_ru/shards/ \;
-          done < /tmp/list.txt
+          for run_id in ${RUN_IDS//,/ }; do
+            echo "прогон $run_id"
+            gh api "repos/${{ github.repository }}/actions/runs/$run_id/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.name|startswith("shard-")) | "\(.id) \(.name)"' > /tmp/list.txt
+            while read -r id name; do
+              gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "/tmp/$run_id-$name.zip"
+              mkdir -p "/tmp/$run_id-$name"
+              unzip -q -o "/tmp/$run_id-$name.zip" -d "/tmp/$run_id-$name"
+              find "/tmp/$run_id-$name" -name 'shard_*.jsonl' -exec sh -c 'cp "$1" "artifacts/ragtruth_ru/shards/shard_$2_$(basename "$1")"' _ {} "$run_id" \;
+            done < /tmp/list.txt
+          done
           ls artifacts/ragtruth_ru/shards | wc -l
           du -sh artifacts/ragtruth_ru/shards
 

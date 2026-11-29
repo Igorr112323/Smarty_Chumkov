@@ -1096,7 +1096,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("bundle")
+    sub.add_parser("bundle").set_defaults(
+        func=lambda args: print(json.dumps(bundle_shards(), ensure_ascii=False)))
     p_plan = sub.add_parser("plan")
     p_plan.add_argument("--scope", default="spans", choices=("spans", "all"))
     p_plan.add_argument("--shards", type=int, default=16)
