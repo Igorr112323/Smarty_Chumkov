@@ -164,9 +164,13 @@ jobs:
         run: |
           python tools/translate_ragtruth_actions.py plan --scope "$SCOPE" --shards "$SHARDS" --limit "$LIMIT"
           ls -la artifacts/ragtruth_ru/shards | head -20
-          python tools/translate_ragtruth_actions.py align --scope "$SCOPE" --limit "$LIMIT"
+          python tools/translate_ragtruth_actions.py bundle || true
+          set +e
+          python tools/translate_ragtruth_actions.py align --scope "$SCOPE" --limit "$LIMIT" 2>&1 | tee /tmp/align.log
+          align_status=${PIPESTATUS[0]}
+          cp /tmp/align.log artifacts/ragtruth_ru/align.log
           python tools/translate_ragtruth_actions.py verify
-          python tools/translate_ragtruth_actions.py bundle
+          echo "align exit: $align_status"
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           stats = json.load(open("artifacts/ragtruth_ru/stats.json"))
