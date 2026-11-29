@@ -1,0 +1,395 @@
+{
+  "version": "new_data_v20",
+  "generated_at_utc": "2026-11-28T19:05:56Z",
+  "seed": 42,
+  "elapsed_seconds": 168.52,
+  "dataset_path": "artifacts/new_data_v20/data.jsonl",
+  "dataset_bytes": 32746358,
+  "dataset_sha256": "b37ea65af5c352d671772a9a0cf3609c2ecf8991a1e984152e4b7296d2496f61",
+  "script_path": "tools/new_data_v20.py",
+  "script_sha256": "149f66bc98cf9d9c733a6df551756cb317248e3783bc3337a4e4c6b6c486cc44",
+  "coordinate_convention": "0-based inclusive [start, end] matching spanver/qc.py (model_output[start:end+1] == span['text'])",
+  "translation_method": "whole_text_en_to_ru (document, question, answer translated in full; entities/formulas/numbers preserved verbatim; risk/type untranslated; spans recomputed & strictly validated on Russian answer)",
+  "counts": {
+    "total_pairs": 12188,
+    "positive_pairs": 11079,
+    "negative_clean_pairs": 1109,
+    "positive_ratio": 0.909,
+    "total_spans": 16653,
+    "unique_documents": 9593,
+    "by_source": {
+      "bioasq_ld_en_ru": 512,
+      "psiloqa_ld_en_ru": 11676
+    },
+    "by_split": {
+      "test": 1184,
+      "train": 10193,
+      "val": 811
+    },
+    "by_license": {
+      "MIT": 512,
+      "CC-BY-4.0": 11676
+    }
+  },
+  "span_statistics": {
+    "contract_type_distribution": {
+      "contradiction": 1634,
+      "entity": 4561,
+      "number": 3540,
+      "scope": 161,
+      "temporal": 2317,
+      "unsupported_addition": 4440
+    },
+    "untranslated_source_type_distribution": {
+      "contradiction": 2253,
+      "contradiction/entity": 3508,
+      "contradiction/numerical": 676,
+      "contradiction/relational": 32,
+      "contradiction/temporal": 2177,
+      "contradiction/value": 107,
+      "fabricated_reference": 142,
+      "fabricated_reference/attribute": 5,
+      "fabricated_reference/entity": 889,
+      "fabricated_reference/identifier": 5,
+      "fabricated_reference/section": 12,
+      "unsupported_addition": 1768,
+      "unsupported_addition/behavior": 6,
+      "unsupported_addition/claim": 4421,
+      "unsupported_addition/elaboration": 612,
+      "unsupported_addition/subjective": 40
+    },
+    "style_distribution": {
+      "clause": 6844,
+      "short": 8086,
+      "whole": 1723
+    },
+    "alignment_method_distribution": {
+      "aligned_subspan": 6829,
+      "exact_full": 492,
+      "exact_literal": 2912,
+      "exact_literal_disambig": 68,
+      "exact_sentence": 1620,
+      "exact_subspan": 4750,
+      "exact_subspan_disambig": 30
+    },
+    "span_length_chars": {
+      "mean": 118.04,
+      "median": 43,
+      "min": 1,
+      "max": 2186
+    },
+    "document_length_chars_median": 385.0,
+    "question_length_chars_median": 64.0,
+    "answer_length_chars_median": 175.0
+  },
+  "qc": {
+    "spans_total": 16653,
+    "spans_located": 16653,
+    "coverage": 1.0,
+    "out_of_bounds": 0,
+    "span_text_mismatch": 0,
+    "overlaps": 0,
+    "nested": 0,
+    "control_pairs": 0,
+    "ok": true
+  },
+  "doc_overlap": 0,
+  "doc_overlap_details": {
+    "doc_overlap": 0,
+    "by_doc_id": 0,
+    "by_full_doc_sha256": 0,
+    "by_subdoc_sha256": 0,
+    "by_prefix_100": 0,
+    "by_word_8gram": 0,
+    "vs_corpora": {
+      "RusHallu_gold_train_val_test": 0,
+      "RusHallu_train_unlabeled": 0,
+      "v19": 0,
+      "mFAVA_ru": 0,
+      "mFAVA_other": 0,
+      "RAGTruth_ru": 0
+    },
+    "reference_docs_indexed": {
+      "RusHallu_gold_train_val_test": 1000,
+      "RusHallu_train_unlabeled": 1626,
+      "v19": 1659,
+      "mFAVA_other": 1144,
+      "mFAVA_ru": 267,
+      "RAGTruth_ru": 7500
+    },
+    "internal_split_doc_overlap": 0
+  },
+  "conflicts_detected_and_excluded": {
+    "en_source_conflicts_count": 0,
+    "ru_translated_conflicts_count": 22,
+    "en_source_conflicts_sample": [],
+    "ru_translated_conflicts_sample": [
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_togethercomputer/Pythia-Chat-Base-7B-v0.16_13136",
+        "overlaps": {
+          "by_word_8gram": [
+            "RAGTruth_ru",
+            "v19"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_togethercomputer/Pythia-Chat-Base-7B-v0.16_13135",
+        "overlaps": {
+          "by_word_8gram": [
+            "RAGTruth_ru",
+            "v19"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_tiiuae/falcon-7b-instruct_15825",
+        "overlaps": {
+          "by_word_8gram": [
+            "RAGTruth_ru",
+            "v19"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_togethercomputer/Pythia-Chat-Base-7B-v0.16_13375",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_NousResearch/Nous-Hermes-2-Mistral-7B-DPO_21657",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_ServiceNow-AI/Apriel-5B-Instruct_6640",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_ServiceNow-AI/Apriel-5B-Instruct_6313",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_microsoft/Phi-4-mini-instruct_17967",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_ServiceNow-AI/Apriel-5B-Instruct_5459",
+        "overlaps": {
+          "by_word_8gram": [
+            "RAGTruth_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_ServiceNow-AI/Apriel-5B-Instruct_6312",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_NousResearch/Nous-Hermes-2-Mistral-7B-DPO_22089",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_NousResearch/Nous-Hermes-2-Mistral-7B-DPO_22090",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_NousResearch/Nous-Hermes-2-Mistral-7B-DPO_22091",
+        "overlaps": {
+          "by_word_8gram": [
+            "RAGTruth_ru",
+            "v19"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_HuggingFaceH4/zephyr-7b-beta_11973",
+        "overlaps": {
+          "by_word_8gram": [
+            "RAGTruth_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_NousResearch/Nous-Hermes-2-Mistral-7B-DPO_21659",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "psiloqa_HuggingFaceTB/SmolLM2-135M-Instruct_8723",
+        "overlaps": {
+          "by_word_8gram": [
+            "RAGTruth_ru",
+            "v19"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "bioasq_train_00148",
+        "overlaps": {
+          "by_word_8gram": [
+            "v19"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "bioasq_train_00184",
+        "overlaps": {
+          "by_word_8gram": [
+            "mFAVA_ru"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "bioasq_train_00608",
+        "overlaps": {
+          "by_word_8gram": [
+            "RAGTruth_ru",
+            "v19"
+          ]
+        }
+      },
+      {
+        "stage": "ru_translated",
+        "upstream_id": "bioasq_train_01014",
+        "overlaps": {
+          "by_word_8gram": [
+            "v19"
+          ]
+        }
+      }
+    ]
+  },
+  "filtering_and_rejection_breakdown": {
+    "bioasq_non_english": 94,
+    "bioasq_truncated_or_outlier": 1270,
+    "doubtful_or_unaligned_span": 4188,
+    "duplicate_translated_pair": 4,
+    "empty_translation": 7,
+    "extreme_length_outlier": 120,
+    "invalid_upstream_en_span": 27,
+    "missing_cyrillic_in_translated_fields": 21,
+    "non_english_or_mixed_lang": 1370,
+    "overlapping_recomputed_ru_spans": 17,
+    "post_restore_span_boundary_fail": 91,
+    "ru_doc_overlap_conflict": 22,
+    "truncated_or_too_short_answer": 569
+  },
+  "raw_upstream_files": [
+    {
+      "filename": "artifacts/new_data_v20/raw/lettucedetect_prose_train.parquet",
+      "dataset": "KRLabsOrg/lettucedetect-prose-hallucination",
+      "upstream_source": "s-nlp/PsiloQA",
+      "split": "train",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/lettucedetect-prose-hallucination/resolve/main/data/train-00000-of-00001.parquet",
+      "bytes": 51774159,
+      "sha256": "d334e135e4076dc656e6e3882d6b3df535709f478e6436fc9c5507e186ce0ede",
+      "sha256_verified": true
+    },
+    {
+      "filename": "artifacts/new_data_v20/raw/lettucedetect_prose_validation.parquet",
+      "dataset": "KRLabsOrg/lettucedetect-prose-hallucination",
+      "upstream_source": "s-nlp/PsiloQA",
+      "split": "validation",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/lettucedetect-prose-hallucination/resolve/main/data/validation-00000-of-00001.parquet",
+      "bytes": 3378601,
+      "sha256": "e50369133614fc3e248fea427a164f51127168325a17d7f2d18b3707ac12c035",
+      "sha256_verified": true
+    },
+    {
+      "filename": "artifacts/new_data_v20/raw/lettucedetect_prose_test.parquet",
+      "dataset": "KRLabsOrg/lettucedetect-prose-hallucination",
+      "upstream_source": "s-nlp/PsiloQA",
+      "split": "test",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/lettucedetect-prose-hallucination/resolve/main/data/test-00000-of-00001.parquet",
+      "bytes": 4534170,
+      "sha256": "73660671c908dd3a36dcc4409c96d200c9b94b489eafc12262fa4187ef4ebe59",
+      "sha256_verified": true
+    },
+    {
+      "filename": "artifacts/new_data_v20/raw/rag_bioasq_train.parquet",
+      "dataset": "KRLabsOrg/rag-bioasq-lettucedetect",
+      "upstream_source": "rag-datasets/rag-mini-bioasq",
+      "split": "train",
+      "license": "MIT",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/rag-bioasq-lettucedetect/resolve/main/data/train-00000-of-00001.parquet",
+      "bytes": 12342709,
+      "sha256": "47177c6725ffc986e986753263ef2165c5291407e75bce35590861f5e1d434c0",
+      "sha256_verified": true
+    },
+    {
+      "filename": "artifacts/new_data_v20/raw/rag_bioasq_test.parquet",
+      "dataset": "KRLabsOrg/rag-bioasq-lettucedetect",
+      "upstream_source": "rag-datasets/rag-mini-bioasq",
+      "split": "test",
+      "license": "MIT",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/rag-bioasq-lettucedetect/resolve/main/data/test-00000-of-00001.parquet",
+      "bytes": 2164128,
+      "sha256": "a3e232bf82ca25078062c916e4e7d422ee1928beef0f040f82855c67a782c617",
+      "sha256_verified": true
+    }
+  ],
+  "checklist_verification": {
+    "1_span_coordinates_start_end_on_answer": true,
+    "2_doc_plus_question_plus_answer_structure": true,
+    "3_clear_permissive_license": true,
+    "4_doc_overlap_zero": true,
+    "5_maximal_verified_pair_count": 12188,
+    "6_whole_text_translation_and_span_recomputation": true
+  }
+}
