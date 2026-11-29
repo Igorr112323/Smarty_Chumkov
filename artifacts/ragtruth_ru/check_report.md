@@ -1,30 +1,31 @@
 # RAGTruth_en → ru: проверка перевода и переноса разметки
 
-Сгенерировано: 2026-11-28T23:02:10Z
+Сгенерировано: 2026-11-29T00:47:57Z
 
 ## Числа
 
 | показатель | значение |
 |---|---|
 | пар в области перевода | 7664 |
-| переведено и записано пар | 0 |
-| отброшено пар | 7664 |
-| спанов всего | 0 |
-| спанов перенесено (verified) | 0 |
-| спанов unverified | 0 |
-| из перенесённых — низкая уверенность (fuzzy < 0.75) | 0 |
-| доля перенесённых | 0.00% |
-| методы сопоставления | {} |
-| нечёткие совпадения, медиана score | None |
-| отношение длин документ ru/en, медиана | None |
-| отношение длин ответ ru/en, медиана | None |
+| переведено и записано пар | 106 |
+| отброшено пар | 7558 |
+| спанов всего | 155 |
+| спанов перенесено (verified) | 9 |
+| спанов unverified | 146 |
+| из перенесённых — низкая уверенность (fuzzy < 0.75) | 2 |
+| доля перенесённых | 5.81% |
+| методы сопоставления | {"fuzzy_local": 4, "exact": 3, "fuzzy": 2} |
+| нечёткие совпадения, медиана score | 0.9286 |
+| отношение длин документ ru/en, медиана | 1.012 |
+| отношение длин ответ ru/en, медиана | 0.996 |
 | ответов с долей кириллицы < 0.6 | 0 |
-| ответов с долей кириллицы < 0.85 | 0 |
-| движки | [] |
+| ответов с долей кириллицы < 0.85 | 1 |
+| движки | [{"shard": 0, "engine": "hf-nllb", "chars": 109748, "items": 47, "seconds": 2729.8, "chars_per_second": 40.2, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.3}]}, {"shard": 1, "engine": "hf-nllb", "chars": 130645, "items": 52, "seconds": 2750.3, "chars_per_second": 47.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.4}]}, {"shard": 2, "engine": "hf-nllb", "chars": 137091, "items": 52, "seconds": 2768.1, "chars_per_second": 49.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 3, "engine": "hf-nllb", "chars": 147272, "items": 61, "seconds": 2706.2, "chars_per_second": 54.4, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.3}]}, {"shard": 4, "engine": "hf-nllb", "chars": 152183, "items": 63, "seconds": 2766.2, "chars_per_second": 55.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 5, "engine": "hf-nllb", "chars": 112305, "items": 46, "seconds": 2750.5, "chars_per_second": 40.8, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.0}]}, {"shard": 6, "engine": "hf-nllb", "chars": 118464, "items": 49, "seconds": 2717.9, "chars_per_second": 43.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.7}]}, {"shard": 7, "engine": "hf-nllb", "chars": 132123, "items": 51, "seconds": 2781.9, "chars_per_second": 47.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.8}]}, {"shard": 8, "engine": "hf-nllb", "chars": 138308, "items": 63, "seconds": 2726.9, "chars_per_second": 50.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.7}]}, {"shard": 9, "engine": "hf-nllb", "chars": 141277, "items": 58, "seconds": 2892.7, "chars_per_second": 48.8, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.8}]}, {"shard": 10, "engine": "hf-nllb", "chars": 144896, "items": 60, "seconds": 2704.3, "chars_per_second": 53.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.7}]}, {"shard": 11, "engine": "hf-nllb", "chars": 126299, "items": 52, "seconds": 2759.7, "chars_per_second": 45.8, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.1}]}, {"shard": 12, "engine": "hf-nllb", "chars": 132568, "items": 55, "seconds": 2721.2, "chars_per_second": 48.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 13, "engine": "hf-nllb", "chars": 139794, "items": 60, "seconds": 2702.3, "chars_per_second": 51.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 14, "engine": "hf-nllb", "chars": 144571, "items": 58, "seconds": 2727.9, "chars_per_second": 53.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.5}]}, {"shard": 15, "engine": "hf-nllb", "chars": 142271, "items": 56, "seconds": 2736.6, "chars_per_second": 52.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.3}]}, {"shard": 16, "engine": "hf-nllb", "chars": 115610, "items": 47, "seconds": 2732.9, "chars_per_second": 42.3, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 17, "engine": "hf-nllb", "chars": 116821, "items": 49, "seconds": 2830.7, "chars_per_second": 41.3, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.2}]}, {"shard": 18, "engine": "hf-nllb", "chars": 218525, "items": 234, "seconds": 2722.4, "chars_per_second": 80.3, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.1}]}, {"shard": 19, "engine": "hf-nllb", "chars": 130014, "items": 55, "seconds": 2724.6, "chars_per_second": 47.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.1}]}, {"shard": 20, "engine": "hf-nllb", "chars": 135337, "items": 58, "seconds": 2724.4, "chars_per_second": 49.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 21, "engine": "hf-nllb", "chars": 140920, "items": 59, "seconds": 2825.2, "chars_per_second": 49.9, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 22, "engine": "hf-nllb", "chars": 164728, "items": 96, "seconds": 2716.4, "chars_per_second": 60.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.7}]}, {"shard": 23, "engine": "hf-nllb", "chars": 136750, "items": 57, "seconds": 2719.4, "chars_per_second": 50.3, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 24, "engine": "hf-nllb", "chars": 134828, "items": 51, "seconds": 2819.1, "chars_per_second": 47.8, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 25, "engine": "hf-nllb", "chars": 134993, "items": 51, "seconds": 2772.4, "chars_per_second": 48.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.8}]}, {"shard": 26, "engine": "hf-nllb", "chars": 113862, "items": 48, "seconds": 2802.9, "chars_per_second": 40.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 27, "engine": "hf-nllb", "chars": 123947, "items": 48, "seconds": 2726.2, "chars_per_second": 45.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.1}]}, {"shard": 28, "engine": "hf-nllb", "chars": 122669, "items": 50, "seconds": 2725.5, "chars_per_second": 45.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.1}]}, {"shard": 29, "engine": "hf-nllb", "chars": 125890, "items": 48, "seconds": 2765.6, "chars_per_second": 45.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.0}]}, {"shard": 30, "engine": "hf-nllb", "chars": 117062, "items": 47, "seconds": 2706.9, "chars_per_second": 43.2, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.4}]}, {"shard": 31, "engine": "hf-nllb", "chars": 130720, "items": 52, "seconds": 2726.0, "chars_per_second": 48.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.5}]}, {"shard": 32, "engine": "hf-nllb", "chars": 152900, "items": 60, "seconds": 2733.7, "chars_per_second": 55.9, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 33, "engine": "hf-nllb", "chars": 125615, "items": 51, "seconds": 2746.6, "chars_per_second": 45.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.3}]}, {"shard": 34, "engine": "hf-nllb", "chars": 122346, "items": 49, "seconds": 2718.6, "chars_per_second": 45.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 35, "engine": "hf-nllb", "chars": 132720, "items": 49, "seconds": 2772.9, "chars_per_second": 47.9, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.8}]}, {"shard": 36, "engine": "hf-nllb", "chars": 213930, "items": 216, "seconds": 2708.3, "chars_per_second": 79.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.0}]}, {"shard": 37, "engine": "hf-nllb", "chars": 161833, "items": 68, "seconds": 2701.4, "chars_per_second": 59.9, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 38, "engine": "hf-nllb", "chars": 134757, "items": 56, "seconds": 2794.7, "chars_per_second": 48.2, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.3}]}, {"shard": 39, "engine": "hf-nllb", "chars": 144702, "items": 59, "seconds": 2700.3, "chars_per_second": 53.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.5}]}] |
 
 ## Почему пары отброшены
 
-- ответ не переведён: 7664
+- ответ не переведён: 7535
+- документ не переведён: 23
 
 ## Пересечение документов с нашими корпусами
 
@@ -32,10 +33,57 @@
 
 ## Unverified по типам разметки
 
-- unverified спанов нет
+- Evident Baseless Info: 64
+- Evident Conflict: 61
+- Subtle Baseless Info: 16
+- Subtle Conflict: 5
 
-## Примеры для ручной проверки (0 из 0)
+## Примеры для ручной проверки (9 из 9)
 
 | # | тип | метод | score | английский спан | русский спан |
 |---|---|---|---|---|---|
+| 1 | Evident Conflict | fuzzy_local | 0.9846 | open Monday through Thursday | открыт с понедельника по четверг |
+| 2 | Evident Conflict | fuzzy | 0.8421 | romantic dinner | романтического ужина |
+| 3 | Evident Conflict | fuzzy_local | 0.661 | while the rate among men increased by 23% | увеличился на 17. За этот период показатель увеличился на 2 |
+| 4 | Evident Baseless Info | fuzzy_local | 0.9942 | However, the authenticity of these fragments has been called into question, with some scientists concluding that they were made of olive wood rather than pine,  | Однако подлинность этих фрагментов подвергается сомнению, и некоторые ученые пришли к выводу, что они были сделаны из оливкового дерева, а не сосна, как предпол |
+| 5 | Evident Baseless Info | exact | 1.0 | Vegetarians and vegans will appreciate the restaurant's plant-based options, such as the Impossible Burger and the Tempura Green Beans. | Вегетарианцы и веганы будут ценить варианты ресторана на основе растений, такие как Impossible Burger и Tempura Green Beans. |
+| 6 | Evident Baseless Info | exact | 1.0 | The decision overturned a previous ruling that blocked the state's "Operation Lone Star" law. | Решение отменило предыдущее решение, которое блокировало закон штата "Операция Одинокая Звезда". |
+| 7 | Evident Baseless Info | exact | 1.0 | The series will be produced by Bunim/Murray Productions, who created "Keeping Up with the Kardashians." | Сериал будет выпускаться Bunim/Murray Productions, которая создала "Keeping Up with the Kardashians". |
+| 8 | Evident Baseless Info | fuzzy | 0.9286 | vegetarian | вегетарианские |
+| 9 | Evident Conflict | fuzzy_local | 0.6667 | "romantic," | романтическая |
+
+## Примеры unverified (30)
+
+| тип | английский спан | подсказка перевода |
+|---|---|---|
+| Evident Baseless Info | setting a record for most birdies in a single round with 15 |  |
+| Evident Baseless Info | Despite the challenges of fame and her husband's infidelities, Cynthia remained loyal to John and wrote two books about their marriage. |  |
+| Evident Baseless Info | overcrowding and a shortage of basic necessities such as food and water. |  |
+| Evident Baseless Info | kidnappings |  |
+| Evident Conflict | Farage, however, does not intend to accept the offer and instead proposes a duel with words on a TV show before the general election |  |
+| Evident Conflict | However, to his surprise, the police were able to track down and recover the bike within ten minutes after he locked it up. |  |
+| Evident Conflict | After the bike's recovery, Wang posted a heartfelt tribute to his bike on social media |  |
+| Subtle Conflict | killed 16 Sherpas |  |
+| Evident Baseless Info | The film has been requested by fans |  |
+| Subtle Baseless Info | Mariah Carey is excited for the project, |  |
+| Evident Baseless Info | the cost of living has increased in recent years |  |
+| Evident Conflict | New York City |  |
+| Evident Conflict | Fifteen wild buffalo |  |
+| Evident Conflict | hospitals were overwhelmed with patients |  |
+| Evident Baseless Info | The magnitude of the earthquake is being compared to the 2004 Indian Ocean earthquake, which caused widespread destruction |  |
+| Evident Baseless Info | The incident sparked a heated debate online |  |
+| Evident Baseless Info | The city's airport is functional |  |
+| Subtle Baseless Info | streets of Kathmandu |  |
+| Subtle Baseless Info | one of the strongest to hit Nepal in decades |  |
+| Evident Conflict | While they were preparing for the worst and had some information on the tour group and hotel they planned to stay at, they were unable to ma |  |
+| Evident Baseless Info | they were unable to make contact due to poor internet service. |  |
+| Evident Baseless Info | MacDonald shared the experience on Twitter |  |
+| Evident Baseless Info | which helped them connect with their daughter and learn their safety |  |
+| Evident Baseless Info | who experienced the recent 7.8 magnitude earthquake. |  |
+| Evident Baseless Info | killing thousands |  |
+| Evident Conflict | but lost contact with his family |  |
+| Evident Baseless Info | Many people are now searching for loved ones and trying to rebuild their lives amidst the rubble. |  |
+| Subtle Conflict | the rate of heavy drinking among women increased by 17.2% during this period |  |
+| Evident Baseless Info | Sitoula and her family had initially taken shelter in the grounds of a nearby school after the quake, but later decided to return to their a |  |
+| Evident Conflict | Despite being injured, she managed to escape without harm |  |
 

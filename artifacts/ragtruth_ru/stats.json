@@ -1,48 +1,864 @@
 {
-  "method": {},
-  "by_label_type": {},
-  "unverified_by_label_type": {},
-  "pairs_total": 7664,
-  "pairs_written": 0,
-  "pairs_dropped": {
-    "ответ не переведён": 7664
+  "method": {
+    "fuzzy_local": 4,
+    "exact": 3,
+    "fuzzy": 2
   },
-  "spans_total": 0,
-  "spans_verified": 0,
-  "spans_unverified": 0,
-  "spans_relaxed": 0,
+  "by_label_type": {
+    "Evident Baseless Info": 69,
+    "Evident Conflict": 65,
+    "Subtle Conflict": 5,
+    "Subtle Baseless Info": 16
+  },
+  "unverified_by_label_type": {
+    "Evident Baseless Info": 64,
+    "Evident Conflict": 61,
+    "Subtle Conflict": 5,
+    "Subtle Baseless Info": 16
+  },
+  "pairs_total": 7664,
+  "pairs_written": 106,
+  "pairs_dropped": {
+    "ответ не переведён": 7535,
+    "документ не переведён": 23
+  },
+  "spans_total": 155,
+  "spans_verified": 9,
+  "spans_unverified": 146,
+  "spans_relaxed": 2,
   "overlap_discarded": [],
-  "documents_missing": 0,
-  "responses_missing": 7664,
+  "documents_missing": 23,
+  "responses_missing": 7535,
   "cyrillic": {
     "lt_0.6": 0,
-    "lt_0.85": 0,
+    "lt_0.85": 1,
     "samples": []
   },
   "length_ratio": {
-    "median": null,
-    "min": null,
-    "max": null,
-    "samples": 0
+    "median": 1.012,
+    "min": 0.907,
+    "max": 1.263,
+    "samples": 106
   },
   "response_ratio": {
-    "median": null,
-    "min": null,
-    "max": null,
-    "samples": 0
+    "median": 0.996,
+    "min": 0.911,
+    "max": 1.128,
+    "samples": 106
   },
   "score_fuzzy": {
-    "median": null,
-    "min": null,
-    "samples": 0
+    "median": 0.9286,
+    "min": 0.8421,
+    "samples": 2
   },
-  "span_match_rate": 0.0,
-  "engines": [],
+  "span_match_rate": 0.0581,
+  "engines": [
+    {
+      "shard": 0,
+      "engine": "hf-nllb",
+      "chars": 109748,
+      "items": 47,
+      "seconds": 2729.8,
+      "chars_per_second": 40.2,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.3
+        }
+      ]
+    },
+    {
+      "shard": 1,
+      "engine": "hf-nllb",
+      "chars": 130645,
+      "items": 52,
+      "seconds": 2750.3,
+      "chars_per_second": 47.5,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.4
+        }
+      ]
+    },
+    {
+      "shard": 2,
+      "engine": "hf-nllb",
+      "chars": 137091,
+      "items": 52,
+      "seconds": 2768.1,
+      "chars_per_second": 49.5,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.9
+        }
+      ]
+    },
+    {
+      "shard": 3,
+      "engine": "hf-nllb",
+      "chars": 147272,
+      "items": 61,
+      "seconds": 2706.2,
+      "chars_per_second": 54.4,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.3
+        }
+      ]
+    },
+    {
+      "shard": 4,
+      "engine": "hf-nllb",
+      "chars": 152183,
+      "items": 63,
+      "seconds": 2766.2,
+      "chars_per_second": 55.0,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.9
+        }
+      ]
+    },
+    {
+      "shard": 5,
+      "engine": "hf-nllb",
+      "chars": 112305,
+      "items": 46,
+      "seconds": 2750.5,
+      "chars_per_second": 40.8,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.0
+        }
+      ]
+    },
+    {
+      "shard": 6,
+      "engine": "hf-nllb",
+      "chars": 118464,
+      "items": 49,
+      "seconds": 2717.9,
+      "chars_per_second": 43.6,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.7
+        }
+      ]
+    },
+    {
+      "shard": 7,
+      "engine": "hf-nllb",
+      "chars": 132123,
+      "items": 51,
+      "seconds": 2781.9,
+      "chars_per_second": 47.5,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.8
+        }
+      ]
+    },
+    {
+      "shard": 8,
+      "engine": "hf-nllb",
+      "chars": 138308,
+      "items": 63,
+      "seconds": 2726.9,
+      "chars_per_second": 50.7,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.7
+        }
+      ]
+    },
+    {
+      "shard": 9,
+      "engine": "hf-nllb",
+      "chars": 141277,
+      "items": 58,
+      "seconds": 2892.7,
+      "chars_per_second": 48.8,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.8
+        }
+      ]
+    },
+    {
+      "shard": 10,
+      "engine": "hf-nllb",
+      "chars": 144896,
+      "items": 60,
+      "seconds": 2704.3,
+      "chars_per_second": 53.6,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.7
+        }
+      ]
+    },
+    {
+      "shard": 11,
+      "engine": "hf-nllb",
+      "chars": 126299,
+      "items": 52,
+      "seconds": 2759.7,
+      "chars_per_second": 45.8,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.1
+        }
+      ]
+    },
+    {
+      "shard": 12,
+      "engine": "hf-nllb",
+      "chars": 132568,
+      "items": 55,
+      "seconds": 2721.2,
+      "chars_per_second": 48.7,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.6
+        }
+      ]
+    },
+    {
+      "shard": 13,
+      "engine": "hf-nllb",
+      "chars": 139794,
+      "items": 60,
+      "seconds": 2702.3,
+      "chars_per_second": 51.7,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.6
+        }
+      ]
+    },
+    {
+      "shard": 14,
+      "engine": "hf-nllb",
+      "chars": 144571,
+      "items": 58,
+      "seconds": 2727.9,
+      "chars_per_second": 53.0,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.5
+        }
+      ]
+    },
+    {
+      "shard": 15,
+      "engine": "hf-nllb",
+      "chars": 142271,
+      "items": 56,
+      "seconds": 2736.6,
+      "chars_per_second": 52.0,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.3
+        }
+      ]
+    },
+    {
+      "shard": 16,
+      "engine": "hf-nllb",
+      "chars": 115610,
+      "items": 47,
+      "seconds": 2732.9,
+      "chars_per_second": 42.3,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.9
+        }
+      ]
+    },
+    {
+      "shard": 17,
+      "engine": "hf-nllb",
+      "chars": 116821,
+      "items": 49,
+      "seconds": 2830.7,
+      "chars_per_second": 41.3,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.2
+        }
+      ]
+    },
+    {
+      "shard": 18,
+      "engine": "hf-nllb",
+      "chars": 218525,
+      "items": 234,
+      "seconds": 2722.4,
+      "chars_per_second": 80.3,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.1
+        }
+      ]
+    },
+    {
+      "shard": 19,
+      "engine": "hf-nllb",
+      "chars": 130014,
+      "items": 55,
+      "seconds": 2724.6,
+      "chars_per_second": 47.7,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.1
+        }
+      ]
+    },
+    {
+      "shard": 20,
+      "engine": "hf-nllb",
+      "chars": 135337,
+      "items": 58,
+      "seconds": 2724.4,
+      "chars_per_second": 49.7,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.6
+        }
+      ]
+    },
+    {
+      "shard": 21,
+      "engine": "hf-nllb",
+      "chars": 140920,
+      "items": 59,
+      "seconds": 2825.2,
+      "chars_per_second": 49.9,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.6
+        }
+      ]
+    },
+    {
+      "shard": 22,
+      "engine": "hf-nllb",
+      "chars": 164728,
+      "items": 96,
+      "seconds": 2716.4,
+      "chars_per_second": 60.6,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.7
+        }
+      ]
+    },
+    {
+      "shard": 23,
+      "engine": "hf-nllb",
+      "chars": 136750,
+      "items": 57,
+      "seconds": 2719.4,
+      "chars_per_second": 50.3,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.9
+        }
+      ]
+    },
+    {
+      "shard": 24,
+      "engine": "hf-nllb",
+      "chars": 134828,
+      "items": 51,
+      "seconds": 2819.1,
+      "chars_per_second": 47.8,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.9
+        }
+      ]
+    },
+    {
+      "shard": 25,
+      "engine": "hf-nllb",
+      "chars": 134993,
+      "items": 51,
+      "seconds": 2772.4,
+      "chars_per_second": 48.7,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.8
+        }
+      ]
+    },
+    {
+      "shard": 26,
+      "engine": "hf-nllb",
+      "chars": 113862,
+      "items": 48,
+      "seconds": 2802.9,
+      "chars_per_second": 40.6,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.9
+        }
+      ]
+    },
+    {
+      "shard": 27,
+      "engine": "hf-nllb",
+      "chars": 123947,
+      "items": 48,
+      "seconds": 2726.2,
+      "chars_per_second": 45.5,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.1
+        }
+      ]
+    },
+    {
+      "shard": 28,
+      "engine": "hf-nllb",
+      "chars": 122669,
+      "items": 50,
+      "seconds": 2725.5,
+      "chars_per_second": 45.0,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.1
+        }
+      ]
+    },
+    {
+      "shard": 29,
+      "engine": "hf-nllb",
+      "chars": 125890,
+      "items": 48,
+      "seconds": 2765.6,
+      "chars_per_second": 45.5,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.0
+        }
+      ]
+    },
+    {
+      "shard": 30,
+      "engine": "hf-nllb",
+      "chars": 117062,
+      "items": 47,
+      "seconds": 2706.9,
+      "chars_per_second": 43.2,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.4
+        }
+      ]
+    },
+    {
+      "shard": 31,
+      "engine": "hf-nllb",
+      "chars": 130720,
+      "items": 52,
+      "seconds": 2726.0,
+      "chars_per_second": 48.0,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.5
+        }
+      ]
+    },
+    {
+      "shard": 32,
+      "engine": "hf-nllb",
+      "chars": 152900,
+      "items": 60,
+      "seconds": 2733.7,
+      "chars_per_second": 55.9,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.9
+        }
+      ]
+    },
+    {
+      "shard": 33,
+      "engine": "hf-nllb",
+      "chars": 125615,
+      "items": 51,
+      "seconds": 2746.6,
+      "chars_per_second": 45.7,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.3
+        }
+      ]
+    },
+    {
+      "shard": 34,
+      "engine": "hf-nllb",
+      "chars": 122346,
+      "items": 49,
+      "seconds": 2718.6,
+      "chars_per_second": 45.0,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.6
+        }
+      ]
+    },
+    {
+      "shard": 35,
+      "engine": "hf-nllb",
+      "chars": 132720,
+      "items": 49,
+      "seconds": 2772.9,
+      "chars_per_second": 47.9,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.8
+        }
+      ]
+    },
+    {
+      "shard": 36,
+      "engine": "hf-nllb",
+      "chars": 213930,
+      "items": 216,
+      "seconds": 2708.3,
+      "chars_per_second": 79.0,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.0
+        }
+      ]
+    },
+    {
+      "shard": 37,
+      "engine": "hf-nllb",
+      "chars": 161833,
+      "items": 68,
+      "seconds": 2701.4,
+      "chars_per_second": 59.9,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.9
+        }
+      ]
+    },
+    {
+      "shard": 38,
+      "engine": "hf-nllb",
+      "chars": 134757,
+      "items": 56,
+      "seconds": 2794.7,
+      "chars_per_second": 48.2,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 3.3
+        }
+      ]
+    },
+    {
+      "shard": 39,
+      "engine": "hf-nllb",
+      "chars": 144702,
+      "items": 59,
+      "seconds": 2700.3,
+      "chars_per_second": 53.6,
+      "engine_attempts": [
+        {
+          "engine": "ct2-nllb",
+          "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument",
+          "seconds": 0.0
+        },
+        {
+          "engine": "hf-nllb",
+          "error": null,
+          "seconds": 2.5
+        }
+      ]
+    }
+  ],
   "sha256": {
     "response_en": "e4c2e4ac24fff676d8984cc61c35d791612fadc58015335d97dd632375e18073",
     "source_info_en": "0dffc26ea9f3c1c3d7c7e8336b56ef1646e3cec876edffcca3c9c624d12d578b",
-    "data_ru": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "original_en": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "data_ru": "18a77f8a174d4567039f6d3c1a79a3db53abba5b6856f5c72d8e3fc76f6c5c3e",
+    "original_en": "5af799385ad7b07cf667a56ae7aed8786455b4cee890b7463b3546c12eda4650"
   },
-  "generated": "2026-11-28T23:02:10Z"
+  "generated": "2026-11-29T00:47:57Z"
 }
