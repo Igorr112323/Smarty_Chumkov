@@ -1,31 +1,31 @@
 # RAGTruth_en → ru: проверка перевода и переноса разметки
 
-Сгенерировано: 2026-11-29T00:47:57Z
+Сгенерировано: 2026-11-29T13:56:36Z
 
 ## Числа
 
 | показатель | значение |
 |---|---|
 | пар в области перевода | 7664 |
-| переведено и записано пар | 106 |
-| отброшено пар | 7558 |
-| спанов всего | 155 |
-| спанов перенесено (verified) | 9 |
-| спанов unverified | 146 |
-| из перенесённых — низкая уверенность (fuzzy < 0.75) | 2 |
-| доля перенесённых | 5.81% |
-| методы сопоставления | {"fuzzy_local": 4, "exact": 3, "fuzzy": 2} |
-| нечёткие совпадения, медиана score | 0.9286 |
-| отношение длин документ ru/en, медиана | 1.012 |
-| отношение длин ответ ru/en, медиана | 0.996 |
-| ответов с долей кириллицы < 0.6 | 0 |
-| ответов с долей кириллицы < 0.85 | 1 |
-| движки | [{"shard": 0, "engine": "hf-nllb", "chars": 109748, "items": 47, "seconds": 2729.8, "chars_per_second": 40.2, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.3}]}, {"shard": 1, "engine": "hf-nllb", "chars": 130645, "items": 52, "seconds": 2750.3, "chars_per_second": 47.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.4}]}, {"shard": 2, "engine": "hf-nllb", "chars": 137091, "items": 52, "seconds": 2768.1, "chars_per_second": 49.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 3, "engine": "hf-nllb", "chars": 147272, "items": 61, "seconds": 2706.2, "chars_per_second": 54.4, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.3}]}, {"shard": 4, "engine": "hf-nllb", "chars": 152183, "items": 63, "seconds": 2766.2, "chars_per_second": 55.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 5, "engine": "hf-nllb", "chars": 112305, "items": 46, "seconds": 2750.5, "chars_per_second": 40.8, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.0}]}, {"shard": 6, "engine": "hf-nllb", "chars": 118464, "items": 49, "seconds": 2717.9, "chars_per_second": 43.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.7}]}, {"shard": 7, "engine": "hf-nllb", "chars": 132123, "items": 51, "seconds": 2781.9, "chars_per_second": 47.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.8}]}, {"shard": 8, "engine": "hf-nllb", "chars": 138308, "items": 63, "seconds": 2726.9, "chars_per_second": 50.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.7}]}, {"shard": 9, "engine": "hf-nllb", "chars": 141277, "items": 58, "seconds": 2892.7, "chars_per_second": 48.8, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.8}]}, {"shard": 10, "engine": "hf-nllb", "chars": 144896, "items": 60, "seconds": 2704.3, "chars_per_second": 53.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.7}]}, {"shard": 11, "engine": "hf-nllb", "chars": 126299, "items": 52, "seconds": 2759.7, "chars_per_second": 45.8, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.1}]}, {"shard": 12, "engine": "hf-nllb", "chars": 132568, "items": 55, "seconds": 2721.2, "chars_per_second": 48.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 13, "engine": "hf-nllb", "chars": 139794, "items": 60, "seconds": 2702.3, "chars_per_second": 51.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 14, "engine": "hf-nllb", "chars": 144571, "items": 58, "seconds": 2727.9, "chars_per_second": 53.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.5}]}, {"shard": 15, "engine": "hf-nllb", "chars": 142271, "items": 56, "seconds": 2736.6, "chars_per_second": 52.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.3}]}, {"shard": 16, "engine": "hf-nllb", "chars": 115610, "items": 47, "seconds": 2732.9, "chars_per_second": 42.3, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 17, "engine": "hf-nllb", "chars": 116821, "items": 49, "seconds": 2830.7, "chars_per_second": 41.3, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.2}]}, {"shard": 18, "engine": "hf-nllb", "chars": 218525, "items": 234, "seconds": 2722.4, "chars_per_second": 80.3, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.1}]}, {"shard": 19, "engine": "hf-nllb", "chars": 130014, "items": 55, "seconds": 2724.6, "chars_per_second": 47.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.1}]}, {"shard": 20, "engine": "hf-nllb", "chars": 135337, "items": 58, "seconds": 2724.4, "chars_per_second": 49.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 21, "engine": "hf-nllb", "chars": 140920, "items": 59, "seconds": 2825.2, "chars_per_second": 49.9, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 22, "engine": "hf-nllb", "chars": 164728, "items": 96, "seconds": 2716.4, "chars_per_second": 60.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.7}]}, {"shard": 23, "engine": "hf-nllb", "chars": 136750, "items": 57, "seconds": 2719.4, "chars_per_second": 50.3, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 24, "engine": "hf-nllb", "chars": 134828, "items": 51, "seconds": 2819.1, "chars_per_second": 47.8, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 25, "engine": "hf-nllb", "chars": 134993, "items": 51, "seconds": 2772.4, "chars_per_second": 48.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.8}]}, {"shard": 26, "engine": "hf-nllb", "chars": 113862, "items": 48, "seconds": 2802.9, "chars_per_second": 40.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 27, "engine": "hf-nllb", "chars": 123947, "items": 48, "seconds": 2726.2, "chars_per_second": 45.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.1}]}, {"shard": 28, "engine": "hf-nllb", "chars": 122669, "items": 50, "seconds": 2725.5, "chars_per_second": 45.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.1}]}, {"shard": 29, "engine": "hf-nllb", "chars": 125890, "items": 48, "seconds": 2765.6, "chars_per_second": 45.5, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.0}]}, {"shard": 30, "engine": "hf-nllb", "chars": 117062, "items": 47, "seconds": 2706.9, "chars_per_second": 43.2, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.4}]}, {"shard": 31, "engine": "hf-nllb", "chars": 130720, "items": 52, "seconds": 2726.0, "chars_per_second": 48.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.5}]}, {"shard": 32, "engine": "hf-nllb", "chars": 152900, "items": 60, "seconds": 2733.7, "chars_per_second": 55.9, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 33, "engine": "hf-nllb", "chars": 125615, "items": 51, "seconds": 2746.6, "chars_per_second": 45.7, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.3}]}, {"shard": 34, "engine": "hf-nllb", "chars": 122346, "items": 49, "seconds": 2718.6, "chars_per_second": 45.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.6}]}, {"shard": 35, "engine": "hf-nllb", "chars": 132720, "items": 49, "seconds": 2772.9, "chars_per_second": 47.9, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.8}]}, {"shard": 36, "engine": "hf-nllb", "chars": 213930, "items": 216, "seconds": 2708.3, "chars_per_second": 79.0, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.0}]}, {"shard": 37, "engine": "hf-nllb", "chars": 161833, "items": 68, "seconds": 2701.4, "chars_per_second": 59.9, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.9}]}, {"shard": 38, "engine": "hf-nllb", "chars": 134757, "items": 56, "seconds": 2794.7, "chars_per_second": 48.2, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 3.3}]}, {"shard": 39, "engine": "hf-nllb", "chars": 144702, "items": 59, "seconds": 2700.3, "chars_per_second": 53.6, "engine_attempts": [{"engine": "ct2-nllb", "error": "ImportError: libctranslate2-032e8c30.so.4.3.1: cannot enable executable stack as shared object requires: Invalid argument", "seconds": 0.0}, {"engine": "hf-nllb", "error": null, "seconds": 2.5}]}] |
+| переведено и записано пар | 6801 |
+| отброшено пар | 863 |
+| спанов всего | 12835 |
+| спанов перенесено (verified) | 10166 |
+| спанов unverified | 2669 |
+| из перенесённых — низкая уверенность (fuzzy < 0.75) | 1055 |
+| доля перенесённых | 79.21% |
+| методы сопоставления | {"exact": 3193, "fuzzy_local": 4692, "casefold": 403, "normalized": 456, "fuzzy": 1340, "fuzzy_global": 74, "nearest": 8} |
+| нечёткие совпадения, медиана score | 0.8689 |
+| отношение длин документ ru/en, медиана | 1.006 |
+| отношение длин ответ ru/en, медиана | 0.999 |
+| ответов с долей кириллицы < 0.6 | 2 |
+| ответов с долей кириллицы < 0.85 | 33 |
+| движки | [] |
 
 ## Почему пары отброшены
 
-- ответ не переведён: 7535
-- документ не переведён: 23
+- ответ не переведён: 669
+- документ не переведён: 194
 
 ## Пересечение документов с нашими корпусами
 
@@ -33,57 +33,113 @@
 
 ## Unverified по типам разметки
 
-- Evident Baseless Info: 64
-- Evident Conflict: 61
-- Subtle Baseless Info: 16
-- Subtle Conflict: 5
+- Evident Baseless Info: 1162
+- Evident Conflict: 1033
+- Subtle Baseless Info: 437
+- Subtle Conflict: 37
 
-## Примеры для ручной проверки (9 из 9)
+## Примеры для ручной проверки (60 из 10166)
 
 | # | тип | метод | score | английский спан | русский спан |
 |---|---|---|---|---|---|
-| 1 | Evident Conflict | fuzzy_local | 0.9846 | open Monday through Thursday | открыт с понедельника по четверг |
-| 2 | Evident Conflict | fuzzy | 0.8421 | romantic dinner | романтического ужина |
-| 3 | Evident Conflict | fuzzy_local | 0.661 | while the rate among men increased by 23% | увеличился на 17. За этот период показатель увеличился на 2 |
-| 4 | Evident Baseless Info | fuzzy_local | 0.9942 | However, the authenticity of these fragments has been called into question, with some scientists concluding that they were made of olive wood rather than pine,  | Однако подлинность этих фрагментов подвергается сомнению, и некоторые ученые пришли к выводу, что они были сделаны из оливкового дерева, а не сосна, как предпол |
-| 5 | Evident Baseless Info | exact | 1.0 | Vegetarians and vegans will appreciate the restaurant's plant-based options, such as the Impossible Burger and the Tempura Green Beans. | Вегетарианцы и веганы будут ценить варианты ресторана на основе растений, такие как Impossible Burger и Tempura Green Beans. |
-| 6 | Evident Baseless Info | exact | 1.0 | The decision overturned a previous ruling that blocked the state's "Operation Lone Star" law. | Решение отменило предыдущее решение, которое блокировало закон штата "Операция Одинокая Звезда". |
-| 7 | Evident Baseless Info | exact | 1.0 | The series will be produced by Bunim/Murray Productions, who created "Keeping Up with the Kardashians." | Сериал будет выпускаться Bunim/Murray Productions, которая создала "Keeping Up with the Kardashians". |
-| 8 | Evident Baseless Info | fuzzy | 0.9286 | vegetarian | вегетарианские |
-| 9 | Evident Conflict | fuzzy_local | 0.6667 | "romantic," | романтическая |
+| 1 | Evident Baseless Info | fuzzy_local | 0.9133 | Locals and visitors alike appreciate the restaurant's central location on State Street, making it easy to stop by while exploring the area. Some patrons have ex | Местные жители и посетители ценят центральное расположение ресторана на Госстрите, что позволяет легко остановиться, пока вы будете исследовать район |
+| 2 | Evident Baseless Info | fuzzy_local | 0.8842 | their menu includes vegan and gluten-free options | в меню входят веганские и безглютенные варианты |
+| 3 | Subtle Baseless Info | exact | 1.0 | Kate Middleton | Кейт Миддлтон |
+| 4 | Evident Conflict | fuzzy_local | 0.8 | the restaurant does not have a dedicated parking lot | в ресторане нет специальной парковки |
+| 5 | Evident Conflict | fuzzy | 0.8235 | valet parking available. | парковка для служащих |
+| 6 | Evident Baseless Info | normalized | 1.0 | WiFi | WiFi |
+| 7 | Subtle Baseless Info | exact | 1.0 | Some visitors have noted that the service can be slow, | Некоторые посетители отметили, что служба может быть медленной, |
+| 8 | Evident Conflict | fuzzy_local | 0.9593 | from 10 am to 9 pm on weekdays and until 8 pm on weekends. | с 10 до 9 вечера в рабочие дни и до 8 вечера в выходные дни |
+| 9 | Evident Conflict | fuzzy | 0.8889 | WiFi is available | WiFi доступно |
+| 10 | Subtle Baseless Info | fuzzy_local | 0.7089 | for a classic margherita or a meat-topped masterpiece | классическую маргариту или мясо, у |
+| 11 | Evident Baseless Info | fuzzy | 0.9756 | freight forwarding, and transportation management. | перевозку грузов и управление транспортом |
+| 12 | Evident Conflict | exact | 1.0 | open Wednesday through Sunday, with extended hours on Friday and Saturday. | открыты с среды по воскресенье, с продленным рабочим днем в пятницу и субботу. |
+| 13 | Subtle Baseless Info | exact | 1.0 | According to customer reviews, the restaurant has a casual ambiance, | По мнению клиентов, ресторан имеет казуальную атмосферу, |
+| 14 | Evident Baseless Info | casefold | 1.0 | but the owner promises to maintain the same level of quality and service at the new spot. | но владелец обещает сохранить тот же уровень качества и обслуживания на новом месте. |
+| 15 | Evident Baseless Info | normalized | 1.0 | they do have music | у них есть музыка |
+| 16 | Evident Baseless Info | fuzzy_local | 0.8333 | Mexican cuisine | мексиканскую кухню |
+| 17 | Evident Baseless Info | exact | 1.0 | The best viewing times were between midnight and 4 am local time. | Лучшие часы просмотра были между полуночью и 4 утра по местному времени. |
+| 18 | Subtle Baseless Info | fuzzy_local | 0.6818 | for added moisture. | для дополнительной влаги |
+| 19 | Subtle Baseless Info | fuzzy_local | 0.8571 | friendly and welcoming atmosphere | дружелюбную и приветливую атмосферу |
+| 20 | Evident Baseless Info | exact | 1.0 | "Ctrl + Shift + Delete" | "Ctrl + Shift + Delete" |
+| 21 | Evident Baseless Info | fuzzy_local | 0.8955 | 1. Penn State Human Resources: The official website of Penn State Human Resources provides information on various employee benefits, including retirement plans. | Официальный сайт Пенсильванского штата Человеческие ресурсы предоставляет информацию о различных льготах для сотрудников, включая пенсионные планы |
+| 22 | Evident Baseless Info | fuzzy | 0.9756 | customers appreciate the attention to detail and commitment to quality made by the owners. | клиенты ценят внимание к деталям и приверженность к качеству, оказанные владельцами |
+| 23 | Subtle Baseless Info | exact | 1.0 | Google | Google |
+| 24 | Evident Conflict | fuzzy_local | 0.7273 | Friends and family | Друзья и |
+| 25 | Subtle Baseless Info | fuzzy | 0.9032 | semi-professional football player | полупрофессионального футболиста |
+| 26 | Evident Conflict | casefold | 1.0 | 8am to 10pm | с 8 утра до 10 вечера |
+| 27 | Evident Baseless Info | exact | 1.0 | Some customers have noted that the restaurant can be closed temporarily, | Некоторые клиенты отметили, что ресторан может быть временно закрыт, |
+| 28 | Evident Baseless Info | fuzzy_local | 0.6667 | entering a custom value in seconds | введя пользовательское значение в секунды |
+| 29 | Evident Conflict | fuzzy | 0.9515 | with backing from influential figures like Elon Musk. | поддержку влиятельных деятелей, таких как Илон Маск |
+| 30 | Evident Baseless Info | fuzzy_local | 0.6992 | and skincare treatments, as well as a selection of wine and small plates. | и лечебные процедуры, а также выбор вина и мелких блюд. Согласно |
+| 31 | Evident Baseless Info | normalized | 1.0 | The shop offers indoor and outdoor seating | В магазине есть места для сидения внутри и снаружи |
+| 32 | Subtle Baseless Info | fuzzy_local | 0.8125 | cozy atmosphere. | уютной атмосфере |
+| 33 | Evident Baseless Info | fuzzy_local | 0.8458 | is designed to regulate and control substances that can lead to drug abuse. | призван регулировать и контролировать вещества, которые могут привести к злоупотреблению наркотиками |
+| 34 | Evident Baseless Info | fuzzy_local | 0.875 | a welcoming atmosphere | приветственную атмосферу |
+| 35 | Evident Baseless Info | fuzzy_global | 0.8675 | 1. Preheat the oven to 400°F (200°C).
+2. Cook the steak in the oven for about 10-15 minutes per pound, or until it reaches your desired level of doneness.
+3. Le | в духовке, не бронируя его. Шаг 2: Спечь стейк в духовке примерно на 10-15 минут на фунт или до тех пор, пока он не достигнет желаемого уровня осадочности |
+| 36 | Evident Conflict | fuzzy_local | 0.7385 | offers validated parking | предлагает проверенную парковку |
+| 37 | Evident Baseless Info | fuzzy | 0.9388 | farm-to-table restaurant located | ресторан с фермой на стол |
+| 38 | Evident Conflict | exact | 1.0 | the ambience is described as trendy and casual. | атмосфера описывается как модная и случайная. |
+| 39 | Evident Baseless Info | normalized | 1.0 | The atmosphere is casual | Атмосфера спокойная |
+| 40 | Evident Conflict | exact | 1.0 | Elvis Presley | Элвис Пресли |
+| 41 | Evident Baseless Info | exact | 1.0 | while sorbet is typically served at a colder temperature than both gelato and ice cream | в то время как сорбет обычно подается при более холодной температуре, чем и мороженое и мороженое |
+| 42 | Evident Baseless Info | casefold | 1.0 | but the outcomes were different due to his fame and wealth. | но результаты были разными из-за его славы и богатства. |
+| 43 | Evident Conflict | exact | 1.0 | According to several sources, | По некоторым источникам, |
+| 44 | Evident Conflict | exact | 1.0 | with a touristy vibe | с туристической атмосферой |
+| 45 | Evident Conflict | exact | 1.0 | On November 1, 2020, | 1 ноября 2020 года |
+| 46 | Evident Baseless Info | fuzzy_local | 0.9701 | brief explanations of some common medications | краткие объяснения некоторых распространенных лекарственных средств |
+| 47 | Evident Conflict | fuzzy | 0.7778 | casual, | случайная |
+| 48 | Evident Baseless Info | exact | 1.0 | including vegetarian and gluten-free options. | включая вегетарианские и безглютенные варианты. |
+| 49 | Evident Conflict | fuzzy_local | 0.8148 | some finding it to be overpriced | некоторые считали ее слишком дорогой и |
+| 50 | Evident Baseless Info | fuzzy_local | 0.8354 | It offers a wide range of menu options, including vegetarian and vegan choices, and has a convenient location | Он предлагает широкий спектр вариантов меню, включая варианты вегетарианского и веганского питания, и имеет удобное место |
+| 51 | Evident Baseless Info | exact | 1.0 | The reason for these executions is believed to be due to Kim's desire to maintain control and suppress dissent | По мнению экспертов, причина этих казней связана с желанием Ким сохранить контроль и подавить инакомыслие. |
+| 52 | Evident Conflict | exact | 1.0 | They are open from 7am to 9:30pm on weekdays and 7am to 10pm on weekends | Они открыты с 7 утра до 21:30 в рабочие дни и с 7 утра до 10 вечера в выходные дни. |
+| 53 | Subtle Baseless Info | fuzzy_local | 0.9516 | 5. Open the Windows Media Player and click on the "Import" tab. | 5. Откройте плеер Windows Media Player и нажмите на вкладку "Импорт |
+| 54 | Subtle Baseless Info | exact | 1.0 | a locally owned restaurant | местный ресторан |
+| 55 | Evident Baseless Info | fuzzy_local | 0.9483 | While some customers mention variable food quality, | Хотя некоторые клиенты упоминают о изменчивом качестве пищи |
+| 56 | Subtle Baseless Info | exact | 1.0 | The menu features a variety of dishes, including sushi rolls, ramen, and udon noodles. | В меню есть различные блюда, включая суши-руллы, рамен и лапшу. |
+| 57 | Evident Baseless Info | fuzzy_local | 0.9032 | Magnesium:
+
+* Chemical properties: Magnesium is a chemical reagent, desulfurization agent, and vital ingredient in fireworks.
+* Physical properties: Melts at 65 | Магний: * Химические свойства: Магний - химический реагент, обезсуливающий агент и жизненно важный ингредиент в фейерверках. * Физические свойства: растает при  |
+| 58 | Subtle Baseless Info | fuzzy | 0.8519 | a local barbecue restaurant | местным рестораном барбекю |
+| 59 | Evident Baseless Info | exact | 1.0 | in Florida | в Флориде |
+| 60 | Subtle Baseless Info | exact | 1.0 | The trial has raised concerns about racial bias and police brutality. | Суд вызвал опасения по поводу расовых предрассудков и полицейской жестокости. |
 
 ## Примеры unverified (30)
 
 | тип | английский спан | подсказка перевода |
 |---|---|---|
-| Evident Baseless Info | setting a record for most birdies in a single round with 15 |  |
-| Evident Baseless Info | Despite the challenges of fame and her husband's infidelities, Cynthia remained loyal to John and wrote two books about their marriage. |  |
-| Evident Baseless Info | overcrowding and a shortage of basic necessities such as food and water. |  |
-| Evident Baseless Info | kidnappings |  |
-| Evident Conflict | Farage, however, does not intend to accept the offer and instead proposes a duel with words on a TV show before the general election |  |
-| Evident Conflict | However, to his surprise, the police were able to track down and recover the bike within ten minutes after he locked it up. |  |
-| Evident Conflict | After the bike's recovery, Wang posted a heartfelt tribute to his bike on social media |  |
-| Subtle Conflict | killed 16 Sherpas |  |
-| Evident Baseless Info | The film has been requested by fans |  |
-| Subtle Baseless Info | Mariah Carey is excited for the project, |  |
-| Evident Baseless Info | the cost of living has increased in recent years |  |
-| Evident Conflict | New York City |  |
-| Evident Conflict | Fifteen wild buffalo |  |
-| Evident Conflict | hospitals were overwhelmed with patients |  |
-| Evident Baseless Info | The magnitude of the earthquake is being compared to the 2004 Indian Ocean earthquake, which caused widespread destruction |  |
-| Evident Baseless Info | The incident sparked a heated debate online |  |
-| Evident Baseless Info | The city's airport is functional |  |
-| Subtle Baseless Info | streets of Kathmandu |  |
-| Subtle Baseless Info | one of the strongest to hit Nepal in decades |  |
-| Evident Conflict | While they were preparing for the worst and had some information on the tour group and hotel they planned to stay at, they were unable to ma |  |
-| Evident Baseless Info | they were unable to make contact due to poor internet service. |  |
-| Evident Baseless Info | MacDonald shared the experience on Twitter |  |
-| Evident Baseless Info | which helped them connect with their daughter and learn their safety |  |
-| Evident Baseless Info | who experienced the recent 7.8 magnitude earthquake. |  |
-| Evident Baseless Info | killing thousands |  |
-| Evident Conflict | but lost contact with his family |  |
-| Evident Baseless Info | Many people are now searching for loved ones and trying to rebuild their lives amidst the rubble. |  |
-| Subtle Conflict | the rate of heavy drinking among women increased by 17.2% during this period |  |
-| Evident Baseless Info | Sitoula and her family had initially taken shelter in the grounds of a nearby school after the quake, but later decided to return to their a |  |
-| Evident Conflict | Despite being injured, she managed to escape without harm |  |
+| Evident Conflict | No Blue Bell Ice Cream Is Linked to Infections in Patients | Никакой мороженый "Blue Bell" не связывает с инфекциями у пациентов |
+| Subtle Conflict | another fallen | еще один упал |
+| Evident Baseless Info | "The Twilight Zone," "The Outer Limits," | "Зона Тверь", "Внешние границы", |
+| Evident Baseless Info | 50-year-old | 50 лет |
+| Subtle Conflict | racially motivated act | расово мотивированное действие |
+| Subtle Conflict | for four days | в течение четырех дней |
+| Evident Baseless Info | forced into marriage | принужденный к браку |
+| Evident Conflict | gay employee | гей-работник |
+| Evident Conflict | has white supremacist gang tattoos | имеет татуировки белых группировок |
+| Subtle Baseless Info | "Pretty in the Pink" | "Красивая в розовом" |
+| Subtle Baseless Info | "Pretty in Pink" | "Красивая в розовом" |
+| Subtle Baseless Info | 1986 film "Pretty in Pink" | 1986 фильм "Прекрасная в розовом" |
+| Evident Baseless Info | she posted a video on social media showing her being subjected to harassment while walking down the street. In the video, a group of men can | В видео можно увидеть группу мужчин, которые следили за и издевались над Уомаком, делая непристойные комментарии и спрашивая, будет ли она в |
+| Evident Baseless Info | including Entertainer of the Year. | В том числе и "Забавник года". |
+| Evident Baseless Info | 3 men featured in the 2-minute ad | 3 мужчины, которые появились в двухминутной рекламе |
+| Evident Baseless Info | causing an explosion that released radiation into the air. | В результате взрыва выбросилось излучение в воздух. |
+| Evident Baseless Info | and the fire has been extinguished | и будет погашен огонь, |
+| Evident Baseless Info | has been extinguished, | выключен, |
+| Evident Baseless Info | glamorized | впечатляющий |
+| Evident Baseless Info | it is hidden beneath layers of earth and debris | Он скрыт под земляной и мусоровой поверхностью. |
+| Evident Baseless Info | Following the Rolling Stone article, UVA admitted to never having expelled a student for sexual assault and instituted a zero-tolerance poli | Вслед за статьей Rolling Stone UVA призналась, что никогда не исключала студента за сексуальное насилие и в дальнейшем ввела политику нулево |
+| Evident Baseless Info | Rolling Stone's article sparked a conversation about the issue, leading UVA to implement a zero-tolerance policy on sexual assault. The arti | В статье Rolling Stone была спровоцирована дискуссия по этому вопросу, что привело к тому, что UVA внедрила политику нулевой толерантности в |
+| Evident Baseless Info | Meanwhile, a survey conducted by the Washington Post reveals that nearly half of college women have experienced unwanted sexual advances or  | Между тем, опрос, проведенный Washington Post, показывает, что почти половина студенток пережила нежелательные сексуальные достижения или ко |
+| Evident Baseless Info | Survivors and advocates are concerned that the retraction may discourage others from coming forward, but the article has sparked a necessary | Выжившие и защитники опасаются, что отступление может оттолкнуть других от выступления, но статья вызвала необходимое обсуждение о сексуальн |
+| Evident Baseless Info | Paddy Power has apologized | Пэдди Пауэр извинился. |
+| Evident Baseless Info | which felt out of place | Что чувствовал не на месте |
+| Subtle Baseless Info | escaped suspect in Tulsa, Oklahoma | Убежавший подозреваемый в Тулсе, Оклахома |
+| Evident Baseless Info | deputies remain on duty. | Депутаты остаются на дежурстве. |
+| Subtle Baseless Info | between late-night hosts | между поздней ночной гостиной |
+| Evident Conflict | urged laws | настоятельные законы |
 
