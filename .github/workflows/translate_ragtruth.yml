@@ -166,6 +166,7 @@ jobs:
           ls -la artifacts/ragtruth_ru/shards | head -20
           python tools/translate_ragtruth_actions.py align --scope "$SCOPE" --limit "$LIMIT"
           python tools/translate_ragtruth_actions.py verify
+          python tools/translate_ragtruth_actions.py bundle
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           stats = json.load(open("artifacts/ragtruth_ru/stats.json"))
@@ -192,6 +193,8 @@ jobs:
             artifacts/ragtruth_ru/verify.json
             artifacts/ragtruth_ru/check_report.md
             artifacts/ragtruth_ru/plan.json
+            artifacts/ragtruth_ru/progress.json
+            artifacts/ragtruth_ru/translations.jsonl.gz
           if-no-files-found: warn
           retention-days: 14
 

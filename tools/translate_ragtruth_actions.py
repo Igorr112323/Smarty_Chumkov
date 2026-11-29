@@ -22,6 +22,7 @@
 Held-out не читается, документы из mFAVA/наших корпусов проверяются на пересечение и отбрасываются.
 """
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -644,16 +645,43 @@ def load_progress():
     return {f"{item['kind']}:{item['key']}" for item in payload.get("items", [])}
 
 
+def bundle_shards():
+    """Собрать переводы всех шардов в один gz-файл, чтобы падение merge не теряло прогон."""
+    rows = 0
+    BUNDLE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(BUNDLE_PATH, "wt", encoding="utf-8") as out:
+        for path in sorted(SHARD_DIR.glob("shard_*.jsonl")):
+            for row in read_jsonl(path):
+                out.write(json.dumps(row, ensure_ascii=False) + "\n")
+                rows += 1
+    return {"file": str(BUNDLE_PATH.relative_to(ROOT)), "rows": rows,
+            "bytes": BUNDLE_PATH.stat().st_size, "sha256": sha256_file(BUNDLE_PATH)}
+
+
 def save_progress(keys):
-    payload = {"items": [{"kind": kind, "key": key} for kind, key in sorted(keys)],
+    items = []
+    for value in sorted(keys):
+        kind, _, key = value.partition(":")
+        items.append({"kind": kind, "key": key})
+    payload = {"items": items,
                "count": len(keys), "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     progress_path().write_text(json.dumps(payload, ensure_ascii=False) + "\n", encoding="utf-8")
     return payload
 
 
+BUNDLE_PATH = OUT_DIR / "translations.jsonl.gz"
+
+
 def load_shards(shard_filter=None):
     data = {"doc": {}, "response": {}, "span": {}}
     metas = []
+    # переводы прошлых прогонов: гзип-сборка из merge-джобы (артефакты Actions из песочницы недоступны)
+    if BUNDLE_PATH.is_file():
+        with gzip.open(BUNDLE_PATH, "rt", encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    row = json.loads(line)
+                    data[row["kind"]][row["key"]] = row
     for path in sorted(SHARD_DIR.glob("shard_*.jsonl")):
         index = int(path.stem.split("_")[1])
         if shard_filter is not None and index not in shard_filter:
@@ -703,7 +731,11 @@ def align(args):
     keys = {f"doc:{key}" for key in data["doc"]} | {f"response:{key}" for key in data["response"]} \
         | {f"span:{key}" for key in data["span"]}
     progress = load_progress() | keys
-    payload = save_progress(progress)
+    try:
+        payload = save_progress(progress)
+    except OSError as exc:  # прогресс — вспомогательный файл, из-за него прогон не теряем
+        print(f"прогресс не сохранён: {exc}", flush=True)
+        payload = {"count": len(progress)}
     print(f"прогресс: {payload['count']} элементов (в этом прогоне {len(keys)})", flush=True)
     foreign = our_documents()
     print(f"шардов: {len(metas)}, документов переведено {len(data['doc'])}, "
@@ -869,6 +901,7 @@ def align(args):
     fuzzy = sorted(stats["score_fuzzy"])
     stats["score_fuzzy"] = {"median": fuzzy[len(fuzzy) // 2] if fuzzy else None,
                             "min": fuzzy[0] if fuzzy else None, "samples": len(fuzzy)}
+    stats["progress_count"] = payload["count"]
     stats["engines"] = [{key: meta.get(key) for key in ("shard", "engine", "chars", "items", "seconds",
                                                         "chars_per_second", "engine_attempts")}
                         for meta in metas]
@@ -1063,6 +1096,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
 
+    sub.add_parser("bundle")
     p_plan = sub.add_parser("plan")
     p_plan.add_argument("--scope", default="spans", choices=("spans", "all"))
     p_plan.add_argument("--shards", type=int, default=16)
