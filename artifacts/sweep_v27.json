@@ -1,0 +1,577 @@
+{
+  "rule": "выбор гиперпараметров и веса золотых пар — по val (FPR <= 0.40), test 301 — один раз для выбранного варианта, OOF — 3 фолда по документам",
+  "control_v26": {
+    "val_auc": 0.7748,
+    "test": {
+      "pairs": 301,
+      "candidates": 2793,
+      "auc": 0.7496,
+      "single": {
+        "independent": {
+          "span": 0.2624,
+          "token": 0.4397,
+          "pair": 0.3392,
+          "fpr": 0.2319,
+          "span_p": 0.2959,
+          "span_r": 0.2358
+        },
+        "product": {
+          "span": 0.2624,
+          "token": 0.4397,
+          "pair": 0.3392,
+          "fpr": 0.2319,
+          "span_p": 0.2959,
+          "span_r": 0.2358
+        },
+        "metrics_agree": true,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.3,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "blend": {
+        "independent": {
+          "span": 0.2829,
+          "token": 0.448,
+          "pair": 0.3613,
+          "fpr": 0.4879,
+          "span_p": 0.2376,
+          "span_r": 0.3496
+        },
+        "product": {
+          "span": 0.2829,
+          "token": 0.448,
+          "pair": 0.3613,
+          "fpr": 0.4879,
+          "span_p": 0.2376,
+          "span_r": 0.3496
+        },
+        "metrics_agree": true,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.3,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "blend_weight": 0.0
+    }
+  },
+  "grid": [
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 6,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 1,
+      "auc_val": 0.779,
+      "best": {
+        "alpha": 0.6,
+        "kind": "single",
+        "span": 0.4158,
+        "token": 0.6536,
+        "pair": 0.506,
+        "fpr": 0.1538,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.3,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7857,
+      "seconds": 17.3
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 4,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 1,
+      "auc_val": 0.7599,
+      "best": {
+        "alpha": 0.35,
+        "kind": "single",
+        "span": 0.4103,
+        "token": 0.6324,
+        "pair": 0.5053,
+        "fpr": 0.2404,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.2,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.783,
+      "seconds": 15.5
+    },
+    {
+      "params": {
+        "max_iter": 400,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "min_samples_leaf": 8
+      },
+      "gold_weight": 1,
+      "auc_val": 0.7734,
+      "best": {
+        "alpha": 0.4,
+        "kind": "single",
+        "span": 0.4103,
+        "token": 0.6283,
+        "pair": 0.5053,
+        "fpr": 0.2404,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.2,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7851,
+      "seconds": 26.7
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 4,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 10,
+      "auc_val": 0.7805,
+      "best": {
+        "alpha": 0.5,
+        "kind": "single",
+        "span": 0.4078,
+        "token": 0.6174,
+        "pair": 0.4941,
+        "fpr": 0.1731,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.3,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7848,
+      "seconds": 28.4
+    },
+    {
+      "params": {
+        "max_iter": 160,
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "min_samples_leaf": 20
+      },
+      "gold_weight": 3,
+      "auc_val": 0.7685,
+      "best": {
+        "alpha": 0.4,
+        "kind": "single",
+        "span": 0.4068,
+        "token": 0.6223,
+        "pair": 0.5,
+        "fpr": 0.25,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.2,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7889,
+      "seconds": 18.5
+    },
+    {
+      "params": {
+        "max_iter": 160,
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "min_samples_leaf": 20
+      },
+      "gold_weight": 10,
+      "auc_val": 0.7714,
+      "best": {
+        "alpha": 0.4,
+        "kind": "single",
+        "span": 0.4068,
+        "token": 0.6229,
+        "pair": 0.5,
+        "fpr": 0.25,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.2,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7814,
+      "seconds": 18.7
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 6,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 3,
+      "auc_val": 0.7853,
+      "best": {
+        "alpha": 0.8,
+        "kind": "single",
+        "span": 0.4038,
+        "token": 0.6348,
+        "pair": 0.5122,
+        "fpr": 0.1442,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.2,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7865,
+      "seconds": 33.7
+    },
+    {
+      "params": {
+        "max_iter": 400,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "min_samples_leaf": 8
+      },
+      "gold_weight": 3,
+      "auc_val": 0.7846,
+      "best": {
+        "alpha": 0.7,
+        "kind": "single",
+        "span": 0.4038,
+        "token": 0.6366,
+        "pair": 0.5122,
+        "fpr": 0.1442,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.2,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7875,
+      "seconds": 53.5
+    },
+    {
+      "params": {
+        "max_iter": 160,
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "min_samples_leaf": 20
+      },
+      "gold_weight": 1,
+      "auc_val": 0.7335,
+      "best": {
+        "alpha": 0.15,
+        "kind": "single",
+        "span": 0.3962,
+        "token": 0.6095,
+        "pair": 0.506,
+        "fpr": 0.1538,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.15,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7781,
+      "seconds": 9.9
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 6,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 10,
+      "auc_val": 0.7756,
+      "best": {
+        "alpha": 0.5,
+        "kind": "single",
+        "span": 0.3958,
+        "token": 0.5762,
+        "pair": 0.4935,
+        "fpr": 0.1154,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.3,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7799,
+      "seconds": 33.3
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 4,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 3,
+      "auc_val": 0.7811,
+      "best": {
+        "alpha": 0.6,
+        "kind": "single",
+        "span": 0.3932,
+        "token": 0.6327,
+        "pair": 0.4894,
+        "fpr": 0.2404,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.2,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.7875,
+      "seconds": 29.2
+    },
+    {
+      "params": {
+        "max_iter": 400,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "min_samples_leaf": 8
+      },
+      "gold_weight": 10,
+      "auc_val": 0.7832,
+      "best": {
+        "alpha": 0.7,
+        "kind": "single",
+        "span": 0.3654,
+        "token": 0.5902,
+        "pair": 0.475,
+        "fpr": 0.1442,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.15,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "blend_weight": 0.0
+      },
+      "auc_mix": 0.785,
+      "seconds": 49.0
+    }
+  ],
+  "chosen": {
+    "params": {
+      "max_iter": 250,
+      "learning_rate": 0.06,
+      "max_depth": 6,
+      "min_samples_leaf": 12
+    },
+    "gold_weight": 1,
+    "alpha": 0.6,
+    "kind": "single",
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.4,
+      "threshold": 0.3,
+      "max_spans": 1,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    },
+    "blend_weight": 0.0
+  },
+  "chosen_val": {
+    "span": 0.4158,
+    "token": 0.6536,
+    "pair": 0.506,
+    "fpr": 0.1538
+  },
+  "chosen_test": {
+    "pairs": 301,
+    "candidates": 2793,
+    "auc": 0.744,
+    "single": {
+      "independent": {
+        "span": 0.2715,
+        "token": 0.4448,
+        "pair": 0.3468,
+        "fpr": 0.2367,
+        "span_p": 0.3061,
+        "span_r": 0.2439
+      },
+      "product": {
+        "span": 0.2715,
+        "token": 0.4448,
+        "pair": 0.3468,
+        "fpr": 0.2367,
+        "span_p": 0.3061,
+        "span_r": 0.2439
+      },
+      "metrics_agree": true,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.3,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "blend": {
+      "independent": {
+        "span": 0.2829,
+        "token": 0.448,
+        "pair": 0.3613,
+        "fpr": 0.4879,
+        "span_p": 0.2376,
+        "span_r": 0.3496
+      },
+      "product": {
+        "span": 0.2829,
+        "token": 0.448,
+        "pair": 0.3613,
+        "fpr": 0.4879,
+        "span_p": 0.2376,
+        "span_r": 0.3496
+      },
+      "metrics_agree": true,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.3,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "blend_weight": 0.0
+  },
+  "oof": {
+    "fold_sizes": [
+      2087,
+      2165,
+      2198
+    ],
+    "fold_auc": [
+      0.7374,
+      0.7463,
+      0.7515
+    ],
+    "merged": {
+      "span": 0.0683,
+      "token": 0.1735,
+      "pair": 0.1508,
+      "fpr": 0.2695
+    },
+    "gold": {
+      "span": 0.3029,
+      "token": 0.4912,
+      "pair": 0.3716,
+      "fpr": 0.2695
+    },
+    "folds_all_docs_excluded_from_train": true
+  },
+  "guard": {
+    "val": {
+      "span": 0.4158,
+      "token": 0.6536,
+      "pair": 0.506,
+      "fpr": 0.1538
+    },
+    "test": {
+      "span": 0.2715,
+      "token": 0.4448,
+      "pair": 0.3468,
+      "fpr": 0.2367
+    },
+    "oof_gold": {
+      "span": 0.3029,
+      "token": 0.4912,
+      "pair": 0.3716,
+      "fpr": 0.2695
+    },
+    "oof_merged": {
+      "span": 0.0683,
+      "token": 0.1735,
+      "pair": 0.1508,
+      "fpr": 0.2695
+    },
+    "pass_span": false,
+    "pass_token": true,
+    "pass_pair": true,
+    "pass_fpr": true,
+    "pass_oof": false,
+    "pass": false
+  },
+  "seconds": 528.8
+}
