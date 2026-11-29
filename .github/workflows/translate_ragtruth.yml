@@ -35,6 +35,9 @@ on:
       finalize:
         description: "коммитить результат в ветку (true/false)"
         default: "false"
+      recover_run:
+        description: "ID прошлого прогона: только скачать его шарды и повторить перенос разметки"
+        default: ""
 
 permissions:
   contents: write
@@ -45,6 +48,7 @@ concurrency:
 
 jobs:
   plan:
+    if: ${{ github.event.inputs.recover_run == '' }}
     runs-on: ubuntu-latest
     outputs:
       shards: ${{ steps.list.outputs.shards }}
@@ -135,9 +139,66 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  recover:
+    if: ${{ github.event.inputs.recover_run != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Скачать шарды прошлого прогона
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.inputs.recover_run }}
+        run: |
+          set -e
+          mkdir -p artifacts/ragtruth_ru/shards
+          gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name|startswith("shard-")) | "\(.id) \(.name)"' > /tmp/list.txt
+          echo "артефактов шардов: $(wc -l < /tmp/list.txt)"
+          while read -r id name; do
+            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "/tmp/$name.zip"
+            mkdir -p "/tmp/$name"
+            unzip -q -o "/tmp/$name.zip" -d "/tmp/$name"
+            find "/tmp/$name" -name 'shard_*.jsonl' -exec cp {} artifacts/ragtruth_ru/shards/ \;
+          done < /tmp/list.txt
+          ls artifacts/ragtruth_ru/shards | wc -l
+          du -sh artifacts/ragtruth_ru/shards
+
+      - name: Перенос разметки
+        env:
+          SCOPE: ${{ github.event.inputs.scope }}
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: |
+          set +e
+          python tools/translate_ragtruth_actions.py bundle || true
+          python tools/translate_ragtruth_actions.py align --scope "$SCOPE" --limit "$LIMIT" 2>&1 | tee /tmp/align.log
+          status=${PIPESTATUS[0]}
+          cp /tmp/align.log artifacts/ragtruth_ru/align.log
+          python tools/translate_ragtruth_actions.py verify 2>&1 | tee -a artifacts/ragtruth_ru/align.log
+          echo "align exit: $status"
+          exit $status
+
+      - name: Коммит результата
+        if: ${{ always() && github.event.inputs.finalize == 'true' }}
+        run: |
+          git config user.name "arena-agent"
+          git config user.email "agent@arena.ai"
+          git add -A artifacts/ragtruth_ru
+          git status --short | head -30
+          git diff --cached --quiet || git commit -m "ragtruth_ru: восстановление после упавшего merge [skip ci]"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
   merge:
     needs: [plan, translate]
-    if: always()
+    if: ${{ always() && github.event.inputs.recover_run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
