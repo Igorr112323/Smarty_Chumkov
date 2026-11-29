@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts/ragtruth_ru"
 WORD_RE = re.compile(r"[0-9A-Za-zА-Яа-яЁё]+")
 LATIN_RE = re.compile(r"[A-Za-z]{3,}")
-NUM_RE = re.compile(r"\d[\d.,]*")
+NUM_RE = re.compile(r"\d+(?:[\s\u00a0.,]\d{3})*(?:[.,]\d+)?")
 LABEL_TYPES = ("Evident Conflict", "Evident Baseless Info", "Subtle Baseless Info", "Subtle Conflict")
 
 
@@ -33,7 +33,13 @@ def cyrillic_share(text):
 
 
 def numbers(text):
-    return {value.strip(".,") for value in NUM_RE.findall(text or "")}
+    """Числа в каноническом виде: 2.1 == 2,1 (десятичная запятая), 30,000 == 30 000 == 30000."""
+    found = set()
+    for value in NUM_RE.findall(text or ""):
+        digits = re.sub(r"\D", "", value)
+        if digits:
+            found.add(digits.lstrip("0") or "0")
+    return found
 
 
 def main(argv=None):
@@ -48,7 +54,8 @@ def main(argv=None):
 
     spans_total = spans_verified = 0
     problems = {"borrow_bounds": 0, "text_mismatch": 0, "empty_text": 0, "unknown_label": 0,
-                "start_after_end": 0, "covered_whole_response": 0}
+                "start_after_end": 0}
+    info = {"span_covers_whole_response": 0}
     methods = {}
     relaxed = 0
     by_type = {}
@@ -119,7 +126,8 @@ def main(argv=None):
             elif text[start:end + 1] != span["text"]:
                 problems["text_mismatch"] += 1
             if start == 0 and end >= len(text) - 1:
-                problems["covered_whole_response"] += 1
+                # не ошибка: в RAGTruth есть ответы, галлюцинация в которых — весь ответ целиком
+                info["span_covers_whole_response"] += 1
 
     def stat(values):
         values = sorted(values)
@@ -143,9 +151,11 @@ def main(argv=None):
         "by_label_type": by_type,
         "verified_by_label_type": verified_by_type,
         "problems": problems,
+        "info": info,
         "document_length_ratio": stat(doc_ratios),
         "response_length_ratio": stat(resp_ratios),
         "numbers_preserved": stat(number_recall),
+        "responses_lost_half_numbers": sum(1 for value in number_recall if value < 0.5),
         "latin_share": stat(latin_share),
         "cyrillic_share": stat([cyrillic_share(row.get("model_output") or "") for row in rows]),
         "unverified_samples": unverified_samples,
