@@ -1,0 +1,194 @@
+{
+  "rule": "candidate-level кросс-энкодер rubert-tiny2: [CLS] вопрос [SEP] кандидат [SEP] окно [SEP] -> вероятность «кандидат — галлюцинация»; подвыборка 2 позитива + 2 трудных (IoU 0.3-0.5) + 2 лёгких на пару; обучение идёт ОДНОЙ моделью по эпохам (раньше каждая «эпоха» пересобирала модель с нуля — исправлено); эпоха и вес смеси с v26 GBDT — по val; пороги — по val (FPR <= 0.40); test 301 — один замер",
+  "sample": {
+    "rows": 27106,
+    "positives": 7803,
+    "pairs": 7000
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "loss": 0.9709,
+      "accuracy": 0.5592,
+      "seconds": 687.7,
+      "auc_gold_val": 0.6313,
+      "auc_combined": 0.6407
+    },
+    {
+      "epoch": 2,
+      "loss": 0.9033,
+      "accuracy": 0.6387,
+      "seconds": 744.6,
+      "auc_gold_val": 0.6582,
+      "auc_combined": 0.6671
+    },
+    {
+      "epoch": 3,
+      "loss": 0.7234,
+      "accuracy": 0.7485,
+      "seconds": 686.8,
+      "auc_gold_val": 0.5849,
+      "auc_combined": 0.6006
+    },
+    {
+      "epoch": 4,
+      "loss": 0.4915,
+      "accuracy": 0.8441,
+      "seconds": 690.4,
+      "auc_gold_val": 0.5729,
+      "auc_combined": 0.5957
+    }
+  ],
+  "chosen_epoch": 2,
+  "auc_by_weight_gold_val": {
+    "0.0": 0.7700163137355256,
+    "0.1": 0.7631389546414177,
+    "0.2": 0.7578929690998657,
+    "0.3": 0.754014458447956,
+    "0.4": 0.7484326018808778,
+    "0.5": 0.740451666560041,
+    "0.6": 0.7293839165760349,
+    "0.7": 0.7137499200307083,
+    "0.8": 0.6957088478024439,
+    "0.9": 0.676748128718572,
+    "1.0": 0.6582392361333247
+  },
+  "chosen_weight": 0.0,
+  "val": {
+    "ce_only": {
+      "gold_val": {
+        "span": 0.3358,
+        "token": 0.58,
+        "pair": 0.4144,
+        "fpr": 0.4038,
+        "span_p": 0.2771,
+        "span_r": 0.4259
+      },
+      "combined": {
+        "span": 0.2635,
+        "token": 0.6001,
+        "pair": 0.4173,
+        "fpr": 0.3769,
+        "span_p": 0.4014,
+        "span_r": 0.1961
+      },
+      "weight": 1.0
+    },
+    "blend_best": {
+      "gold_val": {
+        "span": 0.4037,
+        "token": 0.587,
+        "pair": 0.5057,
+        "fpr": 0.1827,
+        "span_p": 0.4,
+        "span_r": 0.4074
+      },
+      "combined": {
+        "span": 0.2557,
+        "token": 0.6006,
+        "pair": 0.4074,
+        "fpr": 0.1923,
+        "span_p": 0.4132,
+        "span_r": 0.1851
+      },
+      "weight": 0.0
+    },
+    "gbdt_only": {
+      "gold_val": {
+        "span": 0.4037,
+        "token": 0.587,
+        "pair": 0.5057,
+        "fpr": 0.1827,
+        "span_p": 0.4,
+        "span_r": 0.4074
+      },
+      "combined": {
+        "span": 0.2557,
+        "token": 0.6006,
+        "pair": 0.4074,
+        "fpr": 0.1923,
+        "span_p": 0.4132,
+        "span_r": 0.1851
+      },
+      "weight": 0.0
+    },
+    "ce_only_own_config": {
+      "gold_val": {
+        "span": 0.3958,
+        "token": 0.6561,
+        "pair": 0.4935,
+        "fpr": 0.1154,
+        "span_p": 0.4524,
+        "span_r": 0.3519
+      },
+      "combined": {
+        "span": 0.2141,
+        "token": 0.5714,
+        "pair": 0.3294,
+        "fpr": 0.1231,
+        "span_p": 0.443,
+        "span_r": 0.1412
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.5,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "weight": 1.0
+    },
+    "gbdt_only_own_config": {
+      "gold_val": {
+        "span": 0.4037,
+        "token": 0.587,
+        "pair": 0.5057,
+        "fpr": 0.1827,
+        "span_p": 0.4,
+        "span_r": 0.4074
+      },
+      "combined": {
+        "span": 0.2557,
+        "token": 0.6006,
+        "pair": 0.4074,
+        "fpr": 0.1923,
+        "span_p": 0.4132,
+        "span_r": 0.1851
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.2,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "weight": 0.0
+    }
+  },
+  "chosen": "gbdt_only_own_config",
+  "chosen_config": {
+    "mode_cut": 0.7,
+    "gate": 0.4,
+    "threshold": 0.2,
+    "max_spans": 1,
+    "local_threshold": 0.3,
+    "local_max_spans": 1,
+    "nms_iou": 0.1
+  },
+  "test": {
+    "span": 0.2846,
+    "token": 0.4425,
+    "pair": 0.359,
+    "fpr": 0.3188,
+    "span_p": 0.2846,
+    "span_r": 0.2846
+  },
+  "test_auc": 0.7297,
+  "test_auc_ce_only": 0.6028,
+  "ce_auc_gold_val": 0.6582,
+  "checkpoints": "artifacts/cache_v28/ce_epoch{1..4}.pt (по эпохе; в git не кладём)"
+}
