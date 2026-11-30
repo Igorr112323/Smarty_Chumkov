@@ -1,0 +1,218 @@
+{
+  "rule": "v29-б: подбор ёмкости HistGradientBoosting на 52 признаках v26 (24 случайных конфига, выбор по AUC на val), затем bagging по 10 сидам и смесь с риском v11 (вес по val). Пороги — перебор конфигов на val в бюджете FPR ≤ 0.40. Итог подтверждается честным OOF по документам; test не использовался",
+  "control": {
+    "auc": 0.7748,
+    "cell": {
+      "span": 0.4248,
+      "token": 0.6338,
+      "pair": 0.5581,
+      "fpr": 0.1538,
+      "span_p": 0.4068,
+      "span_r": 0.4444
+    },
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.15,
+      "max_spans": 2,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    }
+  },
+  "search_top5": [
+    {
+      "params": {
+        "learning_rate": 0.06,
+        "max_depth": 5,
+        "max_iter": 150,
+        "min_samples_leaf": 20
+      },
+      "val_auc": 0.7778
+    },
+    {
+      "params": {
+        "learning_rate": 0.03,
+        "max_depth": 5,
+        "max_iter": 400,
+        "min_samples_leaf": 12
+      },
+      "val_auc": 0.7771
+    },
+    {
+      "params": {
+        "learning_rate": 0.06,
+        "max_depth": 4,
+        "max_iter": 150,
+        "min_samples_leaf": 8
+      },
+      "val_auc": 0.7763
+    },
+    {
+      "params": {
+        "learning_rate": 0.03,
+        "max_depth": 5,
+        "max_iter": 150,
+        "min_samples_leaf": 8
+      },
+      "val_auc": 0.7732
+    },
+    {
+      "params": {
+        "learning_rate": 0.03,
+        "max_depth": 5,
+        "max_iter": 150,
+        "min_samples_leaf": 20
+      },
+      "val_auc": 0.7732
+    }
+  ],
+  "bagging": {
+    "params": {
+      "learning_rate": 0.06,
+      "max_depth": 5,
+      "max_iter": 150,
+      "min_samples_leaf": 20
+    },
+    "seeds": 10,
+    "auc": 0.7778,
+    "cell": {
+      "span": 0.4299,
+      "token": 0.6062,
+      "pair": 0.5349,
+      "fpr": 0.1635,
+      "span_p": 0.434,
+      "span_r": 0.4259
+    },
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.0,
+      "max_spans": 1,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    }
+  },
+  "blends": {
+    "0.0": {
+      "auc": 0.7778,
+      "cell": {
+        "span": 0.4299,
+        "token": 0.6062,
+        "pair": 0.5349,
+        "fpr": 0.1635,
+        "span_p": 0.434,
+        "span_r": 0.4259
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.0,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "0.2": {
+      "auc": 0.7838,
+      "cell": {
+        "span": 0.4211,
+        "token": 0.6108,
+        "pair": 0.5217,
+        "fpr": 0.2115,
+        "span_p": 0.4,
+        "span_r": 0.4444
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.3,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "0.35": {
+      "auc": 0.7779,
+      "cell": {
+        "span": 0.3925,
+        "token": 0.6219,
+        "pair": 0.4941,
+        "fpr": 0.1731,
+        "span_p": 0.3962,
+        "span_r": 0.3889
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.4,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "0.5": {
+      "auc": 0.7694,
+      "cell": {
+        "span": 0.4,
+        "token": 0.6099,
+        "pair": 0.4935,
+        "fpr": 0.1154,
+        "span_p": 0.4634,
+        "span_r": 0.3519
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.5,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    }
+  },
+  "best_weight": 0.0,
+  "best_cell": {
+    "span": 0.4299,
+    "token": 0.6062,
+    "pair": 0.5349,
+    "fpr": 0.1635,
+    "span_p": 0.434,
+    "span_r": 0.4259
+  },
+  "best_auc": 0.7778,
+  "oof": {
+    "span": 0.3159,
+    "token": 0.5076,
+    "pair": 0.3938,
+    "fpr": 0.34,
+    "folds": 3,
+    "fold_span": [
+      0.3066,
+      0.3077,
+      0.3333
+    ],
+    "fold_auc": [
+      0.7741,
+      0.7889,
+      0.7881
+    ]
+  },
+  "delta_vs_control": {
+    "span": 0.0051,
+    "auc": 0.003,
+    "oof_span": -0.002
+  },
+  "guard": {
+    "span_pass": false,
+    "oof_pass": false,
+    "fpr_pass": true,
+    "verdict": "reject_by_guard"
+  },
+  "runtime_seconds": 34.9
+}

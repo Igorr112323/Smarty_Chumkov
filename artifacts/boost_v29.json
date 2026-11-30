@@ -1,0 +1,131 @@
+{
+  "rule": "v29: попытка поднять Span новыми признаками. Вход — 52 признака v26 плюс (1) абсолютные признаки сравнения кандидата с документом (LCS, SequenceMatcher против лучшего окна, покрытие 4-грамм, расхождение цифр/заглавных, переворот отрицания, клаузовые маркеры) и (2) парные признаки (ранг/z/зазор/разброс шести сигналов + агрегаты пары) — они нужны, чтобы выбирать top-1 внутри пары. Пороги — перебор конфигов на val в бюджете FPR ≤ 0.40, OOF — по документам, test не использовался",
+  "variants": {
+    "v26 (контроль, 52)": {
+      "auc": 0.7748,
+      "cell": {
+        "span": 0.4248,
+        "token": 0.6338,
+        "pair": 0.5581,
+        "fpr": 0.1538,
+        "span_p": 0.4068,
+        "span_r": 0.4444
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.15,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "v26 + абсолютные (62)": {
+      "auc": 0.7596,
+      "cell": {
+        "span": 0.3738,
+        "token": 0.6137,
+        "pair": 0.4819,
+        "fpr": 0.1635,
+        "span_p": 0.3774,
+        "span_r": 0.3704
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.0,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "v26 + парные (52+30)": {
+      "auc": 0.7495,
+      "cell": {
+        "span": 0.3654,
+        "token": 0.634,
+        "pair": 0.481,
+        "fpr": 0.1346,
+        "span_p": 0.38,
+        "span_r": 0.3519
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.15,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "v26 + всё (52+40)": {
+      "auc": 0.7707,
+      "cell": {
+        "span": 0.3303,
+        "token": 0.6086,
+        "pair": 0.45,
+        "fpr": 0.1538,
+        "span_p": 0.3273,
+        "span_r": 0.3333
+      },
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.1,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    }
+  },
+  "best": "v26 (контроль, 52)",
+  "best_cell": {
+    "span": 0.4248,
+    "token": 0.6338,
+    "pair": 0.5581,
+    "fpr": 0.1538,
+    "span_p": 0.4068,
+    "span_r": 0.4444
+  },
+  "best_auc": 0.7748,
+  "oof": {
+    "span": 0.3179,
+    "token": 0.4998,
+    "pair": 0.4049,
+    "fpr": 0.2892,
+    "folds": 3,
+    "fold_auc": [
+      0.7744,
+      0.7969,
+      0.7858
+    ],
+    "fold_span": [
+      0.3259,
+      0.2857,
+      0.3422
+    ]
+  },
+  "control": {
+    "span": 0.4248,
+    "token": 0.6338,
+    "pair": 0.5581,
+    "fpr": 0.1538,
+    "span_p": 0.4068,
+    "span_r": 0.4444
+  },
+  "delta_span": 0.0,
+  "delta_auc": 0.0,
+  "guard": {
+    "span_pass": false,
+    "token_pass": true,
+    "pair_pass": true,
+    "fpr_pass": true,
+    "oof_pass": false,
+    "verdict": "reject_by_guard"
+  },
+  "runtime_seconds": 37.9
+}

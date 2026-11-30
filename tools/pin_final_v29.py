@@ -255,6 +255,10 @@ def main(argv=None):
     v28 = json.loads((ARTIFACTS / "ce_train_v28.json").read_text())
     deficit_file = ARTIFACTS / "deficit_v29.json"
     deficit = json.loads(deficit_file.read_text()) if deficit_file.exists() else None
+    boost = json.loads((ARTIFACTS / "boost_v29.json").read_text()) \
+        if (ARTIFACTS / "boost_v29.json").exists() else None
+    boost2 = json.loads((ARTIFACTS / "boost2_v29.json").read_text()) \
+        if (ARTIFACTS / "boost2_v29.json").exists() else None
     oof28 = json.loads((ARTIFACTS / "span_oof_v28.json").read_text())
     package = ROOT / "artifacts/spanver-0.2.0.zip"
     package_sha = sha256_of(package)
@@ -423,6 +427,28 @@ def main(argv=None):
                        "ниже порога 0.15 и он первый по скору лишь в 23 % случаев. Нужно +12 попаданий "
                        "(24 → 36 TP при той же точности) и AUC 0.775 → ≈0.883 (+0.108). Бутстрэп 0.4248: "
                        "95 % CI [0.3077, 0.5366], 89.3 % реплик ниже 0.50 — дефицит меньше шума val."),
+        }
+
+    if boost or boost2:
+        pin["additional_attempts_v29"] = {
+            "rule": ("три дополнительные попытки поднять Span после разложения дефицита; каждая "
+                     "проверена честным OOF, ни одна не принята"),
+            "new_features": None if not boost else {
+                "artifact": "artifacts/boost_v29.json",
+                "variants": {name: {"auc": item["auc"], "span": item["cell"]["span"]}
+                             for name, item in boost["variants"].items()},
+                "delta_span_best": boost["delta_span"], "delta_auc_best": boost["delta_auc"],
+                "verdict": "не принято: все варианты хуже контроля по AUC и Span",
+            },
+            "capacity_and_bagging": None if not boost2 else {
+                "artifact": "artifacts/boost2_v29.json",
+                "best_params": boost2["bagging"]["params"], "val": boost2["best_cell"],
+                "val_auc": boost2["best_auc"], "oof": boost2["oof"],
+                "delta_vs_control": boost2["delta_vs_control"],
+                "verdict": ("не принято: val +0.0051 Span, но OOF 0.3159 против 0.3179 "
+                            "(−0.0020) и Token/Pair ниже; до 0.50 не хватает 0.0701"),
+            },
+            "v11_blend_weight": None if not boost2 else boost2["best_weight"],
         }
 
     # контроль: пакет и тесты
