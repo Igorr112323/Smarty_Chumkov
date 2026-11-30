@@ -29,51 +29,51 @@
       "history": [
         {
           "epoch": 0,
-          "loss": 1.9037,
-          "seconds": 1350.7,
-          "val_auc": 0.6961,
-          "val_span": 0.3276,
-          "val_pair": 0.4691,
-          "selected": true
+          "loss": 1.8506,
+          "seconds": 713.0,
+          "val_auc": 0.6955,
+          "val_span": 0.2689,
+          "val_pair": 0.3902,
+          "selected": false
         },
         {
           "epoch": 1,
-          "loss": 0.496,
-          "seconds": 1357.9,
-          "val_auc": 0.6727,
-          "val_span": 0.2714,
-          "val_pair": 0.4634,
+          "loss": 0.5101,
+          "seconds": 716.2,
+          "val_auc": 0.7074,
+          "val_span": 0.3034,
+          "val_pair": 0.4074,
           "selected": false
         },
         {
           "epoch": 2,
-          "loss": 0.2932,
-          "seconds": 1360.5,
-          "val_auc": 0.6347,
-          "val_span": 0.3111,
-          "val_pair": 0.5063,
-          "selected": false
+          "loss": 0.3125,
+          "seconds": 712.6,
+          "val_auc": 0.6644,
+          "val_span": 0.3396,
+          "val_pair": 0.4865,
+          "selected": true
         }
       ],
-      "val_auc": 0.6961,
+      "val_auc": 0.6644,
       "val": {
-        "span": 0.3276,
-        "token": 0.6362,
-        "pair": 0.4691,
-        "fpr": 0.1538,
-        "span_p": 0.3065,
-        "span_r": 0.3519,
+        "span": 0.3396,
+        "token": 0.6232,
+        "pair": 0.4865,
+        "fpr": 0.0962,
+        "span_p": 0.3462,
+        "span_r": 0.3333,
         "config": {
           "mode_cut": 0.6,
           "gate": 0.5,
-          "threshold": 0.4,
+          "threshold": 0.6,
           "max_spans": 1,
           "local_threshold": 0.5,
           "local_max_spans": 3,
           "nms_iou": 0.1
         }
       },
-      "within_pair": 0.7008
+      "within_pair": 0.6621
     }
   },
   "checkpoint": {
@@ -82,45 +82,45 @@
     "arm": "real"
   },
   "best_arm": "real",
-  "best_span": 0.3276,
+  "best_span": 0.3396,
   "oof": {
     "folds": [
       {
-        "span": 0.2857,
-        "token": 0.4692,
-        "pair": 0.3853,
-        "fpr": 0.291,
-        "span_p": 0.25,
-        "span_r": 0.3333,
+        "span": 0.3609,
+        "token": 0.506,
+        "pair": 0.4848,
+        "fpr": 0.194,
+        "span_p": 0.3429,
+        "span_r": 0.381,
         "fold": 0,
         "pairs": 183
       },
       {
-        "span": 0.2971,
-        "token": 0.5091,
-        "pair": 0.3939,
-        "fpr": 0.3391,
-        "span_p": 0.2796,
-        "span_r": 0.3171,
+        "span": 0.3614,
+        "token": 0.5477,
+        "pair": 0.4651,
+        "fpr": 0.2783,
+        "span_p": 0.3571,
+        "span_r": 0.3659,
         "fold": 1,
         "pairs": 182
       },
       {
-        "span": 0.2935,
-        "token": 0.5215,
-        "pair": 0.3971,
-        "fpr": 0.2991,
-        "span_p": 0.2872,
-        "span_r": 0.3,
+        "span": 0.4734,
+        "token": 0.6098,
+        "pair": 0.5797,
+        "fpr": 0.1963,
+        "span_p": 0.5063,
+        "span_r": 0.4444,
         "fold": 2,
         "pairs": 184
       }
     ],
     "mean": {
-      "span": 0.2921,
-      "token": 0.4999,
-      "pair": 0.3921,
-      "fpr": 0.3097
+      "span": 0.3986,
+      "token": 0.5545,
+      "pair": 0.5099,
+      "fpr": 0.2229
     },
     "baseline_span": 0.2437,
     "required": 0.2637,
@@ -128,34 +128,34 @@
   },
   "guard": {
     "span": {
-      "value": 0.3276,
+      "value": 0.3396,
       "need": 0.5,
       "pass": false
     },
     "token": {
-      "value": 0.6362,
+      "value": 0.6232,
       "need": 0.5,
       "pass": true
     },
     "pair": {
-      "value": 0.4691,
+      "value": 0.4865,
       "need": 0.5,
       "pass": false
     },
     "fpr": {
-      "value": 0.1538,
+      "value": 0.0962,
       "need": 0.4,
       "pass": true
     },
     "oof": {
-      "value": 0.2921,
+      "value": 0.3986,
       "need": 0.2637,
       "pass": true
     },
     "pass_all": false
   },
   "verdict": "reject_by_guard",
-  "total_seconds": 7771.6,
+  "total_seconds": 4070.2,
   "version": "v22",
   "encoder": {
     "dir": "/home/runner/work/Smarty_Chumkov/Smarty_Chumkov/models/rubert-base-cased",
@@ -177,8 +177,8 @@
     "oof": 3,
     "limit": 0,
     "encoder": "DeepPavlov/rubert-base-cased",
-    "runner": "GitHub Actions 1000011639",
+    "runner": "GitHub Actions 1000011657",
     "cpu_count": 4
   },
-  "wall_seconds_v22": 7771.9
+  "wall_seconds_v22": 4070.4
 }
