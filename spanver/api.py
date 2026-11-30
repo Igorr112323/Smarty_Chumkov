@@ -35,6 +35,8 @@ mark { background: #ffd16688; border-radius: 3px; padding: 0 2px; }
 <body>
 <h1>Проверка ответа по документу</h1>
 <p class="hint">Модуль ищет в ответе фрагменты без опоры в документе: координаты, риск, тип.</p>
+<label for="question">Вопрос (необязательно — включает модель v26)</label>
+<input id="question" placeholder="Например: Когда основана Москва?">
 <label for="answer">Ответ</label>
 <textarea id="answer" placeholder="Вставьте текст ответа модели"></textarea>
 <label for="doc">Документ</label>
@@ -51,6 +53,7 @@ mark { background: #ffd16688; border-radius: 3px; padding: 0 2px; }
 </table>
 </div>
 <script>
+const questionBox = document.getElementById('question');
 const answerBox = document.getElementById('answer');
 const docBox = document.getElementById('doc');
 const runButton = document.getElementById('run');
@@ -82,7 +85,7 @@ async function run() {
     const response = await fetch('/verify', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({answer, document})
+      body: JSON.stringify({answer, document, question: questionBox.value.trim() || null})
     });
     if (!response.ok) { throw new Error('HTTP ' + response.status); }
     const data = await response.json();
@@ -136,12 +139,13 @@ class Handler(BaseHTTPRequestHandler):
     weights = None
     head = "artifacts/model_head.json"
 
-    def payload(self, answer, document):
+    def payload(self, answer, document, question=None):
+        """Лексический бэкенд принимает вопрос: с ним включается модель v26 (52 признака)."""
         if self.backend == "model":
             if not self.weights:
                 raise ModelUnavailable("укажите каталог весов: --weights models\\ruSciBERT")
             return verify_model(answer, document, self.weights, self.head)
-        return verify(answer, document)
+        return verify(answer, document, question=question)
 
     def send_json(self, code, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -178,11 +182,12 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(raw.decode("utf-8") or "{}")
             answer = payload.get("answer") or ""
             document = payload.get("document") or ""
+            question = payload.get("question") or None
         except (ValueError, UnicodeDecodeError):
             self.send_json(400, {"error": "invalid json"})
             return
         try:
-            result = self.payload(answer, document)
+            result = self.payload(answer, document, question)
         except (ModelUnavailable, HeadMissing) as error:
             self.send_json(503, {"error": str(error)})
             return

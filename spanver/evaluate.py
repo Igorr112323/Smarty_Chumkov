@@ -143,6 +143,7 @@ def evaluate_pairs(pairs, threshold=None, iou_threshold=IOU_THRESHOLD, max_spans
             weights=weights,
             max_spans=max_spans,
             nms_iou=nms_iou,
+            question=pair.get("query_text"),
         )["spans"]
 
     return metrics(pairs, predictor, iou_threshold)

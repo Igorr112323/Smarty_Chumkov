@@ -43,6 +43,43 @@ def _model():
     return _WEIGHTS
 
 
+V26_FILE = "ranker_weights_v26.zlib"
+_V26 = None
+
+
+def _v26():
+    """Модель v26 question-aware (52 признака, деревья) — если файл весов поставлен."""
+    global _V26
+    if _V26 is None:
+        path = Path(__file__).resolve().with_name(V26_FILE)
+        if not path.is_file():
+            _V26 = {}
+        else:
+            from . import tree_model
+
+            meta, models = tree_model.unpack(path.read_bytes())
+            _V26 = dict(meta, models=models, trees=models["v26"]["trees"])
+    return _V26
+
+
+def v26_available():
+    return bool(_v26().get("trees"))
+
+
+def _v26_raw(payload, row):
+    """Сырой логит: baseline + сумма листьев деревьев (обход по порогам)."""
+    from . import tree_model
+
+    return tree_model.predict(payload["models"]["v26"], row)
+
+
+def _v26_risk(payload, question, answer, document, start, end, fragment, features37):
+    from .question_features import question_features
+
+    extra = question_features(question, answer, document, fragment, start)
+    return sigmoid(_v26_raw(payload, list(features37) + extra))
+
+
 def sigmoid(value):
     value = max(-30.0, min(30.0, value))
     if value < -30.0:
@@ -161,15 +198,21 @@ def mode_features(scored, answer, document):
     ]
 
 
-def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nms_iou=None, collect_support=False):
+def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nms_iou=None,
+                 collect_support=False, question=None):
     """Возвращает спаны контракта; по умолчанию выбирает режим по обученному гейту.
 
     Явные пороги отключают выбор режима и воспроизводят legacy-декодирование.
     """
+    from . import tree_model
     from .module import candidate_spans, document_context, predict_type, confidence
     from .local_ranker import logistic, predict_trees
 
     weights = _model()
+    v26 = _v26()
+    if v26.get("trees") and question is not None:
+        return _select_spans_v26(v26, answer, document, question, collect_support,
+                                 gate, threshold, max_spans, nms_iou)
     explicit = any(value is not None for value in (gate, threshold, max_spans, nms_iou))
     use_mode = not explicit and "mode" in weights and "local_hgb" in weights
     text = answer or ""
@@ -251,6 +294,94 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
                 "confidence": confidence(item["risk"]),
             }
         )
+    if collect_support:
+        return result, support_map
+    return result
+
+
+def _select_spans_v26(payload, answer, document, question, collect_support,
+                      gate=None, threshold=None, max_spans=None, nms_iou=None):
+    """Продуктовый путь v26: 52 признака (37 + 15 вопросных) и деревья вместо линейного скора.
+
+    Декодер тот же, что в обучении: mode-гейт по локальной ветке v11, pair-гейт, порог,
+    NMS и ограничение числа спанов берутся из конфигурации модели.
+    """
+    from . import tree_model
+    from .module import candidate_spans, document_context, predict_type, confidence
+    from .local_ranker import logistic
+
+    text = answer or ""
+    if not text:
+        return ([], {}) if collect_support else []
+    doc = document or ""
+    context = document_context(doc)
+    doc_tokens, doc_grams = context[0], context[2]
+    config = payload.get("config") or {}
+    local_config = payload.get("local_config") or {}
+    gates = payload.get("gates") or {}
+    cand_weights = gates.get("cand") or _model()["cand"]
+    pair_weights = gates.get("pair") or _model()["pair"]
+    mode_weights = gates.get("mode") or _model()["mode"]
+    scored = []
+    for start, end, fragment in candidate_spans(text):
+        x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
+        scored.append({"start": start, "end": end, "text": fragment, "features": x,
+                       # risk_cand — база для mode- и pair-гейтов: в обучении они считались
+                       # именно по 37-признаковому v11-скору, а не по скору v26
+                       "risk_cand": _logit(x, cand_weights, FEATURE_COUNT),
+                       "risk": _v26_risk(payload, question, text, doc, start, end, fragment, x)})
+    # mode-гейт видит risk-скор v11: так он обучался (table["mode_prob"] считался по risk_cand)
+    mode_scored = [dict(item, risk=item["risk_cand"]) for item in scored]
+    mode_probability = logistic(mode_features(mode_scored, text, doc), mode_weights, MODE_FEATURE_COUNT)
+    local_mode = mode_probability >= payload.get("mode_cut", 0.70)
+    if local_mode:
+        # Граница «целого ответа» — как в обученном декодере: end первого кандидата, а не len-1?
+        # Да: код цикла брал rows[0]["end"], и это воспроизводится здесь намеренно, иначе спаны
+        # local-режима разъезжаются с обучением.
+        whole_end = scored[0]["end"] if scored else len(text) - 1
+        pool = []
+        for start, end, fragment in candidate_spans(text):
+            if start == 0 and end == whole_end:
+                continue
+            x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
+            pool.append({"start": start, "end": end, "text": fragment, "features": x,
+                         "risk": sigmoid(tree_model.predict(payload["models"]["local"], x))})
+        scored = pool
+        gate_probability = 1.0
+        gate = -1.0
+        threshold = local_config.get("threshold", 0.3) if threshold is None else threshold
+        max_spans = local_config.get("max_spans", 1) if max_spans is None else max_spans
+        nms_iou = local_config.get("nms_iou", 0.1) if nms_iou is None else nms_iou
+    else:
+        gate = config.get("gate", 0.5) if gate is None else gate
+        gate_probability = _logit(
+            pair_features(scored, [item["risk_cand"] for item in scored], text),
+            pair_weights,
+            PAIR_FEATURE_COUNT,
+        )
+        threshold = config.get("threshold", 0.15) if threshold is None else threshold
+        max_spans = config.get("max_spans", 2) if max_spans is None else max_spans
+        nms_iou = config.get("nms_iou", 0.1) if nms_iou is None else nms_iou
+    support_map = {(item["start"], item["end"]): item["features"][16] for item in scored}
+    if not scored:
+        return ([], {}) if collect_support else []
+    if gate_probability < gate:
+        return ([], support_map) if collect_support else []
+    order = sorted(range(len(scored)), key=lambda index: (-scored[index]["risk"], scored[index]["start"]))
+    accepted = []
+    for index in order:
+        if scored[index]["risk"] < threshold:
+            break
+        candidate = scored[index]
+        if any(iou(candidate["start"], candidate["end"], other["start"], other["end"]) > nms_iou
+               for other in accepted):
+            continue
+        accepted.append(candidate)
+        if len(accepted) >= max_spans:
+            break
+    result = [{"start": item["start"], "end": item["end"], "risk": round(item["risk"], 4),
+               "type": predict_type(item["text"], 0.0), "confidence": confidence(item["risk"])}
+              for item in accepted]
     if collect_support:
         return result, support_map
     return result

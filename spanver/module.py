@@ -451,7 +451,8 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
     }
 
 
-def verify(answer, document, threshold=None, weights=None, max_spans=None, nms_iou=None, use_ranker=True):
+def verify(answer, document, threshold=None, weights=None, max_spans=None, nms_iou=None, use_ranker=True,
+           question=None):
     started = time.perf_counter()
     text = answer or ""
     doc = document or ""
@@ -460,7 +461,7 @@ def verify(answer, document, threshold=None, weights=None, max_spans=None, nms_i
         from .ranker import select_spans
 
         context = document_context(doc)
-        spans, support_map = select_spans(text, doc, collect_support=True)
+        spans, support_map = select_spans(text, doc, collect_support=True, question=question)
         return _finish(text, doc, spans, context[0], started, support_map)
     document_tokens, document_stems, document_ngrams = document_context(doc)
     scored = []
