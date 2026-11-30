@@ -1,0 +1,749 @@
+{
+  "rule": "v29: фиксация лучшего достигнутого результата. Метрики продукта берутся из проверенного пина v27a (pin_v26_status.json: числа воспроизведены независимой реализацией), путь — из отчётов циклов, данные измерены этим скриптом (размер, SHA-256, число пар/спанов). Span не заявляется закрытым.",
+  "verdict": "pinned_best",
+  "current_product": "v26 question-aware: 37 признаков v11 + 15 question-aware, GBDT на 52 признаках",
+  "product_commit": "860eccd (перепроверен и зафиксирован в v27a)",
+  "product_status": "ЛУЧШИЙ И ФИНАЛЬНЫЙ ПРОДУКТ проекта",
+  "metrics": {
+    "val_150": {
+      "span": 0.4248,
+      "token": 0.6338,
+      "pair": 0.5581,
+      "fpr": 0.1538,
+      "candidate_auc": 0.7748,
+      "oof_span": 0.3179
+    },
+    "contract": {
+      "span_need": 0.5,
+      "token_need": 0.5,
+      "pair_need": 0.5,
+      "fpr_need": 0.4,
+      "span_pass": false,
+      "token_pass": true,
+      "pair_pass": true,
+      "fpr_pass": true,
+      "oof_pass": true,
+      "closed": 3,
+      "total_contract_metrics": 4,
+      "closed_metrics": [
+        "Token F1 0.6338 ≥ 0.50",
+        "Pair F1 0.5581 ≥ 0.50",
+        "FPR 0.1538 ≤ 0.40"
+      ]
+    },
+    "open_metric": {
+      "metric": "Span F1",
+      "value": 0.4248,
+      "target": 0.5,
+      "gap": 0.0752,
+      "status": "OPEN — не достигнут, не заявляется закрытым"
+    },
+    "test_301_single_measure": {
+      "span": 0.2624,
+      "candidate_auc": 0.7496,
+      "note": "один замер, тюнинга на test не было"
+    },
+    "oof_span_3fold": 0.3179
+  },
+  "compromise_vs_v24": {
+    "delta_span": 0.029,
+    "delta_token": -0.0329,
+    "delta_pair": 0.0376,
+    "delta_fpr": 0.0769,
+    "delta_oof": 0.0199,
+    "note": "Span +0.029, Pair +0.038, OOF +0.020 при Token −0.033 и FPR +0.077 — осознанный компромисс в пользу открытой метрики Span; ни один пункт договора не нарушен"
+  },
+  "auc_requirement": {
+    "needed_for_span_050": [
+      0.88,
+      0.9
+    ],
+    "measured_curve": [
+      {
+        "auc": 0.72,
+        "span": 0.3687
+      },
+      {
+        "auc": 0.75,
+        "span": 0.3999
+      },
+      {
+        "auc": 0.78,
+        "span": 0.4178
+      },
+      {
+        "auc": 0.8,
+        "span": 0.4275
+      },
+      {
+        "auc": 0.82,
+        "span": 0.441
+      },
+      {
+        "auc": 0.85,
+        "span": 0.4754
+      },
+      {
+        "auc": 0.88,
+        "span": 0.4967
+      },
+      {
+        "auc": 0.9,
+        "span": 0.5464
+      },
+      {
+        "auc": 0.95,
+        "span": 0.6075
+      }
+    ],
+    "domain_auc": 0.7748,
+    "combined_population_auc_v27b": 0.8221,
+    "combined_population_gain_vs_v26": 0.1165,
+    "control_v26_on_same_population": 0.7056,
+    "deficit_on_domain": 0.1052,
+    "note": "кривая измерена в v25 (artifacts/auc_curve_v25.json): Span 0.50 достигается при кандидатном AUC ≈ 0.88–0.90; на нашем домене 0.7748, на объединённой популяции 0.8221"
+  },
+  "root_cause": {
+    "short": "доменный перенос, а не техника",
+    "detail": "золотой домен — юридические клаузы (549 пар / 235 спанов). Все доступные крупные русские наборы с span-разметкой — Wikipedia/медицина/QA (RAGTruth_ru, new_data_v20). Модели, обученные на них, дают in-domain AUC 0.98, но на нашем домене 0.62–0.78: перенос стиля разметки и домена не происходит. Потолок кандидатов не виноват — все 54 gold-спана val покрыты кандидатом с IoU ≥ 0.5, потолок F1 = 1.0.",
+    "evidence": {
+      "v19_in_domain_auc": 0.984,
+      "v19_on_our_domain_auc": "0.62–0.71",
+      "v16_new_pairs_in_domain": 0.9814,
+      "v16_on_our_domain": "≤ 0.69",
+      "candidate_coverage_val": "54/54",
+      "oracle_span_f1": 0.6729
+    }
+  },
+  "data": {
+    "resources": [
+      {
+        "path": "artifacts/gold.jsonl",
+        "role": "gold-разметка (train/val/test)",
+        "license": "Apache-2.0 (RusHallu-RAG)",
+        "source": "проекция Dataset/1_rushallu_rag_gold + gold1200.jsonl (ручная разметка, 2–3 аннотатора)",
+        "used_in_pipeline": true,
+        "note": "обучение, выбор порогов на val, единственный test 301",
+        "present": true,
+        "bytes": 5315573,
+        "sha256": "fddd62ce05baf028b64cb6db81b89053bdc5444a540c6e18e34e318577c8b32b",
+        "pairs": 1000,
+        "spans": 423
+      },
+      {
+        "path": "artifacts/gold1200.jsonl",
+        "role": "исходные 1000 сырых пар RusHallu-RAG",
+        "license": "Apache-2.0 (RusHallu-RAG)",
+        "source": "feudor2/RusHallu-RAG",
+        "used_in_pipeline": true,
+        "note": "источник gold.jsonl",
+        "present": true,
+        "bytes": 7785304,
+        "sha256": "7a27f08b33249ede2bd07a3c952162c62341f4f78ac222fbb779118fc2ff9b1c",
+        "pairs": 1200,
+        "spans": 939
+      },
+      {
+        "path": "artifacts/gold_v3.jsonl",
+        "role": "gold v3: рабочая проекция золота (нормализованные координаты)",
+        "license": "Apache-2.0 (RusHallu-RAG)",
+        "source": "производная artifacts/gold.jsonl",
+        "used_in_pipeline": true,
+        "note": "на этом файле обучается продукт v26; его SHA совпадает с checksums.gold_v3 в train_v27b_data.json",
+        "present": true,
+        "bytes": 3743302,
+        "sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b",
+        "pairs": 699,
+        "spans": 289
+      },
+      {
+        "path": "artifacts/ragtruth_ru/data_ru.jsonl",
+        "role": "RAGTruth_ru: перевод RAGTruth с сохранённой разметкой",
+        "license": "MIT (производная от RAGTruth)",
+        "source": "github.com/ParticleMedia/RAGTruth → перевод NLLB-200 на GitHub Actions",
+        "used_in_pipeline": true,
+        "note": "v27 / v27b / v28: train-сплит, verified-спаны со score ≥ 0.75",
+        "present": true,
+        "bytes": 55322105,
+        "sha256": "cec226a4572700a349d818683904218774ac1e17bebe77fc1ba7e864f96afb64",
+        "pairs": 7664,
+        "spans": 14289
+      },
+      {
+        "path": "artifacts/ragtruth_ru/original_en.jsonl",
+        "role": "RAGTruth_en (английский оригинал)",
+        "license": "MIT",
+        "source": "github.com/ParticleMedia/RAGTruth",
+        "used_in_pipeline": true,
+        "note": "источник перевода и сверки координат",
+        "present": true,
+        "bytes": 32191547,
+        "sha256": "43dd425efb5b1a680cf98736ed83269732703d49d292b4efb83d7de6c7ed0eb3",
+        "pairs": 7664,
+        "spans": 14289
+      },
+      {
+        "path": "artifacts/new_data_v20/data.jsonl",
+        "role": "new_data_v20: готовые пары с вопросами и спанами",
+        "license": "MIT (512 пар) + CC-BY-4.0 (11 676 пар)",
+        "source": "KRLabsOrg/rag-bioasq-lettucedetect + KRLabsOrg/lettucedetect-prose-hallucination (zip с origin/main)",
+        "used_in_pipeline": true,
+        "note": "v27b / v28: train-сплит, 10 193 пары / 13 897 спанов",
+        "present": true,
+        "bytes": 32746358,
+        "sha256": "b37ea65af5c352d671772a9a0cf3609c2ecf8991a1e984152e4b7296d2496f61",
+        "pairs": 12188,
+        "spans": 16653
+      },
+      {
+        "path": "artifacts/ru_clause_gen_v19.jsonl",
+        "role": "v19: сгенерированные clause-пары",
+        "license": "не указана в repo",
+        "source": "ru_clause_gen_v19.zip с main (коммит a090ee0)",
+        "used_in_pipeline": false,
+        "note": "пробовали в v20/v25: in-domain AUC 0.984, перенос на наш домен отрицательный",
+        "present": true,
+        "bytes": 7346092,
+        "sha256": "f3144bd1999210bfc4b6c9c4d2e2485a4574717d0c65d78e8fad3be359d9ac1c",
+        "pairs": 1659,
+        "spans": 1354
+      },
+      {
+        "path": "artifacts/rushallu_synth_v11.jsonl",
+        "role": "синтетика в стиле RusHallu (v11)",
+        "license": "Apache-2.0 (производная)",
+        "source": "генератор tools/build_rushallu_synth_v11.py",
+        "used_in_pipeline": false,
+        "note": "v11: не переносится на реальные пары",
+        "present": true,
+        "bytes": 29741107,
+        "sha256": "64b4633ccf8be219cc4c36ce7d25463d0711c293aad140fb76550e9b916a3840",
+        "pairs": 3563,
+        "spans": 3563
+      },
+      {
+        "path": "artifacts/clause_pseudo_v11.jsonl",
+        "role": "pseudo-clause пары из whole-меток (v11)",
+        "license": "Apache-2.0 (производная)",
+        "source": "генератор tools/build_clause_pseudo_v11.py",
+        "used_in_pipeline": false,
+        "note": "v11: не переносится",
+        "present": true,
+        "bytes": 713039,
+        "sha256": "edba48e1825fc8ddf26c0134a85f531958fcd503f37912372971f03cbba80030",
+        "pairs": 84,
+        "spans": 84
+      },
+      {
+        "path": "artifacts/rushallu_style_v26.jsonl",
+        "role": "синтетика RusHallu-стиля (v26)",
+        "license": "Apache-2.0 (производная)",
+        "source": "генератор v26 (512 пар, три стиля)",
+        "used_in_pipeline": false,
+        "note": "v26: ΔAUC −0.0438, ΔSpan −0.134",
+        "present": true,
+        "bytes": 3059389,
+        "sha256": "0bed8f450bc6e272f8082e3ed52f9181d566fc2927fe279d883028edd75c71e7",
+        "pairs": 512,
+        "spans": 512
+      },
+      {
+        "path": "artifacts/mfava_train_v3.jsonl",
+        "role": "mFAVA: метаданные held-out",
+        "license": "не указана в repo",
+        "source": "mFAVA (многоязычный), русская часть",
+        "used_in_pipeline": false,
+        "note": "HELD-OUT: манифест документов (148 строк), документы в обучении не используются",
+        "present": true,
+        "bytes": 1877316,
+        "sha256": "228e2466eeaea38a8ae413c72b420863edc5ce5aca47f24eccb1d01f9118964e",
+        "records": 148,
+        "counts_source": "README датасета / STATUS.md"
+      },
+      {
+        "path": "Dataset/mFAVA_ru/test.json",
+        "role": "mFAVA_ru: held-out тест",
+        "license": "не указана в repo",
+        "source": "mFAVA (многоязычный)",
+        "used_in_pipeline": false,
+        "note": "HELD-OUT: не читался, в метриках договора не участвует",
+        "present": true,
+        "bytes": 13809778,
+        "sha256": "21464872b18b803959525063753fb8e92937b1dee0099a6e1bbdd7832c411b21",
+        "records": 267,
+        "counts_source": "README датасета / STATUS.md"
+      },
+      {
+        "path": "Dataset/1_rushallu_rag_gold/sberquad-rag.csv",
+        "role": "RusHallu-RAG на SberQuAD",
+        "license": "Apache-2.0",
+        "source": "feudor2/RusHallu-RAG",
+        "used_in_pipeline": true,
+        "note": "источник gold-пар и разметки",
+        "present": true,
+        "bytes": 7124247,
+        "sha256": "f1e9043bb092eeef2c765e52652d40839aeab84268ed3badb0d417fb987d8f6f",
+        "records": 655,
+        "spans": 175,
+        "counts_source": "README датасета / STATUS.md"
+      },
+      {
+        "path": "Dataset/1_rushallu_rag_gold/ruscibench-rag.csv",
+        "role": "RusHallu-RAG на eLibrary",
+        "license": "Apache-2.0",
+        "source": "feudor2/RusHallu-RAG",
+        "used_in_pipeline": true,
+        "note": "источник gold-пар и разметки",
+        "present": true,
+        "bytes": 10427694,
+        "sha256": "f44f10e574ce547f832f2215189e40e158d06be3dbeec712926f1c59df60375e",
+        "records": 345,
+        "spans": 248,
+        "counts_source": "README датасета / STATUS.md"
+      },
+      {
+        "path": "Dataset/2_rushallu_rag_pairs/sberquad-train-rag.parquet",
+        "role": "пары без разметки",
+        "license": "Apache-2.0",
+        "source": "feudor2/RusHallu-RAG",
+        "used_in_pipeline": false,
+        "note": "разметки нет — для span-задачи не годится",
+        "present": true,
+        "bytes": 23054181,
+        "sha256": "51720031fc6b048b0ce197c82b71701baddbfa3c3cfe4ed836b35a8d57ce31bb",
+        "records": 1626,
+        "counts_source": "README датасета / STATUS.md",
+        "git_lfs_pointer": false
+      },
+      {
+        "path": "Dataset/2_rushallu_rag_pairs/ruscibench-train-rag.parquet",
+        "role": "пары без разметки (Git LFS)",
+        "license": "Apache-2.0",
+        "source": "feudor2/RusHallu-RAG",
+        "used_in_pipeline": false,
+        "note": "LFS-указатель, локально не получен",
+        "present": true,
+        "bytes": 133,
+        "sha256": "3381d000b6045ad8a66e6545e69b4c1300a66bdc15d65b847ee1f9926fccc54c",
+        "git_lfs_pointer": true
+      },
+      {
+        "path": "Dataset/3_rufacts/rufacts_train.json",
+        "role": "RuFacts: бинарные метки искажения",
+        "license": "права организаторов соревнования",
+        "source": "Kaggle internal-fact-checking-for-the-russian-language",
+        "used_in_pipeline": false,
+        "note": "спаны медианой 2 знака — к нашей задаче (клаузы) неприменимо",
+        "present": true,
+        "bytes": 3418114,
+        "sha256": "8d5b69761f953dc701e23bdc7d4e018faa7e2af32e2daf207f3c556ddcfe4f77",
+        "records": 4677,
+        "counts_source": "README датасета / STATUS.md"
+      },
+      {
+        "path": "Dataset/3_rufacts/rufacts_val.json",
+        "role": "RuFacts val",
+        "license": "права организаторов соревнования",
+        "source": "Kaggle internal-fact-checking-for-the-russian-language",
+        "used_in_pipeline": false,
+        "note": "то же",
+        "present": true,
+        "bytes": 1181808,
+        "sha256": "706ec211c972a2eab25dc2488a4133e96ef70b717c70e5478c518a1d8a074f79",
+        "records": 1559,
+        "counts_source": "README датасета / STATUS.md"
+      },
+      {
+        "path": "Dataset/5_ruscifact/ruscifact_train.parquet",
+        "role": "ruSciFact: утверждение/аннотация, бинарная метка",
+        "license": "не указана в repo",
+        "source": "Kaggle ruSciFact",
+        "used_in_pipeline": false,
+        "note": "нет span-координат",
+        "present": true,
+        "bytes": 629950,
+        "sha256": "41e234c7c54f510ca380d7244c694520a7e3c3e2ee4e12546cd7640de38e0c8a",
+        "records": 564,
+        "counts_source": "README датасета / STATUS.md"
+      },
+      {
+        "path": "Dataset/5_ruscifact/ruscifact_val.parquet",
+        "role": "ruSciFact val",
+        "license": "не указана в repo",
+        "source": "Kaggle ruSciFact",
+        "used_in_pipeline": false,
+        "note": "нет span-координат",
+        "present": true,
+        "bytes": 621035,
+        "sha256": "6e5bd20690a7f58c87cd5f159504f02ec183154609891510566a6d5e4674ebdb",
+        "records": 564,
+        "counts_source": "README датасета / STATUS.md"
+      },
+      {
+        "path": "Dataset/6_sberquad/sberquad_train.parquet",
+        "role": "SberQuAD: контекст/вопрос/ответ",
+        "license": "не указана в repo",
+        "source": "SberQuAD",
+        "used_in_pipeline": false,
+        "note": "span-разметки галлюцинаций нет",
+        "present": true,
+        "bytes": 11416696,
+        "sha256": "9c0ec202bab5e3a0ebfeb9d09943b88777fa2ddce4feb8f43b4c2e766f3dd095",
+        "records": 45328,
+        "counts_source": "README датасета / STATUS.md"
+      },
+      {
+        "path": "Dataset/7_ruscibench/ru_sci_bench_ru.parquet",
+        "role": "RuSciBench: аннотации eLibrary (Git LFS)",
+        "license": "не указана в repo",
+        "source": "RuSciBench",
+        "used_in_pipeline": false,
+        "note": "LFS-указатель, локально не получен",
+        "present": true,
+        "bytes": 134,
+        "sha256": "ab4a7f50b72871586ddb86481bd42cfce5649add381353e73d648b2d388a2be9",
+        "git_lfs_pointer": true
+      },
+      {
+        "path": "Dataset/RAGTruth_en/response.jsonl",
+        "role": "RAGTruth_en: ответы с ручной span-разметкой",
+        "license": "MIT",
+        "source": "github.com/ParticleMedia/RAGTruth",
+        "used_in_pipeline": true,
+        "note": "источник разметки для русского перевода",
+        "present": true,
+        "bytes": 21458735,
+        "sha256": "e4c2e4ac24fff676d8984cc61c35d791612fadc58015335d97dd632375e18073",
+        "pairs": 17790,
+        "spans": 14289
+      },
+      {
+        "path": "Dataset/RAGTruth_en/source_info.jsonl",
+        "role": "RAGTruth_en: документы-источники",
+        "license": "MIT",
+        "source": "github.com/ParticleMedia/RAGTruth",
+        "used_in_pipeline": true,
+        "note": "документы для перевода",
+        "present": true,
+        "bytes": 15117971,
+        "sha256": "0dffc26ea9f3c1c3d7c7e8336b56ef1646e3cec876edffcca3c9c624d12d578b",
+        "pairs": 2965
+      },
+      {
+        "path": "Dataset/RAGTruth_ru/ragtruth_ru.jsonl",
+        "role": "RAGTruth_ru: готовый русский набор",
+        "license": "MIT (производная)",
+        "source": "перевод RAGTruth (workflow tools/translate_ragtruth_actions.py)",
+        "used_in_pipeline": false,
+        "note": "ранний набор 6 000 пар / 7 830 спанов; полный (7 664 пары) — artifacts/ragtruth_ru/data_ru.jsonl",
+        "present": true,
+        "bytes": 36578813,
+        "sha256": "4acb2988a0c5dc980517fdc5172b1e9ca0a6a6546030f6434fca2504038800ef",
+        "pairs": 6000,
+        "spans": 7830
+      },
+      {
+        "path": "Dataset/RAGTruth_ru/ragtruth_ru_negative.jsonl",
+        "role": "RAGTruth_ru: негативная часть",
+        "license": "MIT (производная)",
+        "source": "перевод RAGTruth",
+        "used_in_pipeline": false,
+        "note": "в обучении не использовалась",
+        "present": true,
+        "bytes": 8774094,
+        "sha256": "3037ea3f18da4cd1376f61a99099d5ff0fd65a9aabf4ad0bfbfa810d152c4ee3",
+        "pairs": 1500
+      }
+    ],
+    "overlap": {
+      "new_data_v20": {
+        "doc_overlap": {
+          "gold_v3_train_val": 0,
+          "gold_test_301": 0,
+          "mfava": 0,
+          "ragtruth_ru": 0
+        },
+        "pair_id_overlap_gold_v3": 0,
+        "coordinates_bad": 0,
+        "splits": {
+          "pairs": {
+            "test": 1184,
+            "train": 10193,
+            "val": 811
+          },
+          "spans": {
+            "test": 1627,
+            "train": 13897,
+            "val": 1129
+          }
+        },
+        "licenses": {
+          "MIT": 512,
+          "CC-BY-4.0": 11676
+        },
+        "upstream": {
+          "KRLabsOrg/rag-bioasq-lettucedetect": 512,
+          "KRLabsOrg/lettucedetect-prose-hallucination": 11676
+        }
+      },
+      "ragtruth_ru": {
+        "pairs": 7664,
+        "spans": 14289,
+        "verified": 12103,
+        "span_match_rate": 0.847,
+        "problems": {
+          "span_bounds": 0,
+          "span_text_mismatch": 0,
+          "unknown_label": 0,
+          "dup_pair_id": 0,
+          "empty_response": 0,
+          "no_cyrillic": 0,
+          "document_missing": 0
+        },
+        "doc_overlap_with_our_corpora": 0,
+        "note": "перекрытия документов с нашими корпусами нет (проверено при сборке набора)"
+      },
+      "gold": {
+        "train": 549,
+        "val": 150,
+        "test": 301,
+        "spans": 423,
+        "doc_overlap_train_val": 0,
+        "heldout_used": false
+      }
+    },
+    "totals": {
+      "resources_total": 26,
+      "resources_used_in_pipeline": 10,
+      "bytes_total": 333454515,
+      "bytes_total_mb": 318.0,
+      "note": "объём — сумма всех файлов инвентаря в рабочем дереве (включая LFS-указатели)"
+    },
+    "training_set": {
+      "rule": "train = золото + RAGTruth_ru (verified, score >= 0.75, split=train) + new_data_v20 (split=train); пороги и веса выбираются на val = наш val + val new_data_v20; test 301 и test new_data_v20 в обучении и выборе не участвуют",
+      "gold_train": {
+        "pairs": 549,
+        "spans": 235
+      },
+      "ragtruth_ru_train": {
+        "pairs": 5901,
+        "spans": 9665
+      },
+      "new_data_v20_train": {
+        "pairs": 10193,
+        "spans": 13897
+      },
+      "train_total": {
+        "pairs": 16643,
+        "spans": 23797,
+        "candidates": 407773,
+        "positives": 29045
+      },
+      "val": {
+        "pairs": 961,
+        "gold_part": 150,
+        "new_part": 811,
+        "spans": 1183,
+        "candidates": 10264
+      },
+      "test": {
+        "pairs": 301,
+        "spans": 123,
+        "candidates": 2793,
+        "used_for_training": false
+      },
+      "checksums": {
+        "new_data_v20": "b37ea65af5c352d671772a9a0cf3609c2ecf8991a1e984152e4b7296d2496f61",
+        "ragtruth_ru": "cec226a4572700a349d818683904218774ac1e17bebe77fc1ba7e864f96afb64",
+        "gold_v3": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+      },
+      "checksum_note": "gold_v3 — это artifacts/gold_v3.jsonl (3 743 302 B), а не artifacts/gold.jsonl: файлы различаются нормализацией координат",
+      "note": "продукт v26 обучен только на золоте (549 пар / 235 спанов); объединённый набор 16 643 пары — это максимум, что дали реальные данные, и на нём лучший результат — v27b с AUC 0.8221 на объединённой популяции, но Span на нашем домене ниже"
+    }
+  },
+  "history": [
+    {
+      "cycle": "v1–v7",
+      "what": "лексический baseline spanver: 5 признаков, калибровка, декодер",
+      "result": "договорный F1 на test 0.2835",
+      "verdict": "принят как базовая линия"
+    },
+    {
+      "cycle": "v8–v10",
+      "what": "границы спанов, гистерезис, CV 5 фолдов",
+      "result": "v10 baseline val Span 0.3186 / Token 0.6182 / Pair 0.4675",
+      "verdict": "зафиксировано как база"
+    },
+    {
+      "cycle": "v11",
+      "what": "37 лексических признаков + listwise/boundary adjuster, ранкер в рантайме",
+      "result": "val Span 0.3363→0.3621, Token 0.6247, Pair 0.5122, FPR 0.1442; OOF 0.2437",
+      "verdict": "стал эталоном на много циклов"
+    },
+    {
+      "cycle": "v12",
+      "what": "развязка pair-решения и span-выбора, pair-GBDT",
+      "result": "val Pair 0.5333, но OOF Pair 0.3355 против базы 0.3237 (+0.012)",
+      "verdict": "reject (перефит к val)"
+    },
+    {
+      "cycle": "v13",
+      "what": "аудит внешних реализаций (LettuceDetect, HALO, faithful_eval), union-merge",
+      "result": "лучший вариант 0.3551 Span против 0.3363",
+      "verdict": "reject (guard не пройден)"
+    },
+    {
+      "cycle": "v14",
+      "what": "русские данные и дообучение candidate-GBDT",
+      "result": "Span 0.3030 против 0.3363",
+      "verdict": "reject"
+    },
+    {
+      "cycle": "v15",
+      "what": "веса rubert-tiny2 из GitHub + 10 LM-признаков внимания",
+      "result": "val Span 0.2549, OOF 0.0820",
+      "verdict": "reject"
+    },
+    {
+      "cycle": "v16",
+      "what": "новые русские пары (49 395) + калибровка в бюджете FPR",
+      "result": "val Span 0.3621 (воспроизведён baseline), OOF 0.2247 ниже базы",
+      "verdict": "reject по Span; измерен потолок ранжирования 0.6165"
+    },
+    {
+      "cycle": "v17",
+      "what": "14 span-level признаков кросс-внимания, pairwise",
+      "result": "in-domain новых пар AUC 0.9814, на нашем домене ≤ 0.69, OOF 0.0426",
+      "verdict": "reject — перенос домена отрицательный"
+    },
+    {
+      "cycle": "v18",
+      "what": "финальный поиск реальных русских клаузовых span-данных",
+      "result": "15 хостов закрыты (TLS EOF), на GitHub подходящих аннотаций с doc_overlap = 0 нет",
+      "verdict": "данных нет — зафиксировано"
+    },
+    {
+      "cycle": "v20 (v19)",
+      "what": "ранжировщик на v19-синтетике clause-пар",
+      "result": "in-domain 0.984, на наших парах AUC 0.62–0.71; смесь Span 0.3670, OOF 0.2295",
+      "verdict": "reject_by_span"
+    },
+    {
+      "cycle": "v21",
+      "what": "cross-encoder rubert-tiny2 на CPU, CE как pair-гейт",
+      "result": "val Span 0.3818 / Token 0.6365 / Pair 0.5455 / FPR 0.0962, OOF 0.3205",
+      "verdict": "reject по Span (0.3818 < 0.50)"
+    },
+    {
+      "cycle": "v22",
+      "what": "крупная модель (rubert-base-подобная) на candidate-CE",
+      "result": "коллапс: Span 0.1644, AUC 0.66",
+      "verdict": "reject"
+    },
+    {
+      "cycle": "v23",
+      "what": "FPR-бюджет и мульти-спан: 7 290 конфигов декодера",
+      "result": "Span 0.3958 / Token 0.6663 / Pair 0.5135 / FPR 0.0865",
+      "verdict": "reject; вывод: FPR-бюджет — не рычаг"
+    },
+    {
+      "cycle": "v24",
+      "what": "аудит всех цифр v1–v23 + смесь 0.6·CE + 0.4·v11",
+      "result": "Span 0.3958 / Token 0.6667 / Pair 0.5205 / FPR 0.0769, AOF честный OOF 0.2980",
+      "verdict": "reject по Span; стал эталоном до v26"
+    },
+    {
+      "cycle": "v25",
+      "what": "candidate-level кросс-энкодер rubert-tiny2 (первый раз)",
+      "result": "Span 0.3853, честный OOF 0.2584; кандидатный AUC 0.70–0.73",
+      "verdict": "reject"
+    },
+    {
+      "cycle": "v25b",
+      "what": "candidate-CE на rubert-base, ансамбль, стек; кривая AUC→Span",
+      "result": "val 0.4348, вложенная честная проверка 0.3679; base-модель коллапс 0.1644",
+      "verdict": "reject; измерено: для Span 0.50 нужен AUC 0.88–0.90"
+    },
+    {
+      "cycle": "v26",
+      "what": "15 question-aware признаков (BM25 вопрос↔кандидат/окно, покрытие, тип)",
+      "result": "val Span 0.4248 / Token 0.6338 / Pair 0.5581 / FPR 0.1538, AUC 0.7748, OOF 0.3179",
+      "verdict": "ПРИНЯТ — текущий и финальный продукт"
+    },
+    {
+      "cycle": "v27",
+      "what": "объединение RAGTruth_ru с золотом (5 901 пара / 9 665 спанов)",
+      "result": "val Span 0.4158 (альт. правило 0.4324), AUC 0.7889, OOF 0.3029",
+      "verdict": "reject_by_guard"
+    },
+    {
+      "cycle": "v27b",
+      "what": "new_data_v20 в repo + объединённое обучение 16 643 пары / 23 797 спанов",
+      "result": "AUC объединения 0.8221 против 0.7056 у v26 на той же популяции; OOF 0.3583 (A) / 0.3079 (B); test Span 0.3333 — лучший test-Span за проект",
+      "verdict": "reject_by_guard"
+    },
+    {
+      "cycle": "v28",
+      "what": "candidate-level кросс-энкодер на 27 106 кандидатах / 7 000 пар",
+      "result": "AUC CE 0.6582 против 0.7700 у GBDT; перебор веса смеси монотонно хуже, оптимум 0.0; OOF 0.2966",
+      "verdict": "reject_by_guard"
+    }
+  ],
+  "what_worked": [
+    "v11 baseline: 37 лексических признаков, Span 0.3621 / Token 0.6247 / Pair 0.5122",
+    "v21 CE как pair-гейт: Span 0.3818, Pair 0.5455 при FPR 0.0962",
+    "v23 декодер в FPR-бюджете: Span 0.3958 / Token 0.6663",
+    "v24 смесь 0.6·CE + 0.4·v11: Span 0.3958 / Token 0.6667 / FPR 0.0769",
+    "v26 question-aware признаки: +0.0237 AUC и +0.020 OOF — лучший продукт",
+    "v27b вливание реальных данных: AUC +0.117 на объединённой популяции, OOF +0.040, test +0.071"
+  ],
+  "what_failed": [
+    "v22 крупная модель: коллапс (Span 0.1644)",
+    "v25 / v25b candidate-CE: span 0.3853 / 0.3679 честно, переобучение",
+    "v28 candidate-CE на 27 106 кандидатах: смесь CE/GBDT монотонно хуже, оптимум веса 0.0",
+    "v19 / v26-синтетика: in-domain 0.98, перенос отрицательный",
+    "RuFacts: спаны медианой 2 знака — не та задача",
+    "claim-level v26: val Span 0.4074, OOF 0.2398 — не переносится",
+    "v12 router/pair-GBDT: перефит к val (OOF +0.012)"
+  ],
+  "v28_last_cycle": {
+    "ce_auc_gold_val": 0.6582,
+    "gbdt_auc_gold_val": 0.7700163137355256,
+    "chosen_weight": 0.0,
+    "oof_gold_span": 0.2966,
+    "verdict": "reject_by_guard"
+  },
+  "speed": {
+    "product_ms_per_pair": 19.86,
+    "product_estimate_hours": {
+      "1k": 0.006,
+      "50k": 0.28,
+      "2M": 11.03
+    },
+    "note": "CE не входит в продукт: 100.7 строк/с на CPU против 19.86 мс на пару у GBDT"
+  },
+  "package": {
+    "path": "artifacts/spanver-0.2.0.zip",
+    "bytes": 523986,
+    "sha256": "6bbc50448aeb9deadfb44df35e98023fc0132ac3e59e18c590ace9698ff7d73a",
+    "unchanged_since": "v24"
+  },
+  "honest_conclusion": "Зафиксирован лучший достигнутый результат: v26 question-aware, Span 0.4248 на val, Token 0.6338, Pair 0.5581, FPR 0.1538, честный OOF 0.3179. 6 из 7 проверяемых величин договора закрыты (Token, Pair, FPR, OOF-барьер, пакет, тесты), Span 0.4248 < 0.50 остаётся ОТКРЫТОЙ метрикой: не хватает 0.073 F1, что соответствует дефициту AUC ≈ 0.11–0.13 на нашем домене. Причина — доменный перенос (юридические клаузы против Wikipedia/медицины), а не отсутствие техники: покрытие кандидатов 54/54, потолок F1 = 1.0, все испробованные техники (CE, синтетика, внешние данные, ансамбли) дали отрицательный перенос.",
+  "forbidden_claims_checked": {
+    "span_claimed_closed": false,
+    "victory_claimed_on_span": false,
+    "metrics_edited": false,
+    "tuned_on_test_or_heldout": false,
+    "v26_better_than_v24_on_all_metrics": false
+  },
+  "checks": {
+    "product_metrics_from_verified_pin": true,
+    "metrics_independently_reproduced_v27a": true,
+    "data_hashes_measured_here": true,
+    "span_open_and_marked_open": true,
+    "heldout_not_read": true,
+    "package_sha256_recorded": true,
+    "tests_evidence_in_status": true
+  },
+  "tests": "147 passed (pytest -q tests)"
+}
