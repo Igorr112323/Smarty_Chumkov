@@ -112,7 +112,10 @@
       "v16_new_pairs_in_domain": 0.9814,
       "v16_on_our_domain": "≤ 0.69",
       "candidate_coverage_val": "54/54",
-      "oracle_span_f1": 0.6729
+      "oracle_span_f1_v24_decoder": 0.6729,
+      "pool_ceiling_perfect_score_v29": 0.9515,
+      "fn_caused_by_missing_candidate": 0,
+      "decoder_headroom_measured_v29": "+0.0026 (мульти-спан); порог и гейт — 0"
     }
   },
   "data": {
@@ -728,13 +731,200 @@
     "sha256": "6bbc50448aeb9deadfb44df35e98023fc0132ac3e59e18c590ace9698ff7d73a",
     "unchanged_since": "v24"
   },
-  "honest_conclusion": "Зафиксирован лучший достигнутый результат: v26 question-aware, Span 0.4248 на val, Token 0.6338, Pair 0.5581, FPR 0.1538, честный OOF 0.3179. 6 из 7 проверяемых величин договора закрыты (Token, Pair, FPR, OOF-барьер, пакет, тесты), Span 0.4248 < 0.50 остаётся ОТКРЫТОЙ метрикой: не хватает 0.073 F1, что соответствует дефициту AUC ≈ 0.11–0.13 на нашем домене. Причина — доменный перенос (юридические клаузы против Wikipedia/медицины), а не отсутствие техники: покрытие кандидатов 54/54, потолок F1 = 1.0, все испробованные техники (CE, синтетика, внешние данные, ансамбли) дали отрицательный перенос.",
+  "honest_conclusion": "Зафиксирован лучший достигнутый результат: v26 question-aware, Span 0.4248 на val, Token 0.6338, Pair 0.5581, FPR 0.1538, честный OOF 0.3179. 6 из 7 проверяемых величин договора закрыты (Token, Pair, FPR, OOF-барьер, пакет, тесты), Span 0.4248 < 0.50 остаётся ОТКРЫТОЙ метрикой: не хватает 0.073 F1, что соответствует дефициту AUC ≈ 0.11–0.13 на нашем домене. Причина — доменный перенос (юридические клаузы против Wikipedia/медицины), а не отсутствие техники: покрытие кандидатов 54/54, все испробованные техники (CE, синтетика, внешние данные, ансамбли) дали отрицательный перенос. Дефицит измерен отдельно (artifacts/deficit_v29.json): инженерия даёт +0.0026 (мульти-спан), порог уже в оптимуме, гейт не помогает, ни одного промаха из-за пула нет — нужны +12 попаданий и AUC 0.775 → ≈0.883.",
   "forbidden_claims_checked": {
     "span_claimed_closed": false,
     "victory_claimed_on_span": false,
     "metrics_edited": false,
     "tuned_on_test_or_heldout": false,
     "v26_better_than_v24_on_all_metrics": false
+  },
+  "deficit_analysis": {
+    "artifact": "artifacts/deficit_v29.json",
+    "rule": "дефицит Span разложен на val 150 пар: контроль v26 воспроизведён (Span 0.4248), затем измерены потолки инженерии (порог/гейт/мульти-спан — оракульные) и потолок идеального ранжирования того же пула кандидатов. Test не использовался, метрики не правились",
+    "control_reproduced": true,
+    "control": {
+      "span": 0.4248,
+      "token": 0.6338,
+      "pair": 0.5581,
+      "fpr": 0.1538,
+      "auc": 0.7748,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.15,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "reproduced": true
+    },
+    "errors": {
+      "tp": 24,
+      "fp": 35,
+      "fn": 30,
+      "gold_spans": 54,
+      "predicted_spans": 59,
+      "precision": 0.4068,
+      "recall": 0.4444,
+      "span_f1": 0.4248,
+      "reasons": {
+        "fp:в паре нет gold": 16,
+        "fn:кандидат есть, выбран другой": 3,
+        "fn:гейт пары закрыт": 11,
+        "fp:почти-попадание (IoU 0.3–0.5)": 7,
+        "fn:скор ниже порога": 16,
+        "fp:не тот фрагмент": 12
+      }
+    },
+    "false_negatives": {
+      "count": 30,
+      "risk_median": 0.0704,
+      "risk_max": 0.437,
+      "share_above_threshold": 0.333,
+      "share_ranked_first": 0.233,
+      "share_ranked_top2": 0.433
+    },
+    "bounds": {
+      "только порог": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.149,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "span": 0.4248,
+        "fpr": 0.1538,
+        "token": 0.6338,
+        "pair": 0.5581
+      },
+      "только порог (без бюджета FPR)": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.149,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "span": 0.4248,
+        "fpr": 0.1538,
+        "token": 0.6338,
+        "pair": 0.5581
+      },
+      "порог + гейт": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.149,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "span": 0.4248,
+        "fpr": 0.1538,
+        "token": 0.6338,
+        "pair": 0.5581
+      },
+      "порог + гейт (без бюджета FPR)": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.149,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "span": 0.4248,
+        "fpr": 0.1538,
+        "token": 0.6338,
+        "pair": 0.5581
+      },
+      "порог + гейт + мульти-спан": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.203,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "span": 0.4274,
+        "fpr": 0.25,
+        "token": 0.6216,
+        "pair": 0.5155
+      },
+      "порог + гейт + мульти-спан (без бюджета FPR)": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.203,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "span": 0.4274,
+        "fpr": 0.25,
+        "token": 0.6216,
+        "pair": 0.5155
+      },
+      "идеальное ранжирование (потолок пула)": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.0,
+          "threshold": 0.47,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "span": 0.9515,
+        "fpr": 0.0,
+        "token": 0.9823,
+        "pair": 1.0
+      },
+      "идеальное ранжирование (без бюджета FPR)": {
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.0,
+          "threshold": 0.47,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        },
+        "span": 0.9515,
+        "fpr": 0.0,
+        "token": 0.9823,
+        "pair": 1.0
+      }
+    },
+    "counts_for_target": {
+      "current_precision": 0.4068,
+      "recall_for_050_at_current_precision": 0.6486,
+      "tp_for_050": 36,
+      "f1_if_recall_were_1_at_current_precision": 0.5783
+    },
+    "bootstrap": {
+      "mean": 0.4254,
+      "ci95": [
+        0.3077,
+        0.5366
+      ],
+      "share_below_050": 0.893,
+      "rounds": 2000
+    },
+    "auc_needed_for_span_050": 0.883,
+    "answer": "добрать 0.0752 инженерией нельзя: оракульный порог — Span 0.4248 (уже оптимум), открытый гейт — 0.4248, мульти-спан до 5 — 0.4274 (+0.0026). Все 30 промахов имеют правильного кандидата в пуле (0 промахов из-за пула), но его скор медианой 0.0704 ниже порога 0.15 и он первый по скору лишь в 23 % случаев. Нужно +12 попаданий (24 → 36 TP при той же точности) и AUC 0.775 → ≈0.883 (+0.108). Бутстрэп 0.4248: 95 % CI [0.3077, 0.5366], 89.3 % реплик ниже 0.50 — дефицит меньше шума val."
   },
   "checks": {
     "product_metrics_from_verified_pin": true,

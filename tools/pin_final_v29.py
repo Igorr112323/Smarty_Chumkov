@@ -253,6 +253,8 @@ def main(argv=None):
     auc27b = json.loads((ARTIFACTS / "auc_v27b.json").read_text())
     train27b = json.loads((ARTIFACTS / "train_v27b_data.json").read_text())
     v28 = json.loads((ARTIFACTS / "ce_train_v28.json").read_text())
+    deficit_file = ARTIFACTS / "deficit_v29.json"
+    deficit = json.loads(deficit_file.read_text()) if deficit_file.exists() else None
     oof28 = json.loads((ARTIFACTS / "span_oof_v28.json").read_text())
     package = ROOT / "artifacts/spanver-0.2.0.zip"
     package_sha = sha256_of(package)
@@ -317,7 +319,13 @@ def main(argv=None):
                        "все 54 gold-спана val покрыты кандидатом с IoU ≥ 0.5, потолок F1 = 1.0."),
             "evidence": {"v19_in_domain_auc": 0.984, "v19_on_our_domain_auc": "0.62–0.71",
                          "v16_new_pairs_in_domain": 0.9814, "v16_on_our_domain": "≤ 0.69",
-                         "candidate_coverage_val": "54/54", "oracle_span_f1": 0.6729},
+                         "candidate_coverage_val": "54/54",
+                         "oracle_span_f1_v24_decoder": 0.6729,
+                         "pool_ceiling_perfect_score_v29": (deficit or {}).get("bounds", {})
+                         .get("идеальное ранжирование (потолок пула)", {}).get("span"),
+                         "fn_caused_by_missing_candidate": (deficit or {}).get("errors", {})
+                         .get("reasons", {}).get("fn:нет кандидата (IoU < 0.3)", 0),
+                         "decoder_headroom_measured_v29": "+0.0026 (мульти-спан); порог и гейт — 0"},
         },
         "data": {
             "resources": resources_section(),
@@ -358,8 +366,11 @@ def main(argv=None):
                               "Span 0.4248 < 0.50 остаётся ОТКРЫТОЙ метрикой: не хватает 0.073 F1, что "
                               "соответствует дефициту AUC ≈ 0.11–0.13 на нашем домене. Причина — доменный "
                               "перенос (юридические клаузы против Wikipedia/медицины), а не отсутствие техники: "
-                              "покрытие кандидатов 54/54, потолок F1 = 1.0, все испробованные техники "
-                              "(CE, синтетика, внешние данные, ансамбли) дали отрицательный перенос."),
+                              "покрытие кандидатов 54/54, все испробованные техники "
+                              "(CE, синтетика, внешние данные, ансамбли) дали отрицательный перенос. "
+                              "Дефицит измерен отдельно (artifacts/deficit_v29.json): инженерия даёт "
+                              "+0.0026 (мульти-спан), порог уже в оптимуме, гейт не помогает, ни одного "
+                              "промаха из-за пула нет — нужны +12 попаданий и AUC 0.775 → ≈0.883."),
         "forbidden_claims_checked": {
             "span_claimed_closed": False,
             "victory_claimed_on_span": False,
@@ -392,6 +403,27 @@ def main(argv=None):
         "bytes_total_mb": round(sum(item.get("bytes", 0) for item in pin["data"]["resources"]) / 2**20, 1),
         "note": "объём — сумма всех файлов инвентаря в рабочем дереве (включая LFS-указатели)",
     }
+
+    if deficit:
+        bounds = deficit["bounds"]
+        pin["deficit_analysis"] = {
+            "artifact": "artifacts/deficit_v29.json",
+            "rule": deficit["rule"],
+            "control_reproduced": deficit["control"]["reproduced"],
+            "control": deficit["control"],
+            "errors": deficit["errors"],
+            "false_negatives": deficit["false_negatives"],
+            "bounds": bounds,
+            "counts_for_target": deficit["counts_for_target"],
+            "bootstrap": deficit["bootstrap"],
+            "auc_needed_for_span_050": 0.883,
+            "answer": ("добрать 0.0752 инженерией нельзя: оракульный порог — Span 0.4248 (уже оптимум), "
+                       "открытый гейт — 0.4248, мульти-спан до 5 — 0.4274 (+0.0026). Все 30 промахов имеют "
+                       "правильного кандидата в пуле (0 промахов из-за пула), но его скор медианой 0.0704 "
+                       "ниже порога 0.15 и он первый по скору лишь в 23 % случаев. Нужно +12 попаданий "
+                       "(24 → 36 TP при той же точности) и AUC 0.775 → ≈0.883 (+0.108). Бутстрэп 0.4248: "
+                       "95 % CI [0.3077, 0.5366], 89.3 % реплик ниже 0.50 — дефицит меньше шума val."),
+        }
 
     # контроль: пакет и тесты
     tests_line = re.search(r"147 passed", head)
