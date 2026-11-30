@@ -23,51 +23,51 @@
       }
     },
     "candce_tiny2_single": {
-      "span": 0.3878,
-      "token": 0.642,
-      "pair": 0.5,
-      "fpr": 0.1058,
-      "span_p": 0.4318,
+      "span": 0.3654,
+      "token": 0.6235,
+      "pair": 0.475,
+      "fpr": 0.1442,
+      "span_p": 0.38,
       "span_r": 0.3519,
       "config": {
         "mode_cut": 0.7,
         "gate": 0.5,
-        "threshold": 0.3,
-        "max_spans": 2,
+        "threshold": 0.6,
+        "max_spans": 1,
         "local_threshold": 0.3,
         "local_max_spans": 1,
         "nms_iou": 0.1
       }
     },
     "candce_base_single": {
-      "span": 0.1644,
-      "token": 0.3293,
-      "pair": 0.2264,
-      "fpr": 0.0096,
-      "span_p": 0.3158,
-      "span_r": 0.1111,
+      "span": 0.2,
+      "token": 0.4606,
+      "pair": 0.4051,
+      "fpr": 0.1635,
+      "span_p": 0.1509,
+      "span_r": 0.2963,
       "config": {
         "mode_cut": 0.6,
-        "gate": 0.0,
+        "gate": 0.5,
         "threshold": 0.0,
-        "max_spans": 1,
+        "max_spans": 2,
         "local_threshold": 0.5,
         "local_max_spans": 3,
         "nms_iou": 0.1
       }
     },
     "pair_ce_single": {
-      "span": 0.404,
-      "token": 0.6486,
-      "pair": 0.5195,
-      "fpr": 0.1058,
-      "span_p": 0.4444,
+      "span": 0.3738,
+      "token": 0.6348,
+      "pair": 0.5128,
+      "fpr": 0.1154,
+      "span_p": 0.3774,
       "span_r": 0.3704,
       "config": {
         "mode_cut": 0.7,
         "gate": 0.5,
-        "threshold": 0.5,
-        "max_spans": 1,
+        "threshold": 0.4,
+        "max_spans": 3,
         "local_threshold": 0.3,
         "local_max_spans": 1,
         "nms_iou": 0.1
@@ -84,14 +84,14 @@
     "top": [
       {
         "weights": {
-          "v11": 0.0,
-          "candce_tiny2": 0.1,
-          "candce_base": 0.0,
-          "pair_ce": 0.9
+          "v11": 0.2,
+          "candce_tiny2": 0.0,
+          "candce_base": 0.2,
+          "pair_ce": 0.6
         },
-        "span": 0.4158,
-        "token": 0.6628,
-        "pair": 0.5455,
+        "span": 0.404,
+        "token": 0.6407,
+        "pair": 0.5263,
         "fpr": 0.0962,
         "config": {
           "mode_cut": 0.7,
@@ -105,78 +105,15 @@
       },
       {
         "weights": {
-          "v11": 0.0,
+          "v11": 0.3,
           "candce_tiny2": 0.2,
-          "candce_base": 0.0,
-          "pair_ce": 0.8
-        },
-        "span": 0.4082,
-        "token": 0.6755,
-        "pair": 0.5263,
-        "fpr": 0.0962,
-        "config": {
-          "mode_cut": 0.7,
-          "gate": 0.5,
-          "threshold": 0.5,
-          "max_spans": 1,
-          "local_threshold": 0.3,
-          "local_max_spans": 1,
-          "nms_iou": 0.1
-        }
-      },
-      {
-        "weights": {
-          "v11": 0.0,
-          "candce_tiny2": 0.0,
-          "candce_base": 0.0,
-          "pair_ce": 1.0
-        },
-        "span": 0.404,
-        "token": 0.6486,
-        "pair": 0.5195,
-        "fpr": 0.1058,
-        "config": {
-          "mode_cut": 0.7,
-          "gate": 0.5,
-          "threshold": 0.5,
-          "max_spans": 1,
-          "local_threshold": 0.3,
-          "local_max_spans": 1,
-          "nms_iou": 0.1
-        }
-      },
-      {
-        "weights": {
-          "v11": 0.1,
-          "candce_tiny2": 0.0,
-          "candce_base": 0.0,
-          "pair_ce": 0.9
-        },
-        "span": 0.404,
-        "token": 0.6619,
-        "pair": 0.5195,
-        "fpr": 0.1058,
-        "config": {
-          "mode_cut": 0.7,
-          "gate": 0.5,
-          "threshold": 0.5,
-          "max_spans": 1,
-          "local_threshold": 0.3,
-          "local_max_spans": 1,
-          "nms_iou": 0.1
-        }
-      },
-      {
-        "weights": {
-          "v11": 0.5,
-          "candce_tiny2": 0.1,
-          "candce_base": 0.0,
+          "candce_base": 0.1,
           "pair_ce": 0.4
         },
         "span": 0.4,
-        "token": 0.6733,
-        "pair": 0.5205,
-        "fpr": 0.0769,
+        "token": 0.6725,
+        "pair": 0.5143,
+        "fpr": 0.0577,
         "config": {
           "mode_cut": 0.7,
           "gate": 0.5,
@@ -189,15 +126,57 @@
       },
       {
         "weights": {
-          "v11": 0.5,
-          "candce_tiny2": 0.2,
-          "candce_base": 0.0,
+          "v11": 0.0,
+          "candce_tiny2": 0.0,
+          "candce_base": 0.2,
+          "pair_ce": 0.8
+        },
+        "span": 0.3962,
+        "token": 0.6344,
+        "pair": 0.5316,
+        "fpr": 0.1154,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weights": {
+          "v11": 0.0,
+          "candce_tiny2": 0.1,
+          "candce_base": 0.2,
+          "pair_ce": 0.7
+        },
+        "span": 0.3962,
+        "token": 0.6328,
+        "pair": 0.5316,
+        "fpr": 0.1154,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weights": {
+          "v11": 0.3,
+          "candce_tiny2": 0.3,
+          "candce_base": 0.1,
           "pair_ce": 0.3
         },
-        "span": 0.4,
-        "token": 0.6684,
-        "pair": 0.5205,
-        "fpr": 0.0769,
+        "span": 0.3956,
+        "token": 0.6722,
+        "pair": 0.5143,
+        "fpr": 0.0577,
         "config": {
           "mode_cut": 0.7,
           "gate": 0.5,
@@ -211,38 +190,17 @@
       {
         "weights": {
           "v11": 0.3,
-          "candce_tiny2": 0.0,
-          "candce_base": 0.0,
-          "pair_ce": 0.7
+          "candce_tiny2": 0.4,
+          "candce_base": 0.1,
+          "pair_ce": 0.2
         },
-        "span": 0.4,
-        "token": 0.6602,
-        "pair": 0.5263,
-        "fpr": 0.0962,
+        "span": 0.3956,
+        "token": 0.6738,
+        "pair": 0.5143,
+        "fpr": 0.0577,
         "config": {
           "mode_cut": 0.7,
           "gate": 0.5,
-          "threshold": 0.5,
-          "max_spans": 2,
-          "local_threshold": 0.3,
-          "local_max_spans": 1,
-          "nms_iou": 0.1
-        }
-      },
-      {
-        "weights": {
-          "v11": 0.4,
-          "candce_tiny2": 0.4,
-          "candce_base": 0.2,
-          "pair_ce": -0.0
-        },
-        "span": 0.3962,
-        "token": 0.639,
-        "pair": 0.5185,
-        "fpr": 0.1346,
-        "config": {
-          "mode_cut": 0.7,
-          "gate": 0.3,
           "threshold": 0.6,
           "max_spans": 1,
           "local_threshold": 0.3,
@@ -253,18 +211,39 @@
       {
         "weights": {
           "v11": 0.0,
-          "candce_tiny2": 0.0,
-          "candce_base": 0.1,
-          "pair_ce": 0.9
+          "candce_tiny2": 0.1,
+          "candce_base": 0.3,
+          "pair_ce": 0.6
         },
-        "span": 0.396,
-        "token": 0.6611,
-        "pair": 0.5128,
+        "span": 0.3889,
+        "token": 0.6568,
+        "pair": 0.5316,
         "fpr": 0.1154,
         "config": {
           "mode_cut": 0.7,
           "gate": 0.5,
           "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weights": {
+          "v11": 0.3,
+          "candce_tiny2": 0.5,
+          "candce_base": 0.1,
+          "pair_ce": 0.1
+        },
+        "span": 0.3871,
+        "token": 0.671,
+        "pair": 0.5143,
+        "fpr": 0.0577,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
           "max_spans": 1,
           "local_threshold": 0.3,
           "local_max_spans": 1,
@@ -273,15 +252,36 @@
       },
       {
         "weights": {
-          "v11": 0.4,
-          "candce_tiny2": 0.1,
-          "candce_base": 0.0,
-          "pair_ce": 0.5
+          "v11": 0.2,
+          "candce_tiny2": 0.3,
+          "candce_base": 0.1,
+          "pair_ce": 0.4
         },
-        "span": 0.3958,
-        "token": 0.6694,
-        "pair": 0.5135,
-        "fpr": 0.0865,
+        "span": 0.3871,
+        "token": 0.662,
+        "pair": 0.507,
+        "fpr": 0.0673,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      {
+        "weights": {
+          "v11": 0.3,
+          "candce_tiny2": 0.6,
+          "candce_base": 0.1,
+          "pair_ce": -0.0
+        },
+        "span": 0.3871,
+        "token": 0.6658,
+        "pair": 0.507,
+        "fpr": 0.0673,
         "config": {
           "mode_cut": 0.7,
           "gate": 0.5,
@@ -300,153 +300,153 @@
       "history": [
         {
           "epoch": 0,
-          "loss": 0.8964,
+          "loss": 0.8824,
           "train": 1326,
           "positives": 454,
-          "val_auc": 0.728,
-          "val_span": 0.3725,
-          "val_pair": 0.4872,
-          "val_fpr": 0.125,
-          "seconds": 69.4
+          "val_auc": 0.6958,
+          "val_span": 0.3654,
+          "val_pair": 0.475,
+          "val_fpr": 0.1442,
+          "seconds": 40.0
         },
         {
           "epoch": 1,
-          "loss": 0.7469,
+          "loss": 0.7218,
           "train": 1326,
           "positives": 454,
-          "val_auc": 0.7108,
-          "val_span": 0.3878,
-          "val_pair": 0.5,
-          "val_fpr": 0.1058,
-          "seconds": 67.3
+          "val_auc": 0.6881,
+          "val_span": 0.3596,
+          "val_pair": 0.4638,
+          "val_fpr": 0.0673,
+          "seconds": 39.8
         }
       ],
       "single": {
-        "span": 0.3878,
-        "token": 0.642,
-        "pair": 0.5,
-        "fpr": 0.1058,
-        "span_p": 0.4318,
+        "span": 0.3654,
+        "token": 0.6235,
+        "pair": 0.475,
+        "fpr": 0.1442,
+        "span_p": 0.38,
         "span_r": 0.3519,
         "config": {
           "mode_cut": 0.7,
           "gate": 0.5,
-          "threshold": 0.3,
-          "max_spans": 2,
+          "threshold": 0.6,
+          "max_spans": 1,
           "local_threshold": 0.3,
           "local_max_spans": 1,
           "nms_iou": 0.1
         }
       },
-      "val_auc": 0.7108,
+      "val_auc": 0.6958,
       "config": {
         "mode_cut": 0.7,
         "gate": 0.5,
-        "threshold": 0.3,
-        "max_spans": 2,
+        "threshold": 0.6,
+        "max_spans": 1,
         "local_threshold": 0.3,
         "local_max_spans": 1,
         "nms_iou": 0.1
       },
-      "seconds": 148.2
+      "seconds": 86.1
     },
     "candce_base": {
       "history": [
         {
           "epoch": 0,
-          "loss": 0.9612,
+          "loss": 0.9738,
           "train": 1326,
           "positives": 454,
-          "val_auc": 0.6917,
-          "val_span": 0.1644,
-          "val_pair": 0.2264,
-          "val_fpr": 0.0096,
-          "seconds": 1058.7
+          "val_auc": 0.3973,
+          "val_span": 0.2,
+          "val_pair": 0.4051,
+          "val_fpr": 0.1635,
+          "seconds": 471.7
         },
         {
           "epoch": 1,
-          "loss": 0.9307,
+          "loss": 0.9313,
           "train": 1326,
           "positives": 454,
-          "val_auc": 0.568,
+          "val_auc": 0.6536,
           "val_span": 0.1644,
           "val_pair": 0.2264,
           "val_fpr": 0.0096,
-          "seconds": 1067.4
+          "seconds": 468.8
         },
         {
           "epoch": 2,
-          "loss": 0.9275,
+          "loss": 0.9317,
           "train": 1326,
           "positives": 454,
-          "val_auc": 0.6081,
+          "val_auc": 0.6674,
           "val_span": 0.1644,
           "val_pair": 0.2264,
           "val_fpr": 0.0096,
-          "seconds": 1066.5
+          "seconds": 456.9
         }
       ],
       "single": {
-        "span": 0.1644,
-        "token": 0.3293,
-        "pair": 0.2264,
-        "fpr": 0.0096,
-        "span_p": 0.3158,
-        "span_r": 0.1111,
+        "span": 0.2,
+        "token": 0.4606,
+        "pair": 0.4051,
+        "fpr": 0.1635,
+        "span_p": 0.1509,
+        "span_r": 0.2963,
         "config": {
           "mode_cut": 0.6,
-          "gate": 0.0,
+          "gate": 0.5,
           "threshold": 0.0,
-          "max_spans": 1,
+          "max_spans": 2,
           "local_threshold": 0.5,
           "local_max_spans": 3,
           "nms_iou": 0.1
         }
       },
-      "val_auc": 0.6917,
+      "val_auc": 0.3973,
       "config": {
         "mode_cut": 0.6,
-        "gate": 0.0,
+        "gate": 0.5,
         "threshold": 0.0,
-        "max_spans": 1,
+        "max_spans": 2,
         "local_threshold": 0.5,
         "local_max_spans": 3,
         "nms_iou": 0.1
       },
-      "seconds": 3418.4,
+      "seconds": 1492.8,
       "encoder_sha256": "e5691c9cb13c98d396ae2e584f4d01a098fc9416a882425ece4359b807730890"
     },
     "pair_ce": {
       "single": {
-        "span": 0.404,
-        "token": 0.6486,
-        "pair": 0.5195,
-        "fpr": 0.1058,
-        "span_p": 0.4444,
+        "span": 0.3738,
+        "token": 0.6348,
+        "pair": 0.5128,
+        "fpr": 0.1154,
+        "span_p": 0.3774,
         "span_r": 0.3704,
         "config": {
           "mode_cut": 0.7,
           "gate": 0.5,
-          "threshold": 0.5,
-          "max_spans": 1,
+          "threshold": 0.4,
+          "max_spans": 3,
           "local_threshold": 0.3,
           "local_max_spans": 1,
           "nms_iou": 0.1
         }
       },
-      "seconds": 128.0
+      "seconds": 67.6
     }
   },
   "chosen": {
     "weights": {
-      "v11": 0.0,
-      "candce_tiny2": 0.1,
-      "candce_base": 0.0,
-      "pair_ce": 0.9
+      "v11": 0.2,
+      "candce_tiny2": 0.0,
+      "candce_base": 0.2,
+      "pair_ce": 0.6
     },
-    "span": 0.4158,
-    "token": 0.6628,
-    "pair": 0.5455,
+    "span": 0.404,
+    "token": 0.6407,
+    "pair": 0.5263,
     "fpr": 0.0962,
     "config": {
       "mode_cut": 0.7,
