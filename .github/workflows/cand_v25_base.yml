@@ -57,7 +57,7 @@ jobs:
             --oof-report artifacts/span_oof_v25_base.json
 
       - name: Тесты
-        run: python -m pytest -q tests || true
+        run: python -m pytest -q tests
 
       - name: Коммит артефактов
         if: always()

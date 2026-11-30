@@ -1,10 +1,25 @@
 import json
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 from .model_features import ModelUnavailable
 from .model_score import HeadMissing, verify_model
 from .module import verify
+
+LOOPBACK = "127.0.0.1"
+DEFAULT_HOST = LOOPBACK
+DEFAULT_MAX_REQUEST_BYTES = 4 * 1024 * 1024
+MAX_ANSWER_CHARS = 200_000
+MAX_DOCUMENT_CHARS = 2_000_000
+MAX_QUESTION_CHARS = 2_000
+
+SECURITY_NOTICE = (
+    "ВНИМАНИЕ: сервер слушает не только loopback ({host}).\n"
+    "Модуль обрабатывает чувствительные документы, а аутентификации нет:\n"
+    "любой, кто видит этот порт в сети, может отправлять документы и читать ответы.\n"
+    "Включайте --allow-remote только в доверенной сети и только на время работы."
+)
 
 PAGE = """<!DOCTYPE html>
 <html lang="ru">
@@ -138,6 +153,16 @@ class Handler(BaseHTTPRequestHandler):
     backend = "lexical"
     weights = None
     head = "artifacts/model_head.json"
+    allowed_hosts = None          # None -> проверка выключена (loopback-режим)
+    max_request_bytes = DEFAULT_MAX_REQUEST_BYTES
+
+    def host_allowed(self):
+        """Защита от DNS-rebinding: Host обязан совпадать с адресом прослушивания."""
+        if not self.allowed_hosts:
+            return True
+        header = (self.headers.get("Host") or "").strip().lower()
+        name = header.rsplit(":", 1)[0] if ":" in header else header
+        return name in self.allowed_hosts
 
     def payload(self, answer, document, question=None):
         """Лексический бэкенд принимает вопрос: с ним включается модель v26 (52 признака)."""
@@ -164,6 +189,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if not self.host_allowed():
+            self.send_json(403, {"error": "forbidden host"})
+            return
         path = urlparse(self.path).path
         if path == "/":
             self.send_html(200, PAGE)
@@ -173,23 +201,69 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "not found"})
 
     def do_POST(self):
+        if not self.host_allowed():
+            self.send_json(403, {"error": "forbidden host"})
+            return
         if urlparse(self.path).path != "/verify":
             self.send_json(404, {"error": "not found"})
             return
-        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            self.send_json(400, {"error": "invalid content-length"})
+            return
+        if length < 0:
+            self.send_json(400, {"error": "invalid content-length"})
+            return
+        if length > self.max_request_bytes:
+            # Тело не читаем вообще: иначе один запрос съедает память процесса.
+            self.close_connection = True
+            self.send_json(413, {
+                "error": "request too large",
+                "limit_bytes": self.max_request_bytes,
+                "got_bytes": length,
+            })
+            return
         raw = self.rfile.read(length) if length else b""
         try:
             payload = json.loads(raw.decode("utf-8") or "{}")
-            answer = payload.get("answer") or ""
-            document = payload.get("document") or ""
-            question = payload.get("question") or None
         except (ValueError, UnicodeDecodeError):
             self.send_json(400, {"error": "invalid json"})
+            return
+        if not isinstance(payload, dict):
+            self.send_json(400, {"error": "json object expected"})
+            return
+        answer = payload.get("answer")
+        document = payload.get("document")
+        question = payload.get("question")
+        if answer is not None and not isinstance(answer, str):
+            self.send_json(400, {"error": "answer must be a string"})
+            return
+        if document is not None and not isinstance(document, str):
+            self.send_json(400, {"error": "document must be a string"})
+            return
+        if question is not None and not isinstance(question, str):
+            self.send_json(400, {"error": "question must be a string"})
+            return
+        answer = answer or ""
+        document = document or ""
+        question = (question or "").strip() or None
+        if len(answer) > MAX_ANSWER_CHARS:
+            self.send_json(413, {"error": "answer too long", "limit_chars": MAX_ANSWER_CHARS})
+            return
+        if len(document) > MAX_DOCUMENT_CHARS:
+            self.send_json(413, {"error": "document too long", "limit_chars": MAX_DOCUMENT_CHARS})
+            return
+        if question is not None and len(question) > MAX_QUESTION_CHARS:
+            self.send_json(413, {"error": "question too long", "limit_chars": MAX_QUESTION_CHARS})
             return
         try:
             result = self.payload(answer, document, question)
         except (ModelUnavailable, HeadMissing) as error:
             self.send_json(503, {"error": str(error)})
+            return
+        except Exception as error:  # noqa: BLE001 - наружу не отдаём трассировку
+            self.send_json(500, {"error": "internal error", "type": type(error).__name__})
             return
         self.send_json(200, result)
 
@@ -197,12 +271,31 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
-def serve(port=8765, host="0.0.0.0", backend="lexical", weights=None, head="artifacts/model_head.json"):
+def serve(port=8765, host=DEFAULT_HOST, backend="lexical", weights=None,
+          head="artifacts/model_head.json", allow_remote=False,
+          max_request_bytes=DEFAULT_MAX_REQUEST_BYTES):
+    """Локальный сервер. По умолчанию слушает только loopback.
+
+    Продукт обрабатывает чувствительные документы и не имеет аутентификации,
+    поэтому выход в сеть — только явный флаг `allow_remote=True` (CLI
+    `--allow-remote`) и только с предупреждением в stdout.
+    """
+    if not allow_remote and host not in (LOOPBACK, "localhost", "::1"):
+        raise ValueError(
+            f"хост {host!r} не является loopback: используйте allow_remote=True осознанно"
+        )
     Handler.backend = backend
     Handler.weights = weights
     Handler.head = head
+    Handler.max_request_bytes = int(max_request_bytes)
+    Handler.allowed_hosts = None if allow_remote else {
+        LOOPBACK, "localhost", "::1", "[::1]", "::ffff:127.0.0.1",
+    }
+    if allow_remote:
+        print(SECURITY_NOTICE.format(host=host), file=sys.stderr)
     server = ThreadingHTTPServer((host, port), Handler)
-    print(f"listening on http://localhost:{port} (backend {backend})")
+    shown = host if allow_remote else LOOPBACK
+    print(f"listening on http://{shown}:{port} (backend {backend})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

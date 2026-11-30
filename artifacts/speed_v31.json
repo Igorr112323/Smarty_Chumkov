@@ -1,0 +1,113 @@
+{
+ "commit": "b3b97f418e701d1f9d0d1936b5af7ed2779bc6d8",
+ "time_utc": "2026-11-30T19:18:20Z",
+ "os": "Linux 6.1.158+ x86_64",
+ "cpu_count": 2,
+ "cpu_model": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+ "ram_mb": 3939,
+ "python": "3.11.2",
+ "runs": 5,
+ "metric": "median",
+ "inputs": {
+  "document": "artifacts/gold.jsonl split=val, повтор до нужной длины",
+  "gold_sha256": "fddd62ce05baf028b64cb6db81b89053bdc5444a540c6e18e34e318577c8b32b",
+  "answer_chars": 912,
+  "answer": "gold.jsonl val[0].model_output ×6, обрезано",
+  "ranker_weights_sha256": "853902cb78ae27b9b0f1c8e94b0f6bd2c5af7ffb26455f0de7caad6babc12eac",
+  "code_sha256": "fdbac653a113f2612baf6c5b351c8354b9f9adb9a990d1a1426e3d4e904f3c1f"
+ },
+ "command": "python tools/bench_speed.py",
+ "points": [
+  {
+   "doc_chars": 1000,
+   "path": "with_question",
+   "median_seconds": 0.0237,
+   "runs_seconds": [
+    0.0409,
+    0.0237,
+    0.0236,
+    0.024,
+    0.0237
+   ],
+   "limit_seconds": 0.03,
+   "meets": true,
+   "spans": 1
+  },
+  {
+   "doc_chars": 1000,
+   "path": "no_question",
+   "median_seconds": 0.0155,
+   "runs_seconds": [
+    0.0155,
+    0.0172,
+    0.0155,
+    0.0171,
+    0.0155
+   ],
+   "limit_seconds": 0.03,
+   "meets": true,
+   "spans": 5
+  },
+  {
+   "doc_chars": 50000,
+   "path": "with_question",
+   "median_seconds": 0.2134,
+   "runs_seconds": [
+    0.2961,
+    0.2063,
+    0.2134,
+    0.2202,
+    0.2065
+   ],
+   "limit_seconds": 1.0,
+   "meets": true,
+   "spans": 1
+  },
+  {
+   "doc_chars": 50000,
+   "path": "no_question",
+   "median_seconds": 0.0532,
+   "runs_seconds": [
+    0.0512,
+    0.0483,
+    0.0532,
+    0.0542,
+    0.0546
+   ],
+   "limit_seconds": 1.0,
+   "meets": true,
+   "spans": 0
+  },
+  {
+   "doc_chars": 2000000,
+   "path": "with_question",
+   "median_seconds": 6.648,
+   "runs_seconds": [
+    9.3796,
+    6.7121,
+    6.539,
+    6.648,
+    6.5386
+   ],
+   "limit_seconds": 60.0,
+   "meets": true,
+   "spans": 1
+  },
+  {
+   "doc_chars": 2000000,
+   "path": "no_question",
+   "median_seconds": 1.2213,
+   "runs_seconds": [
+    1.2094,
+    1.2213,
+    1.2555,
+    1.2604,
+    1.2182
+   ],
+   "limit_seconds": 60.0,
+   "meets": true,
+   "spans": 1
+  }
+ ],
+ "attention_only_50k_seconds": 0.0097
+}

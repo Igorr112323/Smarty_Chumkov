@@ -71,7 +71,6 @@ jobs:
           PY
           fi
       - name: determinism
-        continue-on-error: true
         run: |
           python tools/train_local_model.py --out /tmp/retrain --meta /tmp/retrain_meta.json
           python - <<'PY'
@@ -87,8 +86,20 @@ jobs:
           PY
       - name: package
         run: python tools/build_package.py
+      - name: ablate available components (val для подбора, holdout один раз)
+        run: python tools/ablate_v31.py --allow-fail --out artifacts/ablation_v31.json
       - name: evaluate
         run: python tools/run_model_eval.py --weights "$MODEL_DIR"
+      - name: quality gate (договорная отложенная часть 1200 пар)
+        # ВНИМАНИЕ: шаг намеренно падает, пока Span F1 < 0.50 на зафиксированном
+        # наборе. Это честный красный CI, а не поломка инфраструктуры.
+        run: |
+          python tools/quality_gate.py \
+            --data artifacts/gold1200_v3.jsonl \
+            --splits test extra \
+            --out artifacts/quality_gate.json \
+            --markdown artifacts/quality_gate.md
+
       - name: compliance
         run: |
           python -m spanver compliance --markdown > /tmp/compliance.md
@@ -106,4 +117,7 @@ jobs:
             artifacts/compliance.json
             artifacts/spanver-0.2.0.zip
             artifacts/package.json
+            artifacts/quality_gate.json
+            artifacts/metrics_snapshot.json
+            artifacts/ablation_v31.json
           if-no-files-found: error

@@ -27,6 +27,8 @@ def main(argv=None):
     verify_parser.add_argument("--answer", required=True)
     verify_parser.add_argument("--document", required=True)
     verify_parser.add_argument("--json", action="store_true")
+    verify_parser.add_argument("--fail-on-spans", action="store_true",
+        help="вернуть код 3, если найдены неподтверждённые фрагменты (для скриптов и CI)")
     verify_parser.add_argument("--backend", choices=("lexical", "model"), default="lexical")
     verify_parser.add_argument("--question", default=None,
                                help="вопрос пользователя: включает модель v26 (52 признака)")
@@ -34,7 +36,12 @@ def main(argv=None):
     verify_parser.add_argument("--head", default="artifacts/model_head.json")
     serve_parser = subparsers.add_parser("serve")
     serve_parser.add_argument("--port", type=int, default=8765)
-    serve_parser.add_argument("--host", default="0.0.0.0")
+    serve_parser.add_argument("--host", default="127.0.0.1",
+                              help="адрес прослушивания; по умолчанию только loopback")
+    serve_parser.add_argument("--allow-remote", action="store_true",
+                              help="разрешить сетевой доступ (требуется осознанно: без аутентификации)")
+    serve_parser.add_argument("--max-request-bytes", type=int, default=4 * 1024 * 1024,
+                              help="лимит тела HTTP-запроса в байтах")
     serve_parser.add_argument("--backend", choices=("lexical", "model"), default="lexical")
     serve_parser.add_argument("--weights", default=None)
     serve_parser.add_argument("--head", default="artifacts/model_head.json")
@@ -65,11 +72,24 @@ def main(argv=None):
         else:
             result = verify(value_of(args.answer), value_of(args.document), question=args.question)
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        if getattr(args, "fail_on_spans", False) and result.get("spans"):
+            return 3
         return 0
     if args.command == "serve":
         try:
-            serve(args.port, args.host, args.backend, args.weights, args.head)
+            serve(
+                args.port,
+                args.host,
+                args.backend,
+                args.weights,
+                args.head,
+                allow_remote=args.allow_remote,
+                max_request_bytes=args.max_request_bytes,
+            )
         except (ModelUnavailable, HeadMissing) as error:
+            print(str(error))
+            return 2
+        except ValueError as error:
             print(str(error))
             return 2
         return 0

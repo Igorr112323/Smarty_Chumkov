@@ -1,12 +1,13 @@
-import json
 from pathlib import Path
+
+from .packed import load_json
 
 SPLITS_FILE = Path(__file__).with_name("splits.json")
 
 
 def load_splits(path=None):
     target = Path(path) if path else SPLITS_FILE
-    return json.loads(target.read_text(encoding="utf-8"))
+    return load_json(target)
 
 
 def split_ids(name, path=None):

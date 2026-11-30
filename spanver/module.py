@@ -1,6 +1,7 @@
 import math
 import re
 import time
+from functools import lru_cache
 
 from .locate import STEPS, _apply
 from .types import has_entity, has_number, has_scope, has_temporal
@@ -150,7 +151,14 @@ ALIASES = {
 }
 
 
+@lru_cache(maxsize=200_000)
 def stem(token):
+    """Стемминг по списку окончаний.
+
+    Функция чистая и вызывается сотни раз с одними и теми же словоформами
+    (токены документа входят в контекст каждого кандидата), поэтому результат
+    кэшируется. Кэш ограничен 200 тыс. записей.
+    """
     lowered = token.lower()
     if lowered in EXCEPTIONS:
         return EXCEPTIONS[lowered]
@@ -170,8 +178,14 @@ def ngram_set(text, size=4):
 
 
 def document_context(document):
+    """Контекст документа: (токены, стемы, n-граммы).
+
+    Считается один раз на пару. Раньше `stems` вычислялся заново внутри
+    feature_vector для каждого кандидата — при 50 тыс. знаков это давало
+    ~400 тыс. лишних вызовов stem() и выбивало лимит 1 с из ТЗ.
+    """
     tokens_found = document_token_set(document)
-    stems = {stem(token) for token in tokens_found}
+    stems = frozenset(stem(token) for token in tokens_found)
     return tokens_found, stems, ngram_set(document)
 
 
@@ -408,8 +422,17 @@ def select(scored, limit, nms_iou=NMS_IOU):
     return accepted
 
 
-def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
-    """Собирает ответ по контракту из уже выбранных спанов и поддержки предложений."""
+def _finish(text, doc, spans, document_tokens, started, support_by_span=None, attention=True):
+    """Собирает ответ по контракту из уже выбранных спанов и поддержки предложений.
+
+    `ai_share` остаётся ровно тем числом, что и раньше (доля лексически
+    неподтверждённых предложений, прогон через таблицу калибровки): менять его
+    задним числом нельзя, на него опираются прошлые отчёты и тесты.
+    Дополнительно в `meta` кладётся независимая величина `ai_share_attention`
+    (средняя доля предложения, не подтверждённая по вниманию на документ) и
+    `ai_share_anchor` — доля символов, дословно скопированных из документа.
+    Три числа отвечают на разные вопросы, и подменять одно другим недопустимо.
+    """
     if support_by_span is None:
         support_by_span = {}
         for start, end, _fragment in candidate_spans(text):
@@ -437,18 +460,70 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
         covered += length * (1.0 - support)
     raw_share = covered / total if total else 0.0
     ai_share = calibrate_share(raw_share)
-    elapsed = int(round((time.perf_counter() - started) * 1000))
-    return {
-        "spans": spans,
-        "ai_share": ai_share,
-        "meta": {
-            "answer_len": len(text),
-            "doc_len": len(doc),
-            "n_spans": len(spans),
-            "ai_share_raw": round(raw_share, 4),
-            "elapsed_ms": elapsed,
-        },
+    meta = {
+        "answer_len": len(text),
+        "doc_len": len(doc),
+        "n_spans": len(spans),
+        "ai_share_raw": round(raw_share, 4),
     }
+    if attention:
+        from .attention import FEATURE_NAMES as ATTENTION_FEATURES
+        from .attention import token_attention
+
+        rows = token_attention(text, doc)
+        if rows:
+            meta["ai_share_attention"] = round(
+                sum(1.0 - row["doc_attention_share"] for row in rows) / len(rows), 4
+            )
+            meta["ai_share_anchor"] = round(
+                sum(1.0 - row["doc_overlap"] for row in rows) / len(rows), 4
+            )
+            meta["token_features"] = {
+                "names": list(ATTENTION_FEATURES),
+                "rows": len(rows),
+                "mean": {
+                    name: round(sum(row[name] for row in rows) / len(rows), 6)
+                    for name in ATTENTION_FEATURES
+                },
+            }
+    meta["elapsed_ms"] = int(round((time.perf_counter() - started) * 1000))
+    return {"spans": spans, "ai_share": ai_share, "meta": meta}
+
+
+def verify_raw(answer, document):
+    """Сырые величины без калибровки: только meta.ai_share_raw и поддержка.
+
+    Нужна калибровочному протоколу: калибровка обязана строиться на том же
+    сыром сигнале, который видит продукт, иначе проверка бессмысленна.
+    """
+    text = answer or ""
+    doc = document or ""
+    document_tokens, document_stems, document_ngrams = document_context(doc)
+    support_by_span = {}
+    for start, end, fragment in candidate_spans(text):
+        whole = start == 0 and end == len(text) - 1
+        _values, support = feature_vector(
+            fragment,
+            len(text),
+            document_tokens,
+            whole,
+            document_stems,
+            document_ngrams,
+            start,
+            len(doc),
+        )
+        support_by_span[(start, end)] = support
+    covered = 0.0
+    total = 0.0
+    for start, end in sentence_spans(text):
+        length = end - start + 1
+        total += length
+        support = support_by_span.get((start, end))
+        if support is None:
+            features = token_features(text[start : end + 1], document_tokens)
+            support = sum(1 for item in features if item[-1]) / len(features) if features else 0.0
+        covered += length * (1.0 - support)
+    return {"ai_share_raw": round(covered / total if total else 0.0, 4)}
 
 
 def verify(answer, document, threshold=None, weights=None, max_spans=None, nms_iou=None, use_ranker=True,

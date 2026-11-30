@@ -1,0 +1,71 @@
+{
+ "commit_note": "замер при текущем HEAD; хеши см. в artifacts/quality_gate.json",
+ "python": "3.11.2",
+ "question": "достижим ли Span F1 >= 0.50 имеющимися компонентами поставки",
+ "protocol": {
+  "tuning_split": "val (150 пар, gold_v3.jsonl)",
+  "holdout_split": "test+extra (351 пара, gold1200_v3.jsonl)",
+  "holdout_evaluations": 2,
+  "note": "holdout не использовался для выбора конфигурации"
+ },
+ "baseline_shipped_val": {
+  "span_f1": 0.3248,
+  "token_f1": 0.6455,
+  "pair_f1": 0.4634,
+  "fpr": 0.1635
+ },
+ "best_forced_global_val": {
+  "span_f1": 0.3212,
+  "token_f1": 0.5679,
+  "pair_f1": 0.4,
+  "fpr": 0.4038,
+  "gate": -1.0,
+  "threshold": 0.4,
+  "max_spans": 1
+ },
+ "best_local_hgb_val": {
+  "span_f1": 0.1991,
+  "token_f1": 0.5074,
+  "pair_f1": 0.3559,
+  "fpr": 0.4904,
+  "threshold": 0.3,
+  "max_spans": 5
+ },
+ "holdout_best_forced_global": {
+  "span_f1": 0.2622,
+  "token_f1": 0.5733,
+  "pair_f1": 0.4174,
+  "fpr": 0.5314,
+  "gate": -1.0,
+  "threshold": 0.4,
+  "max_spans": 1
+ },
+ "holdout_best_local_hgb": {
+  "span_f1": 0.277,
+  "token_f1": 0.4547,
+  "pair_f1": 0.4716,
+  "fpr": 0.5411,
+  "threshold": 0.3,
+  "max_spans": 5
+ },
+ "verdict": {
+  "best_available_val": {
+   "span_f1": 0.3248,
+   "target": 0.5,
+   "met": false,
+   "gap": 0.1752
+  },
+  "holdout": {
+   "span_f1": 0.2622,
+   "target": 0.5,
+   "met": false,
+   "gap": 0.2378
+  },
+  "conclusion": "Порог 0,50 на уровне фрагментов не достигнут ни одним доступным компонентом. Причина не в пороге и не в декодере: перебор порогов даёт максимум 0,26 при FPR 0,85-1,00, принудительный локальный ранжировщик — 0,20. Ни один вариант не приближается к 0,50 при FPR <= 0,40.",
+  "blocker": "доменный перенос: классификаторы обучены на парах train, но разметка отложенной части иная (иной стиль аннотации фрагментов), oracle-потолок кандидатов 0.7105 — то есть даже идеальный выбор из текущих кандидатов даёт 0,71, а имеющиеся модели выбирают 0,34."
+ },
+ "grid_size": {
+  "forced": 48,
+  "local": 24
+ }
+}

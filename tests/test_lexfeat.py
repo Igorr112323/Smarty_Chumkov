@@ -1,3 +1,9 @@
+"""Тесты символьных лексических признаков (требуют torch)."""
+
+import pytest
+
+pytest.importorskip("torch")
+
 from spanver import lexfeat
 
 

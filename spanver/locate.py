@@ -1,4 +1,5 @@
 import unicodedata
+from functools import lru_cache
 
 
 class LocateError(ValueError):
@@ -91,6 +92,10 @@ STEPS = (
 )
 
 
+# Нормализация документа вызывается десятки раз на пару (в признаках каждого
+# кандидата), а стоит она линейно по длине. Результат кэшируется по (текст,
+# число шагов) — 16 последних документов хватает на одну пару и её кандидатов.
+@lru_cache(maxsize=16)
 def _apply(text, count):
     index = list(range(len(text)))
     for _, step in STEPS[:count]:

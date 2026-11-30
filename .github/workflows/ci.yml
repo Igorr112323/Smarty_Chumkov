@@ -37,6 +37,18 @@ jobs:
           PY
       - name: pytest
         run: python -m pytest -q
+      - name: parity (код поставки = код оценки)
+        run: |
+          python tools/metrics_snapshot.py artifacts/metrics_snapshot.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("artifacts/metrics_snapshot.json").read_text(encoding="utf-8"))
+          for name, values in data.items():
+              assert values["fpr"] <= 0.40, f"{name}: FPR {values['fpr']} > 0.40"
+              print(f"{name}: span {values['span_f1']} token {values['token_f1']} pair {values['pair_f1']} fpr {values['fpr']}")
+          PY
       - name: package
         run: |
           python tools/build_package.py
@@ -74,9 +86,27 @@ jobs:
           assert match, "sha256 пакета не совпал с эталоном package.sha256"
           print("sha256 совпал с эталоном")
           PY
+      - name: licenses and sources
+        run: |
+          test -f LICENSE-LETTUCEDETECT
+          test -f THIRD_PARTY.md
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          names = zipfile.ZipFile(Path("artifacts/spanver-0.2.0.zip")).namelist()
+          assert "LICENSE-LETTUCEDETECT" in names, "MIT-лицензия не попала в архив"
+          assert "THIRD_PARTY.md" in names, "нет перечня сторонних компонентов"
+          assert not any(name.endswith(".pyc") for name in names)
+          print("licences ok", len(names), "files")
+          PY
       - name: upload package
         uses: actions/upload-artifact@v4
         with:
           name: spanver-package-py${{ matrix.python-version }}
-          path: artifacts/spanver-0.2.0.zip
+          path: |
+            artifacts/spanver-0.2.0.zip
+            artifacts/package.json
+            artifacts/metrics_snapshot.json
+            package.sha256
           if-no-files-found: error

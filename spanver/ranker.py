@@ -38,8 +38,10 @@ _WEIGHTS = None
 def _model():
     global _WEIGHTS
     if _WEIGHTS is None:
+        from .packed import load_json
+
         path = Path(__file__).resolve().with_name("ranker_weights.json")
-        _WEIGHTS = json.loads(path.read_text(encoding="utf-8"))
+        _WEIGHTS = load_json(path)
     return _WEIGHTS
 
 
@@ -103,12 +105,17 @@ def _grams(text, size=5):
     return {normalized[i : i + size] for i in range(max(0, len(normalized) - size + 1))}
 
 
-def features(text, start, end, answer, document, doc_tokens, doc_grams):
-    """Признаки кандидата: 16 базовых + 21 дополнительный (без query_text)."""
+def features(text, start, end, answer, document, doc_tokens, doc_grams, doc_stems=None):
+    """Признаки кандидата: 16 базовых + 21 дополнительный (без query_text).
+
+    `doc_stems` — предвычисленный набор стемов документа (см. document_context).
+    Если не передан, он строится здесь же: так функция остаётся корректной при
+    прямом вызове в тестах и в обучении, но горячий путь обязан передавать его.
+    """
     from .module import STOPWORDS, feature_vector, stem, tokens
 
     base, support = feature_vector(
-        text, len(answer), doc_tokens, None, None, doc_grams, start, len(document)
+        text, len(answer), doc_tokens, None, doc_stems, doc_grams, start, len(document)
     )
     toks = tokens(text)
     unique = {token.lower() for token in toks}
@@ -219,11 +226,10 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     if not text:
         return ([], {}) if collect_support else []
     doc = document or ""
-    context = document_context(doc)
-    doc_tokens, doc_grams = context[0], context[2]
+    doc_tokens, doc_stems, doc_grams = document_context(doc)
     scored = []
     for start, end, fragment in candidate_spans(text):
-        x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
+        x = features(fragment, start, end, text, doc, doc_tokens, doc_grams, doc_stems)
         scored.append(
             {"start": start, "end": end, "text": fragment, "features": x}
         )
@@ -239,7 +245,7 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
         for start, end, fragment in candidate_spans(text):
             if start == 0 and end == len(text) - 1:
                 continue
-            x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
+            x = features(fragment, start, end, text, doc, doc_tokens, doc_grams, doc_stems)
             scored.append(
                 {
                     "start": start,
@@ -314,8 +320,7 @@ def _select_spans_v26(payload, answer, document, question, collect_support,
     if not text:
         return ([], {}) if collect_support else []
     doc = document or ""
-    context = document_context(doc)
-    doc_tokens, doc_grams = context[0], context[2]
+    doc_tokens, doc_stems, doc_grams = document_context(doc)
     config = payload.get("config") or {}
     local_config = payload.get("local_config") or {}
     gates = payload.get("gates") or {}
@@ -324,7 +329,7 @@ def _select_spans_v26(payload, answer, document, question, collect_support,
     mode_weights = gates.get("mode") or _model()["mode"]
     scored = []
     for start, end, fragment in candidate_spans(text):
-        x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
+        x = features(fragment, start, end, text, doc, doc_tokens, doc_grams, doc_stems)
         scored.append({"start": start, "end": end, "text": fragment, "features": x,
                        # risk_cand — база для mode- и pair-гейтов: в обучении они считались
                        # именно по 37-признаковому v11-скору, а не по скору v26
@@ -343,7 +348,7 @@ def _select_spans_v26(payload, answer, document, question, collect_support,
         for start, end, fragment in candidate_spans(text):
             if start == 0 and end == whole_end:
                 continue
-            x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
+            x = features(fragment, start, end, text, doc, doc_tokens, doc_grams, doc_stems)
             pool.append({"start": start, "end": end, "text": fragment, "features": x,
                          "risk": sigmoid(tree_model.predict(payload["models"]["local"], x))})
         scored = pool
