@@ -1,0 +1,131 @@
+{
+ "commit": "9044f6dadfde0ca9deb540de6caf48f646db9553",
+ "time_utc": "2026-11-30T21:26:03Z",
+ "os": "Linux 6.1.158+ x86_64",
+ "cpu_count": 2,
+ "cpu_model": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+ "ram_mb": 3939,
+ "python": "3.11.2",
+ "runs": 7,
+ "metric": "median",
+ "inputs": {
+  "document": "artifacts/gold.jsonl split=val, повтор до нужной длины",
+  "gold_sha256": "fddd62ce05baf028b64cb6db81b89053bdc5444a540c6e18e34e318577c8b32b",
+  "answer_chars": 912,
+  "answer": "gold.jsonl val[0].model_output ×6, обрезано",
+  "weights_sha256": "853902cb78ae27b9b0f1c8e94b0f6bd2c5af7ffb26455f0de7caad6babc12eac",
+  "share_calibration_sha256": "2a51993188dc101454256f3186f52b7aadd1bc61b5b9b59ddc4b1edacba6d78e",
+  "code_sha256": "05e2e54256f956d42ffceec7ae09e3eae778a6d9b9dc9a55c058588874604ffa"
+ },
+ "command": "python tools/bench_v32.py",
+ "points": [
+  {
+   "doc_chars": 1000,
+   "path": "with_question",
+   "median_seconds": 0.0196,
+   "p90_seconds": 0.022,
+   "runs_seconds": [
+    0.0431,
+    0.022,
+    0.0198,
+    0.0196,
+    0.0193,
+    0.0195,
+    0.019
+   ],
+   "limit_seconds": 0.03,
+   "meets": true,
+   "spans": 1
+  },
+  {
+   "doc_chars": 1000,
+   "path": "no_question",
+   "median_seconds": 0.0128,
+   "p90_seconds": 0.0162,
+   "runs_seconds": [
+    0.0128,
+    0.0125,
+    0.0124,
+    0.0135,
+    0.0169,
+    0.0162,
+    0.0125
+   ],
+   "limit_seconds": 0.03,
+   "meets": true,
+   "spans": 5
+  },
+  {
+   "doc_chars": 50000,
+   "path": "with_question",
+   "median_seconds": 0.178,
+   "p90_seconds": 0.1856,
+   "runs_seconds": [
+    0.255,
+    0.1856,
+    0.1651,
+    0.173,
+    0.178,
+    0.1762,
+    0.179
+   ],
+   "limit_seconds": 1.0,
+   "meets": true,
+   "spans": 1
+  },
+  {
+   "doc_chars": 50000,
+   "path": "no_question",
+   "median_seconds": 0.039,
+   "p90_seconds": 0.0395,
+   "runs_seconds": [
+    0.0399,
+    0.0395,
+    0.039,
+    0.039,
+    0.0395,
+    0.0387,
+    0.0381
+   ],
+   "limit_seconds": 1.0,
+   "meets": true,
+   "spans": 0
+  },
+  {
+   "doc_chars": 2000000,
+   "path": "with_question",
+   "median_seconds": 5.7563,
+   "p90_seconds": 6.0497,
+   "runs_seconds": [
+    7.4282,
+    5.3869,
+    5.4191,
+    5.0696,
+    6.0497,
+    5.8625,
+    5.7563
+   ],
+   "limit_seconds": 60.0,
+   "meets": true,
+   "spans": 1
+  },
+  {
+   "doc_chars": 2000000,
+   "path": "no_question",
+   "median_seconds": 0.8513,
+   "p90_seconds": 0.8763,
+   "runs_seconds": [
+    0.8799,
+    0.8763,
+    0.864,
+    0.8269,
+    0.8191,
+    0.8513,
+    0.8389
+   ],
+   "limit_seconds": 60.0,
+   "meets": true,
+   "spans": 1
+  }
+ ]
+}

@@ -8,6 +8,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "artifacts" / "metrics_snapshot.json"
 GATE = ROOT / "artifacts" / "quality_gate.json"
@@ -66,7 +68,7 @@ def test_holdout_never_used_for_tuning():
 
 
 def test_speed_report_meets_all_three_limits():
-    data = load(ROOT / "artifacts" / "speed_v31.json")
+    data = load(ROOT / "artifacts" / "speed_v32.json")
     points = {(p["doc_chars"], p["path"]): p for p in data["points"]}
     for chars in (1000, 50_000, 2_000_000):
         point = points[(chars, "with_question")]
@@ -75,8 +77,33 @@ def test_speed_report_meets_all_three_limits():
 
 
 def test_speed_report_records_environment():
-    data = load(ROOT / "artifacts" / "speed_v31.json")
+    data = load(ROOT / "artifacts" / "speed_v32.json")
     for key in ("os", "cpu_count", "ram_mb", "python", "runs", "command"):
         assert data[key], key
     assert data["runs"] >= 3
     assert data["inputs"]["gold_sha256"]
+    assert data["inputs"]["share_calibration_sha256"]
+
+
+def test_contract_holdout_measurement_is_recorded_once():
+    """Однократный замер договорной части: три уровня и FPR, без смешения наборов."""
+    data = load(ROOT / "artifacts" / "eval_v32.json")
+    sets = data["sets"]
+    assert sets["holdout351"]["splits"] == ["test", "extra"]
+    assert sets["test301_only"]["splits"] == ["test"]
+    holdout = sets["holdout351"]["question"]["none"]
+    assert holdout["n_pairs"] == 351
+    assert holdout["span"]["f1"] == pytest.approx(0.3409, abs=1e-4)
+    assert holdout["fpr"] == pytest.approx(0.3043, abs=1e-4)
+    assert holdout["token"]["f1"] == pytest.approx(0.5172, abs=1e-4)
+    assert holdout["pair"]["f1"] == pytest.approx(0.5108, abs=1e-4)
+    # вопрос — недоговорное поле; он даёт другой (лучший) результат, но не подменяет договорной
+    assert sets["holdout351"]["question"]["with_question"]["span"]["f1"] > holdout["span"]["f1"]
+    assert data["hashes"]["gold1200_v3.jsonl"]
+
+
+def test_experiments_report_does_not_claim_success():
+    text = (ROOT / "artifacts" / "experiments_v32.md").read_text(encoding="utf-8")
+    assert "достигнут**:" in text, "должно быть прямо сказано, что ориентир не достигнут"
+    assert "0,3409" in text
+    assert "0,4248" in text or "0,3622" in text

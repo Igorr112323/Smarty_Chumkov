@@ -50,11 +50,20 @@ def version():
     return "0.0.0"
 
 
+# Экспериментальные веса не входят в поставку: продукт по умолчанию их не
+# использует, а размер пакета ограничен 0,6 МБ (ТЗ п. 4.2). Файлы остаются в
+# репозитории как воспроизводимый артефакт исследования. Рантайм v32
+# (spanver/ranker_v32.py) в пакет входит: он активируется только при явном
+# наличие весов, то есть после отдельного решения о смене версии.
+EXCLUDE = {"ranker_weights_v32.json", "ranker_weights_v33.json"}
+
+
+
 def collect():
     files = []
     for pattern in ("**/*.py", "**/*.json", "**/*.zlib"):
         for path in sorted((ROOT / "spanver").glob(pattern)):
-            if "__pycache__" in path.parts:
+            if "__pycache__" in path.parts or path.name in EXCLUDE:
                 continue
             files.append(path)
     return files

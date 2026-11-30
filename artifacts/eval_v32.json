@@ -1,0 +1,194 @@
+{
+ "generated_utc": "2026-11-30T21:27:38Z",
+ "python": "3.11.2",
+ "backend": "lexical (stdlib), веса v11 по умолчанию; v26 при наличии вопроса",
+ "hashes": {
+  "ranker_weights.json": "853902cb78ae27b9b0f1c8e94b0f6bd2c5af7ffb26455f0de7caad6babc12eac",
+  "ranker_weights_v26.zlib": "10f20983c49bc8a6f82cda7101885c7e4ceb4f05002c49cda28c9bcb9f1180bd",
+  "share_calibration.json": "2a51993188dc101454256f3186f52b7aadd1bc61b5b9b59ddc4b1edacba6d78e",
+  "gold_v3.jsonl": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b",
+  "gold1200_v3.jsonl": "910398513413d8a2896fdc8e1d13b716220ce0199a81c29cd39472e87951a9e5",
+  "gold.jsonl": "fddd62ce05baf028b64cb6db81b89053bdc5444a540c6e18e34e318577c8b32b"
+ },
+ "sets": {
+  "val150": {
+   "role": "подбор",
+   "path": "artifacts/gold_v3.jsonl",
+   "splits": [
+    "val"
+   ],
+   "question": {
+    "none": {
+     "n_pairs": 150,
+     "n_pairs_with_spans": 46,
+     "n_neg_pairs": 104,
+     "span": {
+      "precision": 0.3016,
+      "recall": 0.3519,
+      "f1": 0.3248,
+      "tp": 19,
+      "fp": 44,
+      "fn": 35
+     },
+     "token": {
+      "precision": 0.5396,
+      "recall": 0.8032,
+      "f1": 0.6455
+     },
+     "pair": {
+      "precision": 0.5278,
+      "recall": 0.413,
+      "f1": 0.4634
+     },
+     "fpr": 0.1635,
+     "iou_threshold": 0.5
+    },
+    "with_question": {
+     "n_pairs": 150,
+     "n_pairs_with_spans": 46,
+     "n_neg_pairs": 104,
+     "span": {
+      "precision": 0.4068,
+      "recall": 0.4444,
+      "f1": 0.4248,
+      "tp": 24,
+      "fp": 35,
+      "fn": 30
+     },
+     "token": {
+      "precision": 0.5182,
+      "recall": 0.8157,
+      "f1": 0.6338
+     },
+     "pair": {
+      "precision": 0.6,
+      "recall": 0.5217,
+      "f1": 0.5581
+     },
+     "fpr": 0.1538,
+     "iou_threshold": 0.5
+    }
+   }
+  },
+  "holdout351": {
+   "role": "договорная отложенная часть",
+   "path": "artifacts/gold1200_v3.jsonl",
+   "splits": [
+    "test",
+    "extra"
+   ],
+   "question": {
+    "none": {
+     "n_pairs": 351,
+     "n_pairs_with_spans": 144,
+     "n_neg_pairs": 207,
+     "span": {
+      "precision": 0.3255,
+      "recall": 0.3579,
+      "f1": 0.3409,
+      "tp": 97,
+      "fp": 201,
+      "fn": 174
+     },
+     "token": {
+      "precision": 0.4495,
+      "recall": 0.6088,
+      "f1": 0.5172
+     },
+     "pair": {
+      "precision": 0.5299,
+      "recall": 0.4931,
+      "f1": 0.5108
+     },
+     "fpr": 0.3043,
+     "iou_threshold": 0.5
+    },
+    "with_question": {
+     "n_pairs": 351,
+     "n_pairs_with_spans": 144,
+     "n_neg_pairs": 207,
+     "span": {
+      "precision": 0.3519,
+      "recall": 0.3727,
+      "f1": 0.362,
+      "tp": 101,
+      "fp": 186,
+      "fn": 170
+     },
+     "token": {
+      "precision": 0.464,
+      "recall": 0.6225,
+      "f1": 0.5317
+     },
+     "pair": {
+      "precision": 0.5414,
+      "recall": 0.5,
+      "f1": 0.5199
+     },
+     "fpr": 0.2947,
+     "iou_threshold": 0.5
+    }
+   }
+  },
+  "test301_only": {
+   "role": "справочно, не подменяет 351",
+   "path": "artifacts/gold.jsonl",
+   "splits": [
+    "test"
+   ],
+   "question": {
+    "none": {
+     "n_pairs": 301,
+     "n_pairs_with_spans": 94,
+     "n_neg_pairs": 207,
+     "span": {
+      "precision": 0.2353,
+      "recall": 0.2927,
+      "f1": 0.2609,
+      "tp": 36,
+      "fp": 117,
+      "fn": 87
+     },
+     "token": {
+      "precision": 0.354,
+      "recall": 0.7047,
+      "f1": 0.4713
+     },
+     "pair": {
+      "precision": 0.3636,
+      "recall": 0.383,
+      "f1": 0.3731
+     },
+     "fpr": 0.3043,
+     "iou_threshold": 0.5
+    },
+    "with_question": {
+     "n_pairs": 301,
+     "n_pairs_with_spans": 94,
+     "n_neg_pairs": 207,
+     "span": {
+      "precision": 0.2676,
+      "recall": 0.3089,
+      "f1": 0.2868,
+      "tp": 38,
+      "fp": 104,
+      "fn": 85
+     },
+     "token": {
+      "precision": 0.3696,
+      "recall": 0.7257,
+      "f1": 0.4897
+     },
+     "pair": {
+      "precision": 0.3646,
+      "recall": 0.3723,
+      "f1": 0.3684
+     },
+     "fpr": 0.2947,
+     "iou_threshold": 0.5
+    }
+   }
+  }
+ },
+ "seconds": 18.1
+}

@@ -206,15 +206,26 @@ def mode_features(scored, answer, document):
 
 
 def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nms_iou=None,
-                 collect_support=False, question=None):
-    """Возвращает спаны контракта; по умолчанию выбирает режим по обученному гейту.
+                 collect_support=False, question=None, backend=None):
+    """Возвращает спаны контракта.
 
+    backend:
+      * ``None`` — поведение по умолчанию: v26 при наличии вопроса, иначе v11;
+      * ``"v32"`` — ранжировщик v32/v33 (обучен на train, порог выбран на val);
+      * ``"v11"`` — принудительно прежний каскад.
     Явные пороги отключают выбор режима и воспроизводят legacy-декодирование.
     """
     from . import tree_model
     from .module import candidate_spans, document_context, predict_type, confidence
     from .local_ranker import logistic, predict_trees
 
+    from . import ranker_v32
+
+    if backend == "v32" or (backend is None and ranker_v32.available()):
+        return _select_spans_v32(
+            answer, document, collect_support,
+            gate=gate, threshold=threshold, max_spans=max_spans, nms_iou=nms_iou,
+        )
     weights = _model()
     v26 = _v26()
     if v26.get("trees") and question is not None:
@@ -387,6 +398,82 @@ def _select_spans_v26(payload, answer, document, question, collect_support,
     result = [{"start": item["start"], "end": item["end"], "risk": round(item["risk"], 4),
                "type": predict_type(item["text"], 0.0), "confidence": confidence(item["risk"])}
               for item in accepted]
+    if collect_support:
+        return result, support_map
+    return result
+
+
+def _select_spans_v32(answer, document, collect_support, gate=None, threshold=None,
+                      max_spans=None, nms_iou=None):
+    """Продуктовый путь v32/v33: GBDT по 37 лексическим признакам.
+
+    Вопрос не требуется: договорные входы — документ и ответ. Порог, число
+    спанов и минимальная длина берутся из весов (выбраны на val).
+    """
+    from . import ranker_v32, tree_model
+    from .module import candidate_spans, confidence, document_context, predict_type
+
+    payload = ranker_v32.load()
+    if not payload:
+        raise ValueError("ranker_v32: файл весов не найден")
+    config = payload.get("config") or {}
+    threshold = config.get("threshold", 0.5) if threshold is None else threshold
+    max_spans = config.get("max_spans", 1) if max_spans is None else max_spans
+    nms_iou = config.get("nms_iou", NMS_IOU) if nms_iou is None else nms_iou
+    min_chars = config.get("min_chars", 0)
+    nested_nms = config.get("nested_nms", 0.85)
+
+    text = answer or ""
+    if not text:
+        return ([], {}) if collect_support else []
+    doc = document or ""
+    doc_tokens, doc_stems, doc_grams = document_context(doc)
+    scored = []
+    support_map = {}
+    for start, end, fragment in candidate_spans(text):
+        x = features(fragment, start, end, text, doc, doc_tokens, doc_grams, doc_stems)
+        risk = sigmoid(tree_model.predict(payload["model"], x))
+        scored.append({"start": start, "end": end, "text": fragment, "risk": risk})
+        support_map[(start, end)] = x[0]
+
+    if gate is not None:
+        best = max((item["risk"] for item in scored), default=0.0)
+        if best < gate:
+            return ([], support_map) if collect_support else []
+
+    chosen = []
+    for item in sorted(scored, key=lambda row: (-row["risk"], row["start"])):
+        if item["risk"] < threshold:
+            break
+        if len(chosen) >= max_spans:
+            break
+        if item["end"] - item["start"] + 1 < min_chars:
+            continue
+        duplicate = False
+        for other in chosen:
+            overlap = iou(item["start"], item["end"], other["start"], other["end"])
+            contained = (
+                other["start"] <= item["start"] and item["end"] <= other["end"]
+            ) or (
+                item["start"] <= other["start"] and other["end"] <= item["end"]
+            )
+            if overlap > nms_iou and not (contained and overlap <= nested_nms):
+                duplicate = True
+                break
+        if duplicate:
+            continue
+        chosen.append(item)
+
+    result = [
+        {
+            "start": item["start"],
+            "end": item["end"],
+            "risk": round(item["risk"], 4),
+            "type": predict_type(item["text"], 0.0),
+            "confidence": confidence(item["risk"]),
+        }
+        for item in chosen
+    ]
     if collect_support:
         return result, support_map
     return result

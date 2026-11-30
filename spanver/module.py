@@ -486,6 +486,23 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None, at
                     for name in ATTENTION_FEATURES
                 },
             }
+    # Доля участия ИИ. ai_share — историческое значение (совместимость),
+    # ai_share_calibrated — оценка по сигналу, выбранному и проверенному
+    # скриптом tools/calibrate_share_v32.py на train-смесях.
+    from .share import calibrate, load_calibration
+
+    calibration = load_calibration()
+    signal_name = calibration.get("signal") or "style_share"
+    raw_signal = {
+        "style_share": raw_share,
+        "raw_support": raw_share,
+        "copy_share": meta.get("ai_share_anchor", 0.0),
+        "attention_share": meta.get("ai_share_attention", 0.0),
+    }.get(signal_name, raw_share)
+    calibrated, _data = calibrate(raw_signal, calibration)
+    meta["ai_share_calibrated"] = round(calibrated, 4)
+    meta["ai_share_signal"] = signal_name
+    meta["ai_share_calibration_source"] = calibration.get("source", "identity")
     meta["elapsed_ms"] = int(round((time.perf_counter() - started) * 1000))
     return {"spans": spans, "ai_share": ai_share, "meta": meta}
 

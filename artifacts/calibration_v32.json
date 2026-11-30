@@ -1,0 +1,301 @@
+{
+ "protocol": {
+  "data": "artifacts/gold_v3.jsonl",
+  "split": "train",
+  "seed": 20261130,
+  "shares": [
+   0.0,
+   0.25,
+   0.5,
+   0.75,
+   1.0
+  ],
+  "step": 0.25,
+  "share_defined_by": "доля символов ИИ в смеси",
+  "mixtures_total": 80,
+  "fit": 40,
+  "test": 40,
+  "tuning_split": "train",
+  "note": "test-часть набора не читалась; смеси построены из train только"
+ },
+ "chosen_signal": "raw_support",
+ "chosen": {
+  "points": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0303,
+    0.25
+   ],
+   [
+    0.1078,
+    0.5
+   ],
+   [
+    0.2252,
+    1.0
+   ],
+   [
+    0.2544,
+    1.0
+   ]
+  ],
+  "test": {
+   "max_abs_error": 1.0,
+   "mean_abs_error": 0.2361,
+   "inside": {
+    "0.0625": 0.3,
+    "0.125": 0.425,
+    "0.25": 0.625
+   },
+   "spearman_raw_vs_target": 0.6177,
+   "by_known_share": {
+    "0.0": {
+     "n": 4,
+     "median_estimate": 0.0,
+     "abs_error": 0.0
+    },
+    "0.25": {
+     "n": 10,
+     "median_estimate": 0.3908,
+     "abs_error": 0.1408
+    },
+    "0.5": {
+     "n": 8,
+     "median_estimate": 0.8908,
+     "abs_error": 0.3908
+    },
+    "0.75": {
+     "n": 9,
+     "median_estimate": 1.0,
+     "abs_error": 0.25
+    },
+    "1.0": {
+     "n": 9,
+     "median_estimate": 1.0,
+     "abs_error": 0.0
+    }
+   },
+   "aggregate_max_abs_error": 0.3908,
+   "aggregate_met_0.125": false
+  },
+  "fit_signal_median_by_share": {
+   "0.0": 0.0,
+   "0.25": 0.0303,
+   "0.5": 0.1078,
+   "0.75": 0.2544,
+   "1.0": 0.2252
+  }
+ },
+ "candidates": {
+  "raw_support": {
+   "test": {
+    "max_abs_error": 1.0,
+    "mean_abs_error": 0.2361,
+    "inside": {
+     "0.0625": 0.3,
+     "0.125": 0.425,
+     "0.25": 0.625
+    },
+    "spearman_raw_vs_target": 0.6177,
+    "by_known_share": {
+     "0.0": {
+      "n": 4,
+      "median_estimate": 0.0,
+      "abs_error": 0.0
+     },
+     "0.25": {
+      "n": 10,
+      "median_estimate": 0.3908,
+      "abs_error": 0.1408
+     },
+     "0.5": {
+      "n": 8,
+      "median_estimate": 0.8908,
+      "abs_error": 0.3908
+     },
+     "0.75": {
+      "n": 9,
+      "median_estimate": 1.0,
+      "abs_error": 0.25
+     },
+     "1.0": {
+      "n": 9,
+      "median_estimate": 1.0,
+      "abs_error": 0.0
+     }
+    },
+    "aggregate_max_abs_error": 0.3908,
+    "aggregate_met_0.125": false
+   },
+   "points": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0303,
+     0.25
+    ],
+    [
+     0.1078,
+     0.5
+    ],
+    [
+     0.2252,
+     1.0
+    ],
+    [
+     0.2544,
+     1.0
+    ]
+   ]
+  },
+  "copy_share": {
+   "test": {
+    "max_abs_error": 1.0,
+    "mean_abs_error": 0.2421,
+    "inside": {
+     "0.0625": 0.3,
+     "0.125": 0.425,
+     "0.25": 0.6
+    },
+    "spearman_raw_vs_target": 0.6241,
+    "by_known_share": {
+     "0.0": {
+      "n": 4,
+      "median_estimate": 0.0,
+      "abs_error": 0.0
+     },
+     "0.25": {
+      "n": 10,
+      "median_estimate": 0.3814,
+      "abs_error": 0.1314
+     },
+     "0.5": {
+      "n": 8,
+      "median_estimate": 0.9231,
+      "abs_error": 0.4231
+     },
+     "0.75": {
+      "n": 9,
+      "median_estimate": 1.0,
+      "abs_error": 0.25
+     },
+     "1.0": {
+      "n": 9,
+      "median_estimate": 1.0,
+      "abs_error": 0.0
+     }
+    },
+    "aggregate_max_abs_error": 0.4231,
+    "aggregate_met_0.125": false
+   },
+   "points": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0314,
+     0.25
+    ],
+    [
+     0.1036,
+     0.5
+    ],
+    [
+     0.22,
+     1.0
+    ],
+    [
+     0.2626,
+     1.0
+    ]
+   ]
+  },
+  "attention_share": {
+   "test": {
+    "max_abs_error": 0.8632,
+    "mean_abs_error": 0.3838,
+    "inside": {
+     "0.0625": 0.25,
+     "0.125": 0.25,
+     "0.25": 0.375
+    },
+    "spearman_raw_vs_target": 0.3909,
+    "by_known_share": {
+     "0.0": {
+      "n": 4,
+      "median_estimate": 0.0,
+      "abs_error": 0.0
+     },
+     "0.25": {
+      "n": 10,
+      "median_estimate": 0.2146,
+      "abs_error": 0.0354
+     },
+     "0.5": {
+      "n": 8,
+      "median_estimate": 1.0,
+      "abs_error": 0.5
+     },
+     "0.75": {
+      "n": 9,
+      "median_estimate": 0.425,
+      "abs_error": 0.325
+     },
+     "1.0": {
+      "n": 9,
+      "median_estimate": 0.35,
+      "abs_error": 0.65
+     }
+    },
+    "aggregate_max_abs_error": 0.65,
+    "aggregate_met_0.125": false
+   },
+   "points": [
+    [
+     0.0088,
+     0.0
+    ],
+    [
+     0.0141,
+     0.25
+    ],
+    [
+     0.0171,
+     0.5
+    ],
+    [
+     0.0193,
+     1.0
+    ],
+    [
+     0.0203,
+     1.0
+    ]
+   ]
+  }
+ },
+ "foreign_quote": {
+  "n": 40,
+  "median_calibrated_by_true_share": {
+   "0.0": 1.0,
+   "0.25": 1.0,
+   "0.5": 1.0,
+   "0.75": 1.0,
+   "1.0": 1.0
+  }
+ },
+ "verdict": {
+  "aggregate_tolerance_0.125_met": false,
+  "aggregate_max_abs_error": 0.3908,
+  "per_sample_tolerance_0.25_share": 0.625,
+  "max_abs_error": 1.0,
+  "mean_abs_error": 0.2361,
+  "text": "Известная доля смеси восстанавливается с максимальной ошибкой 0.3908 по группам смесей ({'0.0': {'n': 4, 'median_estimate': 0.0, 'abs_error': 0.0}, '0.25': {'n': 10, 'median_estimate': 0.3908, 'abs_error': 0.1408}, '0.5': {'n': 8, 'median_estimate': 0.8908, 'abs_error': 0.3908}, '0.75': {'n': 9, 'median_estimate': 1.0, 'abs_error': 0.25}, '1.0': {'n': 9, 'median_estimate': 1.0, 'abs_error': 0.0}}). Точность на ОТДЕЛЬНОЙ смеси укладывается в ±0,25 для 62% случаев — это ограничение метода, а не калибровки: «ИИ»-предложения часто дословно цитируют документ, и лексическая поддержка не отличает цитату модели от текста человека. Сценарий «чужая цитата» (источник не на входе) по паре (ответ, документ) не решается вовсе. Поэтому ai_share — оценка неподтверждённости, калиброванная по известным долям, а не измерение авторства."
+ }
+}

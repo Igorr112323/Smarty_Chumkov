@@ -1,0 +1,48 @@
+name: exe
+
+# Требование календарного плана (Приложение № 4, этап 2): автономный .exe для
+# Windows. PyInstaller не умеет кросс-компиляцию, поэтому сборка идёт на
+# windows-latest, а не на Linux-раннере. Артефакт проверяется запуском,
+# размером (<= 9 МБ, ТЗ п. 4.2) и SHA-256.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+      - name: build
+        run: python tools/build_exe.py --target windows --out artifacts/exe
+      - name: self check
+        shell: pwsh
+        run: |
+          Set-Content -Encoding utf8 answer.txt "Завод выпустил 50000 тонн стали."
+          Set-Content -Encoding utf8 doc.txt "Завод выпускает детали с 1990 года."
+          $out = & artifacts/exe/spanver.exe verify --answer answer.txt --document doc.txt
+          $out
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: summary
+        shell: pwsh
+        run: |
+          Get-Content artifacts/exe/exe.json | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+      - name: upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: spanver-exe-windows
+          path: |
+            artifacts/exe/spanver.exe
+            artifacts/exe/exe.json
+          if-no-files-found: error
