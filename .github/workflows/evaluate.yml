@@ -108,6 +108,9 @@ jobs:
       - name: summary
         run: python tools/summary.py --report artifacts/model_eval_report.json >> "$GITHUB_STEP_SUMMARY"
       - name: upload results
+        # if: always() — доказательства (гейт, абляция, снимок метрик) должны
+        # сохраняться и при красном гейте качества, иначе проверять нечего.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: model-eval
