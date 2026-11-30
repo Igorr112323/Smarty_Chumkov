@@ -1,0 +1,154 @@
+{
+  "rule": "AUC и договорные метрики v27b; всякий выбор — на val, test 301 — один замер на протокол",
+  "baseline_v26": {
+    "val_auc": 0.7748,
+    "val": {
+      "span": 0.4248,
+      "token": 0.6338,
+      "pair": 0.5581,
+      "fpr": 0.1538
+    },
+    "oof_gold_span": 0.3179,
+    "test_span_own_config": 0.2624,
+    "test_auc": 0.7496
+  },
+  "v27b": {
+    "protocol_A": {
+      "val_auc_gold": 0.753,
+      "val_auc_new": 0.8274,
+      "val_auc_combined": 0.8221,
+      "control_val_auc_combined": 0.7056,
+      "val": {
+        "gold": {
+          "span": 0.32,
+          "token": 0.57,
+          "pair": 0.404,
+          "fpr": 0.3173
+        },
+        "new": {
+          "span": 0.3874,
+          "token": 0.7494,
+          "pair": 0.6058,
+          "fpr": 0.3462
+        },
+        "combined": {
+          "span": 0.383,
+          "token": 0.7332,
+          "pair": 0.5897,
+          "fpr": 0.3231
+        }
+      },
+      "test": {
+        "span": 0.2877,
+        "token": 0.4713,
+        "pair": 0.3668,
+        "fpr": 0.4493
+      },
+      "test_auc": 0.7162,
+      "oof_gold_span": 0.3583
+    },
+    "protocol_B": {
+      "val_auc_gold": 0.7778,
+      "val_auc_combined": 0.7789,
+      "val": {
+        "gold_val": {
+          "span": 0.4274,
+          "token": 0.613,
+          "pair": 0.5263,
+          "fpr": 0.2308
+        },
+        "new_val": {
+          "span": 0.2646,
+          "token": 0.6157,
+          "pair": 0.427,
+          "fpr": 0.2692
+        },
+        "combined": {
+          "span": 0.2755,
+          "token": 0.6154,
+          "pair": 0.4356,
+          "fpr": 0.2385
+        }
+      },
+      "test": {
+        "span": 0.3333,
+        "token": 0.4757,
+        "pair": 0.4186,
+        "fpr": 0.3671
+      },
+      "test_auc": 0.7256,
+      "oof_gold_span": 0.3079
+    }
+  },
+  "delta_vs_v26_protocol_B": {
+    "val_span": 0.0026,
+    "val_token": -0.0208,
+    "val_pair": -0.0318,
+    "val_fpr": 0.077,
+    "val_auc": 0.003,
+    "test_span": 0.0709,
+    "oof_gold_span": -0.01
+  },
+  "delta_auc_combined_population": 0.1165,
+  "grid_best": [
+    {
+      "depth": 6,
+      "gold_weight": 10,
+      "alpha": 0.25,
+      "span": 0.4274,
+      "pair": 0.5263,
+      "fpr": 0.2308,
+      "auc_gold": 0.7778
+    },
+    {
+      "depth": 4,
+      "gold_weight": 3,
+      "alpha": 0.25,
+      "span": 0.4202,
+      "pair": 0.5208,
+      "fpr": 0.2404,
+      "auc_gold": 0.7841
+    },
+    {
+      "depth": 4,
+      "gold_weight": 10,
+      "alpha": 0.25,
+      "span": 0.4202,
+      "pair": 0.5208,
+      "fpr": 0.2404,
+      "auc_gold": 0.7792
+    },
+    {
+      "depth": 6,
+      "gold_weight": 1,
+      "alpha": 0.25,
+      "span": 0.4202,
+      "pair": 0.5208,
+      "fpr": 0.2404,
+      "auc_gold": 0.7766
+    },
+    {
+      "depth": 4,
+      "gold_weight": 10,
+      "alpha": 0.5,
+      "span": 0.4182,
+      "pair": 0.5169,
+      "fpr": 0.1923,
+      "auc_gold": 0.7742
+    },
+    {
+      "depth": 4,
+      "gold_weight": 1,
+      "alpha": 0.25,
+      "span": 0.4167,
+      "pair": 0.5155,
+      "fpr": 0.25,
+      "auc_gold": 0.78
+    }
+  ],
+  "candidate_ceiling": {
+    "val_gold_oracle_recall": 1.0,
+    "test_oracle_recall": 0.87,
+    "note": "кандидаты не мешают Span 0.50 — ограничение в ранжировании/переносе"
+  }
+}

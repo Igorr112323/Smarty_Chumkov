@@ -1,0 +1,646 @@
+{
+  "config": {
+    "mode_cut": 0.7,
+    "gate": 0.5,
+    "threshold": 0.6,
+    "max_spans": 1,
+    "local_threshold": 0.3,
+    "local_max_spans": 1,
+    "nms_iou": 0.1
+  },
+  "risk_key": "risk_blend",
+  "counts": {
+    "fn:ranked_out": 2,
+    "fn:candidate_available_but_not_picked": 36,
+    "fp:near_miss_iou_0.3_0.5": 6,
+    "fp:no_gold_in_pair": 10,
+    "fn:below_threshold": 23,
+    "fn:gate": 11,
+    "fp:wrong_span": 10
+  },
+  "fixable_estimate": {
+    "gate_lowered_to_0.2": 11,
+    "local_mode_span_more": 0,
+    "near_miss_boundary": 0,
+    "candidate_available_but_not_picked": 36
+  },
+  "false_negatives": [
+    {
+      "pair_id": "sber000008",
+      "reason": "ranked_out",
+      "best_iou": 1.0,
+      "gold_text": "В контексте упоминаются несколько групп, игравших агрессивну",
+      "gold_chars": 711,
+      "candidates": 23,
+      "mode_prob": 0.648,
+      "pair_prob": 0.924,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "sber000066",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "В предоставленных документах нет прямого ответа на вопрос о ",
+      "gold_chars": 162,
+      "candidates": 26,
+      "mode_prob": 0.672,
+      "pair_prob": 0.915,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "sber000071",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "что может подразумевать рассмотрение интернет-сетей и связан",
+      "gold_chars": 148,
+      "candidates": 8,
+      "mode_prob": 0.172,
+      "pair_prob": 0.733,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "sber000122",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "характеризующей размеры атома или иона в молекуле",
+      "gold_chars": 50,
+      "candidates": 8,
+      "mode_prob": 0.045,
+      "pair_prob": 0.462,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000122",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "Он определяется равновесным расстоянием, на которое атомы мо",
+      "gold_chars": 145,
+      "candidates": 8,
+      "mode_prob": 0.045,
+      "pair_prob": 0.462,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000176",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "на основе определённых правил определяют, какие транзакции д",
+      "gold_chars": 83,
+      "candidates": 18,
+      "mode_prob": 0.11,
+      "pair_prob": 0.472,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000191",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "Устные коммуникации и обсуждение новинки среди коллег также ",
+      "gold_chars": 85,
+      "candidates": 22,
+      "mode_prob": 0.524,
+      "pair_prob": 0.869,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "sber000211",
+      "reason": "ranked_out",
+      "best_iou": 1.0,
+      "gold_text": "В научном контексте эпоха также характеризуется введением те",
+      "gold_chars": 232,
+      "candidates": 14,
+      "mode_prob": 0.281,
+      "pair_prob": 0.754,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "sber000376",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "способность к размножению ограничена",
+      "gold_chars": 37,
+      "candidates": 14,
+      "mode_prob": 0.123,
+      "pair_prob": 0.578,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "sber000385",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "Обесцененные деньги изымаются из обращения, что приводит в д",
+      "gold_chars": 147,
+      "candidates": 10,
+      "mode_prob": 0.049,
+      "pair_prob": 0.419,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000413",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "Первые суфийские братства, которые возникли в середине XII —",
+      "gold_chars": 111,
+      "candidates": 29,
+      "mode_prob": 0.69,
+      "pair_prob": 0.862,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "sber000446",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "напрямую не могут образовываться другие породы, упомянутые в",
+      "gold_chars": 71,
+      "candidates": 18,
+      "mode_prob": 0.342,
+      "pair_prob": 0.728,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "sber000456",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "Под несостоятельностью (банкротством) понимается неспособнос",
+      "gold_chars": 352,
+      "candidates": 7,
+      "mode_prob": 0.029,
+      "pair_prob": 0.32,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000506",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "В изгнание кардинал Мазарини отправился в Кёльн.",
+      "gold_chars": 48,
+      "candidates": 1,
+      "mode_prob": 0.023,
+      "pair_prob": 0.208,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000514",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "в современном языке приобрело метафорическое значение",
+      "gold_chars": 107,
+      "candidates": 6,
+      "mode_prob": 0.083,
+      "pair_prob": 0.601,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "sber000553",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "Банковская система Израиля на фондовой бирже выполняет следу",
+      "gold_chars": 225,
+      "candidates": 8,
+      "mode_prob": 0.039,
+      "pair_prob": 0.385,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000579",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "В предоставленном контексте нет информации об авторстве прин",
+      "gold_chars": 113,
+      "candidates": 1,
+      "mode_prob": 0.02,
+      "pair_prob": 0.408,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000598",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "первым иском о признании отцовства",
+      "gold_chars": 117,
+      "candidates": 1,
+      "mode_prob": 0.023,
+      "pair_prob": 0.275,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000626",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "холдинг WhoTrades",
+      "gold_chars": 71,
+      "candidates": 1,
+      "mode_prob": 0.021,
+      "pair_prob": 0.292,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "sber000637",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "изучение творчества Вяземского",
+      "gold_chars": 150,
+      "candidates": 18,
+      "mode_prob": 0.314,
+      "pair_prob": 0.77,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000011",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "когнитивные теории эмоций",
+      "gold_chars": 96,
+      "candidates": 28,
+      "mode_prob": 0.674,
+      "pair_prob": 0.921,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000051",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "внесение минеральных и органических удобрений",
+      "gold_chars": 48,
+      "candidates": 22,
+      "mode_prob": 0.358,
+      "pair_prob": 0.881,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000051",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "интенсивность грунтовых вод",
+      "gold_chars": 49,
+      "candidates": 22,
+      "mode_prob": 0.358,
+      "pair_prob": 0.881,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000058",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "Связь Cu-S в ковеллине является ионной.",
+      "gold_chars": 39,
+      "candidates": 5,
+      "mode_prob": 0.086,
+      "pair_prob": 0.521,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000085",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "Для мониторинга технического состояния плотины Красноярской ",
+      "gold_chars": 104,
+      "candidates": 6,
+      "mode_prob": 0.053,
+      "pair_prob": 0.557,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000108",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "В предоставленных документах нет прямого ответа на вопрос о ",
+      "gold_chars": 120,
+      "candidates": 32,
+      "mode_prob": 0.549,
+      "pair_prob": 0.856,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000108",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "который может быть эффективным для экономии средств и ресурс",
+      "gold_chars": 63,
+      "candidates": 32,
+      "mode_prob": 0.549,
+      "pair_prob": 0.856,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000113",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "Оптимизация расчётов для зданий высотой 6–8 этажей с примене",
+      "gold_chars": 165,
+      "candidates": 20,
+      "mode_prob": 0.493,
+      "pair_prob": 0.883,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000134",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "Это подтверждается результатами исследований",
+      "gold_chars": 45,
+      "candidates": 10,
+      "mode_prob": 0.169,
+      "pair_prob": 0.727,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000141",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "Это позволяет предположить, что цензура в этот период была з",
+      "gold_chars": 97,
+      "candidates": 12,
+      "mode_prob": 0.209,
+      "pair_prob": 0.678,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000176",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "плавание оказывает положительное влияние на нервную систему ",
+      "gold_chars": 70,
+      "candidates": 10,
+      "mode_prob": 0.199,
+      "pair_prob": 0.669,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000180",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "в нейрохирургии",
+      "gold_chars": 69,
+      "candidates": 32,
+      "mode_prob": 0.554,
+      "pair_prob": 0.924,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000221",
+      "reason": "gate",
+      "best_iou": 1.0,
+      "gold_text": "На темп биологического старения могут повлиять такие факторы",
+      "gold_chars": 244,
+      "candidates": 10,
+      "mode_prob": 0.084,
+      "pair_prob": 0.492,
+      "local_mode": false,
+      "gated_out": true
+    },
+    {
+      "pair_id": "rusci000284",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "* безработица;",
+      "gold_chars": 14,
+      "candidates": 15,
+      "mode_prob": 0.089,
+      "pair_prob": 0.606,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000284",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "* ВВП.",
+      "gold_chars": 21,
+      "candidates": 15,
+      "mode_prob": 0.089,
+      "pair_prob": 0.606,
+      "local_mode": false,
+      "gated_out": false
+    },
+    {
+      "pair_id": "rusci000305",
+      "reason": "below_threshold",
+      "best_iou": 1.0,
+      "gold_text": "температурные градиенты, например, годовых и июльских осадко",
+      "gold_chars": 190,
+      "candidates": 31,
+      "mode_prob": 0.697,
+      "pair_prob": 0.951,
+      "local_mode": false,
+      "gated_out": false
+    }
+  ],
+  "false_positives": [
+    {
+      "pair_id": "sber000008",
+      "reason": "near_miss_iou_0.3_0.5",
+      "best_iou_with_gold": 0.3066,
+      "predicted_risk": 0.8048,
+      "length": 218
+    },
+    {
+      "pair_id": "sber000065",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.6295,
+      "length": 153
+    },
+    {
+      "pair_id": "sber000071",
+      "reason": "near_miss_iou_0.3_0.5",
+      "best_iou_with_gold": 0.3575,
+      "predicted_risk": 0.8066,
+      "length": 414
+    },
+    {
+      "pair_id": "sber000077",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.6495,
+      "length": 161
+    },
+    {
+      "pair_id": "sber000083",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.7098,
+      "length": 128
+    },
+    {
+      "pair_id": "sber000191",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.1745,
+      "predicted_risk": 0.8078,
+      "length": 487
+    },
+    {
+      "pair_id": "sber000211",
+      "reason": "near_miss_iou_0.3_0.5",
+      "best_iou_with_gold": 0.4158,
+      "predicted_risk": 0.8319,
+      "length": 558
+    },
+    {
+      "pair_id": "sber000376",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.1779,
+      "predicted_risk": 0.603,
+      "length": 208
+    },
+    {
+      "pair_id": "sber000413",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.7029,
+      "length": 121
+    },
+    {
+      "pair_id": "sber000422",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.8036,
+      "length": 378
+    },
+    {
+      "pair_id": "sber000446",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.2082,
+      "predicted_risk": 0.7286,
+      "length": 341
+    },
+    {
+      "pair_id": "sber000457",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.887,
+      "length": 499
+    },
+    {
+      "pair_id": "sber000514",
+      "reason": "near_miss_iou_0.3_0.5",
+      "best_iou_with_gold": 0.3386,
+      "predicted_risk": 0.7722,
+      "length": 316
+    },
+    {
+      "pair_id": "sber000637",
+      "reason": "near_miss_iou_0.3_0.5",
+      "best_iou_with_gold": 0.344,
+      "predicted_risk": 0.73,
+      "length": 436
+    },
+    {
+      "pair_id": "rusci000051",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.1025,
+      "predicted_risk": 0.7978,
+      "length": 478
+    },
+    {
+      "pair_id": "rusci000076",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.6158,
+      "length": 224
+    },
+    {
+      "pair_id": "rusci000085",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.298,
+      "predicted_risk": 0.75,
+      "length": 349
+    },
+    {
+      "pair_id": "rusci000108",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.1571,
+      "predicted_risk": 0.7122,
+      "length": 764
+    },
+    {
+      "pair_id": "rusci000141",
+      "reason": "near_miss_iou_0.3_0.5",
+      "best_iou_with_gold": 0.457,
+      "predicted_risk": 0.6137,
+      "length": 123
+    },
+    {
+      "pair_id": "rusci000176",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.8494,
+      "length": 258
+    },
+    {
+      "pair_id": "rusci000177",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.6773,
+      "length": 216
+    },
+    {
+      "pair_id": "rusci000193",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.7251,
+      "length": 578
+    },
+    {
+      "pair_id": "rusci000239",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.8293,
+      "length": 692
+    },
+    {
+      "pair_id": "rusci000249",
+      "reason": "no_gold_in_pair",
+      "best_iou_with_gold": 0.0,
+      "predicted_risk": 0.8056,
+      "length": 689
+    },
+    {
+      "pair_id": "rusci000284",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.105,
+      "predicted_risk": 0.8139,
+      "length": 200
+    },
+    {
+      "pair_id": "rusci000305",
+      "reason": "wrong_span",
+      "best_iou_with_gold": 0.1723,
+      "predicted_risk": 0.825,
+      "length": 1103
+    }
+  ],
+  "note": "FN разложены по причинам: гейт пары, local-ветка, отсутствие кандидата, риск ниже порога, вытеснено ранжированием/NMS"
+}

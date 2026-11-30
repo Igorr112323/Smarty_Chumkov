@@ -1,0 +1,1680 @@
+{
+  "rule": "v24: ранжировщик пунктов 4 — GBDT и RankNet на 37 признаках v11 + скор CE + 11 новых признаков; гиперпараметры — групповая CV по документам внутри train, пороги — только val, held-out не читается",
+  "features": {
+    "count": 50,
+    "v11": 37,
+    "new": 12,
+    "new_list": [
+      "ce_score",
+      "ce_rank_in_pair",
+      "ce_gap_to_best",
+      "position_ratio",
+      "span_len_ratio",
+      "log_answer_len",
+      "log_doc_len",
+      "log_span_len",
+      "missing_digits_share",
+      "is_whole_answer",
+      "sentence_index_ratio",
+      "quoted"
+    ]
+  },
+  "gbdt": {
+    "cv": [
+      {
+        "max_iter": 200,
+        "learning_rate": 0.08,
+        "max_depth": 6,
+        "min_samples_leaf": 20,
+        "cv_auc": 0.9467,
+        "cv_folds": [
+          0.9603,
+          0.9523,
+          0.9276
+        ]
+      },
+      {
+        "max_iter": 300,
+        "learning_rate": 0.06,
+        "max_depth": 4,
+        "min_samples_leaf": 12,
+        "cv_auc": 0.946,
+        "cv_folds": [
+          0.964,
+          0.9513,
+          0.9226
+        ]
+      },
+      {
+        "max_iter": 150,
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_samples_leaf": 20,
+        "cv_auc": 0.9458,
+        "cv_folds": [
+          0.961,
+          0.9523,
+          0.9241
+        ]
+      },
+      {
+        "max_iter": 120,
+        "learning_rate": 0.03,
+        "max_depth": 3,
+        "min_samples_leaf": 30,
+        "cv_auc": 0.9416,
+        "cv_folds": [
+          0.9585,
+          0.9459,
+          0.9203
+        ]
+      }
+    ],
+    "chosen": {
+      "max_iter": 200,
+      "learning_rate": 0.08,
+      "max_depth": 6,
+      "min_samples_leaf": 20
+    },
+    "train_auc": 1.0,
+    "val_auc": 0.7294,
+    "candidates_train": 5687,
+    "positives_train": 454
+  },
+  "ranknet": {
+    "pairs_train": 9826,
+    "val_auc": 0.7131,
+    "weights": [
+      0.0,
+      -0.4615,
+      1.1581,
+      -0.0478,
+      -0.2762,
+      -0.0531,
+      0.2718,
+      -0.0394,
+      -0.008,
+      0.2356,
+      0.0911,
+      0.2056,
+      0.5348,
+      0.0,
+      -0.0449,
+      0.0,
+      -0.4615,
+      0.4615,
+      -0.058,
+      0.2056,
+      -1.0716,
+      0.017,
+      0.0,
+      -0.2578,
+      0.1559,
+      0.3197,
+      -0.9042,
+      0.0,
+      0.0,
+      -0.367,
+      -0.477,
+      -0.0478,
+      -0.0531,
+      -0.0394,
+      0.2056,
+      0.5348,
+      -0.0449,
+      0.8988,
+      0.8988,
+      -0.214,
+      -0.8942,
+      -0.0449,
+      0.5348,
+      0.0,
+      0.0,
+      -1.0716,
+      0.0696,
+      -0.6296,
+      0.0685,
+      0.0
+    ]
+  },
+  "val_reference": {
+    "v11_cand_auc": 0.7425,
+    "ce_auc": 0.7261,
+    "gold_spans": 54,
+    "candidates": 1374,
+    "positives": 98,
+    "auc_definition": "AUC кандидатного ранжирования: кандидат из пула CE, позитив = IoU >= 0.5 с любым gold-спаном пары"
+  },
+  "variants": {
+    "v11": {
+      "span": 0.3621,
+      "token": 0.6247,
+      "pair": 0.5122,
+      "fpr": 0.1442,
+      "span_p": 0.3387,
+      "span_r": 0.3889,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.4,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    "ce": {
+      "span": 0.3762,
+      "token": 0.6278,
+      "pair": 0.4872,
+      "fpr": 0.125,
+      "span_p": 0.4043,
+      "span_r": 0.3519,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.4,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "blend_0.4": {
+      "span": 0.3673,
+      "token": 0.6367,
+      "pair": 0.4865,
+      "fpr": 0.0962,
+      "span_p": 0.4091,
+      "span_r": 0.3333,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "gbdt": {
+      "span": 0.3273,
+      "token": 0.591,
+      "pair": 0.4675,
+      "fpr": 0.125,
+      "span_p": 0.3214,
+      "span_r": 0.3333,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.05,
+        "max_spans": 3,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    "ranknet": {
+      "span": 0.3492,
+      "token": 0.6126,
+      "pair": 0.5176,
+      "fpr": 0.1635,
+      "span_p": 0.3056,
+      "span_r": 0.4074,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.5,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    }
+  },
+  "blend_curves": {
+    "ce": {
+      "best": {
+        "weight": 0.6,
+        "span": 0.3958,
+        "token": 0.6667,
+        "pair": 0.5205,
+        "fpr": 0.0769,
+        "span_p": 0.4524,
+        "span_r": 0.3519,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "curve": [
+        {
+          "weight": 0.0,
+          "span": 0.3621,
+          "token": 0.6247,
+          "pair": 0.5122,
+          "fpr": 0.1442,
+          "span_p": 0.3387,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.05,
+          "span": 0.3652,
+          "token": 0.6097,
+          "pair": 0.5122,
+          "fpr": 0.1442,
+          "span_p": 0.3443,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.1,
+          "span": 0.3652,
+          "token": 0.6097,
+          "pair": 0.5122,
+          "fpr": 0.1442,
+          "span_p": 0.3443,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.15,
+          "span": 0.3509,
+          "token": 0.6108,
+          "pair": 0.5,
+          "fpr": 0.1346,
+          "span_p": 0.3333,
+          "span_r": 0.3704,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.2,
+          "span": 0.3363,
+          "token": 0.602,
+          "pair": 0.481,
+          "fpr": 0.1346,
+          "span_p": 0.322,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.0,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.25,
+          "span": 0.3505,
+          "token": 0.6109,
+          "pair": 0.4595,
+          "fpr": 0.1058,
+          "span_p": 0.3953,
+          "span_r": 0.3148,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.3,
+          "span": 0.3505,
+          "token": 0.6109,
+          "pair": 0.4595,
+          "fpr": 0.1058,
+          "span_p": 0.3953,
+          "span_r": 0.3148,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.35,
+          "span": 0.3711,
+          "token": 0.6393,
+          "pair": 0.4865,
+          "fpr": 0.0962,
+          "span_p": 0.4186,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.4,
+          "span": 0.3673,
+          "token": 0.6367,
+          "pair": 0.4865,
+          "fpr": 0.0962,
+          "span_p": 0.4091,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.45,
+          "span": 0.3673,
+          "token": 0.6367,
+          "pair": 0.4865,
+          "fpr": 0.0962,
+          "span_p": 0.4091,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.5,
+          "span": 0.375,
+          "token": 0.6374,
+          "pair": 0.4932,
+          "fpr": 0.0865,
+          "span_p": 0.4286,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.55,
+          "span": 0.3711,
+          "token": 0.6376,
+          "pair": 0.4932,
+          "fpr": 0.0865,
+          "span_p": 0.4186,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.6,
+          "span": 0.3958,
+          "token": 0.6667,
+          "pair": 0.5205,
+          "fpr": 0.0769,
+          "span_p": 0.4524,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.65,
+          "span": 0.3925,
+          "token": 0.6183,
+          "pair": 0.5122,
+          "fpr": 0.1442,
+          "span_p": 0.3962,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.7,
+          "span": 0.3878,
+          "token": 0.6501,
+          "pair": 0.5067,
+          "fpr": 0.0962,
+          "span_p": 0.4318,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.75,
+          "span": 0.3878,
+          "token": 0.6501,
+          "pair": 0.5067,
+          "fpr": 0.0962,
+          "span_p": 0.4318,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.8,
+          "span": 0.3838,
+          "token": 0.6395,
+          "pair": 0.5,
+          "fpr": 0.1058,
+          "span_p": 0.4222,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.85,
+          "span": 0.3878,
+          "token": 0.6416,
+          "pair": 0.5,
+          "fpr": 0.1058,
+          "span_p": 0.4318,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.9,
+          "span": 0.3838,
+          "token": 0.6336,
+          "pair": 0.4935,
+          "fpr": 0.1154,
+          "span_p": 0.4222,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.95,
+          "span": 0.3838,
+          "token": 0.6336,
+          "pair": 0.4935,
+          "fpr": 0.1154,
+          "span_p": 0.4222,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 1.0,
+          "span": 0.3762,
+          "token": 0.6278,
+          "pair": 0.4872,
+          "fpr": 0.125,
+          "span_p": 0.4043,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        }
+      ]
+    },
+    "gbdt": {
+      "best": {
+        "weight": 0.6,
+        "span": 0.3789,
+        "token": 0.6254,
+        "pair": 0.4865,
+        "fpr": 0.0962,
+        "span_p": 0.439,
+        "span_r": 0.3333,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "curve": [
+        {
+          "weight": 0.0,
+          "span": 0.3621,
+          "token": 0.6247,
+          "pair": 0.5122,
+          "fpr": 0.1442,
+          "span_p": 0.3387,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.05,
+          "span": 0.3684,
+          "token": 0.623,
+          "pair": 0.5185,
+          "fpr": 0.1346,
+          "span_p": 0.35,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.1,
+          "span": 0.3652,
+          "token": 0.6205,
+          "pair": 0.5122,
+          "fpr": 0.1442,
+          "span_p": 0.3443,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.15,
+          "span": 0.3333,
+          "token": 0.6083,
+          "pair": 0.475,
+          "fpr": 0.1442,
+          "span_p": 0.3167,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.0,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.2,
+          "span": 0.3363,
+          "token": 0.6073,
+          "pair": 0.481,
+          "fpr": 0.1346,
+          "span_p": 0.322,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.0,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.25,
+          "span": 0.3462,
+          "token": 0.5954,
+          "pair": 0.4557,
+          "fpr": 0.1442,
+          "span_p": 0.36,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.0,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.3,
+          "span": 0.3434,
+          "token": 0.604,
+          "pair": 0.4533,
+          "fpr": 0.1154,
+          "span_p": 0.3778,
+          "span_r": 0.3148,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.35,
+          "span": 0.3469,
+          "token": 0.6009,
+          "pair": 0.4533,
+          "fpr": 0.1154,
+          "span_p": 0.3864,
+          "span_r": 0.3148,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.4,
+          "span": 0.3469,
+          "token": 0.5965,
+          "pair": 0.4533,
+          "fpr": 0.1154,
+          "span_p": 0.3864,
+          "span_r": 0.3148,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.45,
+          "span": 0.3711,
+          "token": 0.6261,
+          "pair": 0.48,
+          "fpr": 0.1058,
+          "span_p": 0.4186,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.5,
+          "span": 0.375,
+          "token": 0.6183,
+          "pair": 0.48,
+          "fpr": 0.1058,
+          "span_p": 0.4286,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.55,
+          "span": 0.375,
+          "token": 0.6183,
+          "pair": 0.48,
+          "fpr": 0.1058,
+          "span_p": 0.4286,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.6,
+          "span": 0.3789,
+          "token": 0.6254,
+          "pair": 0.4865,
+          "fpr": 0.0962,
+          "span_p": 0.439,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.65,
+          "span": 0.3505,
+          "token": 0.6231,
+          "pair": 0.4658,
+          "fpr": 0.0962,
+          "span_p": 0.3953,
+          "span_r": 0.3148,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.7,
+          "span": 0.3301,
+          "token": 0.5947,
+          "pair": 0.4416,
+          "fpr": 0.1346,
+          "span_p": 0.3469,
+          "span_r": 0.3148,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.75,
+          "span": 0.3443,
+          "token": 0.6042,
+          "pair": 0.5,
+          "fpr": 0.1635,
+          "span_p": 0.3088,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 3,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.8,
+          "span": 0.3415,
+          "token": 0.6042,
+          "pair": 0.5,
+          "fpr": 0.1635,
+          "span_p": 0.3043,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 3,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.85,
+          "span": 0.3455,
+          "token": 0.6034,
+          "pair": 0.4872,
+          "fpr": 0.125,
+          "span_p": 0.3393,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 3,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.9,
+          "span": 0.3455,
+          "token": 0.6034,
+          "pair": 0.4872,
+          "fpr": 0.125,
+          "span_p": 0.3393,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 3,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.95,
+          "span": 0.3492,
+          "token": 0.6134,
+          "pair": 0.5301,
+          "fpr": 0.1442,
+          "span_p": 0.3056,
+          "span_r": 0.4074,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 3,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 1.0,
+          "span": 0.3438,
+          "token": 0.6192,
+          "pair": 0.5366,
+          "fpr": 0.1346,
+          "span_p": 0.2973,
+          "span_r": 0.4074,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 3,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        }
+      ]
+    },
+    "ranknet": {
+      "best": {
+        "weight": 0.55,
+        "span": 0.3654,
+        "token": 0.6231,
+        "pair": 0.475,
+        "fpr": 0.1442,
+        "span_p": 0.38,
+        "span_r": 0.3519,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.5,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "curve": [
+        {
+          "weight": 0.0,
+          "span": 0.3621,
+          "token": 0.6247,
+          "pair": 0.5122,
+          "fpr": 0.1442,
+          "span_p": 0.3387,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.05,
+          "span": 0.3621,
+          "token": 0.6227,
+          "pair": 0.5122,
+          "fpr": 0.1442,
+          "span_p": 0.3387,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.1,
+          "span": 0.359,
+          "token": 0.6172,
+          "pair": 0.5,
+          "fpr": 0.1635,
+          "span_p": 0.3333,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.15,
+          "span": 0.3419,
+          "token": 0.6157,
+          "pair": 0.4819,
+          "fpr": 0.1635,
+          "span_p": 0.3175,
+          "span_r": 0.3704,
+          "config": {
+            "mode_cut": 0.6,
+            "gate": 0.4,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.5,
+            "local_max_spans": 3,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.2,
+          "span": 0.34,
+          "token": 0.6034,
+          "pair": 0.4474,
+          "fpr": 0.125,
+          "span_p": 0.3696,
+          "span_r": 0.3148,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.6,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.25,
+          "span": 0.3509,
+          "token": 0.6185,
+          "pair": 0.4878,
+          "fpr": 0.1538,
+          "span_p": 0.3333,
+          "span_r": 0.3704,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.3,
+          "span": 0.3486,
+          "token": 0.6242,
+          "pair": 0.481,
+          "fpr": 0.1346,
+          "span_p": 0.3455,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.35,
+          "span": 0.3619,
+          "token": 0.6195,
+          "pair": 0.475,
+          "fpr": 0.1442,
+          "span_p": 0.3725,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.4,
+          "span": 0.3619,
+          "token": 0.6195,
+          "pair": 0.475,
+          "fpr": 0.1442,
+          "span_p": 0.3725,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.45,
+          "span": 0.3619,
+          "token": 0.6195,
+          "pair": 0.475,
+          "fpr": 0.1442,
+          "span_p": 0.3725,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.5,
+          "span": 0.3619,
+          "token": 0.6185,
+          "pair": 0.475,
+          "fpr": 0.1442,
+          "span_p": 0.3725,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.55,
+          "span": 0.3654,
+          "token": 0.6231,
+          "pair": 0.475,
+          "fpr": 0.1442,
+          "span_p": 0.38,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.6,
+          "span": 0.3654,
+          "token": 0.6231,
+          "pair": 0.475,
+          "fpr": 0.1442,
+          "span_p": 0.38,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.65,
+          "span": 0.3654,
+          "token": 0.6231,
+          "pair": 0.475,
+          "fpr": 0.1442,
+          "span_p": 0.38,
+          "span_r": 0.3519,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.7,
+          "span": 0.3429,
+          "token": 0.5936,
+          "pair": 0.45,
+          "fpr": 0.1538,
+          "span_p": 0.3529,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.75,
+          "span": 0.3429,
+          "token": 0.5936,
+          "pair": 0.45,
+          "fpr": 0.1538,
+          "span_p": 0.3529,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.8,
+          "span": 0.3462,
+          "token": 0.6031,
+          "pair": 0.4557,
+          "fpr": 0.1442,
+          "span_p": 0.36,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.85,
+          "span": 0.3462,
+          "token": 0.6043,
+          "pair": 0.4557,
+          "fpr": 0.1442,
+          "span_p": 0.36,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.9,
+          "span": 0.3495,
+          "token": 0.6146,
+          "pair": 0.4557,
+          "fpr": 0.1442,
+          "span_p": 0.3673,
+          "span_r": 0.3333,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.5,
+            "max_spans": 1,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 0.95,
+          "span": 0.35,
+          "token": 0.5973,
+          "pair": 0.5,
+          "fpr": 0.1635,
+          "span_p": 0.3182,
+          "span_r": 0.3889,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        },
+        {
+          "weight": 1.0,
+          "span": 0.3607,
+          "token": 0.6136,
+          "pair": 0.5176,
+          "fpr": 0.1635,
+          "span_p": 0.3235,
+          "span_r": 0.4074,
+          "config": {
+            "mode_cut": 0.7,
+            "gate": 0.5,
+            "threshold": 0.4,
+            "max_spans": 2,
+            "local_threshold": 0.3,
+            "local_max_spans": 1,
+            "nms_iou": 0.1
+          }
+        }
+      ]
+    }
+  },
+  "calibrations": {
+    "family": "ce",
+    "weight": 0.6,
+    "variants": {
+      "raw": {
+        "span": 0.3958,
+        "token": 0.6667,
+        "pair": 0.5205,
+        "fpr": 0.0769,
+        "span_p": 0.4524,
+        "span_r": 0.3519,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "pair_rank": {
+        "span": 0.3607,
+        "token": 0.6236,
+        "pair": 0.5176,
+        "fpr": 0.1635,
+        "span_p": 0.3235,
+        "span_r": 0.4074,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "pair_z": {
+        "span": 0.3621,
+        "token": 0.6236,
+        "pair": 0.5,
+        "fpr": 0.1635,
+        "span_p": 0.3387,
+        "span_r": 0.3889,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.4,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      }
+    }
+  },
+  "chosen": {
+    "variant": "blend:v11+ce",
+    "span": 0.3958,
+    "token": 0.6667,
+    "pair": 0.5205,
+    "fpr": 0.0769,
+    "span_p": 0.4524,
+    "span_r": 0.3519,
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.6,
+      "max_spans": 1,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    }
+  },
+  "bootstrap": {
+    "samples": 300,
+    "mean": 0.3956,
+    "ci95": [
+      0.2763,
+      0.5177
+    ],
+    "note": "пересэмплирование пар, метрика — span F1 на val"
+  },
+  "oof": {
+    "folds": [
+      {
+        "fold": 0,
+        "pairs": 183,
+        "candidates": 1902,
+        "ce_source": "fold_model",
+        "ce_blend": {
+          "span": 0.2764,
+          "token": 0.526,
+          "pair": 0.3542,
+          "fpr": 0.2239,
+          "span_p": 0.2833,
+          "span_r": 0.2698
+        },
+        "gbdt": {
+          "span": 0.2875,
+          "token": 0.4976,
+          "pair": 0.3889,
+          "fpr": 0.2836,
+          "span_p": 0.2371,
+          "span_r": 0.3651
+        },
+        "gbdt_auc": 0.7838,
+        "ranknet": {
+          "span": 0.2418,
+          "token": 0.5109,
+          "pair": 0.3853,
+          "fpr": 0.291,
+          "span_p": 0.1849,
+          "span_r": 0.3492
+        },
+        "ranknet_auc": 0.6764
+      },
+      {
+        "fold": 1,
+        "pairs": 182,
+        "candidates": 1959,
+        "ce_source": "fold_model",
+        "ce_blend": {
+          "span": 0.2821,
+          "token": 0.4892,
+          "pair": 0.3577,
+          "fpr": 0.2957,
+          "span_p": 0.2973,
+          "span_r": 0.2683
+        },
+        "gbdt": {
+          "span": 0.2635,
+          "token": 0.4211,
+          "pair": 0.3387,
+          "fpr": 0.313,
+          "span_p": 0.2588,
+          "span_r": 0.2683
+        },
+        "gbdt_auc": 0.7389,
+        "ranknet": {
+          "span": 0.1351,
+          "token": 0.4087,
+          "pair": 0.2439,
+          "fpr": 0.3565,
+          "span_p": 0.1071,
+          "span_r": 0.1829
+        },
+        "ranknet_auc": 0.6414
+      },
+      {
+        "fold": 2,
+        "pairs": 184,
+        "candidates": 1826,
+        "ce_source": "fold_model",
+        "ce_blend": {
+          "span": 0.3354,
+          "token": 0.5854,
+          "pair": 0.4186,
+          "fpr": 0.2336,
+          "span_p": 0.3803,
+          "span_r": 0.3
+        },
+        "gbdt": {
+          "span": 0.3226,
+          "token": 0.5954,
+          "pair": 0.4286,
+          "fpr": 0.3084,
+          "span_p": 0.3125,
+          "span_r": 0.3333
+        },
+        "gbdt_auc": 0.7682,
+        "ranknet": {
+          "span": 0.2342,
+          "token": 0.5246,
+          "pair": 0.3714,
+          "fpr": 0.3458,
+          "span_p": 0.197,
+          "span_r": 0.2889
+        },
+        "ranknet_auc": 0.7158
+      }
+    ],
+    "mean_span": {
+      "ce_blend": 0.298,
+      "gbdt": 0.2912,
+      "ranknet": 0.2037
+    },
+    "baseline_v11_oof": 0.2393,
+    "required_span": 0.2637,
+    "note": "гиперпараметры и пороги взяты с val, модели переучиваются без held-документов; CE-скоры на held-фолде берутся из отдельной OOF-модели (ce_oof_v24.py), если она посчитана; baseline — OOF v11 из v23",
+    "pass": true
+  },
+  "guard": {
+    "span": {
+      "value": 0.3958,
+      "need": 0.5,
+      "pass": false
+    },
+    "token": {
+      "value": 0.6667,
+      "need": 0.5,
+      "pass": true
+    },
+    "pair": {
+      "value": 0.5205,
+      "need": 0.5,
+      "pass": true
+    },
+    "fpr": {
+      "value": 0.0769,
+      "need": 0.4,
+      "pass": true
+    },
+    "oof": {
+      "value": 0.298,
+      "need": 0.2637,
+      "pass": true
+    },
+    "package": {
+      "value": 523986,
+      "need": 629145.6,
+      "pass": true,
+      "sha256": "6bbc50448aeb9deadfb44df35e98023fc0132ac3e59e18c590ace9698ff7d73a"
+    },
+    "speed": {
+      "value": {
+        "1k_top5": 0.0248,
+        "50k_top5": 0.2121,
+        "2M_top5": 10.2192
+      },
+      "need": "0.03 / 1 / 60 с (1k / 50k / 2M)",
+      "pass": true,
+      "note": "замер v23; рантайм в v24 не менялся — sha256 пакета совпал с 6bbc5044…d73a"
+    },
+    "tests": {
+      "value": "147 passed",
+      "pass": true,
+      "note": "pytest -q tests, прогон v24"
+    },
+    "pass_all": false
+  },
+  "verdict": "reject_by_guard"
+}

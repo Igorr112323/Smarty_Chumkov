@@ -1,0 +1,162 @@
+{
+  "rule": "v21 guard: метрики договора для обученного cross-encoder. Пороги декадера калибруются на val в бюджете FPR <= 0.40, OOF — 3 фолда по документам на реальных парах, held-out не читается",
+  "device": "CPU (2 ядра): GPU в песочнице нет, обучение offline — это допустимо",
+  "model": {
+    "checkpoint": "artifacts/ce_model_cpu_v21.pt",
+    "encoder": "rubert-tiny2 + start/end/risk",
+    "val_auc_ce_risk": 0.6887,
+    "val_auc_v11_risk": 0.7425
+  },
+  "val": {
+    "best_variant": "ce_pair_gate_max (CE задаёт pair-гейт, v11 ранжирует кандидатов)",
+    "span": 0.3818,
+    "token": 0.6365,
+    "pair": 0.5455,
+    "fpr": 0.0962,
+    "span_p": 0.375,
+    "span_r": 0.3889,
+    "config": {
+      "mode_cut": 0.6,
+      "gate": 0.4,
+      "threshold": 0.6,
+      "max_spans": 1,
+      "local_threshold": 0.5,
+      "local_max_spans": 3,
+      "nms_iou": 0.1
+    }
+  },
+  "val_alternatives": {
+    "ce_only": {
+      "span": 0.3486,
+      "token": 0.6235,
+      "pair": 0.5,
+      "fpr": 0.1058,
+      "span_p": 0.3455,
+      "span_r": 0.3519,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.5,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    "blend_v11_w0.4": {
+      "weight_ce": 0.4,
+      "auc": 0.7424,
+      "span": 0.3704,
+      "token": 0.6338,
+      "pair": 0.5195,
+      "fpr": 0.1058,
+      "span_p": 0.3704,
+      "span_r": 0.3704,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.5,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    "ce_pair_gate_top3": {
+      "span": 0.3717,
+      "token": 0.6258,
+      "pair": 0.525,
+      "fpr": 0.125,
+      "span_p": 0.3559,
+      "span_r": 0.3889,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.3,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    "v11_baseline_in_harness": {
+      "span": 0.3621,
+      "token": 0.6247,
+      "pair": 0.5122,
+      "fpr": 0.1442
+    }
+  },
+  "oof": {
+    "folds": [
+      {
+        "span": 0.292,
+        "token": 0.5066,
+        "pair": 0.404,
+        "fpr": 0.2239,
+        "span_p": 0.2703,
+        "span_r": 0.3175,
+        "fold": 0,
+        "pairs": 183
+      },
+      {
+        "span": 0.2924,
+        "token": 0.5092,
+        "pair": 0.3906,
+        "fpr": 0.313,
+        "span_p": 0.2809,
+        "span_r": 0.3049,
+        "fold": 1,
+        "pairs": 182
+      },
+      {
+        "span": 0.3771,
+        "token": 0.5907,
+        "pair": 0.4925,
+        "fpr": 0.2243,
+        "span_p": 0.3882,
+        "span_r": 0.3667,
+        "fold": 2,
+        "pairs": 184
+      }
+    ],
+    "mean": {
+      "span": 0.3205,
+      "token": 0.5355,
+      "pair": 0.429,
+      "fpr": 0.2537
+    },
+    "baseline_span": 0.2437,
+    "required": 0.2637,
+    "pass": true
+  },
+  "guard": {
+    "span": {
+      "value": 0.3818,
+      "need": 0.5,
+      "pass": false
+    },
+    "token": {
+      "value": 0.6365,
+      "need": 0.5,
+      "pass": true
+    },
+    "pair": {
+      "value": 0.5455,
+      "need": 0.5,
+      "pass": true
+    },
+    "fpr": {
+      "value": 0.0962,
+      "need": 0.4,
+      "pass": true
+    },
+    "oof": {
+      "value": 0.3205,
+      "need": 0.2637,
+      "pass": true
+    },
+    "pass_all": false
+  },
+  "conclusion": "cross-encoder обучен на CPU и дал лучший честный результат за все циклы, но Span не закрыт: 0.3818 против 0.50. OOF по документам впервые пройден (0.3205–0.4103 против baseline 0.2437). Упираемся не в перенос, а в ранг-потолок 37-признакового кандидатного пула: даже при идеальном ранжировании потолок Span = 0.6165 (v16), а AUC CE 0.69–0.73 даёт ~0.38.",
+  "verdict": "reject_by_span"
+}

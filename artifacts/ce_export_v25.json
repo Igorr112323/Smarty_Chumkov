@@ -1,0 +1,35 @@
+{
+  "rule": "шаг 4 v25: candidate-level кросс-энкодер -> ONNX opset 17 -> динамическое int8; продукт использует только ONNX + onnxruntime, torch в рантайм не попадает",
+  "model": {
+    "architecture": "CandidateRanker (rubert-tiny2 + линейный скор)",
+    "parameters": 29194081,
+    "checkpoint_loaded": "/home/user/Smarty_Chumkov/artifacts/cand_model_v25.pt",
+    "input": "[CLS] вопрос [SEP] кандидат [SEP] окно документа [SEP]"
+  },
+  "onnx": {
+    "path": "artifacts/cand_model_v25.onnx",
+    "bytes": 116472649,
+    "sha256": "085e9a64ac9b3d4d8504dc103673f3ab60f22a90f471dee1c78edefe6f21f9d7",
+    "opset": 17,
+    "export_seconds": 0.0
+  },
+  "int8": {
+    "path": "artifacts/cand_model_v25_int8.onnx",
+    "bytes": 29269843,
+    "sha256": "bb73df80eca395017d4cd971d5706f4bff0d29b31d737b0b149f01c8ad10f8e5",
+    "weight_type": "QInt8 (dynamic)",
+    "quantize_seconds": 0.0,
+    "compression_ratio": 3.98
+  },
+  "parity_fp32_vs_int8": {
+    "candidates": 32,
+    "seq_len": 139,
+    "corr": 0.99757,
+    "mean_abs_diff": 0.08026,
+    "max_abs_diff": 0.33864
+  },
+  "sizes_mb": {
+    "onnx_fp32": 111.08,
+    "onnx_int8": 27.91
+  }
+}

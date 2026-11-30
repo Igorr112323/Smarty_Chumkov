@@ -1,0 +1,89 @@
+{
+  "rule": "кандидаты — пул `candidate_spans` (тот же, что у боевого декодера); позитив = IoU >= 0.5 с gold, hard = 0.3..0.7, easy = прочее; для реального арма и val сохранены ВСЕ кандидаты, для синтетики easy урезаны до 3 на пару",
+  "limits": {
+    "question": 48,
+    "candidate": 80,
+    "window": 112,
+    "max_len": 244
+  },
+  "arms": {
+    "real": {
+      "pairs": 549,
+      "candidates": 5687,
+      "positives": 454,
+      "kinds": {
+        "hard": 272,
+        "pos": 454,
+        "easy": 4961
+      },
+      "trainable": 5687,
+      "unique_documents": 539,
+      "candidates_per_pair": 10.36,
+      "tokens": {
+        "max_len": 244,
+        "mean_real": 74.4
+      }
+    },
+    "v19": {
+      "pairs": 1652,
+      "candidates": 23746,
+      "positives": 3028,
+      "kinds": {
+        "easy": 18382,
+        "hard": 2336,
+        "pos": 3028
+      },
+      "trainable": 9394,
+      "unique_documents": 1652,
+      "candidates_per_pair": 14.37,
+      "tokens": {
+        "max_len": 244,
+        "mean_real": 57.4
+      }
+    },
+    "synth": {
+      "pairs": 3563,
+      "candidates": 63265,
+      "positives": 7644,
+      "kinds": {
+        "easy": 53254,
+        "hard": 2367,
+        "pos": 7644
+      },
+      "trainable": 20661,
+      "unique_documents": 203,
+      "candidates_per_pair": 17.76,
+      "tokens": {
+        "max_len": 244,
+        "mean_real": 75.8
+      }
+    },
+    "val": {
+      "pairs": 150,
+      "candidates": 1374,
+      "positives": 98,
+      "kinds": {
+        "easy": 1200,
+        "pos": 98,
+        "hard": 76
+      },
+      "trainable": 1374,
+      "unique_documents": 135,
+      "candidates_per_pair": 9.16,
+      "tokens": {
+        "max_len": 244,
+        "mean_real": 73.5
+      }
+    }
+  },
+  "doc_overlap": {
+    "real_vs_val": 0,
+    "v19_vs_val": 0,
+    "synth_vs_val": 0,
+    "v19_leak_excluded": 7
+  },
+  "heldout": {
+    "read": false,
+    "note": "held-out не открывался: только манифест структуры, тюнинга нет"
+  }
+}

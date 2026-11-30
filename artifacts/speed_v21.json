@@ -1,0 +1,178 @@
+{
+  "rule": "шаг 4.3 v21: CPU-скорость int8 cross-encoder против лимитов §4.1 (0.03 с/1k, 50k <= 1 с, 2M <= 60 с) на 2 ядрах",
+  "setup": {
+    "threads": 2,
+    "provider": "CPUExecutionProvider",
+    "onnx_int8": "artifacts/ce_model_v21_int8.onnx",
+    "bytes": 29285804,
+    "doc_tokens": 200,
+    "note": "документ подаётся префиксом фиксированной длины, кандидат — целиком; цена считается по числу кандидатов ответа"
+  },
+  "latency_per_forward": [
+    {
+      "seq_len": 128,
+      "batch": 1,
+      "median_seconds": 0.0035,
+      "min_seconds": 0.0035
+    },
+    {
+      "seq_len": 192,
+      "batch": 1,
+      "median_seconds": 0.006,
+      "min_seconds": 0.0059
+    },
+    {
+      "seq_len": 256,
+      "batch": 1,
+      "median_seconds": 0.0094,
+      "min_seconds": 0.009
+    },
+    {
+      "seq_len": 384,
+      "batch": 1,
+      "median_seconds": 0.0171,
+      "min_seconds": 0.017
+    }
+  ],
+  "latency_batch8": [
+    {
+      "seq_len": 192,
+      "batch": 8,
+      "median_seconds": 0.0439,
+      "min_seconds": 0.0431
+    },
+    {
+      "seq_len": 384,
+      "batch": 8,
+      "median_seconds": 0.147,
+      "min_seconds": 0.1436
+    }
+  ],
+  "candidates": {
+    "1k": {
+      "candidates": 8,
+      "answer_chars": 160,
+      "document_chars": 1000
+    },
+    "50k": {
+      "candidates": 12,
+      "answer_chars": 320,
+      "document_chars": 50000
+    },
+    "2M": {
+      "candidates": 19,
+      "answer_chars": 520,
+      "document_chars": 2000000
+    }
+  },
+  "runtime_without_ce": {
+    "1k": 0.0093,
+    "50k": 0.2238,
+    "2M": 10.7671
+  },
+  "cascade_top_k": {
+    "1k_top1": {
+      "total_seconds": 0.0128,
+      "limit_seconds": 0.03,
+      "fits": true,
+      "headroom_x": 2.34
+    },
+    "1k_top3": {
+      "total_seconds": 0.0198,
+      "limit_seconds": 0.03,
+      "fits": true,
+      "headroom_x": 1.52
+    },
+    "1k_top5": {
+      "total_seconds": 0.0268,
+      "limit_seconds": 0.03,
+      "fits": true,
+      "headroom_x": 1.12
+    },
+    "50k_top1": {
+      "total_seconds": 0.2273,
+      "limit_seconds": 1.0,
+      "fits": true,
+      "headroom_x": 4.4
+    },
+    "50k_top3": {
+      "total_seconds": 0.2343,
+      "limit_seconds": 1.0,
+      "fits": true,
+      "headroom_x": 4.27
+    },
+    "50k_top5": {
+      "total_seconds": 0.2413,
+      "limit_seconds": 1.0,
+      "fits": true,
+      "headroom_x": 4.14
+    },
+    "2M_top1": {
+      "total_seconds": 10.7706,
+      "limit_seconds": 60.0,
+      "fits": true,
+      "headroom_x": 5.57
+    },
+    "2M_top3": {
+      "total_seconds": 10.7776,
+      "limit_seconds": 60.0,
+      "fits": true,
+      "headroom_x": 5.57
+    },
+    "2M_top5": {
+      "total_seconds": 10.7846,
+      "limit_seconds": 60.0,
+      "fits": true,
+      "headroom_x": 5.56
+    }
+  },
+  "stress_long_answer_50k": {
+    "answer_chars": 50000,
+    "candidates": 1240,
+    "ce_seconds": 11.66,
+    "limit_seconds": 1.0,
+    "fits": false
+  },
+  "totals": {
+    "1k": {
+      "runtime_seconds": 0.0093,
+      "ce_candidates": 8,
+      "ce_seq_len": 128,
+      "ce_seconds": 0.028,
+      "total_seconds": 0.0373,
+      "limit_seconds": 0.03,
+      "fits": false,
+      "headroom_x": 0.8
+    },
+    "50k": {
+      "runtime_seconds": 0.2238,
+      "ce_candidates": 12,
+      "ce_seq_len": 128,
+      "ce_seconds": 0.042,
+      "total_seconds": 0.2658,
+      "limit_seconds": 1.0,
+      "fits": true,
+      "headroom_x": 3.76
+    },
+    "2M": {
+      "runtime_seconds": 10.7671,
+      "ce_candidates": 19,
+      "ce_seq_len": 192,
+      "ce_seconds": 0.114,
+      "total_seconds": 10.8811,
+      "limit_seconds": 60.0,
+      "fits": true,
+      "headroom_x": 5.51
+    }
+  },
+  "verdict": {
+    "stress_note": "при ответе на 50k знаков число кандидатов растёт до сотен, и cross-encoder перестаёт вписываться в лимит даже int8",
+    "all_points_fit": false,
+    "per_point": {
+      "1k": false,
+      "50k": true,
+      "2M": true
+    },
+    "note": "оценка оптимистична для качества: документ урезан до 200 токенов, поэтому cross-encoder видит только префикс; при полном документе цена выросла бы в десятки раз и лимиты §4.1 не выполнялись бы"
+  }
+}

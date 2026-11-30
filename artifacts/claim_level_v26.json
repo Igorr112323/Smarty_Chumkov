@@ -1,0 +1,280 @@
+{
+  "rule": "claim-level: ответ режется на claim-единицы, GBDT предсказывает P(claim не подтверждён) по лингвистическим признакам, затем риск кандидата смешивается с вероятностью его claim; вес и пороги — на val, OOF — по документам",
+  "dataset": {
+    "train_claims": 2667,
+    "train_positives": 948,
+    "val_claims": 635,
+    "val_positives": 184
+  },
+  "claim_model": {
+    "cv_auc": 0.663,
+    "cv_folds": [
+      0.7095,
+      0.6337,
+      0.6458
+    ],
+    "val_auc": 0.684,
+    "features": [
+      "doc_coverage",
+      "bm25_question_claim",
+      "bm25_claim_document",
+      "bm25_question_document",
+      "log_len",
+      "position",
+      "claim_numbers",
+      "missing_numbers_share",
+      "longest_run",
+      "no_commas",
+      "has_digits",
+      "content_words"
+    ]
+  },
+  "weight_sweep": [
+    {
+      "weight": 0.0,
+      "span": 0.3621,
+      "token": 0.6247,
+      "pair": 0.5122,
+      "fpr": 0.1442,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.4,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 0.1,
+      "span": 0.3636,
+      "token": 0.6353,
+      "pair": 0.5195,
+      "fpr": 0.1058,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.0,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 0.2,
+      "span": 0.4074,
+      "token": 0.6302,
+      "pair": 0.5238,
+      "fpr": 0.1538,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.4,
+        "threshold": 0.5,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 0.3,
+      "span": 0.3838,
+      "token": 0.6074,
+      "pair": 0.4872,
+      "fpr": 0.125,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.0,
+        "threshold": 0.5,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 0.4,
+      "span": 0.3363,
+      "token": 0.5368,
+      "pair": 0.4419,
+      "fpr": 0.2019,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.0,
+        "threshold": 0.4,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 0.5,
+      "span": 0.2903,
+      "token": 0.4941,
+      "pair": 0.383,
+      "fpr": 0.2885,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.3,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 0.6,
+      "span": 0.2735,
+      "token": 0.5136,
+      "pair": 0.4051,
+      "fpr": 0.1635,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.5,
+        "threshold": 0.0,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 0.7,
+      "span": 0.2759,
+      "token": 0.4915,
+      "pair": 0.4103,
+      "fpr": 0.1538,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.5,
+        "threshold": 0.2,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 0.8,
+      "span": 0.2759,
+      "token": 0.4903,
+      "pair": 0.4103,
+      "fpr": 0.1538,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.5,
+        "threshold": 0.15,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 0.9,
+      "span": 0.2679,
+      "token": 0.4688,
+      "pair": 0.4,
+      "fpr": 0.1346,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.5,
+        "threshold": 0.3,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    },
+    {
+      "weight": 1.0,
+      "span": 0.2796,
+      "token": 0.4089,
+      "pair": 0.3881,
+      "fpr": 0.0769,
+      "config": {
+        "mode_cut": 0.6,
+        "gate": 0.4,
+        "threshold": 0.6,
+        "max_spans": 1,
+        "local_threshold": 0.5,
+        "local_max_spans": 3,
+        "nms_iou": 0.1
+      }
+    }
+  ],
+  "best": {
+    "weight": 0.2,
+    "span": 0.4074,
+    "token": 0.6302,
+    "pair": 0.5238,
+    "fpr": 0.1538,
+    "config": {
+      "mode_cut": 0.6,
+      "gate": 0.4,
+      "threshold": 0.5,
+      "max_spans": 1,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    }
+  },
+  "oof": {
+    "folds": [
+      {
+        "fold": 0,
+        "pairs": 183,
+        "claims": 890,
+        "claim": {
+          "span": 0.2206,
+          "token": 0.4768,
+          "pair": 0.2941,
+          "fpr": 0.2836,
+          "span_p": 0.2055,
+          "span_r": 0.2381
+        },
+        "claim_auc": 0.6311
+      },
+      {
+        "fold": 1,
+        "pairs": 182,
+        "claims": 904,
+        "claim": {
+          "span": 0.2642,
+          "token": 0.4726,
+          "pair": 0.3307,
+          "fpr": 0.3391,
+          "span_p": 0.2727,
+          "span_r": 0.2561
+        },
+        "claim_auc": 0.6279
+      },
+      {
+        "fold": 2,
+        "pairs": 184,
+        "claims": 873,
+        "claim": {
+          "span": 0.2346,
+          "token": 0.448,
+          "pair": 0.3111,
+          "fpr": 0.3458,
+          "span_p": 0.236,
+          "span_r": 0.2333
+        },
+        "claim_auc": 0.598
+      }
+    ],
+    "mean": {
+      "span": 0.2398,
+      "token": 0.4658,
+      "pair": 0.312,
+      "fpr": 0.3228
+    },
+    "required": 0.2637,
+    "pass": false
+  }
+}

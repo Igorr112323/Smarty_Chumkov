@@ -1,0 +1,56 @@
+{
+  "rule": "train = золото + RAGTruth_ru (verified, score >= 0.75, split=train) + new_data_v20 (split=train); пороги и веса выбираются на val = наш val + val new_data_v20; test 301 и test new_data_v20 в обучении и выборе не участвуют",
+  "components": {
+    "gold_train": {
+      "pairs": 549,
+      "spans": 235
+    },
+    "ragtruth_ru_train": {
+      "pairs": 5901,
+      "spans": 9665,
+      "filter": {
+        "pairs_total": 7664,
+        "pairs_split": {
+          "train": 6721,
+          "test": 943
+        },
+        "spans_total": 14289,
+        "spans_kept": 10859,
+        "spans_dropped_unverified": 2186,
+        "spans_dropped_soft": 1244,
+        "pairs_kept": 6718,
+        "pairs_dropped_no_span": 946,
+        "pairs_dropped_overlap": 0
+      }
+    },
+    "new_data_v20_train": {
+      "pairs": 10193,
+      "spans": 13897
+    }
+  },
+  "train_total": {
+    "pairs": 16643,
+    "spans": 23797,
+    "candidates": 407773,
+    "positives": 29045
+  },
+  "val": {
+    "pairs": 961,
+    "gold_part": 150,
+    "new_part": 811,
+    "spans": 1183,
+    "candidates": 10264
+  },
+  "test": {
+    "pairs": 301,
+    "spans": 123,
+    "candidates": 2793,
+    "used_for_training": false
+  },
+  "checksums": {
+    "new_data_v20": "b37ea65af5c352d671772a9a0cf3609c2ecf8991a1e984152e4b7296d2496f61",
+    "ragtruth_ru": "cec226a4572700a349d818683904218774ac1e17bebe77fc1ba7e864f96afb64",
+    "gold_v3": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+  },
+  "features_seconds": 930.7
+}

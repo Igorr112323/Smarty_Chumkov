@@ -1,0 +1,137 @@
+{
+  "rule": "честный OOF по документам: модель фолда не видит документов фолда",
+  "folds": [
+    {
+      "fold": 0,
+      "pairs": 183,
+      "candidates": 1902,
+      "history": [
+        {
+          "epoch": 0,
+          "loss": 1.0111,
+          "train": 1142
+        },
+        {
+          "epoch": 1,
+          "loss": 1.0029,
+          "train": 1142
+        }
+      ],
+      "seconds": 1688.9,
+      "candce_base": {
+        "span": 0.0698,
+        "token": 0.2992,
+        "pair": 0.1053,
+        "fpr": 0.0373,
+        "span_p": 0.1304,
+        "span_r": 0.0476
+      },
+      "v11": {
+        "span": 0.2109,
+        "token": 0.4011,
+        "pair": 0.2571,
+        "fpr": 1.0,
+        "span_p": 0.1399,
+        "span_r": 0.4286
+      }
+    },
+    {
+      "fold": 1,
+      "pairs": 182,
+      "candidates": 1959,
+      "history": [
+        {
+          "epoch": 0,
+          "loss": 1.0464,
+          "train": 1062
+        },
+        {
+          "epoch": 1,
+          "loss": 1.023,
+          "train": 1062
+        }
+      ],
+      "seconds": 1611.5,
+      "candce_base": {
+        "span": 0.2555,
+        "token": 0.4763,
+        "pair": 0.3226,
+        "fpr": 1.0,
+        "span_p": 0.1823,
+        "span_r": 0.4268
+      },
+      "v11": {
+        "span": 0.2993,
+        "token": 0.4918,
+        "pair": 0.3677,
+        "fpr": 1.0,
+        "span_p": 0.2135,
+        "span_r": 0.5
+      }
+    },
+    {
+      "fold": 2,
+      "pairs": 184,
+      "candidates": 1826,
+      "history": [
+        {
+          "epoch": 0,
+          "loss": 1.0842,
+          "train": 1048
+        },
+        {
+          "epoch": 1,
+          "loss": 1.033,
+          "train": 1048
+        }
+      ],
+      "seconds": 1565.8,
+      "candce_base": {
+        "span": 0.3592,
+        "token": 0.5579,
+        "pair": 0.434,
+        "fpr": 1.0,
+        "span_p": 0.2629,
+        "span_r": 0.5667
+      },
+      "v11": {
+        "span": 0.2958,
+        "token": 0.4768,
+        "pair": 0.3717,
+        "fpr": 1.0,
+        "span_p": 0.2165,
+        "span_r": 0.4667
+      }
+    }
+  ],
+  "mean_candce_base": {
+    "span": 0.2282,
+    "token": 0.4445,
+    "pair": 0.2873,
+    "fpr": 0.6791
+  },
+  "baseline_v11_oof": 0.2393,
+  "required": 0.2637,
+  "val_chosen": {
+    "weights": {
+      "v11": 0.2,
+      "candce_tiny2": 0.3,
+      "candce_base": 0.2,
+      "pair_ce": 0.3
+    },
+    "span": 0.4348,
+    "token": 0.6862,
+    "pair": 0.5556,
+    "fpr": 0.0577,
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.5,
+      "max_spans": 2,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    }
+  },
+  "pass": false
+}

@@ -1,0 +1,214 @@
+{
+  "rule": "v22: тот же cross-encoder и та же методика, что в v21, но энкодер — rubert-base-cased (178M параметров). Обучение идёт на раннере GitHub Actions (весов в песочнице нет), метрики — только val и OOF по документам; held-out не читается",
+  "device": {
+    "torch": "2.2.2+cpu",
+    "cuda": false,
+    "threads": 4,
+    "note": "GPU нет — обучение на CPU (2 ядра), это offline-процесс"
+  },
+  "window": {
+    "max_len": 192,
+    "doc_tokens": 96,
+    "max_easy_negatives_per_pair": 2,
+    "layout": "[CLS] doc_window [SEP] candidate [SEP]"
+  },
+  "training": {
+    "epochs": 6,
+    "batch": 16,
+    "lr": 3e-05
+  },
+  "val_data": {
+    "candidates": 1374,
+    "positives": 98
+  },
+  "arms": {
+    "real": {
+      "pairs": 549,
+      "examples": 1632,
+      "positives": 454,
+      "history": [
+        {
+          "epoch": 0,
+          "loss": 1.1612,
+          "seconds": 1292.4,
+          "val_auc": 0.6961,
+          "val_span": 0.3304,
+          "val_pair": 0.4691,
+          "selected": false
+        },
+        {
+          "epoch": 1,
+          "loss": 0.4124,
+          "seconds": 1317.2,
+          "val_auc": 0.6668,
+          "val_span": 0.3604,
+          "val_pair": 0.5128,
+          "selected": true
+        },
+        {
+          "epoch": 2,
+          "loss": 0.2954,
+          "seconds": 1305.1,
+          "val_auc": 0.6418,
+          "val_span": 0.354,
+          "val_pair": 0.5,
+          "selected": false
+        },
+        {
+          "epoch": 3,
+          "loss": 0.2238,
+          "seconds": 1310.4,
+          "val_auc": 0.6573,
+          "val_span": 0.2639,
+          "val_pair": 0.481,
+          "selected": false
+        },
+        {
+          "epoch": 4,
+          "loss": 0.1922,
+          "seconds": 1330.1,
+          "val_auc": 0.6143,
+          "val_span": 0.2745,
+          "val_pair": 0.4058,
+          "selected": false
+        },
+        {
+          "epoch": 5,
+          "loss": 0.1144,
+          "seconds": 1288.7,
+          "val_auc": 0.6,
+          "val_span": 0.3065,
+          "val_pair": 0.5,
+          "selected": false
+        }
+      ],
+      "val_auc": 0.6668,
+      "val": {
+        "span": 0.3604,
+        "token": 0.6198,
+        "pair": 0.5128,
+        "fpr": 0.1154,
+        "span_p": 0.3509,
+        "span_r": 0.3704,
+        "config": {
+          "mode_cut": 0.6,
+          "gate": 0.5,
+          "threshold": 0.6,
+          "max_spans": 1,
+          "local_threshold": 0.5,
+          "local_max_spans": 3,
+          "nms_iou": 0.1
+        }
+      },
+      "within_pair": 0.6594
+    }
+  },
+  "checkpoint": {
+    "path": "artifacts/ce_model_v22.pt",
+    "bytes": 711505837,
+    "arm": "real"
+  },
+  "best_arm": "real",
+  "best_span": 0.3604,
+  "oof": {
+    "folds": [
+      {
+        "span": 0.3504,
+        "token": 0.5003,
+        "pair": 0.466,
+        "fpr": 0.2239,
+        "span_p": 0.3243,
+        "span_r": 0.381,
+        "fold": 0,
+        "pairs": 183
+      },
+      {
+        "span": 0.3931,
+        "token": 0.5392,
+        "pair": 0.4928,
+        "fpr": 0.3217,
+        "span_p": 0.3736,
+        "span_r": 0.4146,
+        "fold": 1,
+        "pairs": 182
+      },
+      {
+        "span": 0.4767,
+        "token": 0.6478,
+        "pair": 0.5899,
+        "fpr": 0.1963,
+        "span_p": 0.5,
+        "span_r": 0.4556,
+        "fold": 2,
+        "pairs": 184
+      }
+    ],
+    "mean": {
+      "span": 0.4067,
+      "token": 0.5624,
+      "pair": 0.5162,
+      "fpr": 0.2473
+    },
+    "baseline_span": 0.2437,
+    "required": 0.2637,
+    "pass": true
+  },
+  "guard": {
+    "span": {
+      "value": 0.3604,
+      "need": 0.5,
+      "pass": false
+    },
+    "token": {
+      "value": 0.6198,
+      "need": 0.5,
+      "pass": true
+    },
+    "pair": {
+      "value": 0.5128,
+      "need": 0.5,
+      "pass": true
+    },
+    "fpr": {
+      "value": 0.1154,
+      "need": 0.4,
+      "pass": true
+    },
+    "oof": {
+      "value": 0.4067,
+      "need": 0.2637,
+      "pass": true
+    },
+    "pass_all": false
+  },
+  "verdict": "reject_by_guard",
+  "total_seconds": 11301.4,
+  "version": "v22",
+  "encoder": {
+    "dir": "models/rubert-base-cased",
+    "manifest": {
+      "repository": "DeepPavlov/rubert-base-cased",
+      "source": "https://huggingface.co/DeepPavlov/rubert-base-cased/resolve/main/pytorch_model.bin",
+      "size": 714355318,
+      "expected_size": 714355318,
+      "size_tolerance": 0.01,
+      "sha256": "e5691c9cb13c98d396ae2e584f4d01a098fc9416a882425ece4359b807730890",
+      "channel": "GitHub Actions runner (в песочнице исполнителя HF недоступен)"
+    },
+    "parameters": {
+      "checkpoint_bytes": 711505837,
+      "state_dict_parameters": 177855747,
+      "fp32_mb": 678.47
+    }
+  },
+  "run_mode": {
+    "mode": "full",
+    "epochs": 6,
+    "oof": 3,
+    "limit": 0,
+    "encoder": "DeepPavlov/rubert-base-cased",
+    "runner": "GitHub Actions 1000011657",
+    "cpu_count": 4
+  },
+  "wall_seconds_v22": 11301.6
+}

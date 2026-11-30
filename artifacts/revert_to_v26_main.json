@@ -1,0 +1,96 @@
+{
+  "task": "вернуть продукт к v26 (Span 0.4248) и зафиксировать в main честно, с реальной shipped-метрикой",
+  "date": "2026-11-25",
+  "commit_v26_pin": "860eccd4a615e8c546897b669554ffeb8894ffa4",
+  "commit_base_before_this_work": "4042dbe1e680a2d3798b39c8d2e44dcf98c8f4f4",
+  "what_was_reverted": {
+    "line": "v27b / v28 / v29 — отклонённые направления (не приняты как продукт)",
+    "product_untouched": "git diff 860eccd 4042dbe -- spanver/ пуст: продукты v27b/v28/v29 в spanver/ не попадали ни разу",
+    "kept": "артефакты и скрипты экспериментов (tools/*_v27b.py, tools/*_v28.py, tools/*_v29.py, artifacts/*_v27b.json, artifacts/*_v29.json) оставлены в репозитории как документация отрицательных результатов"
+  },
+  "integration": {
+    "done": true,
+    "why": "без интеграции shipped-продукт давал 0.3248 на val (37 признаков, без вопроса) — заявлять 0.4248 как shipped было нельзя",
+    "what_added": {
+      "spanver/question_features.py": "15 вопросных признаков, дословный порт tools/question_aware_v26.py",
+      "spanver/tree_model.py": "бинарный формат деревьев (zlib, порог float64, лист float32) и чистый Python-инференс",
+      "spanver/ranker_weights_v26.zlib": "64149 байт, v26 (250 деревьев, 5964 узла) + local-ветка v3 (150 деревьев); sha256 10f20983c49bc8a6f82cda7101885c7e4ceb4f05002c49cda28c9bcb9f1180bd",
+      "spanver/ranker.py": "select_spans(..., question=...): путь v26 (52 признака), гейты берутся из artifacts/ranker_weights_v3.json (cand/pair/mode), mode- и pair-гейты считаются по risk_cand (37 признаков), ранжирование — по v26",
+      "spanver/module.py, spanver/evaluate.py, spanver/cli.py, spanver/api.py": "прокидывание question: verify(question=...), evaluate_pairs из query_text, CLI --question, HTTP поле question, поле вопроса на веб-странице"
+    },
+    "parity": {
+      "features": "max|Δ 37 признаков| = 0 (сравнение на 150 val-парах)",
+      "question_features": "max|Δ 15 признаков| = 0",
+      "tree_export": "max|Δp| = 1.110e-16 (массивы vs sklearn), после упаковки float32 в листьях max|Δp| = 9.383e-09",
+      "decisions_val": "0 расхождений из 150 пар между декодером пайплайна и shipped select_spans",
+      "decisions_test": "0 расхождений из 301 пары",
+      "auc": 0.7748
+    }
+  },
+  "shipped_metrics": {
+    "note": "измерено продуктом: .venv/bin/python -m spanver evaluate (дефолтные пороги v26 из весов), вопрос берётся из query_text",
+    "val_gold_v3_canonical": {
+      "span": 0.4248,
+      "span_p": 0.4068,
+      "span_r": 0.4444,
+      "token": 0.6338,
+      "pair": 0.5581,
+      "fpr": 0.1538,
+      "type": 0.8333
+    },
+    "val_gold_default": {
+      "span": 0.386,
+      "span_p": 0.3729,
+      "span_r": 0.4,
+      "token": 0.62,
+      "pair": 0.5238,
+      "fpr": 0.1538,
+      "type": 0.8636
+    },
+    "test_gold": {
+      "span": 0.2868,
+      "span_p": 0.2676,
+      "span_r": 0.3089,
+      "token": 0.4897,
+      "pair": 0.3684,
+      "fpr": 0.2947,
+      "type": 0.7895
+    },
+    "legacy_without_question_val_gold_v3": {
+      "span": 0.3248,
+      "span_p": 0.3016,
+      "span_r": 0.3519,
+      "token": 0.6455,
+      "pair": 0.4634,
+      "fpr": 0.1635,
+      "type": 0.8421
+    },
+    "legacy_without_question_test": {
+      "span": 0.2609,
+      "span_p": 0.2353,
+      "span_r": 0.2927,
+      "token": 0.4713,
+      "pair": 0.3731,
+      "fpr": 0.3043,
+      "type": 0.8611
+    }
+  },
+  "honest_notes": [
+    "Span 0.4248 воспроизводится продуктом только вместе с вопросом и на каноническом gold_v3.jsonl: без вопроса продукт даёт 0.3248 (val) / 0.2609 (test).",
+    "На artifacts/gold.jsonl (дефолт CLI, 55 gold-спанов вместо 54) тот же продукт даёт Span 0.3860 — расхождение из-за разметки, не из-за модели.",
+    "test Span 0.2868 выше прежней записи 0.2624: у пайплайна в текущем конфиге тоже 0.2868 (0 расхождений из 301), т.е. 0.2624 — замер другой точки декодера; тюнинга на test не было.",
+    "Span ≥ 0.50 не достигнут: дефицит 0.0752, OOF 0.3179, 95% CI [0.3077, 0.5366] — метрика остаётся открытой."
+  ],
+  "package": {
+    "bytes": 608074,
+    "under_limit": true,
+    "sha256": "2a0951b7d7bc2cfefa79c909d94625233b29fd7a9d24fa39f6ad06f235f074cb",
+    "limit_bytes": 614400,
+    "weights_in_package": "spanver/ranker_weights_v26.zlib включён, проверено распаковкой пакета и запуском на системном python без numpy"
+  },
+  "tests": {
+    "command": ".venv/bin/python -m pytest -q",
+    "result": "153 passed",
+    "new": "tests/test_v26_runtime.py (6 тестов: загрузка весов, бюджет размера, round-trip деревьев, 15 признаков, переключение вопросом, evaluate с вопросом)"
+  }
+}

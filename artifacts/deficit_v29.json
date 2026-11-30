@@ -1,0 +1,202 @@
+{
+  "rule": "дефицит Span разложен на val 150 пар: контроль v26 воспроизведён (Span 0.4248), затем измерены потолки инженерии (порог/гейт/мульти-спан — оракульные) и потолок идеального ранжирования того же пула кандидатов. Test не использовался, метрики не правились",
+  "control": {
+    "span": 0.4248,
+    "token": 0.6338,
+    "pair": 0.5581,
+    "fpr": 0.1538,
+    "auc": 0.7748,
+    "config": {
+      "mode_cut": 0.7,
+      "gate": 0.5,
+      "threshold": 0.15,
+      "max_spans": 2,
+      "local_threshold": 0.3,
+      "local_max_spans": 1,
+      "nms_iou": 0.1
+    },
+    "reproduced": true
+  },
+  "errors": {
+    "tp": 24,
+    "fp": 35,
+    "fn": 30,
+    "gold_spans": 54,
+    "predicted_spans": 59,
+    "precision": 0.4068,
+    "recall": 0.4444,
+    "span_f1": 0.4248,
+    "reasons": {
+      "fp:в паре нет gold": 16,
+      "fn:кандидат есть, выбран другой": 3,
+      "fn:гейт пары закрыт": 11,
+      "fp:почти-попадание (IoU 0.3–0.5)": 7,
+      "fn:скор ниже порога": 16,
+      "fp:не тот фрагмент": 12
+    }
+  },
+  "false_negatives": {
+    "count": 30,
+    "risk_median": 0.0704,
+    "risk_max": 0.437,
+    "share_above_threshold": 0.333,
+    "share_ranked_first": 0.233,
+    "share_ranked_top2": 0.433
+  },
+  "bootstrap": {
+    "mean": 0.4254,
+    "ci95": [
+      0.3077,
+      0.5366
+    ],
+    "share_below_050": 0.893,
+    "rounds": 2000
+  },
+  "counts_for_target": {
+    "current_precision": 0.4068,
+    "recall_for_050_at_current_precision": 0.6486,
+    "tp_for_050": 36,
+    "f1_if_recall_were_1_at_current_precision": 0.5783
+  },
+  "bounds": {
+    "только порог": {
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.149,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "span": 0.4248,
+      "fpr": 0.1538,
+      "token": 0.6338,
+      "pair": 0.5581
+    },
+    "только порог (без бюджета FPR)": {
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.149,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "span": 0.4248,
+      "fpr": 0.1538,
+      "token": 0.6338,
+      "pair": 0.5581
+    },
+    "порог + гейт": {
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.149,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "span": 0.4248,
+      "fpr": 0.1538,
+      "token": 0.6338,
+      "pair": 0.5581
+    },
+    "порог + гейт (без бюджета FPR)": {
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.5,
+        "threshold": 0.149,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "span": 0.4248,
+      "fpr": 0.1538,
+      "token": 0.6338,
+      "pair": 0.5581
+    },
+    "порог + гейт + мульти-спан": {
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.203,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "span": 0.4274,
+      "fpr": 0.25,
+      "token": 0.6216,
+      "pair": 0.5155
+    },
+    "порог + гейт + мульти-спан (без бюджета FPR)": {
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.203,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "span": 0.4274,
+      "fpr": 0.25,
+      "token": 0.6216,
+      "pair": 0.5155
+    },
+    "идеальное ранжирование (потолок пула)": {
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.0,
+        "threshold": 0.47,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "span": 0.9515,
+      "fpr": 0.0,
+      "token": 0.9823,
+      "pair": 1.0
+    },
+    "идеальное ранжирование (без бюджета FPR)": {
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.0,
+        "threshold": 0.47,
+        "max_spans": 2,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "span": 0.9515,
+      "fpr": 0.0,
+      "token": 0.9823,
+      "pair": 1.0
+    }
+  },
+  "deficit": {
+    "target": 0.5,
+    "current": 0.4248,
+    "gap": 0.0752,
+    "gap_in_spans": {
+      "current_precision": 0.4068,
+      "recall_for_050_at_current_precision": 0.6486,
+      "tp_for_050": 36,
+      "f1_if_recall_were_1_at_current_precision": 0.5783
+    }
+  },
+  "auc_requirement": {
+    "needed_for_span_050": [
+      0.88,
+      0.9
+    ],
+    "current_domain_auc": 0.7748,
+    "source": "artifacts/auc_curve_v25.json"
+  }
+}

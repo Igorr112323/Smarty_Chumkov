@@ -1,0 +1,217 @@
+{
+  "rule": "AUC и договорные метрики; все решения по val, test 301 — один замер для выбранного варианта",
+  "baseline_v26": {
+    "val_auc": 0.7748,
+    "val": {
+      "span": 0.4248,
+      "token": 0.6338,
+      "pair": 0.5581,
+      "fpr": 0.1538
+    },
+    "oof_gold_span": 0.3179,
+    "test_auc": 0.7496
+  },
+  "v27": {
+    "val_auc_control": 0.7748,
+    "val_auc_merged": 0.7599,
+    "val_auc_best_mix": 0.7889,
+    "val": {
+      "span": 0.4158,
+      "token": 0.6536,
+      "pair": 0.506,
+      "fpr": 0.1538
+    },
+    "test": {
+      "span": 0.2715,
+      "token": 0.4448,
+      "pair": 0.3468,
+      "fpr": 0.2367
+    },
+    "test_auc": 0.744
+  },
+  "delta_vs_v26": {
+    "val_auc": 0.0141,
+    "val_span": -0.009,
+    "val_token": 0.0198,
+    "val_pair": -0.0521,
+    "val_fpr": 0.0,
+    "oof_gold_span": -0.015
+  },
+  "grid_auc_val": [
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 6,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 1,
+      "auc_model": 0.779,
+      "auc_mix": 0.7857,
+      "span": 0.4158,
+      "pair": 0.506,
+      "fpr": 0.1538
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 4,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 1,
+      "auc_model": 0.7599,
+      "auc_mix": 0.783,
+      "span": 0.4103,
+      "pair": 0.5053,
+      "fpr": 0.2404
+    },
+    {
+      "params": {
+        "max_iter": 400,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "min_samples_leaf": 8
+      },
+      "gold_weight": 1,
+      "auc_model": 0.7734,
+      "auc_mix": 0.7851,
+      "span": 0.4103,
+      "pair": 0.5053,
+      "fpr": 0.2404
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 4,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 10,
+      "auc_model": 0.7805,
+      "auc_mix": 0.7848,
+      "span": 0.4078,
+      "pair": 0.4941,
+      "fpr": 0.1731
+    },
+    {
+      "params": {
+        "max_iter": 160,
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "min_samples_leaf": 20
+      },
+      "gold_weight": 3,
+      "auc_model": 0.7685,
+      "auc_mix": 0.7889,
+      "span": 0.4068,
+      "pair": 0.5,
+      "fpr": 0.25
+    },
+    {
+      "params": {
+        "max_iter": 160,
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "min_samples_leaf": 20
+      },
+      "gold_weight": 10,
+      "auc_model": 0.7714,
+      "auc_mix": 0.7814,
+      "span": 0.4068,
+      "pair": 0.5,
+      "fpr": 0.25
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 6,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 3,
+      "auc_model": 0.7853,
+      "auc_mix": 0.7865,
+      "span": 0.4038,
+      "pair": 0.5122,
+      "fpr": 0.1442
+    },
+    {
+      "params": {
+        "max_iter": 400,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "min_samples_leaf": 8
+      },
+      "gold_weight": 3,
+      "auc_model": 0.7846,
+      "auc_mix": 0.7875,
+      "span": 0.4038,
+      "pair": 0.5122,
+      "fpr": 0.1442
+    },
+    {
+      "params": {
+        "max_iter": 160,
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "min_samples_leaf": 20
+      },
+      "gold_weight": 1,
+      "auc_model": 0.7335,
+      "auc_mix": 0.7781,
+      "span": 0.3962,
+      "pair": 0.506,
+      "fpr": 0.1538
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 6,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 10,
+      "auc_model": 0.7756,
+      "auc_mix": 0.7799,
+      "span": 0.3958,
+      "pair": 0.4935,
+      "fpr": 0.1154
+    },
+    {
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 4,
+        "min_samples_leaf": 12
+      },
+      "gold_weight": 3,
+      "auc_model": 0.7811,
+      "auc_mix": 0.7875,
+      "span": 0.3932,
+      "pair": 0.4894,
+      "fpr": 0.2404
+    },
+    {
+      "params": {
+        "max_iter": 400,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "min_samples_leaf": 8
+      },
+      "gold_weight": 10,
+      "auc_model": 0.7832,
+      "auc_mix": 0.785,
+      "span": 0.3654,
+      "pair": 0.475,
+      "fpr": 0.1442
+    }
+  ],
+  "candidate_ceiling": {
+    "val_oracle_recall": 1.0,
+    "val_span_ceiling": 1.0,
+    "test_oracle_recall": 0.87,
+    "test_span_ceiling": 0.93,
+    "note": "потолок кандидатов не мешает Span 0.50 на val — ограничение в ранжировании"
+  }
+}

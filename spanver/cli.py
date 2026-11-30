@@ -28,6 +28,8 @@ def main(argv=None):
     verify_parser.add_argument("--document", required=True)
     verify_parser.add_argument("--json", action="store_true")
     verify_parser.add_argument("--backend", choices=("lexical", "model"), default="lexical")
+    verify_parser.add_argument("--question", default=None,
+                               help="вопрос пользователя: включает модель v26 (52 признака)")
     verify_parser.add_argument("--weights", default=None)
     verify_parser.add_argument("--head", default="artifacts/model_head.json")
     serve_parser = subparsers.add_parser("serve")
@@ -61,7 +63,7 @@ def main(argv=None):
                 print(str(error))
                 return 2
         else:
-            result = verify(value_of(args.answer), value_of(args.document))
+            result = verify(value_of(args.answer), value_of(args.document), question=args.question)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     if args.command == "serve":

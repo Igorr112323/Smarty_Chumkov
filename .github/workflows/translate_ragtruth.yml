@@ -1,0 +1,284 @@
+name: RAGTruth EN→RU (перевод на раннере)
+
+# Зачем раннер: в песочнице внешние переводчики и Hugging Face недоступны (TLS EOF), у runner'а
+# GitHub Actions интернет есть (в v22 там скачивался rubert-base). Поэтому модель качается и работает
+# здесь, а в ветку попадают только данные и статистика.
+#
+# Схема: plan → матрица шардов (перевод целых полей) → merge (перенос разметки, проверка, коммит).
+# Перевод: NLLB-200-distilled-600M в CTranslate2 int8 (быстро на CPU), при сбое — NLLB в transformers,
+# затем opus-mt-en-ru (CT2 / transformers). Длинные тексты режутся на границах предложений (лимит NLLB
+# 1024 позиции), куски сохраняются с координатами — по ним переносится разметка.
+#
+# Запуск только вручную (workflow_dispatch), чтобы дымовые прогоны не занимали очередь.
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "spans — только ответы с разметкой, all — все 17 790"
+        default: "spans"
+      shards:
+        description: "число шардов (параллельных задач)"
+        default: "16"
+      limit:
+        description: "ограничить число ответов (0 — без лимита)"
+        default: "0"
+      max_chars:
+        description: "лимит знаков на шард (0 — без лимита)"
+        default: "0"
+      max_minutes:
+        description: "мягкий лимит времени на шард, минут"
+        default: "45"
+      engine:
+        description: "auto | nllb | opus | ct2-nllb | hf-nllb | ct2-opus | hf-opus"
+        default: "auto"
+      finalize:
+        description: "коммитить результат в ветку (true/false)"
+        default: "false"
+      recover_run:
+        description: "ID прогонов через запятую: скачать их шарды и повторить перенос разметки"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate-ragtruth
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: ${{ github.event.inputs.recover_run == '' }}
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: План
+        env:
+          SCOPE: ${{ github.event.inputs.scope || 'spans' }}
+          SHARDS: ${{ github.event.inputs.shards || '1' }}
+          LIMIT: ${{ github.event.inputs.limit || '40' }}
+        run: |
+          python tools/translate_ragtruth_actions.py plan --scope "$SCOPE" --shards "$SHARDS" --limit "$LIMIT"
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          print("shards=" + json.dumps(list(range(int(os.environ["SHARDS"])))))
+          PY
+        id: list
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rt-plan
+          path: artifacts/ragtruth_ru/plan.json
+          retention-days: 7
+
+  translate:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      # 32 шарда по ~330 тыс. знаков: 2 волны по 16 задач, каждая ~35 минут
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Кэш моделей
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/ragtruth_ct2
+          key: ragtruth-mt-models-v1
+
+      - name: Зависимости
+        run: |
+          python -m pip install --upgrade pip
+          pip install "numpy<2" "torch==2.2.2" --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers==4.44.2" "ctranslate2==4.3.1" "sentencepiece" "sacremoses" "protobuf" "huggingface_hub"
+
+      - name: Перевод шарда
+        env:
+          SCOPE: ${{ github.event.inputs.scope || 'spans' }}
+          SHARDS: ${{ github.event.inputs.shards || '1' }}
+          LIMIT: ${{ github.event.inputs.limit || '40' }}
+          MAX_CHARS: ${{ github.event.inputs.max_chars || '0' }}
+          MAX_MINUTES: ${{ github.event.inputs.max_minutes || '45' }}
+          ENGINE: ${{ github.event.inputs.engine || 'auto' }}
+          SHARD: ${{ matrix.shard }}
+          THREADS: "4"
+          OMP_NUM_THREADS: "4"
+        run: |
+          python tools/translate_ragtruth_actions.py translate \
+            --shard "$SHARD" --shards "$SHARDS" --scope "$SCOPE" --limit "$LIMIT" \
+            --max-chars "$MAX_CHARS" --max-minutes "$MAX_MINUTES" \
+            --engine "$ENGINE" --threads "$THREADS"
+
+      - name: Артефакт шарда
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: artifacts/ragtruth_ru/shards/
+          if-no-files-found: warn
+          retention-days: 7
+
+  recover:
+    if: ${{ github.event.inputs.recover_run != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Скачать шарды прошлых прогонов
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_IDS: ${{ github.event.inputs.recover_run }}
+        run: |
+          set -e
+          mkdir -p artifacts/ragtruth_ru/shards
+          for run_id in ${RUN_IDS//,/ }; do
+            echo "прогон $run_id"
+            gh api "repos/${{ github.repository }}/actions/runs/$run_id/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.name|startswith("shard-")) | "\(.id) \(.name)"' > /tmp/list.txt
+            while read -r id name; do
+              gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "/tmp/$run_id-$name.zip"
+              mkdir -p "/tmp/$run_id-$name"
+              unzip -q -o "/tmp/$run_id-$name.zip" -d "/tmp/$run_id-$name"
+              find "/tmp/$run_id-$name" -name 'shard_*.jsonl' -exec sh -c 'cp "$1" "artifacts/ragtruth_ru/shards/shard_$2_$(basename "$1")"' _ {} "$run_id" \;
+            done < /tmp/list.txt
+          done
+          ls artifacts/ragtruth_ru/shards | wc -l
+          du -sh artifacts/ragtruth_ru/shards
+
+      - name: Перенос разметки
+        env:
+          SCOPE: ${{ github.event.inputs.scope }}
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: |
+          set +e
+          python tools/translate_ragtruth_actions.py bundle || true
+          python tools/translate_ragtruth_actions.py align --scope "$SCOPE" --limit "$LIMIT" 2>&1 | tee /tmp/align.log
+          status=${PIPESTATUS[0]}
+          cp /tmp/align.log artifacts/ragtruth_ru/align.log
+          python tools/translate_ragtruth_actions.py verify 2>&1 | tee -a artifacts/ragtruth_ru/align.log
+
+          echo "align exit: $status"
+          exit $status
+
+      - name: Коммит результата
+        if: ${{ always() && github.event.inputs.finalize == 'true' }}
+        run: |
+          git config user.name "arena-agent"
+          git config user.email "agent@arena.ai"
+          git add -A artifacts/ragtruth_ru
+          git status --short | head -30
+          git diff --cached --quiet || git commit -m "ragtruth_ru: восстановление после упавшего merge [skip ci]"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  merge:
+    needs: [plan, translate]
+    if: ${{ always() && github.event.inputs.recover_run == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Скачать шарды
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          merge-multiple: true
+          path: artifacts/ragtruth_ru/shards
+
+      - name: Перенос разметки
+        env:
+          SCOPE: ${{ github.event.inputs.scope || 'spans' }}
+          SHARDS: ${{ github.event.inputs.shards || '1' }}
+          LIMIT: ${{ github.event.inputs.limit || '40' }}
+        run: |
+          python tools/translate_ragtruth_actions.py plan --scope "$SCOPE" --shards "$SHARDS" --limit "$LIMIT"
+          ls -la artifacts/ragtruth_ru/shards | head -20
+          pairs=$(python -c "import json;print(json.load(open('artifacts/ragtruth_ru/stats.json'))['pairs_written'])" 2>/dev/null || echo 0)
+          if [ "$pairs" -eq 0 ]; then
+            echo "перенесено 0 пар — файлы не перезаписываю, оставляю прежний результат"
+            git checkout -- artifacts/ragtruth_ru/data_ru.jsonl artifacts/ragtruth_ru/original_en.jsonl \
+              artifacts/ragtruth_ru/stats.json artifacts/ragtruth_ru/verify.json artifacts/ragtruth_ru/check_report.md || true
+          fi
+          python tools/translate_ragtruth_actions.py bundle || true
+          set +e
+          python tools/translate_ragtruth_actions.py align --scope "$SCOPE" --limit "$LIMIT" 2>&1 | tee /tmp/align.log
+          align_status=${PIPESTATUS[0]}
+          cp /tmp/align.log artifacts/ragtruth_ru/align.log
+          python tools/translate_ragtruth_actions.py verify
+          echo "align exit: $align_status"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          stats = json.load(open("artifacts/ragtruth_ru/stats.json"))
+          verify = json.load(open("artifacts/ragtruth_ru/verify.json"))
+          print("## RAGTruth EN→RU\n")
+          print(f"- пар записано: **{stats['pairs_written']}** из {stats['pairs_total']}")
+          print(f"- спанов: **{stats['spans_verified']}/{stats['spans_total']}** "
+                f"({stats['span_match_rate'] * 100:.2f}% перенесено), unverified {stats['spans_unverified']}")
+          print(f"- методы: `{json.dumps(stats['method'], ensure_ascii=False)}`")
+          print(f"- движки: `{json.dumps([e['engine'] for e in stats['engines']], ensure_ascii=False)}`")
+          print(f"- самопроверка: `{json.dumps(verify['problems'], ensure_ascii=False)}`")
+          print(f"- sha256 data_ru: `{stats['sha256']['data_ru'][:16]}…`")
+          PY
+
+      - name: Артефакт результата
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ragtruth-ru
+          path: |
+            artifacts/ragtruth_ru/data_ru.jsonl
+            artifacts/ragtruth_ru/original_en.jsonl
+            artifacts/ragtruth_ru/stats.json
+            artifacts/ragtruth_ru/verify.json
+            artifacts/ragtruth_ru/check_report.md
+            artifacts/ragtruth_ru/plan.json
+            artifacts/ragtruth_ru/progress.json
+            artifacts/ragtruth_ru/translations.jsonl.gz
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Коммит результата
+        if: ${{ github.event.inputs.finalize == 'true' }}
+        run: |
+          git config user.name "arena-agent"
+          git config user.email "agent@arena.ai"
+          git add -A artifacts/ragtruth_ru
+          git status --short | head -20
+          git diff --cached --quiet || git commit -m "ragtruth_ru: перевод RAGTruth_en и перенос разметки [skip ci]"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"

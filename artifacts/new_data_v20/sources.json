@@ -1,0 +1,208 @@
+{
+  "version": "new_data_v20",
+  "generated_at_utc": "2026-11-28T19:05:56Z",
+  "search_platforms_covered": [
+    "Hugging Face Hub API & Dataset Viewer",
+    "GitHub Repositories & Issues API",
+    "arXiv / ACL Anthology / EMNLP 2025 / SemEval 2025",
+    "Dialogue-2026 & Russian Digital Libraries Journal (RDL)",
+    "Zenodo Records API",
+    "Kaggle Datasets",
+    "Habr / Russian NLP Labs (s-nlp, VikhrModels, ai-forever, DeepVK, T-Tech, Yandex)"
+  ],
+  "accepted_sources": [
+    {
+      "id": "psiloqa_ld_en_ru",
+      "name": "PsiloQA + LettuceDetect Unified Prose Hallucination (English QA -> Whole-Text Russian)",
+      "urls": [
+        "https://huggingface.co/datasets/KRLabsOrg/lettucedetect-prose-hallucination",
+        "https://huggingface.co/datasets/s-nlp/PsiloQA",
+        "https://github.com/s-nlp/PsiloQA",
+        "https://arxiv.org/abs/2510.04849"
+      ],
+      "license": "CC-BY-4.0",
+      "structure": "context (Wikipedia passage) + question + natural LLM answer + character spans (start, end, category, subcategory)",
+      "checklist_pass": true,
+      "accepted_pairs_in_v20": 11676,
+      "notes": "Natural (non-synthetic) hallucinations from diverse LLMs answering Wikipedia-grounded questions, enriched with unified risk/type categories (contradiction, unsupported_addition, fabricated_reference + subtypes entity, temporal, numerical, claim, etc.). Whole-text translated to Russian with entity/number preservation and strict coordinate recomputation."
+    },
+    {
+      "id": "bioasq_ld_en_ru",
+      "name": "RAG-BioASQ LettuceDetect (Clean Grounded Biomedical QA Negatives -> Whole-Text Russian)",
+      "urls": [
+        "https://huggingface.co/datasets/KRLabsOrg/rag-bioasq-lettucedetect",
+        "https://huggingface.co/datasets/rag-datasets/rag-mini-bioasq",
+        "https://github.com/KRLabsOrg/LettuceDetect"
+      ],
+      "license": "MIT",
+      "structure": "passage(s) + biomedical question + grounded answer + empty spans []",
+      "checklist_pass": true,
+      "accepted_pairs_in_v20": 512,
+      "notes": "Used strictly for clean grounded RAG QA negatives (spans=[]) to balance PsiloQA's high positive rate (~96%) and directly strengthen pair/blocker ROC-AUC without introducing untyped positive spans (positive rows in rag-bioasq only carry binary 'hallucinated' without subtype)."
+    }
+  ],
+  "raw_files_verified": [
+    {
+      "filename": "artifacts/new_data_v20/raw/lettucedetect_prose_train.parquet",
+      "dataset": "KRLabsOrg/lettucedetect-prose-hallucination",
+      "upstream_source": "s-nlp/PsiloQA",
+      "split": "train",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/lettucedetect-prose-hallucination/resolve/main/data/train-00000-of-00001.parquet",
+      "bytes": 51774159,
+      "sha256": "d334e135e4076dc656e6e3882d6b3df535709f478e6436fc9c5507e186ce0ede",
+      "sha256_verified": true
+    },
+    {
+      "filename": "artifacts/new_data_v20/raw/lettucedetect_prose_validation.parquet",
+      "dataset": "KRLabsOrg/lettucedetect-prose-hallucination",
+      "upstream_source": "s-nlp/PsiloQA",
+      "split": "validation",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/lettucedetect-prose-hallucination/resolve/main/data/validation-00000-of-00001.parquet",
+      "bytes": 3378601,
+      "sha256": "e50369133614fc3e248fea427a164f51127168325a17d7f2d18b3707ac12c035",
+      "sha256_verified": true
+    },
+    {
+      "filename": "artifacts/new_data_v20/raw/lettucedetect_prose_test.parquet",
+      "dataset": "KRLabsOrg/lettucedetect-prose-hallucination",
+      "upstream_source": "s-nlp/PsiloQA",
+      "split": "test",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/lettucedetect-prose-hallucination/resolve/main/data/test-00000-of-00001.parquet",
+      "bytes": 4534170,
+      "sha256": "73660671c908dd3a36dcc4409c96d200c9b94b489eafc12262fa4187ef4ebe59",
+      "sha256_verified": true
+    },
+    {
+      "filename": "artifacts/new_data_v20/raw/rag_bioasq_train.parquet",
+      "dataset": "KRLabsOrg/rag-bioasq-lettucedetect",
+      "upstream_source": "rag-datasets/rag-mini-bioasq",
+      "split": "train",
+      "license": "MIT",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/rag-bioasq-lettucedetect/resolve/main/data/train-00000-of-00001.parquet",
+      "bytes": 12342709,
+      "sha256": "47177c6725ffc986e986753263ef2165c5291407e75bce35590861f5e1d434c0",
+      "sha256_verified": true
+    },
+    {
+      "filename": "artifacts/new_data_v20/raw/rag_bioasq_test.parquet",
+      "dataset": "KRLabsOrg/rag-bioasq-lettucedetect",
+      "upstream_source": "rag-datasets/rag-mini-bioasq",
+      "split": "test",
+      "license": "MIT",
+      "url": "https://huggingface.co/datasets/KRLabsOrg/rag-bioasq-lettucedetect/resolve/main/data/test-00000-of-00001.parquet",
+      "bytes": 2164128,
+      "sha256": "a3e232bf82ca25078062c916e4e7d422ee1928beef0f040f82855c67a782c617",
+      "sha256_verified": true
+    }
+  ],
+  "rejected_or_excluded_sources": [
+    {
+      "name": "alexandrainst/ragtruth-translated-hallucinations",
+      "url": "https://huggingface.co/datasets/alexandrainst/ragtruth-translated-hallucinations",
+      "language": "31 European languages (uk, be, pl, bg, sr, cs, de, fr, ... — NO ru)",
+      "license": "apache-2.0-with-openai-restriction",
+      "reason_rejected": "Fails language & license & overlap criteria: (1) NO Russian ('ru') config exists among the 31 languages; (2) OpenAI restriction in custom license; (3) translates RAGTruth, which is already in repo (Dataset/RAGTruth_en, Dataset/RAGTruth_ru, and v19 base_corpus)."
+    },
+    {
+      "name": "ParticleMedia/RAGTruth",
+      "url": "https://github.com/ParticleMedia/RAGTruth",
+      "language": "en",
+      "license": "MIT",
+      "reason_rejected": "Fails novelty / doc_overlap: already present in repo (Dataset/RAGTruth_en: 17,790 rows; Dataset/RAGTruth_ru: 7,500 rows; used in v19)."
+    },
+    {
+      "name": "arch22/merged-train-rag-short (RusHallu-RAG 3,000-row SFT training set) & feudor2/RusHallu-RAG",
+      "urls": [
+        "https://huggingface.co/datasets/arch22/merged-train-rag-short",
+        "https://huggingface.co/datasets/arch22/sberquad-rag",
+        "https://huggingface.co/datasets/arch22/ruscibench-rag",
+        "https://github.com/feudor2/RusHallu-RAG"
+      ],
+      "language": "ru",
+      "license": "Unclear on HF (missing license tag in README; github.com/feudor2/RusHallu-RAG/LICENSE returns HTTP 404 despite Apache-2.0 badge)",
+      "reason_rejected": "Fails checklist #4 (doc_overlap with RusHallu: 1,648 of 3,000 rows directly overlap Dataset/1_rushallu_rag_gold and Dataset/2_rushallu_rag_pairs/sberquad-train-rag.parquet) and checklist #3 (missing explicit LICENSE file on HF/GitHub). Documented transparently rather than stretched."
+    },
+    {
+      "name": "WueNLP/mHallucination_Detection (mFAVA Gold & Silver)",
+      "urls": [
+        "https://huggingface.co/datasets/WueNLP/mHallucination_Detection",
+        "https://github.com/WorldHellow/mHallucinations-LLM"
+      ],
+      "language": "30 languages incl. ru (267 gold rows)",
+      "license": "cc",
+      "reason_rejected": "Fails checklist #4 (doc_overlap = 100% on Russian split: Dataset/mFAVA_ru/test.json in repo is literally combined_gold_languages.json from this release; NLLB-translated 30k FAVA training set was not uploaded to HF/GitHub)."
+    },
+    {
+      "name": "fava-uw/fava-data & abhika-m/FAVA",
+      "urls": [
+        "https://huggingface.co/datasets/fava-uw/fava-data",
+        "https://github.com/abhika-m/FAVA"
+      ],
+      "language": "en",
+      "license": "CC-BY-4.0",
+      "reason_rejected": "Fails checklist #2: closed-book open-domain generation (prompt + output + annotated tags) with NO source document ('references'/'document_text' field is absent)."
+    },
+    {
+      "name": "Helsinki-NLP/mu-shroom (SemEval-2025 Task 3)",
+      "urls": [
+        "https://huggingface.co/datasets/Helsinki-NLP/mu-shroom",
+        "https://github.com/Helsinki-NLP/mu-shroom"
+      ],
+      "language": "14 languages (NO ru)",
+      "license": "CC-BY-4.0",
+      "reason_rejected": "Fails checklist #2: closed-book QA without reference document text (only wikipedia_url + model_input + model_output_text) and binary spans without risk/type categories."
+    },
+    {
+      "name": "s-nlp/EnokiQA",
+      "urls": [
+        "https://huggingface.co/datasets/s-nlp/EnokiQA",
+        "https://github.com/s-nlp/Enoki"
+      ],
+      "language": "en (3,990 rows)",
+      "license": "CC-BY-SA-4.0",
+      "reason_rejected": "Excluded due to ShareAlike copyleft license (CC-BY-SA-4.0) and incremental nested object-triple spans (499k nested triples over 5.7k-char no-context answers) incompatible with non-nested RAG span contract."
+    },
+    {
+      "name": "vllm-sr/halueval-spans & llm-semantic-router/halueval-llm-spans & vllm-sr/e2e-halspans & vllm-sr/dart-halspans",
+      "urls": [
+        "https://huggingface.co/datasets/vllm-sr/halueval-spans",
+        "https://huggingface.co/datasets/vllm-sr/e2e-halspans",
+        "https://huggingface.co/datasets/vllm-sr/dart-halspans"
+      ],
+      "language": "en",
+      "license": "MIT / Apache-2.0",
+      "reason_rejected": "Fails checklist #2: summarization-only or structured-table Data2txt without a natural question ('query_text')."
+    },
+    {
+      "name": "vllm-sr/halueval-spans-deberta",
+      "url": "https://huggingface.co/datasets/vllm-sr/halueval-spans-deberta",
+      "language": "en (20,000 rows)",
+      "license": "MIT",
+      "reason_rejected": "Excluded for positive spans because DeBERTa-converted spans mark entire short answers (start=0, end=len) with binary 'hallucinated' label only (no risk/type taxonomy)."
+    },
+    {
+      "name": "Vikhrmodels/Grounded-RAG-RU-v2, Grounded-RAG-QA-RU, RuFacts, ruSciFact, DFKonGH/ru_hallucination_detector",
+      "urls": [
+        "https://huggingface.co/datasets/Vikhrmodels/Grounded-RAG-RU-v2",
+        "https://github.com/DFKonGH/ru_hallucination_detector"
+      ],
+      "language": "ru",
+      "license": "various",
+      "reason_rejected": "Fails checklist #1: sequence-level or pair-classification only — NO character span coordinates (start, end) on answers."
+    },
+    {
+      "name": "sabdalja/HalluVerse3 & HalluVerse-M3, vectara/FaithBench",
+      "urls": [
+        "https://zenodo.org/records/24511542",
+        "https://huggingface.co/datasets/sabdalja/HalluVerse-M3",
+        "https://github.com/vectara/FaithBench"
+      ],
+      "language": "en/ar/tr/hi (NO ru)",
+      "license": "Gated / NOASSERTION",
+      "reason_rejected": "Fails checklist #3: gated access or missing open license (NOASSERTION)."
+    }
+  ]
+}

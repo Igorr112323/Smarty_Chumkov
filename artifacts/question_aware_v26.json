@@ -1,0 +1,290 @@
+{
+  "rule": "question-aware признаки без разметки: BM25(вопрос, кандидат/окно), покрытие вопроса, тип вопроса против типа сущности, длины; GBDT на 37 признаках v11 против 37+15; пороги — val, OOF — по документам",
+  "feature_count": {
+    "v11": 37,
+    "new": 15,
+    "total": 52
+  },
+  "new_features": [
+    "bm25_question_candidate",
+    "bm25_question_window",
+    "bm25_candidate_window",
+    "question_overlap_candidate",
+    "question_overlap_window",
+    "type_match",
+    "type_neutral",
+    "type_number_match",
+    "type_date_match",
+    "type_person_match",
+    "len_candidate_over_answer",
+    "len_candidate_over_question",
+    "log_len_candidate",
+    "question_content_words",
+    "position_in_answer"
+  ],
+  "cv": [
+    {
+      "variant": "control_37",
+      "cv_auc": 0.8089,
+      "folds": [
+        0.857,
+        0.8153,
+        0.7545
+      ]
+    },
+    {
+      "variant": "plus_question_aware",
+      "cv_auc": 0.7971,
+      "folds": [
+        0.8488,
+        0.7964,
+        0.746
+      ]
+    }
+  ],
+  "val": {
+    "control_37": {
+      "auc": 0.7511,
+      "single": {
+        "span": 0.3761,
+        "token": 0.6076,
+        "pair": 0.5176,
+        "fpr": 0.1635,
+        "span_p": 0.3492,
+        "span_r": 0.4074,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.1,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "blend_best_weight": 0.35,
+      "blend_best": {
+        "span": 0.4356,
+        "token": 0.6602,
+        "pair": 0.55,
+        "fpr": 0.1154,
+        "span_p": 0.4681,
+        "span_r": 0.4074,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.5,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      }
+    },
+    "plus_question_aware": {
+      "auc": 0.7748,
+      "single": {
+        "span": 0.4248,
+        "token": 0.6338,
+        "pair": 0.5581,
+        "fpr": 0.1538,
+        "span_p": 0.4068,
+        "span_r": 0.4444,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.15,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "blend_best_weight": 1.0,
+      "blend_best": {
+        "span": 0.4248,
+        "token": 0.6338,
+        "pair": 0.5581,
+        "fpr": 0.1538,
+        "span_p": 0.4068,
+        "span_r": 0.4444,
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.5,
+          "threshold": 0.15,
+          "max_spans": 2,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      }
+    }
+  },
+  "auc_delta": 0.0237,
+  "oof": {
+    "control_37": {
+      "fold_weight": 0.35,
+      "folds": [
+        {
+          "fold": 0,
+          "pairs": 183,
+          "qa": {
+            "span": 0.3151,
+            "token": 0.5205,
+            "pair": 0.4182,
+            "fpr": 0.2836,
+            "span_p": 0.2771,
+            "span_r": 0.3651
+          },
+          "blend": {
+            "span": 0.2963,
+            "token": 0.5341,
+            "pair": 0.381,
+            "fpr": 0.2687,
+            "span_p": 0.2778,
+            "span_r": 0.3175
+          },
+          "auc": 0.7799
+        },
+        {
+          "fold": 1,
+          "pairs": 182,
+          "qa": {
+            "span": 0.2623,
+            "token": 0.4426,
+            "pair": 0.3438,
+            "fpr": 0.3391,
+            "span_p": 0.2376,
+            "span_r": 0.2927
+          },
+          "blend": {
+            "span": 0.2533,
+            "token": 0.4442,
+            "pair": 0.322,
+            "fpr": 0.2783,
+            "span_p": 0.2794,
+            "span_r": 0.2317
+          },
+          "auc": 0.7961
+        },
+        {
+          "fold": 2,
+          "pairs": 184,
+          "qa": {
+            "span": 0.3448,
+            "token": 0.5785,
+            "pair": 0.4667,
+            "fpr": 0.3551,
+            "span_p": 0.3097,
+            "span_r": 0.3889
+          },
+          "blend": {
+            "span": 0.3077,
+            "token": 0.5198,
+            "pair": 0.3796,
+            "fpr": 0.3178,
+            "span_p": 0.3291,
+            "span_r": 0.2889
+          },
+          "auc": 0.8061
+        }
+      ],
+      "mean_single": {
+        "span": 0.3074,
+        "token": 0.5139,
+        "pair": 0.4096,
+        "fpr": 0.3259
+      },
+      "mean_blend": {
+        "span": 0.2858,
+        "token": 0.4994,
+        "pair": 0.3609,
+        "fpr": 0.2883
+      },
+      "required": 0.2637,
+      "pass": true
+    },
+    "plus_question_aware": {
+      "fold_weight": 1.0,
+      "folds": [
+        {
+          "fold": 0,
+          "pairs": 183,
+          "qa": {
+            "span": 0.3259,
+            "token": 0.522,
+            "pair": 0.4231,
+            "fpr": 0.2463,
+            "span_p": 0.3056,
+            "span_r": 0.3492
+          },
+          "blend": {
+            "span": 0.3259,
+            "token": 0.522,
+            "pair": 0.4231,
+            "fpr": 0.2463,
+            "span_p": 0.3056,
+            "span_r": 0.3492
+          },
+          "auc": 0.7744
+        },
+        {
+          "fold": 1,
+          "pairs": 182,
+          "qa": {
+            "span": 0.2857,
+            "token": 0.4328,
+            "pair": 0.352,
+            "fpr": 0.313,
+            "span_p": 0.2791,
+            "span_r": 0.2927
+          },
+          "blend": {
+            "span": 0.2857,
+            "token": 0.4328,
+            "pair": 0.352,
+            "fpr": 0.313,
+            "span_p": 0.2791,
+            "span_r": 0.2927
+          },
+          "auc": 0.7969
+        },
+        {
+          "fold": 2,
+          "pairs": 184,
+          "qa": {
+            "span": 0.3422,
+            "token": 0.5445,
+            "pair": 0.4397,
+            "fpr": 0.3084,
+            "span_p": 0.3299,
+            "span_r": 0.3556
+          },
+          "blend": {
+            "span": 0.3422,
+            "token": 0.5445,
+            "pair": 0.4397,
+            "fpr": 0.3084,
+            "span_p": 0.3299,
+            "span_r": 0.3556
+          },
+          "auc": 0.7858
+        }
+      ],
+      "mean_single": {
+        "span": 0.3179,
+        "token": 0.4998,
+        "pair": 0.4049,
+        "fpr": 0.2892
+      },
+      "mean_blend": {
+        "span": 0.3179,
+        "token": 0.4998,
+        "pair": 0.4049,
+        "fpr": 0.2892
+      },
+      "required": 0.2637,
+      "pass": true
+    }
+  }
+}

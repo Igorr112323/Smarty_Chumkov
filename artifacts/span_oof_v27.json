@@ -1,0 +1,260 @@
+{
+  "rule": "v27: объединить RAGTruth_ru (verified, score >= 0.75, split=train) с gold train, перетренировать ранжировщик v26 (37 + 15 признаков, GBDT) и честно измерить договор; пороги, гиперпараметры, вес золотых пар и вес смеси выбираются только на val (FPR <= 0.40); test 301 — один замер для выбранного варианта; OOF — 3 фолда по документам, модель фолда не видит документов фолда; new_data_v20 в рабочем дереве отсутствует и не использован",
+  "data": {
+    "train": {
+      "pairs": 6450,
+      "spans": 9900
+    },
+    "components": {
+      "gold_train": {
+        "pairs": 549,
+        "spans": 235,
+        "clean_pairs": 356
+      },
+      "ragtruth_train": {
+        "pairs": 5901,
+        "spans": 9665,
+        "clean_pairs": 0
+      },
+      "new_data_v20": {
+        "pairs": 0,
+        "spans": 0
+      }
+    },
+    "val": {
+      "pairs": 150,
+      "spans": 54
+    },
+    "test": {
+      "pairs": 301,
+      "spans": 123,
+      "used_for_training": false
+    },
+    "ragtruth_filter": {
+      "pairs_total": 7664,
+      "pairs_split": {
+        "train": 6721,
+        "test": 943
+      },
+      "spans_total": 14289,
+      "spans_kept": 10859,
+      "spans_dropped_unverified": 2186,
+      "spans_dropped_soft": 1244,
+      "pairs_kept": 6718,
+      "pairs_dropped_no_span": 946,
+      "pairs_dropped_overlap": 0
+    },
+    "doc_overlap": {
+      "ragtruth_train": {
+        "pairs": 5901,
+        "removed_doc_overlap": 0,
+        "kept": 5901
+      },
+      "ragtruth_other": {
+        "pairs": 817,
+        "removed_doc_overlap": 0,
+        "kept": 817
+      },
+      "new_data_v20": {
+        "pairs": 0,
+        "removed_doc_overlap": 0,
+        "kept": 0
+      }
+    },
+    "new_data_v20": {
+      "path": "artifacts/new_data_v20/data.jsonl",
+      "present": false,
+      "note": "файла нет ни в рабочем дереве, ни в истории git, ни одного упоминания в коде/документах; ресурс не использован"
+    },
+    "checksums": {
+      "ragtruth_ru": "cec226a4572700a349d818683904218774ac1e17bebe77fc1ba7e864f96afb64",
+      "gold_v3": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b",
+      "gold": "fddd62ce05baf028b64cb6db81b89053bdc5444a540c6e18e34e318577c8b32b"
+    }
+  },
+  "variants": {
+    "control_v26": {
+      "val": {
+        "auc": 0.7748,
+        "single": {
+          "span": 0.4248,
+          "token": 0.6338,
+          "pair": 0.5581,
+          "fpr": 0.1538
+        },
+        "blend": {
+          "span": 0.4248,
+          "token": 0.6338,
+          "pair": 0.5581,
+          "fpr": 0.1538
+        }
+      },
+      "test_with_v27_config": {
+        "span": 0.2624,
+        "token": 0.4397,
+        "pair": 0.3392,
+        "fpr": 0.2319
+      },
+      "test_auc": 0.7496,
+      "oof_gold_span": 0.3179,
+      "note": "пороговый контроль: воспроизводит зафиксированный v26"
+    },
+    "merged52": {
+      "val": {
+        "auc": 0.7599,
+        "single": {
+          "span": 0.3654,
+          "token": 0.6144,
+          "pair": 0.4471,
+          "fpr": 0.1923
+        },
+        "blend": {
+          "span": 0.3925,
+          "token": 0.6466,
+          "pair": 0.4884,
+          "fpr": 0.1827
+        }
+      },
+      "oof_gold_span": 0.3409,
+      "note": "полный прогон train_rank_v27.py: OOF по документам, gold-часть населения"
+    },
+    "merged52_w10": {
+      "val": {
+        "auc": 0.7805,
+        "single": {
+          "span": 0.3838,
+          "token": 0.6346,
+          "pair": 0.475,
+          "fpr": 0.1442
+        },
+        "blend": {
+          "span": 0.4176,
+          "token": 0.6528,
+          "pair": 0.5135,
+          "fpr": 0.0865
+        }
+      }
+    },
+    "mix_v26_w10_span_selected": {
+      "val": {
+        "span": 0.4324,
+        "token": 0.6494,
+        "pair": 0.5333,
+        "fpr": 0.1923
+      },
+      "note": "альтернативное правило выбора (по val Span, смесь с v11-риском); на test не проверялся, чтобы не перебирать test ; alpha смеси и вес v11-риска подобраны на val"
+    },
+    "mix_v27_chosen": {
+      "val": {
+        "span": 0.4158,
+        "token": 0.6536,
+        "pair": 0.506,
+        "fpr": 0.1538
+      },
+      "val_auc_mix": 0.7857,
+      "params": {
+        "max_iter": 250,
+        "learning_rate": 0.06,
+        "max_depth": 6,
+        "min_samples_leaf": 12
+      },
+      "alpha": 0.6,
+      "config": {
+        "mode_cut": 0.7,
+        "gate": 0.4,
+        "threshold": 0.3,
+        "max_spans": 1,
+        "local_threshold": 0.3,
+        "local_max_spans": 1,
+        "nms_iou": 0.1
+      },
+      "test": {
+        "span": 0.2715,
+        "token": 0.4448,
+        "pair": 0.3468,
+        "fpr": 0.2367
+      },
+      "test_auc": 0.744
+    }
+  },
+  "oof": {
+    "chosen": {
+      "fold_sizes": [
+        2087,
+        2165,
+        2198
+      ],
+      "fold_auc": [
+        0.7374,
+        0.7463,
+        0.7515
+      ],
+      "merged": {
+        "span": 0.0683,
+        "token": 0.1735,
+        "pair": 0.1508,
+        "fpr": 0.2695
+      },
+      "gold": {
+        "span": 0.3029,
+        "token": 0.4912,
+        "pair": 0.3716,
+        "fpr": 0.2695
+      },
+      "folds_all_docs_excluded_from_train": true
+    },
+    "control_reference": 0.3179,
+    "merged52_reference": 0.3409,
+    "required": 0.3379
+  },
+  "guard": {
+    "val": {
+      "span": 0.4158,
+      "token": 0.6536,
+      "pair": 0.506,
+      "fpr": 0.1538
+    },
+    "test": {
+      "span": 0.2715,
+      "token": 0.4448,
+      "pair": 0.3468,
+      "fpr": 0.2367
+    },
+    "span_need": 0.5,
+    "token_need": 0.5,
+    "pair_need": 0.5,
+    "fpr_need": 0.4,
+    "oof_need": 0.3379,
+    "span_pass": false,
+    "token_pass": true,
+    "pair_pass": true,
+    "fpr_pass": true,
+    "oof_pass": false,
+    "pass": false,
+    "verdict": "reject_by_guard: Span 0.4158 < 0.50 (и 0.4324 при альтернативном правиле выбора), OOF 0.3029 < 0.3379; Token/Pair/FPR в лимите, но Span не закрыт"
+  },
+  "speed": {
+    "rule": "замер на реальных парах val: кандидаты + 52 признака + предсказание двух GBDT + декодирование; экстраполяция линейная по числу пар",
+    "pairs_measured": 100,
+    "seconds": 2.019,
+    "ms_per_pair": 20.19,
+    "document_chars_per_pair": 769.4,
+    "estimate_seconds": {
+      "1k": 20.2,
+      "50k": 1009.7,
+      "2M": 40387.9
+    },
+    "estimate_hours": {
+      "1k": 0.006,
+      "50k": 0.28,
+      "2M": 11.22
+    },
+    "candidates_per_pair": 8.0,
+    "spans_predicted": 19,
+    "note": "CPU, один поток; модель v26 + v27-объединённая, смесь 0.4/0.6 выбрана на val по AUC"
+  },
+  "runtime_seconds": {
+    "sweep": 528.8,
+    "features_full_run": 704.2
+  }
+}

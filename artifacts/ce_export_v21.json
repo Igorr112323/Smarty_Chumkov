@@ -1,0 +1,61 @@
+{
+  "rule": "шаг 4 v21: экспорт cross-encoder в ONNX (opset >= 14) и int8-квантование; продукт использует только ONNX + onnxruntime, torch в рантайм не попадает",
+  "model": {
+    "architecture": "CrossEncoderSpan (rubert-tiny2 + start/end/risk)",
+    "parameters": {
+      "total": 29194707,
+      "trainable": 29194707,
+      "fp32_mb": 111.37,
+      "int8_mb": 27.84
+    },
+    "checkpoint_loaded": "/home/user/Smarty_Chumkov/artifacts/ce_model_cpu_v21.pt",
+    "heads_trained": true,
+    "note": null
+  },
+  "onnx": {
+    "path": "artifacts/ce_model_v21.onnx",
+    "bytes": 116483760,
+    "sha256": "65002296e2d901d56d8665e6b75f9b79117ea118a86c6636442a95a3dbb296a1",
+    "opset": 17,
+    "export_seconds": 1.34,
+    "input_names": [
+      "input_ids",
+      "attention_mask",
+      "token_type_ids"
+    ],
+    "dynamic_axes": [
+      "batch",
+      "sequence"
+    ]
+  },
+  "int8": {
+    "path": "artifacts/ce_model_v21_int8.onnx",
+    "bytes": 29285804,
+    "sha256": "bbf8e1e5f3f12020d96dfad6063420cdff17893b4bb720afd6acad15eeb63bfc",
+    "weight_type": "QInt8 (dynamic)",
+    "quantize_seconds": 1.67,
+    "compression_ratio": 3.98
+  },
+  "parity_fp32_vs_int8": {
+    "risk_logit": {
+      "max_abs_diff": 0.00767,
+      "mean_abs_diff": 0.00767,
+      "corr": null
+    },
+    "start_logits": {
+      "max_abs_diff": 0.36498,
+      "mean_abs_diff": 0.07438,
+      "corr": 1.0
+    },
+    "end_logits": {
+      "max_abs_diff": 0.38707,
+      "mean_abs_diff": 0.08125,
+      "corr": 1.0
+    }
+  },
+  "sizes_total_mb": {
+    "onnx_fp32": 111.09,
+    "onnx_int8": 27.93
+  },
+  "verdict": "экспорт и int8-квантование работают; веса голов обучены"
+}

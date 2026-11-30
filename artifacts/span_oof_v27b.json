@@ -1,0 +1,396 @@
+{
+  "rule": "v27b: new_data_v20 положен в repo и объединён с RAGTruth_ru и золотом; GBDT 52 признака (37 v11 + 15 question-aware, у new_data_v20 есть вопросы); два честных протокола выбора — A) пороги на объединённом val (наш 150 + 811 новых), B) пороги только на нашем val 150 (протокол v26); test 301 — один замер на протокол; OOF — 3 фолда по документам; test new_data_v20 (1 184 пары) не использован",
+  "data": {
+    "rule": "train = золото + RAGTruth_ru (verified, score >= 0.75, split=train) + new_data_v20 (split=train); пороги и веса выбираются на val = наш val + val new_data_v20; test 301 и test new_data_v20 в обучении и выборе не участвуют",
+    "components": {
+      "gold_train": {
+        "pairs": 549,
+        "spans": 235
+      },
+      "ragtruth_ru_train": {
+        "pairs": 5901,
+        "spans": 9665,
+        "filter": {
+          "pairs_total": 7664,
+          "pairs_split": {
+            "train": 6721,
+            "test": 943
+          },
+          "spans_total": 14289,
+          "spans_kept": 10859,
+          "spans_dropped_unverified": 2186,
+          "spans_dropped_soft": 1244,
+          "pairs_kept": 6718,
+          "pairs_dropped_no_span": 946,
+          "pairs_dropped_overlap": 0
+        }
+      },
+      "new_data_v20_train": {
+        "pairs": 10193,
+        "spans": 13897
+      }
+    },
+    "train_total": {
+      "pairs": 16643,
+      "spans": 23797,
+      "candidates": 407773,
+      "positives": 29045
+    },
+    "val": {
+      "pairs": 961,
+      "gold_part": 150,
+      "new_part": 811,
+      "spans": 1183,
+      "candidates": 10264
+    },
+    "test": {
+      "pairs": 301,
+      "spans": 123,
+      "candidates": 2793,
+      "used_for_training": false
+    },
+    "checksums": {
+      "new_data_v20": "b37ea65af5c352d671772a9a0cf3609c2ecf8991a1e984152e4b7296d2496f61",
+      "ragtruth_ru": "cec226a4572700a349d818683904218774ac1e17bebe77fc1ba7e864f96afb64",
+      "gold_v3": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    "features_seconds": 930.7
+  },
+  "variants": {
+    "control_v26_pinned": {
+      "val_gold": {
+        "auc": 0.7748,
+        "span": 0.4248,
+        "token": 0.6338,
+        "pair": 0.5581,
+        "fpr": 0.1538
+      },
+      "test_with_own_config": {
+        "span": 0.2624,
+        "token": 0.4397,
+        "pair": 0.3392,
+        "fpr": 0.2319
+      },
+      "test_auc": 0.7496,
+      "oof_gold_span": 0.3179
+    },
+    "protocol_A_combined_val": {
+      "chosen": {
+        "gold_weight": 3,
+        "alpha": 1.0,
+        "span": 0.383,
+        "token": 0.7332,
+        "pair": 0.5897,
+        "fpr": 0.3231,
+        "config": {
+          "mode_cut": 1.01,
+          "gate": 0.0,
+          "threshold": 0.15,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "val": {
+        "gold_val": {
+          "span": 0.32,
+          "token": 0.57,
+          "pair": 0.404,
+          "fpr": 0.3173,
+          "span_p": 0.2817,
+          "span_r": 0.3704
+        },
+        "new_val": {
+          "span": 0.3874,
+          "token": 0.7494,
+          "pair": 0.6058,
+          "fpr": 0.3462,
+          "span_p": 0.5291,
+          "span_r": 0.3056
+        },
+        "combined": {
+          "span": 0.383,
+          "token": 0.7332,
+          "pair": 0.5897,
+          "fpr": 0.3231,
+          "span_p": 0.5048,
+          "span_r": 0.3085
+        }
+      },
+      "val_control": {
+        "gold_val": {
+          "span": 0.3438,
+          "token": 0.5492,
+          "pair": 0.4272,
+          "fpr": 0.3365,
+          "span_p": 0.2973,
+          "span_r": 0.4074
+        },
+        "new_val": {
+          "span": 0.3152,
+          "token": 0.7249,
+          "pair": 0.5392,
+          "fpr": 0.6538,
+          "span_p": 0.3952,
+          "span_r": 0.2622
+        },
+        "combined": {
+          "span": 0.317,
+          "token": 0.7102,
+          "pair": 0.5296,
+          "fpr": 0.4,
+          "span_p": 0.3864,
+          "span_r": 0.2688
+        }
+      },
+      "test": {
+        "span": 0.2877,
+        "token": 0.4713,
+        "pair": 0.3668,
+        "fpr": 0.4493
+      },
+      "test_auc": 0.7162,
+      "test_control": {
+        "span": 0.3067,
+        "token": 0.4472,
+        "pair": 0.3707,
+        "fpr": 0.5652
+      },
+      "auc": {
+        "v27b": {
+          "combined": 0.8221,
+          "gold_val": 0.753,
+          "new_val": 0.8274
+        },
+        "control_v26": {
+          "combined": 0.7056,
+          "gold_val": 0.77,
+          "new_val": 0.6983
+        }
+      },
+      "oof": {
+        "fold_sizes": [
+          5594,
+          5502,
+          5547
+        ],
+        "fold_auc": [
+          0.7978,
+          0.7988,
+          0.8001
+        ],
+        "gold": {
+          "span": 0.3583,
+          "token": 0.5321,
+          "pair": 0.4287,
+          "fpr": 0.4446
+        },
+        "all": {
+          "span": 0.2825,
+          "token": 0.647,
+          "pair": 0.4752,
+          "fpr": 0.4067
+        },
+        "gold_span": 0.3583,
+        "folds_all_docs_excluded_from_train": true,
+        "control_reference_oof_gold_span": 0.3179
+      }
+    },
+    "protocol_B_gold_val": {
+      "chosen": {
+        "depth": 6,
+        "gold_weight": 10,
+        "alpha": 0.25,
+        "auc_gold_val": 0.7778,
+        "auc_combined": 0.7789,
+        "cells": {
+          "gold_val": {
+            "span": 0.4274,
+            "token": 0.613,
+            "pair": 0.5263,
+            "fpr": 0.2308,
+            "span_p": 0.3968,
+            "span_r": 0.463
+          },
+          "new_val": {
+            "span": 0.2646,
+            "token": 0.6157,
+            "pair": 0.427,
+            "fpr": 0.2692,
+            "span_p": 0.4335,
+            "span_r": 0.1904
+          },
+          "combined": {
+            "span": 0.2755,
+            "token": 0.6154,
+            "pair": 0.4356,
+            "fpr": 0.2385,
+            "span_p": 0.4293,
+            "span_r": 0.2029
+          }
+        },
+        "config": {
+          "mode_cut": 0.7,
+          "gate": 0.4,
+          "threshold": 0.15,
+          "max_spans": 1,
+          "local_threshold": 0.3,
+          "local_max_spans": 1,
+          "nms_iou": 0.1
+        }
+      },
+      "val": {
+        "gold_val": {
+          "span": 0.4274,
+          "token": 0.613,
+          "pair": 0.5263,
+          "fpr": 0.2308,
+          "span_p": 0.3968,
+          "span_r": 0.463
+        },
+        "new_val": {
+          "span": 0.2646,
+          "token": 0.6157,
+          "pair": 0.427,
+          "fpr": 0.2692,
+          "span_p": 0.4335,
+          "span_r": 0.1904
+        },
+        "combined": {
+          "span": 0.2755,
+          "token": 0.6154,
+          "pair": 0.4356,
+          "fpr": 0.2385,
+          "span_p": 0.4293,
+          "span_r": 0.2029
+        }
+      },
+      "test": {
+        "span": 0.3333,
+        "token": 0.4757,
+        "pair": 0.4186,
+        "fpr": 0.3671
+      },
+      "test_auc": 0.7256,
+      "test_control": {
+        "span": 0.3197,
+        "token": 0.4541,
+        "pair": 0.4,
+        "fpr": 0.3768
+      },
+      "test_control_auc": 0.7297,
+      "oof": {
+        "fold_sizes": [
+          5594,
+          5502,
+          5547
+        ],
+        "fold_auc": [
+          0.7676,
+          0.7635,
+          0.7692
+        ],
+        "gold": {
+          "span": 0.3079,
+          "token": 0.4769,
+          "pair": 0.3804,
+          "fpr": 0.3558
+        },
+        "all": {
+          "span": 0.17,
+          "token": 0.4548,
+          "pair": 0.3227,
+          "fpr": 0.4062
+        },
+        "gold_span": 0.3079,
+        "folds_all_docs_excluded_from_train": true,
+        "control_reference_oof_gold_span": 0.3179
+      }
+    }
+  },
+  "guard": {
+    "contract_need": {
+      "span": 0.5,
+      "token": 0.5,
+      "pair": 0.5,
+      "fpr_max": 0.4
+    },
+    "protocol_A": {
+      "val_gold": {
+        "span": 0.32,
+        "token": 0.57,
+        "pair": 0.404,
+        "fpr": 0.3173
+      },
+      "val_combined": {
+        "span": 0.383,
+        "token": 0.7332,
+        "pair": 0.5897,
+        "fpr": 0.3231
+      },
+      "test": {
+        "span": 0.2877,
+        "token": 0.4713,
+        "pair": 0.3668,
+        "fpr": 0.4493
+      },
+      "oof_gold_span": 0.3583
+    },
+    "protocol_B": {
+      "val_gold": {
+        "span": 0.4274,
+        "token": 0.613,
+        "pair": 0.5263,
+        "fpr": 0.2308
+      },
+      "test": {
+        "span": 0.3333,
+        "token": 0.4757,
+        "pair": 0.4186,
+        "fpr": 0.3671
+      },
+      "oof_gold_span": 0.3079
+    },
+    "best_span_gold_val": 0.4274,
+    "best_span_protocol": "B",
+    "span_pass": false,
+    "token_pass": true,
+    "pair_pass": true,
+    "fpr_pass": true,
+    "oof_pass_protocol_A": true,
+    "oof_pass_protocol_B": false,
+    "pass": false,
+    "verdict": "reject_by_guard: Span 0.4274 (лучший, протокол B) < 0.50 — не хватило 0.073; Token 0.6130 >= 0.50, Pair 0.5263 >= 0.50, FPR 0.2308 <= 0.40; OOF 0.3079 (B) / 0.3583 (A) — в A выше baseline+0.02, но там Span 0.32 на нашем val"
+  },
+  "speed": {
+    "rule": "замер на реальных парах val: кандидаты + 52 признака + две GBDT + смесь 0.75/0.25 + декодирование; экстраполяция линейная",
+    "variant": {
+      "depth": 6,
+      "gold_weight": 10,
+      "alpha_merged": 0.25
+    },
+    "pairs_measured": 100,
+    "seconds": 1.986,
+    "ms_per_pair": 19.86,
+    "document_chars_per_pair": 769.4,
+    "candidates_per_pair": 8.0,
+    "estimate_seconds": {
+      "1k": 19.9,
+      "50k": 993.0,
+      "2M": 39719.8
+    },
+    "estimate_hours": {
+      "1k": 0.006,
+      "50k": 0.28,
+      "2M": 11.03
+    },
+    "spans_predicted": 15,
+    "note": "CPU, один поток; обучение GBDT на 500k кандидатов — минуты, признаки всего объединения — ~30 мин"
+  },
+  "runtime_seconds": {
+    "features_full": 930.7,
+    "protocol_A": 1358.6,
+    "protocol_B_sweep": 524.0
+  }
+}

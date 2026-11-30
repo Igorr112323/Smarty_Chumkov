@@ -1,0 +1,77 @@
+{
+  "rule": "RAGTruth_ru: verified-спаны со score >= 0.75 и split=train; unverified и soft в обучение по координатам не идут; документы, пересекающиеся с gold/mFAVA/test, удалены",
+  "ragtruth_ru": {
+    "pairs_total": 7664,
+    "pairs_split": {
+      "train": 6721,
+      "test": 943
+    },
+    "spans_total": 14289,
+    "spans_kept": 10859,
+    "spans_dropped_unverified": 2186,
+    "spans_dropped_soft": 1244,
+    "pairs_kept": 6718,
+    "pairs_dropped_no_span": 946,
+    "pairs_dropped_overlap": 0
+  },
+  "ragtruth_ru_other_splits": {
+    "pairs": 817,
+    "note": "не использованы для обучения (нужны только для честности)"
+  },
+  "new_data_v20": {
+    "path": "artifacts/new_data_v20/data.jsonl",
+    "present": false,
+    "note": "файла нет ни в рабочем дереве, ни в истории git, ни одного упоминания в коде/документах; ресурс не использован"
+  },
+  "components": {
+    "gold_train": {
+      "pairs": 549,
+      "spans": 235,
+      "clean_pairs": 356
+    },
+    "ragtruth_train": {
+      "pairs": 5901,
+      "spans": 9665,
+      "clean_pairs": 0
+    },
+    "new_data_v20": {
+      "pairs": 0,
+      "spans": 0
+    }
+  },
+  "doc_overlap": {
+    "ragtruth_train": {
+      "pairs": 5901,
+      "removed_doc_overlap": 0,
+      "kept": 5901
+    },
+    "ragtruth_other": {
+      "pairs": 817,
+      "removed_doc_overlap": 0,
+      "kept": 817
+    },
+    "new_data_v20": {
+      "pairs": 0,
+      "removed_doc_overlap": 0,
+      "kept": 0
+    }
+  },
+  "train_total": {
+    "pairs": 6450,
+    "spans": 9900
+  },
+  "val": {
+    "pairs": 150,
+    "spans": 54
+  },
+  "test": {
+    "pairs": 301,
+    "spans": 123,
+    "used_for_training": false
+  },
+  "checksums": {
+    "ragtruth_ru": "cec226a4572700a349d818683904218774ac1e17bebe77fc1ba7e864f96afb64",
+    "gold_v3": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b",
+    "gold": "fddd62ce05baf028b64cb6db81b89053bdc5444a540c6e18e34e318577c8b32b"
+  }
+}
