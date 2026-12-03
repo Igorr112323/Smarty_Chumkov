@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT))
 from spanver.claims import candidate_spans, reasons
 from spanver.evaluate import iou
 from spanver.module import document_context, feature_vector, score, verify
-from spanver.ranker import FeatureContext, _logit, _model, FEATURE_COUNT
+from spanver.ranker import FeatureContext, score_candidates
 from tools.training_registry import load_registry
 from tools.protocol_common import provenance, source_manifest, write_json
 
@@ -36,7 +36,7 @@ def numeric_trace():
     document, answer = 'Цех изготовил 38 насосов.', 'Цех изготовил 64 насоса.'
     context = document_context(document)
     per_pair = FeatureContext(answer, document, context)
-    weights = _model()
+    default_scores = {(item['start'], item['end']): item['risk'] for item in score_candidates(answer, document)['rows']}
     traces = []
     for start, end, fragment in candidate_spans(answer):
         whole = start == 0 and end == len(answer) - 1
@@ -45,7 +45,7 @@ def numeric_trace():
         traces.append({'start': start, 'end': end, 'text': fragment, 'whole': whole,
                        'shared_number_missing': values[4], 'default_number_missing': features[4],
                        'legacy_lexical_risk': score(values),
-                       'default_candidate_risk_before_gate': _logit(features, weights['cand'], FEATURE_COUNT)})
+                       'default_candidate_risk_before_gate': default_scores.get((start, end))})
     return {'input': {'document': document, 'answer': answer}, 'candidates': traces, 'default_result': verify(answer, document),
             'model_inference_run': False,
             'finding': 'Default and model candidate ranking consume the same number_missing signal, but different fitted scorers, whole-answer feature and pair/mode decoders. Local mode formerly deleted every whole-answer candidate, including a single sentence; D1 keeps that sentence. Historical model risk .9368 is NOT reproducible without the missing head and is not reported as current inference.'}

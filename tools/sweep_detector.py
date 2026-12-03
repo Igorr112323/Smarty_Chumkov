@@ -33,7 +33,7 @@ def objective(row):
             -raw['token_level']['fpr'], -raw['pair_existence']['fpr'], row['threshold'])
 
 
-def sweep(pairs, tables, *, families=SCORE_FAMILIES, policies=GATE_POLICIES, max_token_fpr=MAX_TOKEN_FPR, decode_options=None):
+def sweep(pairs, tables, *, families=SCORE_FAMILIES, policies=GATE_POLICIES, max_token_fpr=MAX_TOKEN_FPR, decode_options=None, postprocess=None):
     curves, summaries, best = [], [], None
     decode_options = decode_options or {}
     for family in families:
@@ -42,11 +42,22 @@ def sweep(pairs, tables, *, families=SCORE_FAMILIES, policies=GATE_POLICIES, max
         # scores (plus 0/1 endpoints). No guessed .60/.98 or coarse 19-point grid.
         thresholds = sorted({0.0, 1.0} | {item['risk'] for table in scored.values() for item in table['rows']})
         for policy in policies:
+            # Greedy risk-first NMS with a fixed max_spans has the prefix
+            # property: lowering the threshold can only append lower-risk
+            # accepted spans, never remove a higher-risk one. Decode once and
+            # filter by the ORIGINAL unrounded scores; evaluator stays intact.
+            prefixes = {}
+            for pair in pairs:
+                pid = pair['pair_id']
+                original_risks = {(item['start'], item['end']): item['risk'] for item in scored[pid]['rows']}
+                full = ranker.decode_candidates(scored[pid], threshold=0.0, gate=-1.0 if policy == 'none' else None, **decode_options)
+                prefixes[pid] = [(span, original_risks[(span['start'], span['end'])]) for span in full]
             last_coordinates, last_metrics = None, None
             family_best = None
             for threshold in thresholds:
-                predicted = {pair['pair_id']: ranker.decode_candidates(scored[pair['pair_id']], threshold=threshold,
-                             gate=-1.0 if policy == 'none' else None, **decode_options) for pair in pairs}
+                predicted = {pair['pair_id']: [span for span, risk in prefixes[pair['pair_id']] if risk >= threshold] for pair in pairs}
+                if postprocess:
+                    predicted = {pair['pair_id']: postprocess(predicted[pair['pair_id']], pair) for pair in pairs}
                 coordinates = tuple(tuple((s['start'], s['end']) for s in predicted[pair['pair_id']]) for pair in pairs)
                 if coordinates != last_coordinates:
                     # This IS the unmodified frozen evaluator, not copied or
@@ -66,11 +77,95 @@ def sweep(pairs, tables, *, families=SCORE_FAMILIES, policies=GATE_POLICIES, max
     config = {key: best[key] for key in CONFIG_KEYS}
     config.update(decode_options)
     chosen_tables = {pid: ranker.rescore_table(table, config['score_family']) for pid, table in tables.items()}
-    result = metrics(pairs, lambda pair: ranker.decode_candidates(chosen_tables[pair['pair_id']], threshold=config['threshold'],
-                     gate=-1.0 if config['gate_policy'] == 'none' else None, **decode_options))
+    def chosen_predictor(pair):
+        spans = ranker.decode_candidates(chosen_tables[pair['pair_id']], threshold=config['threshold'],
+                                         gate=-1.0 if config['gate_policy'] == 'none' else None, **decode_options)
+        return postprocess(spans, pair) if postprocess else spans
+    result = metrics(pairs, chosen_predictor)
     if compact(result) != best['raw']:
         raise ValueError('chosen real-decoder recheck differs from full curve')
     return config, result, curves, summaries
+
+
+def sweep_gated(pairs, tables, *, max_spans=1, nms_iou=.1, postprocess=None, full_grid_path=None):
+    """Exact TWO-dimensional candidate/pair-gate sweep.
+
+    Every per-pair confusion comes from metrics([pair], ...), unchanged.
+    Confusions are additive across pairs; vectorized sums avoid millions of
+    repeated regex/tokenizations. The chosen point is re-evaluated by the full
+    frozen metrics(pairs, ...) and must match every raw count exactly.
+    """
+    import numpy as np
+    from spanver.evaluate import confusion
+
+    thresholds = sorted({0.0, 1.0} | {row['risk'] for table in tables.values() for row in table['rows']})
+    gates = sorted({0.0, 1.0} | {table['gate_probability'] for table in tables.values()})
+    masks = np.asarray([[tables[pair['pair_id']]['gate_probability'] >= gate for pair in pairs] for gate in gates], dtype=np.int32)
+    def counts(result):
+        return [result[level][key] or 0 for level in LEVELS for key in ('tp', 'fp', 'fn', 'tn')]
+    empty = np.asarray([counts(metrics([pair], lambda _pair: [])) for pair in pairs], dtype=np.int32)
+    empty_total = empty.sum(axis=0)
+    prefixes, caches = {}, {}
+    for pair in pairs:
+        pid, table = pair['pair_id'], tables[pair['pair_id']]
+        risks = {(row['start'], row['end']): row['risk'] for row in table['rows']}
+        full = ranker.decode_candidates(table, threshold=0.0, gate=-1.0, max_spans=max_spans, nms_iou=nms_iou)
+        prefixes[pid] = [(span, risks[(span['start'], span['end'])]) for span in full]
+        caches[pid] = {(): counts(metrics([pair], lambda _pair: []))}
+    grid = np.empty((len(thresholds), len(gates), len(LEVELS), 4), dtype=np.int32) if full_grid_path else None
+    curves, best = [], None
+    for index, threshold in enumerate(thresholds):
+        per_pair = []
+        for pair in pairs:
+            pid = pair['pair_id']
+            spans = [span for span, risk in prefixes[pid] if risk >= threshold]
+            if postprocess:
+                spans = postprocess(spans, pair)
+            key = tuple((span['start'], span['end']) for span in spans)
+            if key not in caches[pid]:
+                caches[pid][key] = counts(metrics([pair], lambda _pair: spans))
+            per_pair.append(caches[pid][key])
+        matrices = (masks @ (np.asarray(per_pair, dtype=np.int32)-empty) + empty_total).reshape(len(gates), len(LEVELS), 4)
+        if grid is not None:
+            grid[index] = matrices
+        tp, fp, fn, tn = [matrices[:, :, i] for i in range(4)]
+        f1 = np.divide(2*tp, 2*tp+fp+fn, out=np.zeros_like(tp, dtype=float), where=(2*tp+fp+fn) != 0)
+        fpr = np.divide(fp, fp+tn, out=np.zeros_like(fp, dtype=float), where=(fp+tn) != 0)
+        feasible = np.flatnonzero(fpr[:, 1] <= MAX_TOKEN_FPR)
+        if not len(feasible):
+            continue
+        order = np.lexsort((np.asarray(gates)[feasible], -fpr[feasible, 2], -fpr[feasible, 1],
+                            f1[feasible, 2], f1[feasible, 1], f1[feasible, 0]))
+        cell = int(feasible[order[-1]])
+        raw = {}
+        for level_index, level in enumerate(LEVELS):
+            values = [int(value) for value in matrices[cell, level_index]]
+            if level == 'span_level':
+                values[-1] = None
+            matrix = confusion(*values)
+            raw[level] = {key: matrix[key] for key in ('tp', 'fp', 'fn', 'tn', 'f1', 'fpr')}
+        row = {'score_family': 'ranker', 'gate_policy': 'fitted', 'threshold': threshold, 'gate': gates[cell], 'raw': raw}
+        curves.append(row)
+        key = objective(row) + (gates[cell],)
+        if best is None or key > best[0]:
+            best = (key, row)
+    if best is None:
+        raise ValueError('no joint threshold/pair gate satisfies tokenFPR <= .35')
+    chosen = {key: best[1][key] for key in ('score_family', 'gate_policy', 'threshold', 'gate')}
+    chosen.update(max_spans=max_spans, nms_iou=nms_iou)
+    def predict(pair):
+        spans = ranker.decode_candidates(tables[pair['pair_id']], threshold=chosen['threshold'], gate=chosen['gate'], max_spans=max_spans, nms_iou=nms_iou)
+        return postprocess(spans, pair) if postprocess else spans
+    result = metrics(pairs, predict)
+    if compact(result) != best[1]['raw']:
+        raise ValueError('joint sweep additive raw counts differ from frozen full evaluator')
+    if full_grid_path:
+        Path(full_grid_path).parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(full_grid_path, thresholds=np.asarray(thresholds), gates=np.asarray(gates), counts=grid,
+                            level_names=np.asarray(LEVELS), count_names=np.asarray(('tp', 'fp', 'fn', 'tn')),
+                            span_tn_is_undefined=np.asarray(True))
+    return chosen, result, curves, {'candidate_thresholds': len(thresholds), 'pair_gate_thresholds': len(gates),
+                                   'total_points': len(thresholds)*len(gates), 'full_grid_file': str(full_grid_path) if full_grid_path else None}
 
 
 def svg(curves, config):
@@ -99,10 +194,23 @@ def main(argv=None):
     args = parser.parse_args(argv)
     _train, val, data = load_registry(args.registry, with_provenance=True)
     out = Path(args.out)
+    fresh = ranker._model().get('schema') == 'd1-ranker-v1'
+    decode_options, postprocess = {}, None
+    if fresh:
+        from spanver import boundaries
+        boundary = boundaries.config()
+        decode_options = {'max_spans': boundary['max_spans'], 'nms_iou': .1}
+        boundary_options = {key: boundary[key] for key in ('snap_mode', 'merge_gap_tokens', 'min_tokens')}
+        postprocess = lambda spans, pair: boundaries.apply(spans, pair['model_output'], **boundary_options)
     curve, summaries, selected = [], [], None
-    for mode_policy in ('fitted', 'global'):
+    for mode_policy in (('global',) if fresh else ('fitted', 'global')):
         tables = {pair['pair_id']: ranker.score_candidates(pair['model_output'], pair['document_text'], use_mode=mode_policy == 'fitted') for pair in val}
-        config, result, rows, cells = sweep(val, tables)
+        config, result, rows, cells = sweep(val, tables, families=('ranker',) if fresh else SCORE_FAMILIES,
+                                          policies=('fitted',) if fresh else GATE_POLICIES,
+                                          decode_options=decode_options, postprocess=postprocess)
+        config = {key: value for key, value in config.items() if key in CONFIG_KEYS}
+        if fresh:
+            config['gate'] = ranker._model()['config']['gate']
         for row in rows:
             row['mode_policy'] = mode_policy
         for cell in cells:

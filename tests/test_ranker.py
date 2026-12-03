@@ -12,11 +12,17 @@ WEIGHTS = ROOT / "spanver" / "ranker_weights.json"
 
 def test_weights_are_bundled_and_valid():
     weights = json.loads(WEIGHTS.read_text(encoding="utf-8"))
-    assert len(weights["cand"]["w"]) == ranker.FEATURE_COUNT
-    assert len(weights["pair"]["w"]) == ranker.PAIR_FEATURE_COUNT
-    assert len(weights["mode"]["w"]) == ranker.MODE_FEATURE_COUNT
-    assert weights["local_hgb"]["trees"]
-    assert len(weights["mode"]["w"]) == len(weights["mode"]["mu"]) == len(weights["mode"]["sd"])
+    from spanver import fresh_ranker
+    assert weights['schema'] == fresh_ranker.SCHEMA
+    assert weights['features'] == list(fresh_ranker.FEATURE_NAMES)
+    assert weights['candidate']['n_features'] == len(fresh_ranker.FEATURE_NAMES)
+    assert weights['candidate']['kind'] in {'hgb', 'linear'}
+    if weights['candidate']['kind'] == 'hgb':
+        assert weights['candidate']['trees']
+    else:
+        assert len(weights['candidate']['params']['w']) == len(fresh_ranker.FEATURE_NAMES)
+    assert weights['pair_features'] == list(fresh_ranker.PAIR_FEATURE_NAMES)
+    assert all(len(weights['pair'][name]) == len(fresh_ranker.PAIR_FEATURE_NAMES) for name in ('w', 'mu', 'sd'))
     assert 0.0 <= weights["config"]["gate"] <= 1.0
     assert 0.0 <= weights["config"]["threshold"] <= 1.0
     assert weights["config"]["max_spans"] >= 1

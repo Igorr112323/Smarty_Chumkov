@@ -16,7 +16,7 @@ README = """spanver {version}
 Лексический режим (по умолчанию, только стандартная библиотека, без torch):
   python -m spanver verify --answer answer.txt --document doc.txt
   python -m spanver verify --answer answer.txt --document doc.txt --question "Когда основана Москва?"
-      (с вопросом включается модель v26: 37 признаков + 15 вопросных; веса в ranker_weights_v26.zlib)
+      (fresh D1 ranker использует документ+ответ; вопрос не включает старые v26-веса)
   python -m spanver serve --port 8765
   страница: http://127.0.0.1:8765/
 

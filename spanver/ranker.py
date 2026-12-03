@@ -1,8 +1,9 @@
 """Локальный ранкер кандидатов (чистый Python, без внешних зависимостей).
 
-Веса обучены на train-сплите и 48 парах mFAVA_ru скриптом tools/train_ranker.py.
-Вывод: гейт «есть ли в ответе неподтверждённые фрагменты» и ранжирование
-кандидатов по риску. Используется бэкендом lexical по умолчанию.
+Default D1: fresh ranker на approved train и явно объявленных train-derived
+microclaims; модель/пороги выбираются только по val. Ни question, ни legacy
+v26 не подменяют чистый default. Исторический decoder сохранён для component
+experiments; tools/train_detector_ranker.py воспроизводит поставленные веса.
 """
 
 import json
@@ -239,6 +240,9 @@ def score_candidates(answer, document, *, context=None, use_mode=True):
     from .local_ranker import logistic, predict_trees
 
     weights = _model()
+    if weights.get("schema") == "d1-ranker-v1":
+        from .fresh_ranker import score_candidates as fresh_score
+        return fresh_score(answer, document, weights, context)
     use_mode = use_mode and "mode" in weights and "local_hgb" in weights
     text = answer or ""
     if not text:
@@ -361,13 +365,17 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     Explicit arguments retain the historical no-mode two-stage decoder. The
     saved default operating point does not silently disable the fitted mode.
     """
-    v26 = _v26() if question is not None else {}
+    # A query must not silently reactivate historical v26 weights after the
+    # clean document+answer ranker has replaced them.
+    fresh_active = _model().get("schema") == "d1-ranker-v1"
+    v26 = _v26() if question is not None and not fresh_active else {}
     if v26.get("trees") and question is not None:
         return _select_spans_v26(v26, answer, document, question, collect_support,
                                  gate, threshold, max_spans, nms_iou)
     explicit = any(value is not None for value in (gate, threshold, max_spans, nms_iou))
     saved = {} if explicit else decoder_config()
     table = rescore_table(score_candidates(answer, document, context=context, use_mode=not explicit and saved.get("mode_policy") != "global"), saved.get("score_family", "ranker"))
+    gate = saved.get("gate", gate)
     if saved.get("gate_policy") == "none":
         gate = -1.0
     from . import boundaries
