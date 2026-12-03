@@ -43,6 +43,8 @@ def render(reports, sha, out):
     measurements = evidence(reports, sha)
     candidate_training = None
     encoder_training = None
+    benchmark_scenarios = []
+    benchmark_runs = []
 
     def put(metric, current, passed, run, *, partial=False, stage="acceptance"):
         rows[metric].update(current=current, status=("PARTIAL" if partial and passed else "PASS" if passed else "FAIL") + f" ({stage})", run_url=run["run_url"], closed=passed and not partial and run["conclusion"] == "success")
@@ -79,13 +81,19 @@ def render(reports, sha, out):
         elif name == "exe.json" and "bytes" in data:
             put("M18", f"{data['bytes']} bytes; lexical smoke {'pass' if data['all_pass'] else 'fail'}; deterministic {data.get('deterministic', 'not measured')}; model {'verified' if data.get('model_backend_verified') else 'not verified'}", data["all_pass"], run, partial=not (data.get("deterministic", False) and data.get("model_backend_verified", False)), stage="Windows")
         elif name == "bench.json" and "scenarios" in data:
-            for metric, size in (("M10", 1000), ("M11", 50000), ("M12", 2000000)):
-                cells = [row for row in data["scenarios"] if (row["answer_chars"] == size and row["document_chars"] < 2000000) or (size == 2000000 and row["document_chars"] == 2000000)]
-                if not cells:
-                    continue
-                current = "; ".join(f"{row['backend']}/{row['scenario']}: " + (f"{row['max_seconds']:.6f} s" if row.get("status") == "measured" else row["status"]) for row in cells)
-                enough = {row["backend"] for row in cells} == {"lexical", "model"}
-                put(metric, current, enough and all(row.get("passed", False) for row in cells), run, stage="speed")
+            benchmark_scenarios.extend(data["scenarios"])
+            benchmark_runs.append(run)
+    # Separate speed jobs publish independent reports. Never let the last
+    # report overwrite the other backend or turn a lexical pass into M10-M12.
+    if benchmark_runs:
+        run = next((item for item in benchmark_runs if item["conclusion"] != "success"), benchmark_runs[-1])
+        for metric, size in (("M10", 1000), ("M11", 50000), ("M12", 2000000)):
+            cells = [row for row in benchmark_scenarios if (row["answer_chars"] == size and row["document_chars"] < 2000000) or (size == 2000000 and row["document_chars"] == 2000000)]
+            if not cells:
+                continue
+            current = "; ".join(f"{row['backend']}/{row['scenario']}: " + (f"{row['max_seconds']:.6f} s" if row.get("status") == "measured" else row["status"]) for row in cells)
+            enough = {row["backend"] for row in cells} == {"lexical", "model"}
+            put(metric, current, enough and all(row.get("passed", False) for row in cells), run, stage="speed")
     if candidate_training:
         if rows["M16"]["status"] == "NOT VERIFIED":
             put("M16", "lexical candidate repeat verified; package and full runtime retrain not verified", True, candidate_training, partial=True, stage="candidate training")

@@ -103,12 +103,12 @@ def _grams(text, size=5):
     return {normalized[i : i + size] for i in range(max(0, len(normalized) - size + 1))}
 
 
-def features(text, start, end, answer, document, doc_tokens, doc_grams):
+def features(text, start, end, answer, document, doc_tokens, doc_grams, *, answer_token_count=None, document_stems=None, document_lower=None):
     """Признаки кандидата: 16 базовых + 21 дополнительный (без query_text)."""
     from .module import STOPWORDS, feature_vector, stem, tokens
 
     base, support = feature_vector(
-        text, len(answer), doc_tokens, None, None, doc_grams, start, len(document)
+        text, len(answer), doc_tokens, None, document_stems, doc_grams, start, len(document)
     )
     toks = tokens(text)
     unique = {token.lower() for token in toks}
@@ -129,10 +129,10 @@ def features(text, start, end, answer, document, doc_tokens, doc_grams):
         digits / max(1, len(text)),
         stop,
         float(bool(NOINFO_RE.search(text))),
-        float(text.strip().lower() in (document or "").lower()),
+        float(text.strip().lower() in (document_lower if document_lower is not None else (document or "").lower())),
         covered_five,
         len(five & doc_grams),
-        len(toks) / max(1, len(tokens(answer))),
+        len(toks) / max(1, answer_token_count if answer_token_count is not None else len(tokens(answer))),
         (len(answer) - end - 1) / max(1, len(answer)),
         base[3],
         base[5],
@@ -142,6 +142,36 @@ def features(text, start, end, answer, document, doc_tokens, doc_grams):
         base[14],
     ]
     return base + extra
+
+
+class FeatureContext:
+    """Per-pair sufficient statistics; no global/user-text cache or truncation.
+
+    The only position-dependent columns of features() are 14, 30 and 36.
+    Repeated sentence text can share the other columns, without changing the
+    feature order, fitted weights, thresholds, candidate universe or decoder.
+    """
+    def __init__(self, answer, document, context=None):
+        from .module import document_context, tokens
+
+        self.answer, self.document = answer, document
+        self.context = context if context is not None else document_context(document)
+        self.answer_token_count = len(tokens(answer))
+        self.document_lower = document.lower()
+        self.cache = {}
+
+    def vector(self, text, start, end):
+        values = self.cache.get(text)
+        if values is None:
+            values = features(text, 0, len(text) - 1, self.answer, self.document, self.context[0], self.context[2],
+                              answer_token_count=self.answer_token_count, document_stems=self.context[1],
+                              document_lower=self.document_lower)
+            if len(self.cache) < 512 and len(text) <= 4096:
+                self.cache[text] = values
+        result = list(values)
+        result[14] = result[36] = start / len(self.answer) if self.answer else 0.0
+        result[30] = (len(self.answer) - end - 1) / max(1, len(self.answer))
+        return result
 
 
 def pair_features(rows, scores, answer):
@@ -199,7 +229,7 @@ def mode_features(scored, answer, document):
 
 
 def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nms_iou=None,
-                 collect_support=False, question=None):
+                 collect_support=False, question=None, context=None):
     """Возвращает спаны контракта; по умолчанию выбирает режим по обученному гейту.
 
     Явные пороги отключают выбор режима и воспроизводят legacy-декодирование.
@@ -209,7 +239,7 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     from .local_ranker import logistic, predict_trees
 
     weights = _model()
-    v26 = _v26()
+    v26 = _v26() if question is not None else {}
     if v26.get("trees") and question is not None:
         return _select_spans_v26(v26, answer, document, question, collect_support,
                                  gate, threshold, max_spans, nms_iou)
@@ -219,11 +249,11 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     if not text:
         return ([], {}) if collect_support else []
     doc = document or ""
-    context = document_context(doc)
-    doc_tokens, doc_grams = context[0], context[2]
+    context = context if context is not None else document_context(doc)
+    feature_context = FeatureContext(text, doc, context)
     scored = []
     for start, end, fragment in candidate_spans(text):
-        x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
+        x = feature_context.vector(fragment, start, end)
         scored.append(
             {"start": start, "end": end, "text": fragment, "features": x}
         )
@@ -235,20 +265,9 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
         local_mode = mode_probability >= weights.get("mode_cut", 0.70)
     if local_mode:
         config = weights["local_config"]
-        scored = []
-        for start, end, fragment in candidate_spans(text):
-            if start == 0 and end == len(text) - 1:
-                continue
-            x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
-            scored.append(
-                {
-                    "start": start,
-                    "end": end,
-                    "text": fragment,
-                    "features": x,
-                    "risk": predict_trees(weights["local_hgb"], x),
-                }
-            )
+        scored = [item for item in scored if not (item["start"] == 0 and item["end"] == len(text) - 1)]
+        for item in scored:
+            item["risk"] = predict_trees(weights["local_hgb"], item["features"])
         gate_probability = 1.0
         gate = -1.0
     else:

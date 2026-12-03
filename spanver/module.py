@@ -1,8 +1,9 @@
 import math
 import re
 import time
+import unicodedata
 
-from .locate import STEPS, _apply
+from .locate import DASHES, QUOTES
 from .types import has_entity, has_number, has_scope, has_temporal
 
 THRESHOLD = 0.98
@@ -94,9 +95,24 @@ STOPWORDS = frozenset(
 )
 
 
+_TRANSLATION = str.maketrans({**QUOTES, **DASHES})
+_SPACE_RE = re.compile(r"\s+")
+
+
 def normalize(text):
-    normalized, _ = _apply(text or "", len(STEPS))
-    return normalized
+    """Same text as locate._apply, without building six unused origin maps.
+
+    Keep PER-CHAR NFKC/lower semantics (including Greek sigma), not a subtly
+    different whole-string normalization. Coordinates are still located on the
+    original text; this function only supplies lexical feature strings.
+    """
+    text = text or ""
+    if not unicodedata.is_normalized("NFKC", text):
+        text = "".join(unicodedata.normalize("NFKC", char) for char in text)
+    text = _SPACE_RE.sub(" ", text).translate(_TRANSLATION)
+    category = unicodedata.category
+    text = "".join(char for char in text if category(char) != "Cf")
+    return text.replace("Σ", "σ").lower()
 
 
 def tokens(text):
@@ -177,7 +193,7 @@ def document_context(document):
 
 def document_token_set(document):
     found = set()
-    for token in tokens(document):
+    for token in set(tokens(document)):
         lowered = token.lower()
         found.add(lowered)
         found.add(stem(lowered))
@@ -461,7 +477,7 @@ def verify(answer, document, threshold=None, weights=None, max_spans=None, nms_i
         from .ranker import select_spans
 
         context = document_context(doc)
-        spans, support_map = select_spans(text, doc, collect_support=True, question=question)
+        spans, support_map = select_spans(text, doc, collect_support=True, question=question, context=context)
         return _finish(text, doc, spans, context[0], started, support_map)
     document_tokens, document_stems, document_ngrams = document_context(doc)
     scored = []

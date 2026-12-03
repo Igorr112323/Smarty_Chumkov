@@ -17,9 +17,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  speed-gates:
+  lexical-speed:
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Actual stdlib product; all original scenarios and unchanged time limits
+        run: python tools/benchmark_protocol.py --backend lexical --output out/lexical-speed/bench.json --enforce
+      - name: Public lexical evidence
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/lexical-speed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lexical-speed
+          path: out/lexical-speed/
+          if-no-files-found: error
+
+  model-speed:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
     env:
       OMP_NUM_THREADS: '2'
       MKL_NUM_THREADS: '2'
@@ -36,14 +59,14 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-ci*.txt
       - run: python -m pip install -r requirements-ci-full.txt
-      - name: All scenarios, both actual product backends, isolated 120-second timeouts
-        run: python tools/benchmark_protocol.py --output out/bench/bench.json --enforce
-      - name: Public JSON evidence in Check annotations (no artifact redirect needed)
+      - name: Actual model product; missing head is an immediate delivery defect, never a timing
+        run: python tools/benchmark_protocol.py --backend model --output out/model-speed/bench.json --enforce
+      - name: Public model evidence
         if: always()
-        run: python tools/annotate_evidence.py --directory out/bench
+        run: python tools/annotate_evidence.py --directory out/model-speed
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: benchmarks
-          path: out/bench/
+          name: model-speed
+          path: out/model-speed/
           if-no-files-found: error

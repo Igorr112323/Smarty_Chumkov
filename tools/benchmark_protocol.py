@@ -73,7 +73,25 @@ def main(argv=None):
     if args.worker:
         return worker(args)
     report = {"provenance": provenance(), "source_sha256": source_manifest(), "platform": platform.platform(), "python": platform.python_version(), "cpu_count": os.cpu_count(), "cpu": platform.processor(), "method": "separate process per scenario; cold and warmed timings; all warmed samples must meet target; 10k diagnostic only", "scenarios": []}
-    for row in scenarios():
+    selected = [row for row in scenarios() if args.backend is None or row["backend"] == args.backend]
+    report["backend"] = args.backend or "both"
+    model_error = None
+    if any(row["backend"] == "model" for row in selected):
+        # Missing delivery artifacts are an immediate product defect, NOT a
+        # performance sample or a timeout. Do not allocate an ML runtime here.
+        from spanver.model_features import weights_sha
+        from spanver.model_score import load_head
+        try:
+            head = load_head(args.head)
+            if head["weights_sha256"] != weights_sha(args.weights):
+                raise ValueError("head/encoder bundle mismatch")
+        except (OSError, RuntimeError, ValueError) as error:
+            model_error = {"error_type": type(error).__name__, "error": str(error)}
+    for row in selected:
+        if row["backend"] == "model" and model_error:
+            row.update(status="missing_or_incompatible_artifact", passed=False, **model_error)
+            report["scenarios"].append(row)
+            continue
         command = [sys.executable, __file__, "--worker", "--backend", row["backend"], "--answer-chars", str(row["answer_chars"]), "--document-chars", str(row["document_chars"]), "--weights", args.weights, "--head", args.head]
         started = time.perf_counter()
         try:
