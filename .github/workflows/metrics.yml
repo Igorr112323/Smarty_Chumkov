@@ -99,6 +99,8 @@ jobs:
   held-acceptance:
     permissions:
       contents: read
+      actions: read
+      checks: read
       issues: write
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'data-freeze' || inputs.mode == 'quality'))
     runs-on: ubuntu-22.04
@@ -115,6 +117,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Reject incomplete runtime lineage BEFORE any quality-mode protected data open
+        if: inputs.mode != 'data-freeze'
+        run: python tools/check_model_provenance.py --data-manifest data/frozen_manifest.json
       - name: Structural data freeze only; no predictions or threshold selection
         if: inputs.mode == 'data-freeze'
         run: python tools/freeze_data.py --acceptance --reason "$ACCEPTANCE_REASON" --out out/data

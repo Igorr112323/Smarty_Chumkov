@@ -20,13 +20,16 @@ README = """spanver {version}
   python -m spanver serve --port 8765
   страница: http://127.0.0.1:8765/
 
-Модельный режим (нужны torch, transformers и каталог весов rubert-tiny2):
-  python -m spanver verify --backend model --weights models\\rubert-tiny2 --answer a.txt --document d.txt
-  python -m spanver serve --port 8765 --backend model --weights models\\rubert-tiny2
-  путь пока не прошёл приёмку: нужна head после обучения на чистом data registry;
-  старый tools/run_model_eval.py нельзя использовать для тюнинга по test/held
+Модельный режим (нужны torch и локальный encoder bundle; для HF также transformers):
+  python -m spanver verify --backend model --weights models\\encoder --answer a.txt --document d.txt
+  python -m spanver serve --port 8765 --backend model --weights models\\encoder
+  путь пока не прошёл приёмку: принятая head/full-runtime provenance отсутствуют;
+  head должна быть обучена на clean train/val и точно привязана к encoder/tokenizer.
+  tools/run_model_eval.py retired: он не обучает head и отказывает до IO.
 
-Сеть и GPU не используются. Канонический сплит: spanver/splits.json.
+Inference не использует сеть и GPU. spanver/splits.json — исторический artifact,
+не approved training registry. Поддерживается только SHA-pinned clean train/val;
+held разрешён отдельному manual/nightly acceptance после полного provenance gate.
 """
 
 

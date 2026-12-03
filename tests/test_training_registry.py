@@ -106,6 +106,49 @@ def test_symlink_alias_is_rejected_before_dataset_hashing(registry, monkeypatch)
         load_registry(directory, root=root)
 
 
+@pytest.mark.parametrize('alias', ['parent_symlink', 'hardlink'])
+def test_registry_rejects_parent_and_hardlink_aliases_before_any_corpus_hash(registry, monkeypatch, alias):
+    import os
+    import tools.training_registry as loader
+
+    root, directory, _, _ = registry
+    train = directory / 'train.jsonl'
+    if alias == 'hardlink':
+        os.link(train, root / 'held-synthetic.jsonl')
+    else:
+        actual = directory.with_name('real-data')
+        directory.rename(actual)
+        directory.symlink_to(actual, target_is_directory=True)
+    original = loader.sha256
+    def guarded(path):
+        assert Path(path).suffix != '.jsonl', 'aliases must be rejected BEFORE a training/corpus SHA read'
+        return original(path)
+    monkeypatch.setattr(loader, 'sha256', guarded)
+    with pytest.raises(ValueError, match='non-symlink|non-hardlinked'):
+        load_registry(directory, root=root)
+
+
+def test_public_freeze_loader_never_opens_a_dataset(registry, monkeypatch):
+    from tools.training_registry import load_approved_freeze
+
+    root, _, _, _ = registry
+    original = Path.open
+    def guarded(path, *args, **kwargs):
+        assert path in {root / 'data/frozen_manifest.json', root / 'data/freeze_evidence.json'}
+        return original(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'open', guarded)
+    frozen, metadata = load_approved_freeze(root=root)
+    assert frozen['all_pass'] and metadata['data_freeze_run_url'] == RUN
+
+
+@pytest.mark.parametrize('raw', ['{"all_pass":true,"all_pass":false}', '{"all_pass":NaN}'])
+def test_ambiguous_registry_metadata_is_rejected_before_corpus_open(registry, raw):
+    root, directory, _, _ = registry
+    (directory / 'manifest.json').write_text(raw, encoding='utf-8')
+    with pytest.raises(ValueError, match='duplicate|nonfinite'):
+        load_registry(directory, root=root)
+
+
 def test_legacy_training_arguments_rejected_before_any_loader(monkeypatch):
     from tools import train_ranker
 

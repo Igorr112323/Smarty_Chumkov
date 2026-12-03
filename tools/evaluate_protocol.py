@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from spanver.evaluate import evaluate_pairs, load_split
-from tools.protocol_common import log_access, provenance, sha256, source_manifest
+from tools.protocol_common import log_access, provenance, require_acceptance, sha256, source_manifest
+from tools.check_model_provenance import validate_runtime
 
 TARGETS = {
     "span_f1_min": 0.55,
@@ -57,8 +58,20 @@ def main(argv=None):
         raise SystemExit("--acceptance используется только для protected dataset/split")
 
     dataset = Path(args.dataset)
+    lineage = None
     if is_protected:
-        log_access(args.access_log, [dataset], args.reason, "quality-evaluation")
+        require_acceptance(args.reason)
+        # The workflow step alone is not a gate: direct manual invocation of
+        # this CLI must also reject incomplete lineage BEFORE even hashing held.
+        try:
+            lineage = validate_runtime()
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+            raise SystemExit(f"protected quality blocked: incomplete runtime provenance ({error})") from error
+        held = lineage["held_dataset"]
+        if args.split != "held" or dataset.name != held["name"] or args.question:
+            raise SystemExit("protected quality uses only the approved held filename/split and document+answer baseline")
+        log_access(args.access_log, [dataset], args.reason, "quality-evaluation",
+                   expected_sha256={str(dataset.resolve()): held["sha256"]})
     pairs = load_split(dataset, args.split)
     if not pairs:
         raise SystemExit(f"пустой split {args.split} в {dataset}")
@@ -74,6 +87,7 @@ def main(argv=None):
             "acceptance": args.acceptance,
             "provenance": provenance(),
             "source_sha256": source_manifest(),
+            "runtime_lineage": lineage,
             "target_status": target_status(result),
         }
     )

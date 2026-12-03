@@ -23,6 +23,7 @@ python -m spanver serve --host 127.0.0.1 --port 8765
 
 - [Зафиксированный протокол](docs/protocol.md): IoU, токены, формулы, confusion matrices, semantic oracles.
 - [Data registry](docs/data_registry.md): исправление D2/D3, карантин, SHA, train/val без чтения held.
+- [Runtime provenance](docs/runtime_provenance.md): обязательная цепочка всех learned компонентов и проверка evidence в CI до held; полной чистой модели пока нет.
 - [GitHub delivery](docs/github_delivery.md): PR/CI, clean/full окружения, сборка и ограничения acceptance.
 - [Issues](https://github.com/Igorr112323/Smarty_Chumkov/issues): задачи и фактический ход работ.
 

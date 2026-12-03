@@ -53,6 +53,15 @@ def validate(records, *, expected=None, expected_datasets=()):
             continue
         if any(record.get(key) != intent.get(key) for key in IDENTITY) or paths != [row["path"] for row in intent["datasets"]]:
             errors.append(f"line {line}: intent/terminal identity or paths mismatch")
+        pinned = intent.get("expected_datasets_sha256")
+        if pinned is not None:
+            if (not isinstance(pinned, dict) or set(pinned) != set(paths)
+                    or any(not isinstance(value, str) or not DIGEST.fullmatch(value) for value in pinned.values())
+                    or record.get("expected_datasets_sha256") != pinned
+                    or (phase == "authorized" and any(row.get("sha256") != pinned.get(row["path"]) for row in datasets))):
+                errors.append(f"line {line}: expected protected dataset SHA-256 mismatch")
+        elif "expected_datasets_sha256" in record:
+            errors.append(f"line {line}: expected protected SHA appeared after intent")
         if phase == "failed":
             errors.append(f"line {line}: protected operation failed")
         else:

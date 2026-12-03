@@ -66,6 +66,31 @@ def test_intent_is_written_and_fsynced_before_first_dataset_hash(tmp_path, monke
     assert read_jsonl(dataset) == [json.loads(raw)]
 
 
+@pytest.mark.parametrize('mutation', ['missing_path', 'wrong_type', 'invalid_digest', 'wrong_digest'])
+def test_expected_sha_must_match_before_reader_permission(tmp_path, monkeypatch, acceptance, mutation):
+    dataset = tmp_path / 'held-synthetic.jsonl'
+    dataset.write_bytes(b'{}\n')
+    journal = tmp_path / 'access.jsonl'
+    expected = {str(dataset): hashlib.sha256(b'{}\n').hexdigest()}
+    if mutation == 'missing_path':
+        expected = {}
+    elif mutation == 'wrong_type':
+        expected = [str(dataset)]
+    elif mutation == 'invalid_digest':
+        expected[str(dataset)] = 'not-a-digest'
+    else:
+        expected[str(dataset)] = '0' * 64
+    with pytest.raises(ValueError, match='expected protected|immutable freeze'):
+        policy.log_access(journal, [dataset], 'unit expected SHA', 'unit-fixture-read', expected_sha256=expected)
+    assert json.loads(os.environ['SPANVER_LOGGED_DATASETS']) == []
+    if mutation == 'wrong_digest':
+        intent, failed = records(journal)
+        assert intent['phase'] == 'intent' and failed['phase'] == 'failed'
+        assert intent['expected_datasets_sha256'] == expected == failed['expected_datasets_sha256']
+    else:
+        assert not journal.exists()
+
+
 def test_context_alone_is_not_authorization(tmp_path, acceptance):
     with pytest.raises(ValueError, match="protected"):
         read_jsonl(tmp_path / "held-synthetic.jsonl")  # missing file must not be opened
