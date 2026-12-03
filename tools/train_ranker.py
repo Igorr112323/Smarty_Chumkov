@@ -108,12 +108,12 @@ def fit_models(pairs, rows):
 @contextmanager
 def candidate_model(weights):
     """Run the real stdlib decoder against ONLY freshly fitted in-memory weights."""
-    previous, previous_v26 = ranker._WEIGHTS, ranker._V26
-    ranker._WEIGHTS, ranker._V26 = weights, {}
+    previous, previous_v26, previous_decoder = ranker._WEIGHTS, ranker._V26, ranker._DECODER_CONFIG
+    ranker._WEIGHTS, ranker._V26, ranker._DECODER_CONFIG = weights, {}, {}
     try:
         yield
     finally:
-        ranker._WEIGHTS, ranker._V26 = previous, previous_v26
+        ranker._WEIGHTS, ranker._V26, ranker._DECODER_CONFIG = previous, previous_v26, previous_decoder
 
 
 def select_config(weights, val, max_token_fpr):

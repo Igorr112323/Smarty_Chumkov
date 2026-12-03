@@ -228,27 +228,21 @@ def mode_features(scored, answer, document):
     ]
 
 
-def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nms_iou=None,
-                 collect_support=False, question=None, context=None):
-    """Возвращает спаны контракта; по умолчанию выбирает режим по обученному гейту.
+def score_candidates(answer, document, *, context=None, use_mode=True):
+    """The actual fitted scorer/gates, separated from threshold/boundary decoding.
 
-    Явные пороги отключают выбор режима и воспроизводят legacy-декодирование.
+    Threshold selection consumes these SAME rows, not a surrogate model. No
+    gold labels or split IDs are accepted by the runtime scorer.
     """
-    from . import tree_model
-    from .module import document_context, predict_type, confidence, sentence_spans
+    from .module import document_context, sentence_spans
     from .claims import candidate_spans
     from .local_ranker import logistic, predict_trees
 
     weights = _model()
-    v26 = _v26() if question is not None else {}
-    if v26.get("trees") and question is not None:
-        return _select_spans_v26(v26, answer, document, question, collect_support,
-                                 gate, threshold, max_spans, nms_iou)
-    explicit = any(value is not None for value in (gate, threshold, max_spans, nms_iou))
-    use_mode = not explicit and "mode" in weights and "local_hgb" in weights
+    use_mode = use_mode and "mode" in weights and "local_hgb" in weights
     text = answer or ""
     if not text:
-        return ([], {}) if collect_support else []
+        return {"rows": [], "gate_probability": 0.0, "gate": 1.0, "config": {}, "local_mode": False}
     doc = document or ""
     context = context if context is not None else document_context(doc)
     feature_context = FeatureContext(text, doc, context)
@@ -279,12 +273,23 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
         for item in scored:
             item["risk"] = _logit(item["features"], weights["cand"], FEATURE_COUNT)
         config = weights.get("config", {})
-        gate = config.get("gate", GATE) if gate is None else gate
+        gate = config.get("gate", GATE)
         gate_probability = _logit(
             pair_features(scored, [item["risk"] for item in scored], text),
             weights["pair"],
             PAIR_FEATURE_COUNT,
         )
+    return {"rows": scored, "gate_probability": gate_probability, "gate": gate,
+            "config": config, "local_mode": local_mode}
+
+
+def decode_candidates(table, *, gate=None, threshold=None, max_spans=None, nms_iou=None, collect_support=False):
+    """Pure product decoder, also used verbatim by the val sweep and trainer."""
+    from .module import confidence, predict_type
+
+    scored, config = table["rows"], table["config"]
+    gate_probability = table["gate_probability"]
+    gate = table["gate"] if gate is None else gate
     support_map = {(item["start"], item["end"]): item["features"][16] for item in scored}
     if not scored:
         return ([], {}) if collect_support else []
@@ -321,6 +326,53 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     if collect_support:
         return result, support_map
     return result
+
+
+def rescore_table(table, family="ranker"):
+    """Share the model path's existing lexical signal without loading a head.
+
+    This is an explicitly val-selected interim score family, not a trained
+    model-head prediction. Pair/mode probabilities remain the fitted ones.
+    """
+    if family == "ranker":
+        return table
+    if family != "shared_lexical":
+        raise ValueError("unknown detector score family: " + str(family))
+    from .module import score
+    return {**table, "rows": [dict(item, risk=score(item["features"][:16])) for item in table["rows"]]}
+
+
+_DECODER_CONFIG = None
+
+
+def decoder_config():
+    global _DECODER_CONFIG
+    if _DECODER_CONFIG is None:
+        path = Path(__file__).resolve().with_name("decoder_config.json")
+        payload = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        _DECODER_CONFIG = payload.get("parameters", payload)
+    return _DECODER_CONFIG
+
+
+def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nms_iou=None,
+                 collect_support=False, question=None, context=None):
+    """Default product scorer plus a separately val-selected operating point.
+
+    Explicit arguments retain the historical no-mode two-stage decoder. The
+    saved default operating point does not silently disable the fitted mode.
+    """
+    v26 = _v26() if question is not None else {}
+    if v26.get("trees") and question is not None:
+        return _select_spans_v26(v26, answer, document, question, collect_support,
+                                 gate, threshold, max_spans, nms_iou)
+    explicit = any(value is not None for value in (gate, threshold, max_spans, nms_iou))
+    saved = {} if explicit else decoder_config()
+    table = rescore_table(score_candidates(answer, document, context=context, use_mode=not explicit and saved.get("mode_policy") != "global"), saved.get("score_family", "ranker"))
+    if saved.get("gate_policy") == "none":
+        gate = -1.0
+    return decode_candidates(table, gate=gate, threshold=saved.get("threshold", threshold),
+                             max_spans=saved.get("max_spans", max_spans), nms_iou=saved.get("nms_iou", nms_iou),
+                             collect_support=collect_support)
 
 
 def _select_spans_v26(payload, answer, document, question, collect_support,

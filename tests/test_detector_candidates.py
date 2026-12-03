@@ -41,6 +41,7 @@ def test_one_sentence_local_mode_keeps_the_claim_carrying_the_mismatch(monkeypat
              'local_config': {'max_spans': 1, 'threshold': .5, 'nms_iou': .1}}
     monkeypatch.setattr(ranker, '_model', lambda: model)
     monkeypatch.setattr(ranker, '_v26', lambda: {})
+    monkeypatch.setattr(ranker, 'decoder_config', lambda: {})
     monkeypatch.setattr(ranker, '_logit', lambda *_args: .9)
     monkeypatch.setattr(local_ranker, 'logistic', lambda *_args: 1.0)
     monkeypatch.setattr(local_ranker, 'predict_trees', lambda _model, row: row[12])

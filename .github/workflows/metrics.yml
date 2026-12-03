@@ -84,6 +84,8 @@ jobs:
           path: out/data
       - name: Candidate reachability and numeric shared-signal diagnostic (train/val only)
         run: python tools/diagnose_detector.py --registry out/data --output out/metrics/detector-diagnostic.json
+      - name: Full exact val threshold curve and committed operating-point recheck
+        run: python tools/sweep_detector.py --registry out/data --out out/metrics/threshold --verify-config spanver/decoder_config.json
       - name: Train metrics (no targets enforced on train)
         run: python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train --output out/metrics/train.json
       - name: Val development gate (not a held acceptance)

@@ -73,6 +73,7 @@ def test_local_decoder_excludes_whole_answer_on_synthetic_candidates(monkeypatch
     model = {"cand": {}, "mode": {}, "local_hgb": {}, "local_config": config}
     monkeypatch.setattr(ranker, "_model", lambda: model)
     monkeypatch.setattr(ranker, "_v26", lambda: {})
+    monkeypatch.setattr(ranker, "decoder_config", lambda: {})
     monkeypatch.setattr(ranker, "_logit", lambda *_args: 0.9)
     monkeypatch.setattr(local_ranker, "logistic", lambda *_args: 1.0)
     monkeypatch.setattr(local_ranker, "predict_trees", lambda *_args: 0.9)
