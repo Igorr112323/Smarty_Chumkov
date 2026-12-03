@@ -1,6 +1,7 @@
 import hashlib
 import json
 import math
+import pickle
 from pathlib import Path
 
 from . import local_model
@@ -16,7 +17,11 @@ from .module import (
     tokens,
 )
 
-MODEL_NAME = "ai-forever/ruSciBERT"
+# Bind an encoder to all weights/config/tokenizer bytes, never to a claimed
+# pretrained brand or a directory name. Changing feature semantics requires a
+# new schema; the existing aggregate features are still NOT M9-accepted.
+ENCODER_ID_VERSION = "encoder-bundle-v1"
+FEATURE_SCHEMA_VERSION = "legacy-aggregate-v1-unaccepted"
 MAX_MODEL_CANDIDATES = 50
 TOP_SEGMENTS = 2
 SEGMENT_TOKENS = 256
@@ -68,24 +73,38 @@ def weights_files(directory):
     path = Path(directory)
     if not path.is_dir():
         raise ModelUnavailable(f"веса не найдены: {path}")
+    if path.is_symlink() or any(parent.is_symlink() for parent in path.parents):
+        raise ModelUnavailable("encoder bundle directory/parents must not be symlinks")
     local = path / local_model.LOCAL_FILE
-    if local.is_file():
-        return [local]
-    files = sorted(item for item in path.iterdir() if item.is_file() and item.suffix in WEIGHT_SUFFIXES)
-    config = path / "config.json"
-    if not config.is_file() or not files:
-        raise ModelUnavailable(f"веса не найдены: {path}")
-    return [config] + files
+    if local.exists():
+        files = [local]  # config/vocabulary are inside this checkpoint
+    else:
+        weights = [item for item in path.iterdir() if item.suffix in WEIGHT_SUFFIXES]
+        config = path / "config.json"
+        if not config.is_file() or not weights:
+            raise ModelUnavailable(f"веса не найдены: {path}")
+        # Include every supported tokenizer input and shard index, not just
+        # tensors. A changed vocabulary/config is a different encoder bundle.
+        tokenizer_names = ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json",
+                           "vocab.txt", "vocab.json", "merges.txt", "tokenizer.model", "spiece.model", "sentencepiece.bpe.model")
+        indexes = ("pytorch_model.bin.index.json", "model.safetensors.index.json")
+        files = [config, *weights, *(path / name for name in (*tokenizer_names, *indexes)
+                                     if (path / name).exists() or (path / name).is_symlink())]
+    if any(item.is_symlink() or not item.is_file() for item in files):
+        raise ModelUnavailable("encoder bundle requires regular non-symlink files")
+    return sorted(set(files), key=lambda item: item.name)
 
 
 def weights_sha(directory):
-    digest = hashlib.sha256()
+    manifest = {}
     for path in weights_files(directory):
-        digest.update(path.name.encode("utf-8"))
+        digest = hashlib.sha256()
         with open(path, "rb") as handle:
             for block in iter(lambda: handle.read(1024 * 1024), b""):
                 digest.update(block)
-    return digest.hexdigest()
+        manifest[path.name] = digest.hexdigest()
+    raw = json.dumps({"schema": ENCODER_ID_VERSION, "files_sha256": manifest}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def load_local(directory):
@@ -93,8 +112,8 @@ def load_local(directory):
         torch, model, tokenizer, config, sha = local_model.load(directory)
     except FileNotFoundError as error:
         raise ModelUnavailable(str(error)) from error
-    except RuntimeError as error:
-        raise ModelUnavailable(str(error)) from error
+    except (RuntimeError, ValueError, KeyError, TypeError, EOFError, pickle.UnpicklingError) as error:
+        raise ModelUnavailable("local encoder checkpoint is invalid or unsafe") from error
 
     def encode(segment_text, fragment_text, segment_limit, fragment_limit):
         return local_model.encode(tokenizer, segment_text, fragment_text, segment_limit, fragment_limit)
@@ -110,7 +129,9 @@ def load_local(directory):
         "model": model,
         "tokenizer": tokenizer,
         "config": config,
-        "sha": sha,
+        "sha": weights_sha(directory),
+        "checkpoint_sha256": sha,
+        "encoder_id_version": ENCODER_ID_VERSION,
         "name": f"{local_model.MODEL_NAME}:{config['dim']}x{config['layers']}",
         "kind": "local",
         "encode": encode,
@@ -126,8 +147,11 @@ def load_hf(directory):
     except ImportError as error:
         raise ModelUnavailable("transformers не установлен") from error
     weights_files(directory)
-    tokenizer = AutoTokenizer.from_pretrained(str(directory), local_files_only=True)
-    model = AutoModel.from_pretrained(str(directory), local_files_only=True, attn_implementation="eager")
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(str(directory), local_files_only=True)
+        model = AutoModel.from_pretrained(str(directory), local_files_only=True, attn_implementation="eager")
+    except (OSError, ValueError, RuntimeError) as error:
+        raise ModelUnavailable("HF encoder/tokenizer cannot be loaded from the local bundle") from error
     model.eval()
     for parameter in model.parameters():
         parameter.requires_grad_(False)
@@ -161,7 +185,8 @@ def load_hf(directory):
         "model": model,
         "tokenizer": tokenizer,
         "sha": weights_sha(directory),
-        "name": MODEL_NAME,
+        "encoder_id_version": ENCODER_ID_VERSION,
+        "name": f"hf-architecture:{model.config.model_type}",
         "kind": "hf",
         "encode": encode,
         "forward": forward,

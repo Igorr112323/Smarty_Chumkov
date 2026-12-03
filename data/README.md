@@ -61,3 +61,18 @@ Intent сохраняется через flush/fsync до открытия дл�
 | Token FPR | 0.320464 |
 
 Это воспроизводимость одного lexical candidate, не полная приёмка M16/M17/M19. Сырые TP/FP/FN/TN, формулы, grid, версии и SHA обоих отчётов — в `lexical_candidate_verification.json` и CI artifact `lexical-training-candidate`. Candidate не установлен в runtime, held inference не разрешён; semantic/качество продукта этим training workflow не принимаются.
+
+## Fresh encoder component — repeat success, не качество продукта
+
+[Encoder-component repeat run](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47192196289), source `a3f2b6b64c6fa087fe20ee131a8e55da0ab5afda`.
+
+Два отдельных scratch fit дали byte-identical checkpoint: `028e8c7fdabb0683119b12d934e374d1a4c057ea7abf2c446a387e11fab47143`. Tensor SHA: `14fd9769e8e81b4cabf5b3614627161bff53190b46a4cdfe11784204fd0879f8`; отличается от fresh initialization. Веса не скачаны и не установлены в bundled runtime.
+
+Train **2584** пар, val **150** пар. Val diagnostic пересчитан из обоих saved checkpoints на **1374** candidates без gold-based selection и настройки порога.
+
+| Encoder candidate-classification diagnostic | CI result |
+|---|---:|
+| Candidate F1, не contract Span F1 | 0.172662 |
+| Candidate FPR, не contract token/answer/fragment FPR | 0.525213 |
+
+Воспроизводимость подтверждена, но этот baseline не предлагается для runtime: диагностические ошибки раскрыты, contract quality/semantic acceptance не пройдены. Это не принятая head, calibration, полный retrain или закрытие M16/M17/M19. Сырые TP/FP/FN/TN, loss, truncation counts и SHA — в `encoder_candidate_verification.json`; протокол — `docs/encoder_training.md`. Held inference запрещён.

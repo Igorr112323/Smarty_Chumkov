@@ -82,6 +82,37 @@ def main(argv=None):
                   f"| Token F1 | {result['token_level']['f1']:.6f} |",
                   f"| Token FPR | {result['token_level']['fpr']:.6f} |", "",
                   "Это воспроизводимость одного lexical candidate, не полная приёмка M16/M17/M19. Сырые TP/FP/FN/TN, формулы, grid, версии и SHA обоих отчётов — в `lexical_candidate_verification.json` и CI artifact `lexical-training-candidate`. Candidate не установлен в runtime, held inference не разрешён; semantic/качество продукта этим training workflow не принимаются."]
+    encoder_evidence_path = directory / "encoder_evidence.json"
+    if encoder_evidence_path.exists():
+        encoder_evidence = json.loads(encoder_evidence_path.read_text(encoding="utf-8"))
+        if set(encoder_evidence["files_sha256"]) != {"encoder_candidate_verification.json"}:
+            raise ValueError("only public encoder candidate verification may be opened")
+        for name, digest in encoder_evidence["files_sha256"].items():
+            if sha256(directory / name) != digest:
+                raise ValueError(f"pinned encoder evidence SHA mismatch: {name}")
+        encoder = json.loads((directory / "encoder_candidate_verification.json").read_text(encoding="utf-8"))
+        source = encoder.get("provenance", {})
+        expected_data = {name: manifest["outputs"][name]["sha256"] for name in ("train.jsonl", "val.jsonl")}
+        if (encoder_evidence.get("conclusion") != "success" or encoder_evidence.get("event") != "workflow_dispatch"
+                or encoder.get("all_pass") is not True or encoder.get("deterministic") is not True
+                or encoder.get("saved_checkpoint_validation_recomputed") is not True
+                or source.get("sha") != encoder_evidence.get("head_sha")
+                or source.get("run_url") != encoder_evidence.get("run_url")
+                or encoder.get("training_data_sha256") != expected_data
+                or encoder.get("approved_data_manifest_sha256") != sha256(directory / "frozen_manifest.json")
+                or encoder.get("state_sha256") == encoder.get("initial_state_sha256")
+                or any(encoder.get(key) is not False for key in ("runtime_promoted", "held_inference_authorized", "complete_runtime_provenance", "quality_acceptance", "protected_data_used_for_selection", "validation_used_for_selection"))):
+            raise ValueError("successful encoder-component-only repeat evidence required")
+        diagnostic = encoder["validation"]
+        matrix = diagnostic["candidate_confusion"]
+        lines += ["", "## Fresh encoder component — repeat success, не качество продукта", "",
+                  f"[Encoder-component repeat run]({source['run_url']}), source `{source['sha']}`.", "",
+                  f"Два отдельных scratch fit дали byte-identical checkpoint: `{encoder['weights_sha256']}`. Tensor SHA: `{encoder['state_sha256']}`; отличается от fresh initialization. Веса не скачаны и не установлены в bundled runtime.", "",
+                  f"Train **{encoder['training_pairs']}** пар, val **{encoder['validation_pairs']}** пар. Val diagnostic пересчитан из обоих saved checkpoints на **{diagnostic['candidates']}** candidates без gold-based selection и настройки порога.", "",
+                  "| Encoder candidate-classification diagnostic | CI result |", "|---|---:|",
+                  f"| Candidate F1, не contract Span F1 | {matrix['f1']:.6f} |",
+                  f"| Candidate FPR, не contract token/answer/fragment FPR | {matrix['fpr']:.6f} |", "",
+                  "Воспроизводимость подтверждена, но этот baseline не предлагается для runtime: диагностические ошибки раскрыты, contract quality/semantic acceptance не пройдены. Это не принятая head, calibration, полный retrain или закрытие M16/M17/M19. Сырые TP/FP/FN/TN, loss, truncation counts и SHA — в `encoder_candidate_verification.json`; протокол — `docs/encoder_training.md`. Held inference запрещён."]
     (directory / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

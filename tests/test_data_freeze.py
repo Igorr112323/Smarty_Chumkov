@@ -227,7 +227,7 @@ def test_data_readme_uses_only_pinned_public_ci_evidence(tmp_path):
     from tools.summarize_data_release import main
 
     source = Path(__file__).resolve().parent.parent / 'data'
-    names = ('freeze_evidence.json', 'frozen_manifest.json', 'protected_fingerprints.json', 'qc.json', 'access_evidence.json', 'access-audit.json', 'training_evidence.json', 'lexical_candidate_verification.json')
+    names = ('freeze_evidence.json', 'frozen_manifest.json', 'protected_fingerprints.json', 'qc.json', 'access_evidence.json', 'access-audit.json', 'training_evidence.json', 'lexical_candidate_verification.json', 'encoder_evidence.json', 'encoder_candidate_verification.json')
     for name in names:
         shutil.copyfile(source / name, tmp_path / name)
     main(['--directory', str(tmp_path)])
@@ -238,6 +238,19 @@ def test_data_readme_uses_only_pinned_public_ci_evidence(tmp_path):
     training = json.loads((tmp_path / 'lexical_candidate_verification.json').read_text(encoding='utf-8'))
     assert training['provenance']['run_url'] in text and training['weights_sha256'] in text
     assert f"{training['val']['span_level']['f1']:.6f}" in text
+    encoder = json.loads((tmp_path / 'encoder_candidate_verification.json').read_text(encoding='utf-8'))
+    assert encoder['provenance']['run_url'] in text and encoder['weights_sha256'] in text
+    assert f"{encoder['validation']['candidate_confusion']['f1']:.6f}" in text and 'не contract Span F1' in text
+    (tmp_path / 'encoder_candidate_verification.json').write_text('{}\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='encoder evidence SHA'):
+        main(['--directory', str(tmp_path)])
+    shutil.copyfile(source / 'encoder_candidate_verification.json', tmp_path / 'encoder_candidate_verification.json')
+    encoder_pin = json.loads((tmp_path / 'encoder_evidence.json').read_text(encoding='utf-8'))
+    encoder_pin['files_sha256'] = {'../held-never-open.jsonl': '0' * 64}
+    (tmp_path / 'encoder_evidence.json').write_text(json.dumps(encoder_pin), encoding='utf-8')
+    with pytest.raises(ValueError, match='only public encoder'):
+        main(['--directory', str(tmp_path)])
+    shutil.copyfile(source / 'encoder_evidence.json', tmp_path / 'encoder_evidence.json')
     (tmp_path / 'lexical_candidate_verification.json').write_text('{}\n', encoding='utf-8')
     with pytest.raises(ValueError, match='training evidence SHA'):
         main(['--directory', str(tmp_path)])
