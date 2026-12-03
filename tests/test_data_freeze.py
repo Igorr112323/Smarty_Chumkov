@@ -161,3 +161,55 @@ def test_positive_annotation_pooling_keeps_all_source_observations_and_provenanc
     unresolved = reconcile_positive_annotations([a, clean])
     assert unresolved == [a, clean]
     assert not inspect_strict(unresolved, preserve_evaluation_membership=True)['ok']
+
+
+def test_frozen_output_pin_detects_data_drift_without_reading_held(tmp_path):
+    import json
+    from tools.freeze_data import frozen_integrity
+
+    data = tmp_path / 'data'
+    data.mkdir()
+    approved = {'version': VERSION, 'all_pass': True, 'protected_fingerprints_sha256': 'fp', 'outputs': {'train.jsonl': {'sha256': 'approved'}}}
+    (data / 'frozen_manifest.json').write_text(json.dumps(approved))
+    assert frozen_integrity(tmp_path, {'train.jsonl': {'sha256': 'approved'}}, 'fp', acceptance=False)['ok']
+    assert not frozen_integrity(tmp_path, {'train.jsonl': {'sha256': 'modified'}}, 'fp', acceptance=False)['ok']
+    assert not frozen_integrity(tmp_path, {'train.jsonl': {'sha256': 'approved'}}, 'stale', acceptance=False)['ok']
+
+
+def test_development_builder_reproduces_approved_train_val_without_any_protected_open(tmp_path, monkeypatch):
+    import json
+    import tools.freeze_data as builder
+    from tools.protocol_common import sha256
+    from tools.training_registry import load_registry
+
+    gold = [pair('train'), pair('val', doc='Отдельный документ проверки.', answer='Другая проверочная строка.', split='val')]
+    sources = [gold, [], []]
+    for name, rows in zip(builder.DEVELOPMENT_SOURCES, sources):
+        builder.write_jsonl(tmp_path / name, rows)
+    shas = {name: sha256(tmp_path / name) for name in builder.DEVELOPMENT_SOURCES}
+    fp = builder.fingerprint({'historical_held': [], 'validation': [gold[1]]}, shas)
+    directory = tmp_path / 'data'
+    directory.mkdir()
+    fp_path = directory / 'protected_fingerprints.json'
+    builder.write_json(fp_path, fp)
+    train, val, _ = builder.prepare_development(sources, fp)
+    expected = {'version': VERSION, 'all_pass': True, 'protected_fingerprints_sha256': sha256(fp_path), 'outputs': {}}
+    for role, rows in [('train', train), ('val', val)]:
+        path = tmp_path / 'expected' / f'{role}.jsonl'
+        builder.write_jsonl(path, rows)
+        expected['outputs'][path.name] = {'sha256': sha256(path)}
+    builder.write_json(directory / 'frozen_manifest.json', expected)
+    original = builder.read_jsonl
+    opened = []
+    def guarded(path):
+        assert str(path).endswith(tuple(builder.DEVELOPMENT_SOURCES))
+        opened.append(str(path))
+        return original(path)
+    monkeypatch.setattr(builder, 'read_jsonl', guarded)
+    manifest = builder.build(tmp_path / 'out', fingerprint_path=fp_path, root=tmp_path)
+    assert manifest['all_pass'] and len(opened) == 3
+    loaded_train, loaded_val = load_registry(tmp_path / 'out', root=tmp_path)
+    assert loaded_train == train and loaded_val == val
+    (tmp_path / 'out/train.jsonl').write_text('{}\n')
+    with pytest.raises(ValueError, match='SHA mismatch'):
+        load_registry(tmp_path / 'out', root=tmp_path)

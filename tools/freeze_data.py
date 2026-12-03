@@ -106,6 +106,24 @@ def prepare_development(sources, fingerprints):
     return unique_train, val, quarantine
 
 
+def frozen_integrity(root, outputs, fingerprint_sha, *, acceptance):
+    path = root / "data/frozen_manifest.json"
+    if not path.exists():
+        if not acceptance:
+            return {"ok": False, "errors": ["approved data/frozen_manifest.json missing; run manual acceptance first"]}
+        return {"ok": True, "bootstrap": True, "checked_outputs": []}
+    frozen = json.loads(path.read_text(encoding="utf-8"))
+    errors = []
+    if frozen.get("all_pass") is not True or frozen.get("version") != VERSION:
+        errors.append("unapproved or stale freeze version")
+    if frozen.get("protected_fingerprints_sha256") != fingerprint_sha:
+        errors.append("protected fingerprint SHA differs from approved freeze")
+    for name, info in outputs.items():
+        if frozen.get("outputs", {}).get(name, {}).get("sha256") != info["sha256"]:
+            errors.append(f"frozen output SHA mismatch: {name}")
+    return {"ok": not errors, "errors": errors, "approved_manifest_sha256": sha256(path), "checked_outputs": sorted(outputs)}
+
+
 def build(out, *, acceptance=False, fingerprint_path=None, reason="", access_log=None, root=ROOT):
     out = Path(out)
     development_paths = [root / name for name in DEVELOPMENT_SOURCES]
@@ -148,6 +166,8 @@ def build(out, *, acceptance=False, fingerprint_path=None, reason="", access_log
         outputs[name] = {"sha256": sha256(out / name), "bytes": (out / name).stat().st_size, "pairs": len(pairs), "spans": sum(len(pair["spans"]) for pair in pairs)}
     write_json(out / "quarantine.json", {"pairs": quarantine, "count": len(quarantine)})
     write_json(out / "protected_fingerprints.json", fingerprints)
+    qc["frozen_output_integrity"] = frozen_integrity(root, outputs, sha256(out / "protected_fingerprints.json"), acceptance=acceptance)
+    qc["all_pass"] = qc["all_pass"] and qc["frozen_output_integrity"]["ok"]
     write_json(out / "qc.json", qc)
     manifest = {
         "version": VERSION,

@@ -37,7 +37,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  data-quality:
+    if: github.event_name != 'schedule' && (inputs.mode == '' || inputs.mode == 'development')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rebuild approved train/val twice without opening protected data
+        run: |
+          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data-repeat
+          cmp out/data/train.jsonl out/data-repeat/train.jsonl
+          cmp out/data/val.jsonl out/data-repeat/val.jsonl
+      - name: Public structural evidence
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/data
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean-development-data
+          path: out/data/
+          if-no-files-found: error
+
   development:
+    needs: data-quality
     if: github.event_name != 'schedule' && (inputs.mode == '' || inputs.mode == 'development')
     runs-on: ubuntu-22.04
     timeout-minutes: 20
@@ -49,24 +78,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Build train/val only from approved opaque fingerprints
-        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean-development-data
+          path: out/data
       - name: Train metrics (no targets enforced on train)
         run: python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train --output out/metrics/train.json
       - name: Val development gate (not a held acceptance)
         run: python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --output out/metrics/val.json --enforce-targets
       - name: Public JSON evidence in Check annotations
         if: always()
-        run: python tools/annotate_evidence.py --directory out
+        run: python tools/annotate_evidence.py --directory out/metrics
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: development-metrics
-          path: |
-            out/metrics/
-            out/data/qc.json
-            out/data/manifest.json
-            out/data/quarantine.json
+          path: out/metrics/
           if-no-files-found: error
 
   held-acceptance:

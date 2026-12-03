@@ -51,11 +51,13 @@ def doc_key(pair):
 
 
 def load_all():
-    gold = read_jsonl(str(ROOT / "artifacts/gold_v3.jsonl"))
-    train = [p for p in gold if p.get("split") == "train"]
-    val = [p for p in gold if p.get("split") == "val"]
-    mfava = read_jsonl(str(ROOT / "artifacts/mfava_train_v3.jsonl"))
-    return train, val, mfava
+    """Real/mFAVA train arms from the SHA-verified clean registry, never archives."""
+    from tools.training_registry import load_registry
+
+    training, val = load_registry()
+    real = [pair for pair in training if pair.get("source_dataset") == "gold_v3"]
+    mfava = [pair for pair in training if pair.get("source_dataset") == "mfava_train_v3"]
+    return real, val, mfava
 
 
 # ---------------------------------------------------------------- clause layer

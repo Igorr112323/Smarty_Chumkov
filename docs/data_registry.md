@@ -62,6 +62,8 @@ python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train -
 python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --output out/metrics/val.json --enforce-targets
 ```
 
+Первый принятый freeze и его source/run identity закреплены в [`data/README.md`](../data/README.md), `data/frozen_manifest.json` и `data/freeze_evidence.json`. Следующие сборки обязаны совпасть с зафиксированными SHA выходов; изменение данных требует новой версии/приёмки, а не тихой перезаписи. `tools/training_registry.py`, `v11_lab.load_all` и candidate-data builder используют только проверенный registry, без списка захардкоженных held ID.
+
 Development builder вообще не открывает `gold1200*`/held. Он проверяет SHA исходных train-only файлов против freeze fingerprints. Несовпадение требует нового журналируемого структурного acceptance, а не локального чтения held.
 
 Повторы внутри фиксированного val/held не удаляются ради метрик: сохраняются исходные membership и веса наблюдений, а `qc.json` публикует `normalized_input_repeats` и ID повторов. Для совершенно одинакового документа и ответа разметка обязана совпадать после C1U+P1; конфликт — блокирующая ошибка QC. Это не ослабляет запрет пересечений между splits. В train повторные inputs уходят в карантин.
