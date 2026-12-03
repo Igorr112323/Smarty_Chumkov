@@ -235,7 +235,8 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     Явные пороги отключают выбор режима и воспроизводят legacy-декодирование.
     """
     from . import tree_model
-    from .module import candidate_spans, document_context, predict_type, confidence
+    from .module import document_context, predict_type, confidence, sentence_spans
+    from .claims import candidate_spans
     from .local_ranker import logistic, predict_trees
 
     weights = _model()
@@ -265,7 +266,11 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
         local_mode = mode_probability >= weights.get("mode_cut", 0.70)
     if local_mode:
         config = weights["local_config"]
-        scored = [item for item in scored if not (item["start"] == 0 and item["end"] == len(text) - 1)]
+        # A one-sentence claim is both "local" and the whole answer. Removing
+        # it used to erase the only candidate carrying its number/entity
+        # mismatch. Only suppress the synthetic whole of MULTIPLE sentences.
+        if len(sentence_spans(text)) > 1:
+            scored = [item for item in scored if not (item["start"] == 0 and item["end"] == len(text) - 1)]
         for item in scored:
             item["risk"] = predict_trees(weights["local_hgb"], item["features"])
         gate_probability = 1.0

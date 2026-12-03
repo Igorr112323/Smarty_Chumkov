@@ -28,16 +28,17 @@ SCOPE = "Fresh two-stage lexical candidate only; not complete-runtime acceptance
 
 
 def build_rows(pairs):
-    from spanver.module import candidate_spans, document_context
+    from spanver.claims import candidate_spans
+    from spanver.ranker import FeatureContext
 
     rows = []
     for pair in pairs:
         answer = pair.get("model_output") or ""
         document = pair.get("document_text") or ""
         gold = pair.get("spans") or []
-        context = document_context(document)
+        context = FeatureContext(answer, document)
         for start, end, fragment in candidate_spans(answer):
-            x = ranker.features(fragment, start, end, answer, document, context[0], context[2])
+            x = context.vector(fragment, start, end)
             label = int(any(iou(start, end, item["start"], item["end"]) >= 0.5 for item in gold))
             rows.append((pair["pair_id"], x, label))
     return rows

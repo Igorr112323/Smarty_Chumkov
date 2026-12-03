@@ -5,11 +5,11 @@ import pickle
 from pathlib import Path
 
 from . import local_model
+from .claims import candidate_spans
 
 from .module import (
     LONG_ANSWER,
     SENTENCE_RE,
-    candidate_spans,
     document_context,
     feature_vector,
     score,
