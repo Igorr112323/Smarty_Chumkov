@@ -35,7 +35,9 @@ python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --out
 python tools/build_package.py --out out/package --update-pin
 ```
 
-Красный semantic/metrics gate — зафиксированный дефект, не повод выключать проверку. Пока первичный manual data-freeze не создал fingerprints, development builder должен отказать, а не открыть held локально.
+Красный semantic/metrics gate — зафиксированный дефект, не повод выключать проверку. Принятый структурный freeze и отдельная проверка protected-access journal закреплены в [data/README.md](data/README.md). Отсутствующий или изменённый approval/fingerprint обязан блокировать разработку, а не вызывать локальное чтение held.
+
+`train.yml` вручную обучает и повторяет **кандидата** лексического ранкера только на утверждённом train/val; он не заменяет runtime автоматически и не доказывает чистоту старых v26/encoder/calibration. Подробности и команды — в [data registry](docs/data_registry.md).
 
 **Запрещено** выбирать модели, пороги и калибровку по held. Защищённые данные доступны только отдельному журналируемому nightly/manual acceptance. Архивные `artifacts/` сохранены для аудита; их старые отчёты не описывают текущую готовность.
 

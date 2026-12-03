@@ -15,6 +15,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     directory = Path(args.directory)
     evidence = json.loads((directory / "freeze_evidence.json").read_text(encoding="utf-8"))
+    if set(evidence["files_sha256"]) != {"frozen_manifest.json", "protected_fingerprints.json", "qc.json"}:
+        raise ValueError("only allowlisted public freeze metadata may be opened")
     for name, digest in evidence["files_sha256"].items():
         if sha256(directory / name) != digest:
             raise ValueError(f"pinned CI evidence SHA mismatch: {name}")
@@ -32,6 +34,26 @@ def main(argv=None):
     for name, info in manifest["outputs"].items():
         lines.append(f"| {name} | `{info['sha256']}` |")
     lines += ["", "В Git хранятся только публичные fingerprints, SHA-manifest, QC и run identity. JSONL выходы — CI artifacts; защищённый held не загружается для разработки.", "", "Development-команда без чтения held:", "", "```sh", "python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data", "```", "", "Старые модели **не** становятся чистыми после фильтрации данных. Следующий gate — независимая semantic acceptance и переобучение только на этом train/val registry."]
+    access_evidence_path = directory / "access_evidence.json"
+    if access_evidence_path.exists():
+        access_evidence = json.loads(access_evidence_path.read_text(encoding="utf-8"))
+        if set(access_evidence["files_sha256"]) != {"access-audit.json"}:
+            raise ValueError("only public access-audit.json may be opened")
+        for name, digest in access_evidence["files_sha256"].items():
+            if sha256(directory / name) != digest:
+                raise ValueError(f"pinned access evidence SHA mismatch: {name}")
+        audit = json.loads((directory / "access-audit.json").read_text(encoding="utf-8"))
+        source = audit.get("provenance", {})
+        expected_outputs = {name: info["sha256"] for name, info in manifest["outputs"].items()}
+        if (access_evidence.get("conclusion") != "success" or audit.get("all_pass") is not True
+                or source.get("sha") != access_evidence.get("head_sha")
+                or source.get("run_url") != access_evidence.get("run_url")
+                or access_evidence.get("verified_frozen_outputs_sha256") != expected_outputs):
+            raise ValueError("successful same-output CI access verification required")
+        lines += ["", "## Проверка protected-access journal", "",
+                  f"[Structural-only verification run]({source['run_url']}), source `{source['sha']}`.", "",
+                  f"`protected-access-v2`: intent **{audit['intent_count']}**, authorized **{audit['authorized_count']}**, audit **pass**; выходные SHA совпали с утверждённым freeze.", "",
+                  "Intent сохраняется через flush/fsync до открытия для SHA; порядок дополнительно проверяется синтетическими regression-тестами. Прежние журналы, записанные после SHA, не подтверждают log-before-hash задним числом. Это не приёмка модели и не разрешение использовать held для настройки."]
     (directory / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

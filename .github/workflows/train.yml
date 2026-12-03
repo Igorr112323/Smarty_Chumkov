@@ -1,0 +1,97 @@
+name: clean-training
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Train/val-only experiment purpose (candidate, not product acceptance)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+
+concurrency:
+  group: clean-training-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  training-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-ci.txt
+      - name: Registry isolation and fail-closed candidate verification (synthetic fixtures only)
+        run: python -m pytest -q tests/test_training_registry.py tests/test_training_evidence.py tests/test_ci_evidence.py
+
+  lexical-candidate:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      TRAINING_REASON: ${{ inputs.reason }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-train-lexical.txt
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - name: Rebuild only approved train/val; no protected context or data open
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Fresh candidate fit and val-only selection
+        run: >-
+          python tools/train_ranker.py --registry out/data
+          --weights out/training/first/ranker_weights.json --report out/training/first/training.json
+          --reason "$TRAINING_REASON"
+      - name: Independent repeat in a separate output directory, without warm start
+        run: >-
+          python tools/train_ranker.py --registry out/data
+          --weights out/training/second/ranker_weights.json --report out/training/second/training.json
+          --reason "$TRAINING_REASON"
+      - name: Verify exact repeated weights, clean data/code SHA and raw val metrics
+        run: >-
+          python tools/verify_training.py --first out/training/first --second out/training/second
+          --output out/training/training-verification.json
+      - name: Record complete training environment
+        if: always()
+        run: |
+          mkdir -p out/training
+          python -m pip freeze > out/training/dependencies.txt
+          python --version > out/training/python.txt
+      - name: Public candidate evidence only (not complete-runtime acceptance)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/training
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lexical-training-candidate
+          path: |
+            out/training/
+            out/data/manifest.json
+            out/data/qc.json
+          if-no-files-found: error
+          retention-days: 90

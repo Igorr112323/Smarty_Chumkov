@@ -199,6 +199,11 @@ def test_development_builder_reproduces_approved_train_val_without_any_protected
         builder.write_jsonl(path, rows)
         expected['outputs'][path.name] = {'sha256': sha256(path)}
     builder.write_json(directory / 'frozen_manifest.json', expected)
+    builder.write_json(directory / 'freeze_evidence.json', {
+        'conclusion': 'success', 'event': 'workflow_dispatch',
+        'run_url': 'https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/123',
+        'files_sha256': {'frozen_manifest.json': sha256(directory / 'frozen_manifest.json')},
+    })
     original = builder.read_jsonl
     opened = []
     def guarded(path):
@@ -213,3 +218,28 @@ def test_development_builder_reproduces_approved_train_val_without_any_protected
     (tmp_path / 'out/train.jsonl').write_text('{}\n')
     with pytest.raises(ValueError, match='SHA mismatch'):
         load_registry(tmp_path / 'out', root=tmp_path)
+
+
+def test_data_readme_uses_only_pinned_public_ci_evidence(tmp_path):
+    import json
+    import shutil
+    from pathlib import Path
+    from tools.summarize_data_release import main
+
+    source = Path(__file__).resolve().parent.parent / 'data'
+    names = ('freeze_evidence.json', 'frozen_manifest.json', 'protected_fingerprints.json', 'qc.json', 'access_evidence.json', 'access-audit.json')
+    for name in names:
+        shutil.copyfile(source / name, tmp_path / name)
+    main(['--directory', str(tmp_path)])
+    text = (tmp_path / 'README.md').read_text(encoding='utf-8')
+    audit = json.loads((tmp_path / 'access-audit.json').read_text(encoding='utf-8'))
+    assert audit['provenance']['run_url'] in text
+    assert f"intent **{audit['intent_count']}**" in text
+    (tmp_path / 'access-audit.json').write_text('{}\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='access evidence SHA'):
+        main(['--directory', str(tmp_path)])
+    approval = json.loads((tmp_path / 'freeze_evidence.json').read_text(encoding='utf-8'))
+    approval['files_sha256']['../held-never-open.jsonl'] = '0' * 64
+    (tmp_path / 'freeze_evidence.json').write_text(json.dumps(approval), encoding='utf-8')
+    with pytest.raises(ValueError, match='allowlisted public'):
+        main(['--directory', str(tmp_path)])

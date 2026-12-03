@@ -66,9 +66,23 @@ python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train -
 python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --output out/metrics/val.json --enforce-targets
 ```
 
-Первый принятый freeze и его source/run identity закреплены в [`data/README.md`](../data/README.md), `data/frozen_manifest.json` и `data/freeze_evidence.json`. Следующие сборки обязаны совпасть с зафиксированными SHA выходов; изменение данных требует новой версии/приёмки, а не тихой перезаписи. `tools/training_registry.py`, `v11_lab.load_all` и candidate-data builder используют только проверенный registry, без списка захардкоженных held ID.
+Первый принятый freeze и его source/run identity закреплены в [`data/README.md`](../data/README.md), `data/frozen_manifest.json` и `data/freeze_evidence.json`. Следующие сборки обязаны совпасть с зафиксированными SHA выходов; изменение данных требует новой версии/приёмки, а не тихой перезаписи. `tools/training_registry.py`, `train_ranker.py`, `v11_lab.load_all` и candidate-data builder используют только проверенный registry, без списка захардкоженных held ID. Loader проверяет также SHA самого freeze manifest против успешного CI approval, роли строк и отклоняет symlink-алиасы до хеширования данных.
 
 Development builder вообще не открывает `gold1200*`/held. Он проверяет SHA исходных train-only файлов против freeze fingerprints. Несовпадение требует нового журналируемого структурного acceptance, а не локального чтения held.
+
+### Чистый training candidate — не подмена runtime
+
+```sh
+python -m pip install -r requirements-train-lexical.txt
+python tools/train_ranker.py --registry out/data --weights out/training/ranker_weights.json --report out/training/training.json
+# В GitHub: два независимых fresh fit и проверка их SHA/метрик
+gh workflow run train.yml --ref arena/a09b0669-smarty-chumkov \
+  -f reason='Fresh lexical baseline on approved train/val; no held access'
+```
+
+`--gold`/`--extra` больше не являются входами поддерживаемого trainer. Новые модели и StandardScaler создаются с нуля; val оценивается настоящим stdlib decoder с in-memory candidate, а не случайно загруженными bundled weights. Пороговый grid фиксирован кодом, содержит раскрытый abstain baseline; ограничение использует **token** FPR, цель — span F1 с явно указанными tie-breaks. Обучающие пары не добавляются к val для настройки, доли held не используются.
+
+`training-verification.json` проверяет byte-identical weights двух независимых процессов, train/val/code SHA, CI identity, параметры и неокруглённые confusion matrices. Успех означает воспроизводимый **двухкаскадный lexical candidate**, а не выполнение M16/M17/M19 или полную поставку модели. Файлы `spanver/` trainer не перезаписывает, `data/runtime_provenance.json` он не создаёт. Старые local/v26/encoder/calibration и transformer head требуют отдельной очистки/переобучения до held inference. Исторические trainers остаются только аудитным архивом, не разрешёнными альтернативами registry pipeline.
 
 Повторы внутри фиксированного val/held не удаляются ради метрик: сохраняются исходные membership и веса наблюдений, а `qc.json` публикует `normalized_input_repeats` и ID повторов. Для совершенно одинакового документа и ответа разметка обязана совпадать после C1U+P1; конфликт — блокирующая ошибка QC. Это не ослабляет запрет пересечений между splits. В train повторные inputs уходят в карантин.
 

@@ -39,3 +39,11 @@ python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --ou
 ```
 
 Старые модели **не** становятся чистыми после фильтрации данных. Следующий gate — независимая semantic acceptance и переобучение только на этом train/val registry.
+
+## Проверка protected-access journal
+
+[Structural-only verification run](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47180263251), source `1b978ed212341a7ad21dcf57683afd1dd12586a6`.
+
+`protected-access-v2`: intent **1**, authorized **1**, audit **pass**; выходные SHA совпали с утверждённым freeze.
+
+Intent сохраняется через flush/fsync до открытия для SHA; порядок дополнительно проверяется синтетическими regression-тестами. Прежние журналы, записанные после SHA, не подтверждают log-before-hash задним числом. Это не приёмка модели и не разрешение использовать held для настройки.

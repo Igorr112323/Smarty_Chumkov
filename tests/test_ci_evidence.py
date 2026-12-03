@@ -107,3 +107,19 @@ def test_release_gate_never_accepts_incomplete_assets(tmp_path):
 
     with pytest.raises(ValueError, match='exactly one'):
         stage(tmp_path / 'missing', tmp_path / 'out')
+
+
+def test_clean_training_workflow_cannot_opt_into_protected_context():
+    path = ROOT / '.github/workflows/train.yml'
+    text = path.read_text(encoding='utf-8')
+    workflow = yaml.load(text, Loader=yaml.BaseLoader)
+    assert set(workflow['on']) == {'pull_request', 'workflow_dispatch'}
+    assert 'SPANVER_ACCEPTANCE' not in text and '--acceptance' not in text
+    job = workflow['jobs']['lexical-candidate']
+    assert job['if'] == "github.event_name == 'workflow_dispatch'"
+    commands = '\n'.join(step.get('run', '') for step in job['steps'])
+    assert commands.count('python tools/train_ranker.py --registry out/data') == 2
+    assert '--fingerprints data/protected_fingerprints.json' in commands
+    assert 'python tools/verify_training.py' in commands
+    assert 'git ' not in commands
+    assert not any('model-delivery' == step.get('with', {}).get('name') for step in job['steps'])
