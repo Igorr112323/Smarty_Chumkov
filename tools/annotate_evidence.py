@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tools.protocol_common import provenance
 
-PUBLIC_FILES = {"manifest.json", "qc.json", "protected_fingerprints.json", "semantic.json", "train.json", "val.json", "held.json", "verification.json", "smoke.json", "exe.json", "bench.json", "ci-summary.json", "model-provenance.json"}
+PUBLIC_FILES = {"manifest.json", "qc.json", "protected_fingerprints.json", "semantic.json", "train.json", "val.json", "held.json", "verification.json", "smoke.json", "exe.json", "bench.json", "ci-summary.json", "model-provenance.json", "access-audit.json"}
 CHUNK = 2800
 MAX_BYTES = 4_000_000
 TITLE = "117812-evidence"

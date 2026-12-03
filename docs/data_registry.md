@@ -46,11 +46,15 @@ gh workflow run evaluate.yml --ref arena/a09b0669-smarty-chumkov \
   -f mode=data-freeze -f reason='D2/D3: structural data freeze, no predictions or tuning'
 ```
 
-Access log записывается **до** чтения защищённых наборов. Результаты разделены:
+Access log схемы `protected-access-v2` имеет две связанные по `access_id` записи. `intent` с путями, причиной и CI identity записывается, flush/fsync завершается **до первого открытия данных, включая проход SHA-256**. После вычисления SHA пишется `authorized` с хешами кода и данных. Только после второй успешной записи reader получает разрешение; сбой журнала/хеша блокирует чтение. `authorized` не означает завершённую оценку качества. Это защита от случайного доступа, не файловая security sandbox.
+
+Исправлена обнаруженная ошибка прежнего `log_access`: раньше SHA вычислялся до записи журнала. Старые журналы поэтому **не подтверждают** log-before-hash; новый код не исправляет это задним числом. Порядок и отказ при ошибках проверяются синтетическими regression fixtures, без чтения held репозитория.
+
+Результаты разделены:
 
 - `data-registry-RUN_ID`: только чистые train/val, fingerprints, QC, quarantine и SHA-manifest;
 - `protected-held-RUN_ID`: held, не скачивать для разработки;
-- `acceptance-evidence-RUN_ID`: публичные счётчики/манифесты и журнал доступа, без текстов held.
+- `acceptance-evidence-RUN_ID`: публичные счётчики/манифесты и журнал доступа, без текстов held. `access-audit.json` проверяет парность/порядок фаз, CI identity, SHA и покрытие ожидаемых источников, не открывая эти источники; он также доступен через публичный evidence bridge. Проверка журнала сама по себе не доказывает завершение inference.
 
 После успешного структурного run файл `protected_fingerprints.json` переносится в `data/` через текущий PR. Это непрозрачные идентификаторы для исключения утечек, не gold labels и не predictions.
 

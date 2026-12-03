@@ -129,6 +129,13 @@ jobs:
         run: >-
           python tools/evaluate_protocol.py --dataset out/data/held351_v4.jsonl --split held
           --output out/metrics/held.json --acceptance --reason "$ACCEPTANCE_REASON" --enforce-targets
+      - name: Verify durable-intent journal structure without reopening protected datasets
+        if: always()
+        run: >-
+          python tools/check_access_log.py
+          --expect-dataset artifacts/gold1200.jsonl
+          --expect-dataset artifacts/gold1200_v2.jsonl
+          --expect-dataset artifacts/gold1200_v3.jsonl
       - name: Public QC/manifest/fingerprints evidence (no held texts)
         if: always()
         run: python tools/annotate_evidence.py --directory out --publish-issue 26

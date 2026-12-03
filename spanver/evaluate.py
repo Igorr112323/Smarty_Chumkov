@@ -31,6 +31,8 @@ def _protected_access(path, split=None):
         logged = []
     allowed = (os.environ.get("SPANVER_ACCEPTANCE") == "1" and os.environ.get("GITHUB_ACTIONS") == "true"
                and os.environ.get("GITHUB_EVENT_NAME") in {"workflow_dispatch", "schedule"}
+               and os.environ.get("GITHUB_RUN_ID") and os.environ.get("GITHUB_SHA")
+               and isinstance(logged, list) and all(isinstance(item, str) for item in logged)
                and str(Path(path).resolve()) in logged)
     if not allowed:
         raise ValueError("protected dataset/split: use logged manual/nightly metrics.yml acceptance; development uses frozen train/val files")
