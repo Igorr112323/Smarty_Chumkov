@@ -13,6 +13,7 @@ import re
 
 from .claims import NUMBER_RE
 from .claim_evidence import describe
+from .entity_support import canonical_text as entity_text, names as entity_names, compatible_roles
 from .module import STOPWORDS, TOKEN_RE, normalize, sentence_spans, stem
 
 _CONFIG = None
@@ -75,6 +76,8 @@ class Context:
         self.sentences = sentence_spans(answer)
         self.starts = [left for left, _ in self.sentences]
         self.units, self.postings, seen = [], defaultdict(list), set()
+        self.entity_postings = defaultdict(list)
+        self.document_names = entity_names(document)
         for left, right in sentence_spans(document):
             parent = document[left:right+1]
             parts = [parent] + CLAUSE.split(parent)
@@ -85,11 +88,14 @@ class Context:
                 seen.add((text, parent))
                 words = set(content(text))
                 unit = {'text': text, 'parent': parent, 'content': words, 'operators': operators(parent),
+                        'entity_content': set(content(entity_text(text))),
                         'numbers': numeric_windows(text, options.get('number_window', 5))}
                 index = len(self.units)
                 self.units.append(unit)
                 for value in words:
                     self.postings[value].append(index)
+                for value in unit['entity_content']:
+                    self.entity_postings[value].append(index)
         self.cache = {}
 
     def parent(self, row):
@@ -119,8 +125,20 @@ class Context:
             # Never clear an entire claim solely because its digits occur:
             # the nonnumeric predicate/arguments must also be supported.
             numeric_supported = numeric_supported and own <= unit['content']
-        result = {'family': 'number' if nums else 'unsupported_addition',
-                  'supported_numbers': numeric_supported, 'content_words': len(own),
+        entity_own = set(content(entity_text(text)))
+        named = entity_names(parent) | (entity_names(parent, include_initial=True) & self.document_names)
+        entity_candidates = {i for value in entity_own for i in self.entity_postings.get(value, ())}
+        entity_best = max(entity_candidates, key=lambda i: (len(entity_own & self.units[i]['entity_content'])/max(1, len(entity_own | self.units[i]['entity_content'])), -i)) if entity_candidates else None
+        entity_unit = self.units[entity_best] if entity_best is not None else None
+        entity_supported = bool(named and entity_own and entity_unit
+                                and entity_own <= entity_unit['entity_content']
+                                and named <= entity_unit['entity_content']
+                                and operators(parent) == entity_unit['operators']
+                                and compatible_roles(parent, entity_unit['parent'])
+                                and (not nums or numeric_supported))
+        result = {'family': 'number' if nums else 'entity' if named else 'unsupported_addition',
+                  'supported_numbers': numeric_supported, 'supported_entities': entity_supported,
+                  'entity_mentions': sorted(named), 'content_words': len(own),
                   'aligned_content_recall': len(own & unit['content'])/max(1, len(own)) if unit else 0.0}
         if len(self.cache) < 512 and len(text) <= 4096:
             self.cache[key] = result
@@ -137,6 +155,8 @@ def apply(table, answer, document, options=None):
     for row in table['rows']:
         evidence = context.analyse(row)
         if 'numbers' in stages and evidence['supported_numbers']:
+            continue
+        if 'entities' in stages and evidence['supported_entities']:
             continue
         rows.append(dict(row, precision_evidence=evidence, precision_type=evidence['family']))
     return dict(table, rows=rows)
