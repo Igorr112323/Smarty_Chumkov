@@ -70,6 +70,16 @@ python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --out
 
 Development builder вообще не открывает `gold1200*`/held. Он проверяет SHA исходных train-only файлов против freeze fingerprints. Несовпадение требует нового журналируемого структурного acceptance, а не локального чтения held.
 
+### Unit suite: synthetic fixtures и запрет корпусных чтений
+
+Обнаружен отдельный legacy-обход: прежние `test_calibration.py` запускали `make_calibration.py` с default `gold.jsonl`, а v19 tests создавали `RusHalluBlacklist(Dataset)`; ranker test также читал архивную training-строку. Эти тесты уже выполнялись, в том числе локально, без предварительного protected-access journal. Исправление `log_access` само по себе не защищало такие прямые `open`. Коррекция опубликована в [#26](https://github.com/Igorr112323/Smarty_Chumkov/issues/26#issuecomment-7389928614) и [#43](https://github.com/Igorr112323/Smarty_Chumkov/issues/43#issuecomment-7389929193). Старые unit runs **не доказывают** изоляцию всей suite; ретроактивный журнал не создаётся.
+
+Теперь эти unit tests используют только временные искусственные строки/registry и проверяют механику, не качество на старом корпусе. `tests/conftest.py` до collection устанавливает Python audit hook: открытия файлов `Dataset/`, `artifacts/` и корпусных JSONL/Parquet/CSV/TSV в repository `out/`/`tmp/` запрещены, включая симлинки. Для Python subprocess guard наследуется через `sitecustomize` в `PYTHONPATH`; потеря этого пути, `-I`/`-E` и `-S` без явного bootstrap приводят к отказу. Acceptance env flags не обходят unit guard: тесты access journal используют отдельные временные synthetic fixtures.
+
+Это защита от случайной регрессии **в Python-тестовом дереве**, не OS sandbox: native IO/processes, уже открытые descriptors и произвольный вредоносный код находятся вне границы. Она не очищает старые веса/калибровку, не заменяет журнал настоящей acceptance и не закрывает M19. Отдельные semantic/quality/benchmark gates не отключены и их oracle/цели не меняются.
+
+`make_calibration.py` теперь принимает только `--registry` с явным `train` или `val`, а не `--data` с legacy gold. Выход — только **synthetic document-source/response-source sentence mixtures** с фактическими счётчиками и inclusive координатами компонентов; недостаточный pool вызывает ошибку вместо ложных долей. Происхождение `model_output` не доказывает AI-origin, а документ не доказывает human-origin: это прямо записано в metadata, так что такие смеси **не являются ground truth M8**. Builder не обучает и не устанавливает калибровочную кривую. Историческая runtime-кривая пока не очищена; её unit monotonicity/range tests не объявляются проверкой точности.
+
 ### Чистый training candidate — не подмена runtime
 
 ```sh

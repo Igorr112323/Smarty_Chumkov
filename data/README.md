@@ -47,3 +47,17 @@ python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --ou
 `protected-access-v2`: intent **1**, authorized **1**, audit **pass**; выходные SHA совпали с утверждённым freeze.
 
 Intent сохраняется через flush/fsync до открытия для SHA; порядок дополнительно проверяется синтетическими regression-тестами. Прежние журналы, записанные после SHA, не подтверждают log-before-hash задним числом. Это не приёмка модели и не разрешение использовать held для настройки.
+
+## Fresh lexical candidate — не bundled runtime
+
+[Train/val-only repeat training run](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47183317602), source `fee064cea646379b1958ac7e92b5d76d109c51c0`.
+
+Два независимых fresh fit дали одинаковые веса: `fcf9262fb053aa65b9177fb20233190de5c8b7870a8df81eba0d4542fb836cfe`. Train **2584** пар, val **150** пар. Параметры выбирались только на val.
+
+| Candidate val metric | CI result |
+|---|---:|
+| Span F1 | 0.337079 |
+| Token F1 | 0.588647 |
+| Token FPR | 0.320464 |
+
+Это воспроизводимость одного lexical candidate, не полная приёмка M16/M17/M19. Сырые TP/FP/FN/TN, формулы, grid, версии и SHA обоих отчётов — в `lexical_candidate_verification.json` и CI artifact `lexical-training-candidate`. Candidate не установлен в runtime, held inference не разрешён; semantic/качество продукта этим training workflow не принимаются.

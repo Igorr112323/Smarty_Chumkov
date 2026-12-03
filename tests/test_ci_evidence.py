@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import yaml
+import pytest
 
 from tools.build_dashboard import render
 from tools.summarize_semantic import main as summarize_semantic
@@ -123,3 +124,42 @@ def test_clean_training_workflow_cannot_opt_into_protected_context():
     assert 'python tools/verify_training.py' in commands
     assert 'git ' not in commands
     assert not any('model-delivery' == step.get('with', {}).get('name') for step in job['steps'])
+
+
+def test_structural_held_qc_never_closes_whole_m19_and_development_does_not_overwrite_it(tmp_path):
+    run_dir = tmp_path / 'reports/1'
+    (run_dir / 'held').mkdir(parents=True)
+    (run_dir / 'val').mkdir()
+    (run_dir / '_run.json').write_text(json.dumps({'head_sha': SHA, 'run_url': RUN, 'conclusion': 'success'}), encoding='utf-8')
+    structural = {'all_pass': True, 'datasets': {'held': {'pairs': 1}, 'train': {'pairs': 2}, 'val': {'pairs': 1}}}
+    development = {'all_pass': True, 'datasets': {'train': {'pairs': 2}, 'val': {'pairs': 3}}}
+    (run_dir / 'held/qc.json').write_text(json.dumps(structural), encoding='utf-8')
+    (run_dir / 'val/qc.json').write_text(json.dumps(development), encoding='utf-8')
+    result = render(tmp_path / 'reports', SHA, tmp_path / 'dashboard')
+    row = next(row for row in result['metrics'] if row['metric'] == 'M19')
+    assert row['status'] == 'PARTIAL (structural data only)'
+    assert row['closed'] is False and result['all_closed'] is False
+    assert 'held: 1 pairs' in row['current'] and 'val: 1 pairs' in row['current']
+    assert 'val: 3 pairs' not in row['current']
+
+
+@pytest.mark.parametrize('with_package', [False, True])
+def test_candidate_repeat_is_visible_but_cannot_close_full_runtime_retraining(tmp_path, with_package):
+    candidate_run = 'https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/456'
+    directory = tmp_path / 'reports/2'
+    directory.mkdir(parents=True)
+    (directory / '_run.json').write_text(json.dumps({'head_sha': SHA, 'run_url': candidate_run, 'conclusion': 'success'}), encoding='utf-8')
+    candidate = {'all_pass': True, 'deterministic': True, 'runtime_promoted': False, 'held_inference_authorized': False, 'provenance': {'sha': SHA}}
+    (directory / 'training-verification.json').write_text(json.dumps(candidate), encoding='utf-8')
+    if with_package:
+        package = tmp_path / 'reports/1'
+        package.mkdir()
+        (package / '_run.json').write_text(json.dumps({'head_sha': SHA, 'run_url': RUN, 'conclusion': 'success'}), encoding='utf-8')
+        (package / 'verification.json').write_text(json.dumps({'bytes': 123, 'pin': 'unit-pin', 'checks': {'pin': True}, 'all_pass': True}), encoding='utf-8')
+    result = render(tmp_path / 'reports', SHA, tmp_path / 'dashboard')
+    row = next(row for row in result['metrics'] if row['metric'] == 'M16')
+    assert row['closed'] is False and row['status'].startswith('PARTIAL')
+    assert 'lexical candidate repeat verified' in row['current']
+    assert row['candidate_run_url'] == candidate_run and not result['all_closed']
+    assert candidate_run in (tmp_path / 'dashboard/STATUS.md').read_text(encoding='utf-8')
+    assert candidate_run in (tmp_path / 'dashboard/index.html').read_text(encoding='utf-8')

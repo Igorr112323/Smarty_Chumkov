@@ -68,7 +68,7 @@ jobs:
       - name: Assemble committed weights offline
         if: matrix.environment == 'full'
         run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
-      - name: Unit and regression tests (semantic acceptance has its own required workflow)
+      - name: Synthetic unit/regression tests with inherited corpus-open guard (semantic acceptance is separate)
         run: python -m pytest -q -m 'not semantic' --junitxml=out/junit.xml
       - name: Dependency versions
         if: always()

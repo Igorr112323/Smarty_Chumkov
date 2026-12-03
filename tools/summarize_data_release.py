@@ -54,6 +54,34 @@ def main(argv=None):
                   f"[Structural-only verification run]({source['run_url']}), source `{source['sha']}`.", "",
                   f"`protected-access-v2`: intent **{audit['intent_count']}**, authorized **{audit['authorized_count']}**, audit **pass**; выходные SHA совпали с утверждённым freeze.", "",
                   "Intent сохраняется через flush/fsync до открытия для SHA; порядок дополнительно проверяется синтетическими regression-тестами. Прежние журналы, записанные после SHA, не подтверждают log-before-hash задним числом. Это не приёмка модели и не разрешение использовать held для настройки."]
+    training_evidence_path = directory / "training_evidence.json"
+    if training_evidence_path.exists():
+        training_evidence = json.loads(training_evidence_path.read_text(encoding="utf-8"))
+        if set(training_evidence["files_sha256"]) != {"lexical_candidate_verification.json"}:
+            raise ValueError("only public lexical candidate verification may be opened")
+        for name, digest in training_evidence["files_sha256"].items():
+            if sha256(directory / name) != digest:
+                raise ValueError(f"pinned training evidence SHA mismatch: {name}")
+        training = json.loads((directory / "lexical_candidate_verification.json").read_text(encoding="utf-8"))
+        source = training.get("provenance", {})
+        expected_data = {name: manifest["outputs"][name]["sha256"] for name in ("train.jsonl", "val.jsonl")}
+        if (training_evidence.get("conclusion") != "success" or training.get("all_pass") is not True
+                or training.get("deterministic") is not True
+                or source.get("sha") != training_evidence.get("head_sha")
+                or source.get("run_url") != training_evidence.get("run_url")
+                or training.get("training_data_sha256") != expected_data
+                or training.get("approved_data_manifest_sha256") != sha256(directory / "frozen_manifest.json")
+                or any(training.get(key) is not False for key in ("runtime_promoted", "held_inference_authorized", "complete_runtime_provenance", "protected_data_used_for_selection"))):
+            raise ValueError("successful candidate-only clean training evidence required")
+        result = training["val"]
+        lines += ["", "## Fresh lexical candidate — не bundled runtime", "",
+                  f"[Train/val-only repeat training run]({source['run_url']}), source `{source['sha']}`.", "",
+                  f"Два независимых fresh fit дали одинаковые веса: `{training['weights_sha256']}`. Train **{training['train_pairs']}** пар, val **{training['val_pairs']}** пар. Параметры выбирались только на val.", "",
+                  "| Candidate val metric | CI result |", "|---|---:|",
+                  f"| Span F1 | {result['span_level']['f1']:.6f} |",
+                  f"| Token F1 | {result['token_level']['f1']:.6f} |",
+                  f"| Token FPR | {result['token_level']['fpr']:.6f} |", "",
+                  "Это воспроизводимость одного lexical candidate, не полная приёмка M16/M17/M19. Сырые TP/FP/FN/TN, формулы, grid, версии и SHA обоих отчётов — в `lexical_candidate_verification.json` и CI artifact `lexical-training-candidate`. Candidate не установлен в runtime, held inference не разрешён; semantic/качество продукта этим training workflow не принимаются."]
     (directory / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

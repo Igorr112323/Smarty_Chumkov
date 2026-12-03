@@ -37,6 +37,8 @@ python tools/build_package.py --out out/package --update-pin
 
 Красный semantic/metrics gate — зафиксированный дефект, не повод выключать проверку. Принятый структурный freeze и отдельная проверка protected-access journal закреплены в [data/README.md](data/README.md). Отсутствующий или изменённый approval/fingerprint обязан блокировать разработку, а не вызывать локальное чтение held.
 
+Unit suite использует synthetic fixtures и Python corpus-open guard, наследуемый Python subprocess. Обнаруженные корпусные чтения прежней suite без журнала раскрыты в [data registry](docs/data_registry.md#unit-suite-synthetic-fixtures-и-запрет-корпусных-чтений); старые unit runs не считаются доказательством полной изоляции. Guard — не OS sandbox и не очищает legacy calibration/weights.
+
 `train.yml` вручную обучает и повторяет **кандидата** лексического ранкера только на утверждённом train/val; он не заменяет runtime автоматически и не доказывает чистоту старых v26/encoder/calibration. Подробности и команды — в [data registry](docs/data_registry.md).
 
 **Запрещено** выбирать модели, пороги и калибровку по held. Защищённые данные доступны только отдельному журналируемому nightly/manual acceptance. Архивные `artifacts/` сохранены для аудита; их старые отчёты не описывают текущую готовность.

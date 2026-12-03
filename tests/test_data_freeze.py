@@ -227,7 +227,7 @@ def test_data_readme_uses_only_pinned_public_ci_evidence(tmp_path):
     from tools.summarize_data_release import main
 
     source = Path(__file__).resolve().parent.parent / 'data'
-    names = ('freeze_evidence.json', 'frozen_manifest.json', 'protected_fingerprints.json', 'qc.json', 'access_evidence.json', 'access-audit.json')
+    names = ('freeze_evidence.json', 'frozen_manifest.json', 'protected_fingerprints.json', 'qc.json', 'access_evidence.json', 'access-audit.json', 'training_evidence.json', 'lexical_candidate_verification.json')
     for name in names:
         shutil.copyfile(source / name, tmp_path / name)
     main(['--directory', str(tmp_path)])
@@ -235,6 +235,13 @@ def test_data_readme_uses_only_pinned_public_ci_evidence(tmp_path):
     audit = json.loads((tmp_path / 'access-audit.json').read_text(encoding='utf-8'))
     assert audit['provenance']['run_url'] in text
     assert f"intent **{audit['intent_count']}**" in text
+    training = json.loads((tmp_path / 'lexical_candidate_verification.json').read_text(encoding='utf-8'))
+    assert training['provenance']['run_url'] in text and training['weights_sha256'] in text
+    assert f"{training['val']['span_level']['f1']:.6f}" in text
+    (tmp_path / 'lexical_candidate_verification.json').write_text('{}\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='training evidence SHA'):
+        main(['--directory', str(tmp_path)])
+    shutil.copyfile(source / 'lexical_candidate_verification.json', tmp_path / 'lexical_candidate_verification.json')
     (tmp_path / 'access-audit.json').write_text('{}\n', encoding='utf-8')
     with pytest.raises(ValueError, match='access evidence SHA'):
         main(['--directory', str(tmp_path)])

@@ -1,44 +1,119 @@
+"""Mechanical synthetic-mixture tests, not M8 or human/AI-origin acceptance."""
 import json
-import subprocess
-import sys
 from pathlib import Path
 
+import pytest
+
 from spanver.module import CALIBRATION_POINTS, calibrate_share, sentence_spans, verify
-
-ROOT = Path(__file__).resolve().parent.parent
-MIXTURE = ROOT / "artifacts" / "calib_mixture.jsonl"
-TOOL = ROOT / "tools" / "make_calibration.py"
-
-
-def ensure_mixtures():
-    if not MIXTURE.exists():
-        subprocess.run([sys.executable, str(TOOL)], cwd=ROOT, check=True, capture_output=True)
+from tools import make_calibration as tool
+from tools.freeze_data import write_jsonl
+from tools.protocol_common import sha256, write_json
 
 
-def read_mixtures():
-    ensure_mixtures()
-    with open(MIXTURE, encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
+def synthetic_pairs(role="train"):
+    return [{
+        "pair_id": f"synthetic-{role}-{index}", "split": role,
+        "document_text": f"Учебный документ {role} номер {index} описывает сборку деревянного макета.",
+        "model_output": f"Синтетический ответ {role} номер {index} описывает рисунок зелёного воздушного шара.",
+        "spans": [], "clean": True,
+    } for index in range(48)]
 
 
-def test_mixtures_present_and_ordered():
-    rows = read_mixtures()
-    assert len(rows) == 5
-    assert [row["share"] for row in rows] == [0.0, 0.25, 0.5, 0.75, 1.0]
+@pytest.fixture
+def registry(tmp_path):
+    root = tmp_path / "synthetic-repo"
+    directory = root / "out/data"
+    outputs = {}
+    for role in ("train", "val"):
+        path = directory / f"{role}.jsonl"
+        write_jsonl(path, synthetic_pairs(role))
+        outputs[path.name] = {"sha256": sha256(path)}
+    manifest = {"all_pass": True, "version": "synthetic-unit-freeze", "outputs": outputs}
+    write_json(directory / "manifest.json", manifest)
+    write_json(root / "data/frozen_manifest.json", manifest)
+    write_json(root / "data/freeze_evidence.json", {
+        "conclusion": "success", "event": "workflow_dispatch",
+        "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/123",
+        "files_sha256": {"frozen_manifest.json": sha256(root / "data/frozen_manifest.json")},
+    })
+    return root, directory
+
+
+def test_synthetic_mixture_counts_coordinates_and_source_labels():
+    rows = tool.build_mixtures(synthetic_pairs())
+    assert [row["share"] for row in rows] == list(tool.SHARES)
     for row in rows:
-        assert row["n_human"] + row["n_ai"] == 40
-        assert row["chars"] > 0
-        assert row["document"]
+        assert row["n_document"] + row["n_response"] == tool.SENTENCES_PER_MIXTURE
+        assert row["share"] == row["n_response"] / len(row["components"])
+        assert row["ai_origin_ground_truth"] is False
+        assert "not true AI-origin" in row["share_definition"]
+        assert len(row["text"]) == row["chars"] > 0 and row["document"]
+        for source, field in (("document", "n_document"), ("response", "n_response")):
+            assert sum(item["source"] == source for item in row["components"]) == row[field]
+        for item in row["components"]:
+            assert row["text"][item["start"]:item["end"] + 1] == item["text"]
 
 
-def test_mixture_regeneration_is_byte_identical():
-    ensure_mixtures()
-    before = MIXTURE.read_bytes()
-    subprocess.run([sys.executable, str(TOOL)], cwd=ROOT, check=True, capture_output=True)
-    assert MIXTURE.read_bytes() == before
+@pytest.mark.parametrize("split", ["train", "val"])
+def test_registry_mixture_regeneration_is_byte_identical_and_not_acceptance(registry, split):
+    root, directory = registry
+    arguments = ["--registry", str(directory), "--split", split]
+    assert tool.main(arguments, root=root) == 0
+    target = root / "out/calibration/calib_mixture.jsonl"
+    before = target.read_bytes()
+    assert tool.main(arguments, root=root) == 0
+    assert target.read_bytes() == before
+    rows = [json.loads(line) for line in before.decode("utf-8").splitlines()]
+    assert all(f" {split} " in component["text"] for row in rows for component in row["components"])
+    report = json.loads((target.parent / "mixture-report.json").read_text(encoding="utf-8"))
+    assert report["output_sha256"] == sha256(target)
+    assert report["registry"]["protected_data_used_for_selection"] is False
+    assert report["mixture_source_split"] == split
+    for flag in ("ai_origin_ground_truth", "calibration_fitted", "runtime_promoted", "quality_acceptance"):
+        assert report[flag] is False
 
 
-def test_calibrate_share_is_monotone_and_bounded():
+def test_short_source_pool_fails_instead_of_emitting_wrong_counts():
+    with pytest.raises(ValueError, match="insufficient source"):
+        tool.build_mixtures(synthetic_pairs()[:1])
+
+
+def test_legacy_calibration_data_argument_is_rejected_before_any_loader(monkeypatch):
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("legacy flags must fail before opening data")
+    monkeypatch.setattr(tool, "load_registry", forbidden)
+    with pytest.raises(SystemExit) as raised:
+        tool.main(["--data", "gold-do-not-open.jsonl"])
+    assert raised.value.code == 2
+
+
+@pytest.mark.parametrize("directory", ["artifacts", "data", "Dataset", "spanver", "models", "weights", "tests"])
+def test_mixture_builder_cannot_overwrite_evidence_or_runtime(directory, tmp_path, monkeypatch):
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("invalid output must fail before reading data")
+    monkeypatch.setattr(tool, "load_registry", forbidden)
+    with pytest.raises(SystemExit) as raised:
+        tool.main(["--out", str(tmp_path / directory / "mixture.jsonl")], root=tmp_path)
+    assert raised.value.code == 2
+
+
+def test_mixture_output_cannot_use_symlinked_parent_to_escape_protected_name(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    root.mkdir()
+    external = tmp_path / "external-output"
+    external.mkdir()
+    (root / "artifacts").symlink_to(external, target_is_directory=True)
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("invalid aliased output must fail before reading data")
+    monkeypatch.setattr(tool, "load_registry", forbidden)
+    with pytest.raises(SystemExit) as raised:
+        tool.main(["--out", str(root / "artifacts/mixture.jsonl")], root=root)
+    assert raised.value.code == 2
+    assert not list(external.iterdir())
+
+
+def test_calibrate_share_interpolation_is_monotone_and_bounded_not_a_quality_claim():
+    # Legacy curve is unchanged; these invariants do not validate its lineage or M8.
     values = [calibrate_share(raw) for raw, _ in CALIBRATION_POINTS]
     assert values == sorted(values)
     assert calibrate_share(0.0) == 0.0
@@ -46,19 +121,14 @@ def test_calibrate_share_is_monotone_and_bounded():
     assert 0.0 <= calibrate_share(0.42) <= 1.0
 
 
-def test_ai_share_tracks_share_and_stays_in_range():
-    measured = []
-    for row in read_mixtures():
+def test_ai_share_stays_bounded_on_synthetic_text_without_in_sample_accuracy_assertion():
+    for row in tool.build_mixtures(synthetic_pairs(), count=4):
         value = verify(row["text"], row["document"])["ai_share"]
         assert 0.0 <= value <= 1.0
-        assert abs(value - row["share"]) <= 0.05
-        measured.append(value)
-    assert measured == sorted(measured)
 
 
-def test_sentence_spans_cover_answer():
+def test_sentence_spans_have_valid_inclusive_coordinates():
     text = "Первая фраза здесь. Вторая фраза тоже здесь!"
     spans = sentence_spans(text)
     assert spans
-    for start, end in spans:
-        assert 0 <= start <= end < len(text)
+    assert all(0 <= start <= end < len(text) for start, end in spans)
