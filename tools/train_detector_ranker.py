@@ -241,8 +241,8 @@ def main(argv=None):
     parser.add_argument('--verify-bundled', help='Compare the fresh fit to the committed ranker and its sibling decoder/boundary config files')
     args = parser.parse_args(argv)
     out = Path(args.out)
-    report = {'provenance': provenance(), 'scope': 'Fresh lexical D1 ranker only; no accepted model head/calibration or held inference',
-              'protocol_version': PROTOCOL_VERSION, 'fit_complete': False, 'all_pass': False}
+    report = {'provenance': provenance(), 'scope': 'Fresh lexical D1 candidate only; promotion is a separate PR file change. No accepted model head/calibration or held inference',
+              'runtime_promoted': False, 'protocol_version': PROTOCOL_VERSION, 'fit_complete': False, 'all_pass': False}
     try:
         train, val, data = load_registry(args.registry, with_provenance=True)
         report.update(data)

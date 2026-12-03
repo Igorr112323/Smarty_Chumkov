@@ -90,8 +90,11 @@ jobs:
           path: out/data
       - name: Training-only dependencies; lexical product remains stdlib-only
         run: python -m pip install -r requirements-train-lexical.txt
-      - name: Scratch ranker fit, independent repeat and exact committed runtime reproduction
-        run: python tools/train_detector_ranker.py --registry out/data --out out/metrics/retrain --verify-bundled spanver/ranker_weights.json
+      - name: Scratch candidate fit and independent repeat (promotion uses this CI artifact, not a local fit)
+        run: python tools/train_detector_ranker.py --registry out/data --out out/metrics/retrain
+      - name: Exact selected lexical parameters for artifact promotion through the PR
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/metrics/retrain --model-parameters-only
       - name: Candidate reachability and numeric shared-signal diagnostic (train/val only)
         run: python tools/diagnose_detector.py --registry out/data --output out/metrics/detector-diagnostic.json
       - name: Full exact val threshold curve and committed operating-point recheck

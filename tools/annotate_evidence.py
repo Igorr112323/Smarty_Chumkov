@@ -18,6 +18,8 @@ sys.path.insert(0, str(ROOT))
 from tools.protocol_common import provenance
 
 PUBLIC_FILES = {"manifest.json", "qc.json", "protected_fingerprints.json", "semantic.json", "train.json", "val.json", "held.json", "verification.json", "smoke.json", "exe.json", "bench.json", "ci-summary.json", "model-provenance.json", "access-audit.json", "training-verification.json", "encoder-training-verification.json", "runtime-component-verification.json", "package-inventory.json", "detector-diagnostic.json", "threshold-selection.json", "boundary-selection.json", "detector-training.json"}
+MODEL_PARAMETER_FILES = {'ranker_weights.json', 'decoder_config.json', 'boundary_config.json'}
+PUBLIC_FILES |= MODEL_PARAMETER_FILES
 CHUNK = 2800
 MAX_BYTES = 4_000_000
 TITLE = "117812-evidence"
@@ -60,6 +62,7 @@ def main(argv=None):
     parser.add_argument("--directory", required=True)
     parser.add_argument("--source-run", help="metadata of the original Actions run when republishing its public artifact")
     parser.add_argument("--publish-issue", type=int, help="manual acceptance only: public full JSON beyond Check message limits")
+    parser.add_argument("--model-parameters-only", action="store_true", help="Transport only the selected small lexical model/config artifacts, never datasets or transformer weights")
     args = parser.parse_args(argv)
     source = provenance()
     if args.source_run:
@@ -70,14 +73,17 @@ def main(argv=None):
     for path in sorted(Path(args.directory).rglob("*.json")):
         if path.name not in PUBLIC_FILES:
             continue
+        if (path.name in MODEL_PARAMETER_FILES) != args.model_parameters_only:
+            continue
         # Native Check messages truncate at 4 KiB; source SHA maps are large.
         # Full fingerprints are published only by explicit manual acceptance.
         if args.publish_issue:
             for frame in frames(path, source, chunk=48000):
                 frame["emitter_run_id"] = os.environ["GITHUB_RUN_ID"]
                 publish_comment(args.publish_issue, frame)
-        compact_frames = frames(path, source, compact=True)
-        if path.name == "protected_fingerprints.json" or len(compact_frames) > 5:
+        frame_source = {key: source[key] for key in ('run_id', 'run_url', 'sha')} if args.model_parameters_only else source
+        compact_frames = frames(path, frame_source, compact=True, chunk=3300 if args.model_parameters_only else CHUNK)
+        if path.name == "protected_fingerprints.json" or len(compact_frames) > (64 if args.model_parameters_only else 5):
             print(f"Full public {path.name} is in CI artifacts" + (" and issue evidence comments" if args.publish_issue else ""), flush=True)
             continue
         for frame in compact_frames:
