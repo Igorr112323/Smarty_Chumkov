@@ -68,3 +68,21 @@ def test_semantic_summary_never_passes_missing_cases(tmp_path):
     assert summarize_semantic(["--input", str(directory), "--output", str(output), "--enforce"]) == 1
     result = json.loads(output.read_text())
     assert result["total"] == 0 and not result["all_pass"]
+
+
+def test_public_check_evidence_roundtrip_and_digest_guard(tmp_path):
+    import pytest
+    from tools.annotate_evidence import frames
+    from tools.fetch_ci_evidence import reconstruct
+
+    report = tmp_path / 'qc.json'
+    report.write_text(json.dumps({'datasets': {}, 'all_pass': False}), encoding='utf-8')
+    parts = frames(report, {'sha': SHA, 'run_id': '123', 'run_url': RUN})
+    assert reconstruct(parts) == report.read_bytes()
+    parts[0]['sha256'] = '0' * 64
+    with pytest.raises(ValueError, match='SHA'):
+        reconstruct(parts)
+    private = tmp_path / 'held351_v4.jsonl'
+    private.write_text('{}\n')
+    with pytest.raises(ValueError, match='public JSON'):
+        frames(private, {})

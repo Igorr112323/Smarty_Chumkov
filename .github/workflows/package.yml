@@ -36,6 +36,9 @@ jobs:
           python tools/verify_package.py --directory out/package-a
       - name: Offline clean-extraction CLI smoke without ML dependencies
         run: python tools/package_smoke.py --zip out/package-a/spanver-0.2.0.zip --output out/package-a/smoke.json
+      - name: Public JSON evidence in Check annotations (no artifact redirect needed)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/package-a
       - uses: actions/upload-artifact@v4
         if: always()
         with:

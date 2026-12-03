@@ -36,6 +36,9 @@ jobs:
       - name: Publish all 32 outcomes and enforce M7
         if: always()
         run: python tools/summarize_semantic.py --input out/semantic/cases --output out/semantic/semantic.json --enforce
+      - name: Public JSON evidence in Check annotations (no artifact redirect needed)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/semantic
       - uses: actions/upload-artifact@v4
         if: always()
         with:

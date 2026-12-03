@@ -55,6 +55,9 @@ jobs:
         run: python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train --output out/metrics/train.json
       - name: Val development gate (not a held acceptance)
         run: python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --output out/metrics/val.json --enforce-targets
+      - name: Public JSON evidence in Check annotations
+        if: always()
+        run: python tools/annotate_evidence.py --directory out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -95,6 +98,9 @@ jobs:
         run: >-
           python tools/evaluate_protocol.py --dataset out/data/held351_v4.jsonl --split held
           --output out/metrics/held.json --acceptance --reason "$ACCEPTANCE_REASON" --enforce-targets
+      - name: Public QC/manifest/fingerprints evidence (no held texts)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out
       - uses: actions/upload-artifact@v4
         if: always()
         with:

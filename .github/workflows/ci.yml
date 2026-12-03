@@ -5,6 +5,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      evidence_run:
+        description: 'Optional: republish only public JSON evidence from an earlier run'
+        type: string
+        default: ''
+      evidence_artifact:
+        description: 'Exact public artifact name; protected-held artifacts are forbidden'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -18,6 +27,7 @@ concurrency:
 
 jobs:
   tests:
+    if: inputs.evidence_run == ''
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     strategy:
@@ -72,3 +82,42 @@ jobs:
           name: ci-py${{ matrix.python }}-${{ matrix.environment }}
           path: out/
           if-no-files-found: error
+
+  public-evidence:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EVIDENCE_RUN: ${{ inputs.evidence_run }}
+      EVIDENCE_ARTIFACT: ${{ inputs.evidence_artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate public-only artifact and capture original CI identity
+        run: |
+          mkdir -p out
+          python - <<'PY'
+          import os
+          name = os.environ['EVIDENCE_ARTIFACT']
+          allowed = ('data-registry-', 'acceptance-evidence-', 'python-package', 'windows-exe', 'semantic-acceptance-', 'benchmarks', 'ci-py')
+          assert name.startswith(allowed) and '/' not in name and '\\' not in name and '..' not in name, 'public JSON evidence only'
+          assert os.environ['EVIDENCE_RUN'].isdigit()
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EVIDENCE_RUN" > out/source-run.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.evidence_run }}
+          name: ${{ inputs.evidence_artifact }}
+          path: out/public-artifact
+      - name: Publish only allowlisted JSON, never training/held text
+        run: python tools/annotate_evidence.py --directory out/public-artifact --source-run out/source-run.json

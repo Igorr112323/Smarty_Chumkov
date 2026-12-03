@@ -1,8 +1,12 @@
-"""Download only public evidence for exactly one commit; never download held text."""
+"""Read public Check annotations for exactly one commit; no held text/artifact redirects."""
 import argparse
 import json
 import subprocess
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
 REPOSITORY = "Igorr112323/Smarty_Chumkov"
 WORKFLOWS = {"ci", "semantic", "metrics", "benchmarks", "package", "windows-exe", "acceptance-control"}
@@ -25,17 +29,8 @@ def collect(sha, out):
         key = (run["name"], run["event"])
         selected.setdefault(key, run)
     for run in selected.values():
-        directory = Path(out) / str(run["id"])
-        directory.mkdir(parents=True, exist_ok=True)
-        artifacts = gh_json("api", f"repos/{REPOSITORY}/actions/runs/{run['id']}/artifacts?per_page=100")["artifacts"]
-        for artifact in artifacts:
-            if artifact["expired"] or not artifact["name"].startswith(ARTIFACT_PREFIXES):
-                continue
-            target = directory / artifact["name"]
-            target.mkdir(parents=True, exist_ok=True)
-            subprocess.run(["gh", "run", "download", str(run["id"]), "--repo", REPOSITORY, "--name", artifact["name"], "--dir", str(target)], check=True)
-        evidence = {"head_sha": run["head_sha"], "run_url": run["html_url"], "run_id": run["id"], "run_attempt": run["run_attempt"], "workflow": run["name"], "event": run["event"], "conclusion": run["conclusion"]}
-        (directory / "_run.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        from tools.fetch_ci_evidence import fetch
+        fetch(run["id"], out)
     print(f"Collected {len(selected)} completed evidence runs for {sha}")
 
 

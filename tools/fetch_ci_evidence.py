@@ -1,0 +1,92 @@
+"""Fetch verified public Check-annotation evidence, never artifact redirect URLs."""
+import argparse
+import base64
+import hashlib
+import json
+import subprocess
+import sys
+import zlib
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from tools.annotate_evidence import MAX_BYTES, PUBLIC_FILES, TITLE
+
+REPOSITORY = "Igorr112323/Smarty_Chumkov"
+
+
+def gh_json(*args):
+    return json.loads(subprocess.check_output(["gh", *args], text=True))
+
+
+def reconstruct(frames):
+    if not frames:
+        raise ValueError("empty evidence")
+    first = frames[0]
+    if first["name"] not in PUBLIC_FILES or first["encoding"] != "zlib-base64":
+        raise ValueError("not public evidence")
+    if not 0 < first["bytes"] <= MAX_BYTES or not 1 <= first["parts"] <= 20:
+        raise ValueError("invalid report limits")
+    fields = ("name", "sha256", "bytes", "parts", "encoding", "source")
+    if any(any(frame[key] != first[key] for key in fields) for frame in frames):
+        raise ValueError("inconsistent evidence chunks")
+    parts = {frame["part"]: frame["data"] for frame in frames}
+    if set(parts) != set(range(1, first["parts"] + 1)):
+        raise ValueError("incomplete evidence chunks")
+    compressed = base64.b64decode("".join(parts[index] for index in sorted(parts)), validate=True)
+    decoder = zlib.decompressobj()
+    raw = decoder.decompress(compressed, first["bytes"] + 1)
+    if len(raw) != first["bytes"] or not decoder.eof or decoder.unused_data or hashlib.sha256(raw).hexdigest() != first["sha256"]:
+        raise ValueError("CI evidence size/SHA mismatch")
+    json.loads(raw)
+    return raw
+
+
+def fetch(run_id, out):
+    run = gh_json("api", f"repos/{REPOSITORY}/actions/runs/{run_id}")
+    jobs = gh_json("api", f"repos/{REPOSITORY}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+    collected = defaultdict(list)
+    original_runs = {}
+    for job in jobs:
+        annotations = gh_json("api", f"repos/{REPOSITORY}/check-runs/{job['id']}/annotations?per_page=100")
+        for annotation in annotations:
+            if annotation.get("title") != TITLE:
+                continue
+            frame = json.loads(annotation["message"])
+            source_id = int(frame["source"]["run_id"])
+            if source_id == run["id"]:
+                source_run = run
+            else:
+                # Republished artifacts must still point to an actual original CI run.
+                if source_id not in original_runs:
+                    original_runs[source_id] = gh_json("api", f"repos/{REPOSITORY}/actions/runs/{source_id}")
+                source_run = original_runs[source_id]
+            if frame["source"]["sha"] != source_run["head_sha"] or frame["source"]["run_url"] != source_run["html_url"]:
+                raise ValueError("annotation source identity does not match GitHub run metadata")
+            collected[(source_id, job["id"], frame["name"], frame["sha256"])].append(frame)
+    count = 0
+    for (source_id, job_id, name, digest), parts in collected.items():
+        source_run = run if source_id == run["id"] else original_runs[source_id]
+        directory = Path(out) / str(source_id)
+        directory.mkdir(parents=True, exist_ok=True)
+        identity = {"head_sha": source_run["head_sha"], "run_url": source_run["html_url"], "run_id": source_id, "run_attempt": source_run["run_attempt"], "workflow": source_run["name"], "event": source_run["event"], "conclusion": source_run["conclusion"], "transport_run_id": run["id"]}
+        (directory / "_run.json").write_text(json.dumps(identity, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        target = directory / str(job_id) / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(reconstruct(parts))
+        count += 1
+    print(f"Read {count} public CI reports from Check annotations of run {run_id}")
+    return count
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run", type=int, required=True)
+    parser.add_argument("--out", default="out/ci-evidence")
+    args = parser.parse_args(argv)
+    fetch(args.run, args.out)
+
+
+if __name__ == "__main__":
+    main()

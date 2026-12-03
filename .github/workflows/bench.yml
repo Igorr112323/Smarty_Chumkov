@@ -38,6 +38,9 @@ jobs:
       - run: python -m pip install -r requirements-ci-full.txt
       - name: All scenarios, both actual product backends, isolated 120-second timeouts
         run: python tools/benchmark_protocol.py --output out/bench/bench.json --enforce
+      - name: Public JSON evidence in Check annotations (no artifact redirect needed)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/bench
       - uses: actions/upload-artifact@v4
         if: always()
         with:
