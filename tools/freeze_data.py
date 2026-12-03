@@ -13,11 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from tools.data_quality import document_keys, inspect_strict, pair_key, repair_text_and_union, split_integrity
+from tools.data_quality import document_keys, inspect_strict, pair_key, repair_text_and_union, split_integrity, reconcile_positive_annotations
 from tools.protocol_common import log_access, sha256, source_manifest, write_json
 from tools.synth_rushallu_v26 import generate
 
-VERSION = "data-v4.0.0"
+VERSION = "data-v4.1.0"
 DEVELOPMENT_SOURCES = ["artifacts/gold_v3.jsonl", "artifacts/mfava_train_v3.jsonl", "artifacts/ru_clause_gen_v19.jsonl"]
 PROTECTED_SOURCES = ["artifacts/gold1200.jsonl", "artifacts/gold1200_v2.jsonl", "artifacts/gold1200_v3.jsonl"]
 
@@ -60,7 +60,7 @@ def prepare_development(sources, fingerprints):
         raise ValueError("mFAVA development source must contain train_extra ONLY")
     if any(pair.get("split") != "train" for pair in clauses):
         raise ValueError("synthetic development source must contain train ONLY")
-    val = [repair_text_and_union(pair) for pair in gold if pair["split"] == "val"]
+    val = reconcile_positive_annotations([repair_text_and_union(pair) for pair in gold if pair["split"] == "val"])
     base_train = [pair for pair in gold if pair["split"] == "train"]
     synthetic = generate(base_train, target_count=1200)
     training_sources = [("gold_v3", base_train), ("mfava_train_v3", mfava), ("ru_clause_gen_v19", clauses), ("rushallu_style_v26_regenerated", synthetic)]
@@ -87,17 +87,23 @@ def prepare_development(sources, fingerprints):
             if pair["pair_id"] in blocked_ids:
                 reasons.append("pair_id_in_protected_or_val")
             signature = pair_key(pair)
-            if pair["pair_id"] in seen_ids or signature in seen_content:
-                reasons.append("duplicate_training_pair")
             if reasons:
                 quarantine.append({"pair_id": pair["pair_id"], "source": source_name, "reasons": reasons})
                 continue
-            seen_ids.add(pair["pair_id"])
-            seen_content.add(signature)
             repaired = repair_text_and_union(pair)
             repaired.update(split="train", original_split=pair["split"], source_dataset=source_name)
             train.append(repaired)
-    return train, val, quarantine
+    train = reconcile_positive_annotations(train)
+    unique_train = []
+    for pair in train:
+        signature = pair_key(pair)
+        if pair["pair_id"] in seen_ids or signature in seen_content:
+            quarantine.append({"pair_id": pair["pair_id"], "source": pair["source_dataset"], "reasons": ["duplicate_training_pair"]})
+            continue
+        seen_ids.add(pair["pair_id"])
+        seen_content.add(signature)
+        unique_train.append(pair)
+    return unique_train, val, quarantine
 
 
 def build(out, *, acceptance=False, fingerprint_path=None, reason="", access_log=None, root=ROOT):
@@ -116,6 +122,7 @@ def build(out, *, acceptance=False, fingerprint_path=None, reason="", access_log
         historical_held = [pair for pairs in protected_sets for pair in pairs if pair.get("split") in {"test", "extra"}]
         current_held = [pair for pair in protected_sets[-1] if pair.get("split") in {"test", "extra"}]
         held = [dict(repair_text_and_union(pair), split="held", original_split=pair["split"]) for pair in current_held]
+        held = reconcile_positive_annotations(held)
         # Held membership is immutable. Fail rather than dropping difficult examples.
         if len(held) != 351 or len({pair["pair_id"] for pair in held}) != 351:
             raise ValueError("held351 membership changed")
@@ -145,7 +152,8 @@ def build(out, *, acceptance=False, fingerprint_path=None, reason="", access_log
     manifest = {
         "version": VERSION,
         "protocol_version": "1.0.0",
-        "label_policy": "C1U: exact inclusive slice; deterministic union of intersecting C1 spans, constituent labels retained; mixed union -> unsupported_addition",
+        "label_policy": "C1U+P1: exact inclusive slices; union intersections; pool complementary positive annotations for EXACT identical inputs in ALL splits. Clean-positive conflicts always block. All observations/provenance retained.",
+        "positive_annotation_reconciliations": {role: sum("annotation_reconciliation" in pair for pair in pairs) for role, pairs in groups.items()},
         "split_policy": fingerprints["policy"],
         "mode": "manual_acceptance_data_freeze" if acceptance else "development_no_held_access",
         "source_sha256": source_shas,

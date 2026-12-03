@@ -144,3 +144,20 @@ def test_frozen_evaluation_repeats_cannot_be_deleted_or_change_weight_silently()
     report = inspect_strict([first, conflicting], preserve_evaluation_membership=True)
     assert not report['ok']
     assert report['errors']['conflicting_annotations_for_identical_input'] == 1
+
+
+def test_positive_annotation_pooling_keeps_all_source_observations_and_provenance():
+    from tools.data_quality import reconcile_positive_annotations
+
+    a = pair('annotation-a', answer='abcdefghij', spans=[span('abc', 0, 2)])
+    b = pair('annotation-b', answer='abcdefghij', spans=[span('hij', 7, 9)])
+    pooled = reconcile_positive_annotations([a, b])
+    assert [item['pair_id'] for item in pooled] == ['annotation-a', 'annotation-b']
+    assert all([(s['start'], s['end']) for s in item['spans']] == [(0, 2), (7, 9)] for item in pooled)
+    assert pooled[0]['annotation_reconciliation']['original_observation_spans'] == a['spans']
+    assert pooled[1]['annotation_reconciliation']['original_observation_spans'] == b['spans']
+    assert inspect_strict(pooled, preserve_evaluation_membership=True)['ok']
+    clean = pair('clean', answer='abcdefghij')
+    unresolved = reconcile_positive_annotations([a, clean])
+    assert unresolved == [a, clean]
+    assert not inspect_strict(unresolved, preserve_evaluation_membership=True)['ok']

@@ -79,6 +79,37 @@ def repair_text_and_union(pair):
     return dict(pair, spans=spans, clean=not spans)
 
 
+def reconcile_positive_annotations(pairs):
+    """Pool complementary positive annotations for an EXACT same input.
+
+    All original observations and their weights are retained. Clean/positive
+    disagreements are NOT auto-resolved and will still fail strict QC. This is
+    annotation aggregation, never based on a detector prediction or metrics.
+    """
+    groups = {}
+    for index, pair in enumerate(pairs):
+        groups.setdefault((pair["document_text"], pair["model_output"]), []).append(index)
+    result = list(pairs)
+    for indices in groups.values():
+        if len(indices) < 2:
+            continue
+        observations = [pairs[index] for index in indices]
+        signatures = {tuple(sorted((span["start"], span["end"], span["type"]) for span in pair["spans"])) for pair in observations}
+        if len(signatures) == 1 or any(not pair["spans"] for pair in observations):
+            continue
+        pooled = dict(observations[0], spans=[span for pair in observations for span in pair["spans"]], clean=False)
+        pooled = repair_text_and_union(pooled)
+        for index in indices:
+            original = pairs[index]
+            result[index] = dict(original, spans=pooled["spans"], annotation_reconciliation={
+                "rule": "P1_union_complementary_positive_annotations_exact_input",
+                "source_pair_ids": sorted(pair["pair_id"] for pair in observations),
+                "original_observation_spans": original["spans"],
+            })
+    assert [pair["pair_id"] for pair in result] == [pair["pair_id"] for pair in pairs]
+    return result
+
+
 def inspect_strict(pairs, *, preserve_evaluation_membership=False):
     errors = Counter()
     examples = []
