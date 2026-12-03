@@ -370,9 +370,18 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     table = rescore_table(score_candidates(answer, document, context=context, use_mode=not explicit and saved.get("mode_policy") != "global"), saved.get("score_family", "ranker"))
     if saved.get("gate_policy") == "none":
         gate = -1.0
-    return decode_candidates(table, gate=gate, threshold=saved.get("threshold", threshold),
-                             max_spans=saved.get("max_spans", max_spans), nms_iou=saved.get("nms_iou", nms_iou),
-                             collect_support=collect_support)
+    from . import boundaries
+    boundary = {} if explicit else boundaries.config()
+    selected = decode_candidates(table, gate=gate, threshold=saved.get("threshold", threshold),
+                                 max_spans=boundary.get("max_spans", saved.get("max_spans", max_spans)),
+                                 nms_iou=saved.get("nms_iou", nms_iou), collect_support=collect_support)
+    if explicit or not boundary:
+        return selected
+    options = {key: boundary[key] for key in ("snap_mode", "merge_gap_tokens", "min_tokens")}
+    if collect_support:
+        spans, support = selected
+        return boundaries.apply(spans, answer, **options), support
+    return boundaries.apply(selected, answer, **options)
 
 
 def _select_spans_v26(payload, answer, document, question, collect_support,
