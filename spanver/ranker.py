@@ -375,6 +375,9 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     explicit = any(value is not None for value in (gate, threshold, max_spans, nms_iou))
     saved = {} if explicit else decoder_config()
     table = rescore_table(score_candidates(answer, document, context=context, use_mode=not explicit and saved.get("mode_policy") != "global"), saved.get("score_family", "ranker"))
+    if fresh_active and not explicit:
+        from .precision import apply as precision_filter
+        table = precision_filter(table, answer or '', document or '')
     gate = saved.get("gate", gate)
     if saved.get("gate_policy") == "none":
         gate = -1.0

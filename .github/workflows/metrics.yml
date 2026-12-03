@@ -99,6 +99,8 @@ jobs:
         run: python tools/diagnose_detector.py --registry out/data --output out/metrics/detector-diagnostic.json
       - name: Full exact val threshold curve and committed operating-point recheck
         run: python tools/sweep_detector.py --registry out/data --out out/metrics/threshold --verify-config spanver/decoder_config.json
+      - name: Val-selected precision configuration recheck (raw ranker sweep above remains independent)
+        run: python tools/tune_precision.py --registry out/data --out out/metrics/precision --verify-config spanver/precision_config.json
       - name: Train metrics (no targets enforced on train)
         if: always()
         run: python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train --output out/metrics/train.json
