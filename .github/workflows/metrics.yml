@@ -92,9 +92,19 @@ jobs:
         run: python -m pip install -r requirements-train-lexical.txt
       - name: Scratch candidate fit and independent repeat (promotion uses this CI artifact, not a local fit)
         run: python tools/train_detector_ranker.py --registry out/data --out out/metrics/retrain
-      - name: Exact selected lexical parameters for artifact promotion through the PR
+      # Actions accepts at most ten notice annotations from each step.
+      - name: Selected lexical parameters (page 1 of 4)
         if: always()
-        run: python tools/annotate_evidence.py --directory out/metrics/retrain --model-parameters-only
+        run: python tools/annotate_evidence.py --directory out/metrics/retrain --model-parameters-only --model-page 1
+      - name: Selected lexical parameters (page 2 of 4)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/metrics/retrain --model-parameters-only --model-page 2
+      - name: Selected lexical parameters (page 3 of 4)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/metrics/retrain --model-parameters-only --model-page 3
+      - name: Selected lexical parameters (page 4 of 4)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/metrics/retrain --model-parameters-only --model-page 4
       - name: Candidate reachability and numeric shared-signal diagnostic (train/val only)
         run: python tools/diagnose_detector.py --registry out/data --output out/metrics/detector-diagnostic.json
       - name: Full exact val threshold curve and committed operating-point recheck

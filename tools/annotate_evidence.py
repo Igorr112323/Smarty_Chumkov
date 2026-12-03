@@ -63,6 +63,8 @@ def main(argv=None):
     parser.add_argument("--source-run", help="metadata of the original Actions run when republishing its public artifact")
     parser.add_argument("--publish-issue", type=int, help="manual acceptance only: public full JSON beyond Check message limits")
     parser.add_argument("--model-parameters-only", action="store_true", help="Transport only the selected small lexical model/config artifacts, never datasets or transformer weights")
+    parser.add_argument("--model-page", type=int, choices=range(1, 5), default=1,
+                        help="Model frames page (10 notices per Actions step); emit each page in a separate step")
     args = parser.parse_args(argv)
     source = provenance()
     if args.source_run:
@@ -70,6 +72,7 @@ def main(argv=None):
         source.update(run_id=str(run["id"]), run_url=run["html_url"], sha=run["head_sha"], run_attempt=run["run_attempt"], event=run["event"])
     if not source["run_id"] or not source["sha"]:
         raise SystemExit("annotations require actual Actions run identity")
+    model_frame_index = 0
     for path in sorted(Path(args.directory).rglob("*.json")):
         if path.name not in PUBLIC_FILES:
             continue
@@ -87,6 +90,13 @@ def main(argv=None):
             print(f"Full public {path.name} is in CI artifacts" + (" and issue evidence comments" if args.publish_issue else ""), flush=True)
             continue
         for frame in compact_frames:
+            if args.model_parameters_only:
+                page = model_frame_index // 10 + 1
+                model_frame_index += 1
+                if page > 4:
+                    raise ValueError("model parameters exceed the four-page Check transport; use the CI artifact")
+                if page != args.model_page:
+                    continue
             message = json.dumps(frame, ensure_ascii=True, separators=(",", ":"))
             escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
             if len(escaped) > 3900:
