@@ -1,0 +1,132 @@
+name: verified-release
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag, e.g. v0.3.0 (must equal package version)'
+        type: string
+        required: true
+      package_run:
+        description: 'Successful same-SHA run with python-package artifact'
+        type: string
+        required: true
+      model_run:
+        description: 'Successful same-SHA run with model-delivery artifact (head, provenance, weights.zip)'
+        type: string
+        required: true
+      exe_run:
+        description: 'Successful same-SHA run with windows-exe artifact'
+        type: string
+        required: true
+      dashboard_run:
+        description: 'Successful same-SHA ci-dashboard, ALL M1-M20 accepted'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  release-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-ci.txt
+      - name: Prove partial snapshots/assets cannot pass the release gate
+        run: python -m pytest -q tests/test_ci_evidence.py -k release_gate
+
+  delivery-gate:
+    if: github.event_name == 'workflow_dispatch'
+
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag }}
+      PACKAGE_RUN: ${{ inputs.package_run }}
+      MODEL_RUN: ${{ inputs.model_run }}
+      EXE_RUN: ${{ inputs.exe_run }}
+      DASHBOARD_RUN: ${{ inputs.dashboard_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Require same-commit successful CI for every input artifact
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from spanver import __version__
+          assert os.environ['RELEASE_TAG'] == 'v' + __version__, 'tag must match package version'
+          for key in ('PACKAGE_RUN', 'MODEL_RUN', 'EXE_RUN', 'DASHBOARD_RUN'):
+              run_id = os.environ[key]
+              assert run_id.isdigit(), key
+              run = json.loads(subprocess.check_output(['gh', 'api', f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}"]))
+              assert run['head_sha'] == os.environ['GITHUB_SHA'], key + ': source SHA mismatch'
+              assert run['conclusion'] == 'success', key + ': CI is not green'
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.package_run }}
+          name: python-package
+          path: out/inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.model_run }}
+          name: model-delivery
+          path: out/inputs/model
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.exe_run }}
+          name: windows-exe
+          path: out/inputs/exe
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.dashboard_run }}
+          name: ci-dashboard
+          path: out/snapshot
+      - name: Fail closed unless every metric and every asset is accepted
+        run: python tools/release_gate.py --snapshot out/snapshot/status.json --assets out/inputs --sha "$GITHUB_SHA" --out out/release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-staging
+          path: out/release/
+          if-no-files-found: warn
+
+  publish:
+    needs: delivery-gate
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-staging
+          path: release
+      - name: Publish complete versioned assets, without any commit to main
+        run: >-
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
+          --title "SpanVer $RELEASE_TAG" --notes-file release/release-notes.md
+          release/package.zip release/model_head.json release/weights.zip
+          release/model_provenance.json release/spanver.exe release/SHA256SUMS release/release.json

@@ -18,7 +18,7 @@
 | metrics.yml | PR: train/val; manual/nightly: отдельный held-acceptance | Val никогда не закрывает held M1–M6 |
 | bench.yml | Изолированные сценарии, оба реальных backend; cold/warm, ошибки и таймауты | Отсутствующая head — ошибка, не подмена lexical-результатом |
 | package.yml | Две независимые ZIP-сборки, SHA-pin, CRC, clean offline smoke | Пока не проверен retrain-цикл, M16 полностью не закрыта |
-| exe.yml | Windows build + запуск вне checkout, SHA/размер | Начальный exe включает lexical runtime, не обещает встроенный torch |
+| exe.yml | Две Windows build, byte equality + запуск вне checkout без Python в PATH, SHA/размер | Начальный exe включает lexical runtime, не обещает встроенный torch |
 | dashboard.yml | STATUS.md/HTML из Actions одного SHA; Pages после разрешённого merge | Нет артефакта — NOT VERIFIED, а не успех |
 
 Сборка ZIP использует фиксированные timestamps/permissions, DEFLATE и строгий десятичный лимит из ТЗ. Изменение runtime требует:
@@ -47,6 +47,6 @@ Full environment устанавливается из `requirements-ci-full.txt`;
 
 Порядок gate: M19 → M7 → M1 → M4 → M9/M17 → M2/M3 → M8 → M10–M12 → M13–M15 → M16/M18 → M20. Добавление теста не закрывает метрику; красные product gates не разрешают merge.
 
-Releases (#49) нельзя объявлять готовыми до успешных acceptance одного source/config SHA. Полный release обязан содержать ZIP, model head, отдельные веса, Windows exe, SHA256SUMS и ссылки на runs. Неполный lexical-only набор не публикуется как договорная поставка.
+Releases (#49) нельзя объявлять готовыми до успешных acceptance одного source/config SHA. Полный release обязан содержать ZIP, model head, отдельные веса, Windows exe, SHA256SUMS и ссылки на runs. Неполный lexical-only набор не публикуется как договорная поставка. `release.yml` — manual-only fail-closed конвейер: требует успешные same-SHA package/model/exe/dashboard runs, все M1–M20 закрыты в snapshot, полный набор активов и SHA256SUMS. Пока отсутствует model delivery и совокупная приёмка, выпуск блокируется; наличие этого YAML не закрывает #49.
 
 GitHub milestones не поддерживают комментарии как issues. Дневной журнал ведётся issue-комментарием #40 с milestone и ссылками на PR/runs; описание milestone может ссылаться на этот журнал. Не выдавать такой журнал за несуществующий milestone-comments API.

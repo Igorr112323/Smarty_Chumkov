@@ -33,15 +33,15 @@ jobs:
         with:
           python-version: '3.10.11'
       - run: python -m pip install pyinstaller==6.11.1
-      - name: Build standalone lexical executable (model runtime not yet bundled)
-        run: >-
-          python -m PyInstaller --clean --noconfirm --onefile --console --noupx
-          --name spanver --paths . --collect-data spanver
-          --exclude-module torch --exclude-module transformers --exclude-module numpy
-          --exclude-module sklearn --exclude-module pyarrow
-          --distpath out/exe tools/exe_entry.py
+      - name: Two independent standalone lexical builds (model runtime not yet bundled)
+        shell: pwsh
+        run: |
+          foreach ($directory in @('out/exe-first', 'out/exe')) {
+            python -m PyInstaller --clean --noconfirm --onefile --console --noupx --name spanver --paths . --collect-data spanver --exclude-module torch --exclude-module transformers --exclude-module numpy --exclude-module sklearn --exclude-module pyarrow --specpath out/exe-spec --workpath out/exe-build --distpath $directory tools/exe_entry.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Smoke outside checkout, size gate, SHA256SUMS
-        run: python tools/exe_smoke.py --exe out/exe/spanver.exe --output out/exe/exe.json
+        run: python tools/exe_smoke.py --exe out/exe/spanver.exe --compare out/exe-first/spanver.exe --output out/exe/exe.json
       - name: Public JSON evidence in Check annotations (no artifact redirect needed)
         if: always()
         run: python tools/annotate_evidence.py --directory out/exe

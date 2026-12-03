@@ -15,10 +15,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--exe", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--compare", required=True, help="Independent first-build exe for byte determinism")
     args = parser.parse_args(argv)
     executable = Path(args.exe).resolve()
     report = {"provenance": provenance(), "bytes": executable.stat().st_size, "limit_bytes": 9000000, "sha256": sha256(executable), "backend": "lexical", "model_backend_verified": False, "all_pass": False}
+    report["first_build_sha256"] = sha256(args.compare)
+    report["deterministic"] = report["first_build_sha256"] == report["sha256"]
     environment = {key: value for key, value in os.environ.items() if key not in {"PYTHONPATH", "PYTHONHOME"}}
+    if os.name == "nt":
+        system_root = Path(os.environ["SystemRoot"])
+        environment["PATH"] = str(system_root / "System32") + os.pathsep + str(system_root)
     with tempfile.TemporaryDirectory() as folder:
         answer = Path(folder) / "answer.txt"
         document = Path(folder) / "document.txt"
@@ -28,7 +34,7 @@ def main(argv=None):
         report.update(returncode=result.returncode, stdout=result.stdout, stderr=result.stderr)
         try:
             payload = json.loads(result.stdout)
-            report["all_pass"] = result.returncode == 0 and report["bytes"] <= report["limit_bytes"] and payload["spans"] == []
+            report["all_pass"] = result.returncode == 0 and report["deterministic"] and report["bytes"] <= report["limit_bytes"] and payload["spans"] == []
         except (ValueError, KeyError, TypeError):
             pass
     write_json(args.output, report)

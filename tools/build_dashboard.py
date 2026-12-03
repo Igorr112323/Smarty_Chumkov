@@ -57,13 +57,14 @@ def render(reports, sha, out):
             put("M7", f"{data['passed']}/{data['total']}; clean {data['clean_passed']}/{data['clean_total']}; errors {data['errors_caught']}/{data['error_total']}", data["all_pass"], run)
         elif name == "qc.json" and "datasets" in data:
             is_acceptance = "held" in data["datasets"]
-            if not is_acceptance and rows["M19"]["closed"]:
+            if not is_acceptance and rows["M19"].get("has_protected_qc"):
                 continue
             put("M19", "strict QC " + ("pass" if data["all_pass"] else "fail") + "; " + ", ".join(f"{role}: {info['pairs']} pairs" for role, info in sorted(data["datasets"].items())), data["all_pass"], run, partial=not is_acceptance, stage="structural data only")
+            rows["M19"]["has_protected_qc"] = is_acceptance
         elif name == "verification.json" and "pin" in data:
             put("M16", f"ZIP {data['bytes']} bytes; SHA/pin {'match' if data['checks']['pin'] else 'mismatch'}; retrain cycle not verified", data["all_pass"], run, partial=True, stage="packaging")
         elif name == "exe.json" and "bytes" in data:
-            put("M18", f"{data['bytes']} bytes; lexical smoke {'pass' if data['all_pass'] else 'fail'}; model {'verified' if data.get('model_backend_verified') else 'not verified'}", data["all_pass"], run, partial=not data.get("deterministic", False), stage="Windows")
+            put("M18", f"{data['bytes']} bytes; lexical smoke {'pass' if data['all_pass'] else 'fail'}; deterministic {data.get('deterministic', 'not measured')}; model {'verified' if data.get('model_backend_verified') else 'not verified'}", data["all_pass"], run, partial=not (data.get("deterministic", False) and data.get("model_backend_verified", False)), stage="Windows")
         elif name == "bench.json" and "scenarios" in data:
             for metric, size in (("M10", 1000), ("M11", 50000), ("M12", 2000000)):
                 cells = [row for row in data["scenarios"] if (row["answer_chars"] == size and row["document_chars"] < 2000000) or (size == 2000000 and row["document_chars"] == 2000000)]

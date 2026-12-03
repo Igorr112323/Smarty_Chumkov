@@ -86,3 +86,24 @@ def test_public_check_evidence_roundtrip_and_digest_guard(tmp_path):
     private.write_text('{}\n')
     with pytest.raises(ValueError, match='public JSON'):
         frames(private, {})
+
+
+def test_release_gate_rejects_missing_or_partial_acceptance():
+    import pytest
+    from tools.release_gate import validate_snapshot
+
+    with pytest.raises(ValueError, match='fully accepted'):
+        validate_snapshot({'source_sha': SHA, 'all_closed': False, 'metrics': []}, SHA)
+    rows = [{'metric': f'M{index}', 'closed': True, 'status': 'PASS (acceptance)', 'run_url': RUN} for index in range(1, 21)]
+    validate_snapshot({'source_sha': SHA, 'all_closed': True, 'metrics': rows}, SHA)
+    rows[-1]['closed'] = False
+    with pytest.raises(ValueError, match='unclosed'):
+        validate_snapshot({'source_sha': SHA, 'all_closed': True, 'metrics': rows}, SHA)
+
+
+def test_release_gate_never_accepts_incomplete_assets(tmp_path):
+    import pytest
+    from tools.release_gate import stage
+
+    with pytest.raises(ValueError, match='exactly one'):
+        stage(tmp_path / 'missing', tmp_path / 'out')
