@@ -42,6 +42,7 @@ def render(reports, sha, out):
     rows = {metric: {"metric": metric, "target": target, "current": "not measured by CI for this commit", "status": "NOT VERIFIED", "run_url": None, "closed": False} for metric, target in TARGETS.items()}
     measurements = evidence(reports, sha)
     candidate_training = None
+    encoder_training = None
 
     def put(metric, current, passed, run, *, partial=False, stage="acceptance"):
         rows[metric].update(current=current, status=("PARTIAL" if partial and passed else "PASS" if passed else "FAIL") + f" ({stage})", run_url=run["run_url"], closed=passed and not partial and run["conclusion"] == "success")
@@ -70,6 +71,11 @@ def render(reports, sha, out):
             if (run["conclusion"] == "success" and data.get("deterministic") is True
                     and data.get("runtime_promoted") is False and data.get("held_inference_authorized") is False):
                 candidate_training = run
+        elif name == "encoder-training-verification.json" and data.get("all_pass") is True:
+            if (run["conclusion"] == "success" and data.get("deterministic") is True
+                    and data.get("saved_checkpoint_validation_recomputed") is True
+                    and all(data.get(flag) is False for flag in ("runtime_promoted", "complete_runtime_provenance", "held_inference_authorized", "protected_data_used_for_selection"))):
+                encoder_training = run
         elif name == "exe.json" and "bytes" in data:
             put("M18", f"{data['bytes']} bytes; lexical smoke {'pass' if data['all_pass'] else 'fail'}; deterministic {data.get('deterministic', 'not measured')}; model {'verified' if data.get('model_backend_verified') else 'not verified'}", data["all_pass"], run, partial=not (data.get("deterministic", False) and data.get("model_backend_verified", False)), stage="Windows")
         elif name == "bench.json" and "scenarios" in data:
@@ -86,6 +92,12 @@ def render(reports, sha, out):
         else:
             rows["M16"]["current"] += "; lexical candidate repeat verified (not full runtime)"
         rows["M16"]["candidate_run_url"] = candidate_training["run_url"]
+    if encoder_training:
+        if rows["M16"]["status"] == "NOT VERIFIED":
+            put("M16", "scratch encoder component repeat verified; package and full runtime retrain not verified", True, encoder_training, partial=True, stage="encoder component")
+        else:
+            rows["M16"]["current"] += "; scratch encoder component repeat verified (not full runtime)"
+        rows["M16"]["encoder_run_url"] = encoder_training["run_url"]
     output = Path(out)
     output.mkdir(parents=True, exist_ok=True)
     report = {"source_sha": sha, "all_closed": all(row["closed"] for row in rows.values()), "metrics": list(rows.values()), "policy": "no run identity = no measurement; val is never held acceptance; no numbers imported from archived reports"}
@@ -95,6 +107,8 @@ def render(reports, sha, out):
         link = f"[Actions]({row['run_url']})" if row["run_url"] else "—"
         if row.get("candidate_run_url"):
             link += f" · [candidate]({row['candidate_run_url']})"
+        if row.get("encoder_run_url"):
+            link += f" · [encoder]({row['encoder_run_url']})"
         markdown.append(f"| {row['metric']} | {row['target']} | {row['current']} | {row['status']} | {link} |")
     (output / "STATUS.md").write_text("\n".join(markdown) + "\n", encoding="utf-8")
     html_rows = []
@@ -102,6 +116,8 @@ def render(reports, sha, out):
         link = f'<a href="{html.escape(row["run_url"], quote=True)}">Actions</a>' if row["run_url"] else "—"
         if row.get("candidate_run_url"):
             link += f' · <a href="{html.escape(row["candidate_run_url"], quote=True)}">candidate</a>'
+        if row.get("encoder_run_url"):
+            link += f' · <a href="{html.escape(row["encoder_run_url"], quote=True)}">encoder</a>'
         cells = "".join(f"<td>{html.escape(str(row[key]))}</td>" for key in ("metric", "target", "current", "status"))
         html_rows.append(f"<tr>{cells}<td>{link}</td></tr>")
     page = '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>117812 · CI evidence</title><style>body{font:15px system-ui;margin:2rem;color:#14202b}table{border-collapse:collapse}td,th{border:1px solid #cad3dc;padding:.65rem;text-align:left}tr:nth-child(even){background:#f1f5f9}code{overflow-wrap:anywhere}</style><h1>Проект 117812 · CI evidence</h1><p>Source SHA: <code>' + html.escape(sha) + '</code></p><p>Val is not held acceptance. Missing evidence is not a pass.</p><table><thead><tr><th>Метрика</th><th>Цель</th><th>Сейчас</th><th>Статус</th><th>Run</th></tr></thead><tbody>' + "".join(html_rows) + '</tbody></table></html>'

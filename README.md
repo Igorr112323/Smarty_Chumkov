@@ -39,7 +39,7 @@ python tools/build_package.py --out out/package --update-pin
 
 Unit suite использует synthetic fixtures и Python corpus-open guard, наследуемый Python subprocess. Обнаруженные корпусные чтения прежней suite без журнала раскрыты в [data registry](docs/data_registry.md#unit-suite-synthetic-fixtures-и-запрет-корпусных-чтений); старые unit runs не считаются доказательством полной изоляции. Guard — не OS sandbox и не очищает legacy calibration/weights.
 
-`train.yml` вручную обучает и повторяет **кандидата** лексического ранкера только на утверждённом train/val; он не заменяет runtime автоматически и не доказывает чистоту старых v26/encoder/calibration. Подробности и команды — в [data registry](docs/data_registry.md).
+`train.yml` вручную обучает и повторяет **кандидата** лексического ранкера только на утверждённом train/val; он не заменяет runtime автоматически и не доказывает чистоту старых v26/encoder/calibration. `train-encoder.yml` отдельно проверяет scratch encoder component, byte/tensor SHA и val diagnostic из сохранённых checkpoint; [протокол эксперимента](docs/encoder_training.md) фиксируется до fit. Это не полный model retrain/поставка и не разрешение held inference. Подробности и команды — в [data registry](docs/data_registry.md).
 
 **Запрещено** выбирать модели, пороги и калибровку по held. Защищённые данные доступны только отдельному журналируемому nightly/manual acceptance. Архивные `artifacts/` сохранены для аудита; их старые отчёты не описывают текущую готовность.
 

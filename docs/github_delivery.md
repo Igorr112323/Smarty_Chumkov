@@ -17,6 +17,7 @@
 | semantic.yml | Каждый заранее записанный oracle — отдельный pytest; JSON + JUnit | Нельзя маскировать провалы xfail или continue-on-error |
 | metrics.yml | PR: train/val; manual/nightly: отдельный held-acceptance | Val никогда не закрывает held M1–M6 |
 | train.yml | Manual: два fresh lexical candidate fit на SHA-pinned train/val, сравнение весов/метрик; PR: policy fixtures | Не полный runtime retrain, не model-delivery и не разрешение held inference |
+| train-encoder.yml | Manual: scratch encoder component, два отдельных fit, tensor/file SHA и повторный val diagnostic из saved checkpoints; PR: synthetic policy | Candidate classification не contract F1; ни encoder-only успех, ни old checkpoint не очищают весь runtime |
 | bench.yml | Изолированные сценарии, оба реальных backend; cold/warm, ошибки и таймауты | Отсутствующая head — ошибка, не подмена lexical-результатом |
 | package.yml | Две независимые ZIP-сборки, SHA-pin, CRC, clean offline smoke | Пока не проверен retrain-цикл, M16 полностью не закрыта |
 | exe.yml | Две Windows build, byte equality + запуск вне checkout без Python в PATH, SHA/размер | Начальный exe включает lexical runtime, не обещает встроенный torch |

@@ -163,3 +163,41 @@ def test_candidate_repeat_is_visible_but_cannot_close_full_runtime_retraining(tm
     assert row['candidate_run_url'] == candidate_run and not result['all_closed']
     assert candidate_run in (tmp_path / 'dashboard/STATUS.md').read_text(encoding='utf-8')
     assert candidate_run in (tmp_path / 'dashboard/index.html').read_text(encoding='utf-8')
+
+
+def test_encoder_training_workflow_is_component_only_and_without_protected_context():
+    path = ROOT / '.github/workflows/train-encoder.yml'
+    text = path.read_text(encoding='utf-8')
+    workflow = yaml.load(text, Loader=yaml.BaseLoader)
+    assert set(workflow['on']) == {'pull_request', 'workflow_dispatch'}
+    assert 'SPANVER_ACCEPTANCE' not in text and '--acceptance' not in text
+    assert workflow['jobs']['encoder-candidate']['if'] == "github.event_name == 'workflow_dispatch'"
+    commands = '\n'.join(step.get('run', '') for step in workflow['jobs']['encoder-candidate']['steps'])
+    assert commands.count('python tools/train_local_model.py --registry out/data') == 2
+    assert '--weights' not in commands and '--data ' not in commands
+    assert '--fingerprints data/protected_fingerprints.json' in commands
+    assert 'python tools/verify_encoder_training.py --registry out/data' in commands
+    assert not any(step.get('with', {}).get('name') == 'model-delivery' for step in workflow['jobs']['encoder-candidate']['steps'])
+    from tools.annotate_evidence import PUBLIC_FILES
+    from tools.collect_ci import WORKFLOWS
+    assert 'encoder-training-verification.json' in PUBLIC_FILES
+    assert 'clean-encoder-training' in WORKFLOWS
+
+
+@pytest.mark.parametrize('complete_runtime', [False, True])
+def test_encoder_repeat_is_visible_only_in_component_scope_and_never_closes_m16(tmp_path, complete_runtime):
+    run_dir = tmp_path / 'reports/3'
+    run_dir.mkdir(parents=True)
+    (run_dir / '_run.json').write_text(json.dumps({'head_sha': SHA, 'run_url': RUN, 'conclusion': 'success'}), encoding='utf-8')
+    report = {'all_pass': True, 'deterministic': True, 'runtime_promoted': False,
+              'complete_runtime_provenance': complete_runtime, 'held_inference_authorized': False,
+              'protected_data_used_for_selection': False, 'saved_checkpoint_validation_recomputed': True}
+    (run_dir / 'encoder-training-verification.json').write_text(json.dumps(report), encoding='utf-8')
+    result = render(tmp_path / 'reports', SHA, tmp_path / 'dashboard')
+    row = next(row for row in result['metrics'] if row['metric'] == 'M16')
+    assert not row['closed'] and not result['all_closed']
+    if complete_runtime:
+        assert row['status'] == 'NOT VERIFIED'
+    else:
+        assert row['status'] == 'PARTIAL (encoder component)'
+        assert row['encoder_run_url'] == RUN and 'scratch encoder component repeat verified' in row['current']

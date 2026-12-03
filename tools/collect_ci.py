@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 REPOSITORY = "Igorr112323/Smarty_Chumkov"
-WORKFLOWS = {"ci", "semantic", "metrics", "benchmarks", "package", "windows-exe", "acceptance-control", "clean-training"}
+WORKFLOWS = {"ci", "semantic", "metrics", "benchmarks", "package", "windows-exe", "acceptance-control", "clean-training", "clean-encoder-training"}
 ARTIFACT_PREFIXES = ("ci-py", "semantic-acceptance-", "development-metrics", "benchmarks", "python-package", "windows-exe", "acceptance-evidence-")
 
 
