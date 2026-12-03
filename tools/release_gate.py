@@ -63,7 +63,11 @@ def main(argv=None):
     if report["all_pass"]:
         files = sorted(path for path in Path(args.out).iterdir() if path.is_file() and path.name != "SHA256SUMS")
         (Path(args.out) / "SHA256SUMS").write_text("".join(f"{sha256(path)}  {path.name}\n" for path in files), encoding="utf-8")
-        notes = "Source SHA: " + args.sha + "\n\nAcceptance runs:\n" + "\n".join(report["acceptance_runs"]) + "\n"
+        notes = ("Source SHA: " + args.sha + "\n\n## Assets / SHA256\n\n"
+                 + "| File | Bytes | SHA256 |\n|---|---:|---|\n"
+                 + "".join(f"| {name} | {item['bytes']} | `{item['sha256']}` |\n" for name, item in sorted(report['assets'].items()))
+                 + "\nSHA256SUMS is attached to this Release.\n\nAcceptance runs:\n"
+                 + "\n".join(report["acceptance_runs"]) + "\n")
         (Path(args.out) / "release-notes.md").write_text(notes, encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["all_pass"] else 1
