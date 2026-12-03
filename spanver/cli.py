@@ -19,6 +19,8 @@ def value_of(raw):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="spanver")
+    from . import __version__
+    parser.add_argument('--version', action='version', version='spanver ' + __version__)
     subparsers = parser.add_subparsers(dest="command", required=True)
     build_parser = subparsers.add_parser("build")
     build_parser.add_argument("--dataset", default="Dataset")
@@ -29,7 +31,7 @@ def main(argv=None):
     verify_parser.add_argument("--json", action="store_true")
     verify_parser.add_argument("--backend", choices=("lexical", "model"), default="lexical")
     verify_parser.add_argument("--question", default=None,
-                               help="вопрос пользователя: включает модель v26 (52 признака)")
+                               help="контекст вопроса; fresh D1 default проверяет документ+ответ, не включает legacy v26")
     verify_parser.add_argument("--weights", default=None)
     verify_parser.add_argument("--head", default="artifacts/model_head.json")
     serve_parser = subparsers.add_parser("serve")
