@@ -14,6 +14,7 @@ import re
 from .claims import NUMBER_RE
 from .claim_evidence import describe
 from .entity_support import canonical_text as entity_text, names as entity_names, compatible_roles
+from .assertions import support_sentences, is_refusal_only, meaningful, role_order_changed
 from .module import STOPWORDS, TOKEN_RE, normalize, sentence_spans, stem
 
 _CONFIG = None
@@ -21,6 +22,7 @@ CLAUSE = re.compile(r'(?<!\d)[,;:](?!\d)')
 # General predicate equivalences, not facts about entities or acceptance texts.
 VERBS = (
     (re.compile(r'^(?:изготов|произв[её]|производ|выпуст|выпуск)'), '@manufacture'),
+    (re.compile(r'^(?:вызв|вызыв)'), '@cause'),
 )
 
 
@@ -73,12 +75,12 @@ def numeric_windows(text, width):
 class Context:
     def __init__(self, answer, document, options):
         self.answer, self.document, self.options = answer, document, options
-        self.sentences = sentence_spans(answer)
+        self.sentences = support_sentences(answer)
         self.starts = [left for left, _ in self.sentences]
         self.units, self.postings, seen = [], defaultdict(list), set()
         self.entity_postings = defaultdict(list)
         self.document_names = entity_names(document)
-        for left, right in sentence_spans(document):
+        for left, right in support_sentences(document):
             parent = document[left:right+1]
             parts = [parent] + CLAUSE.split(parent)
             for text in parts:
@@ -136,27 +138,53 @@ class Context:
                                 and operators(parent) == entity_unit['operators']
                                 and compatible_roles(parent, entity_unit['parent'])
                                 and (not nums or numeric_supported))
-        result = {'family': 'number' if nums else 'entity' if named else 'unsupported_addition',
+        meaningful_own = meaningful(entity_text(text), word)
+        meaningful_doc = meaningful(entity_text(entity_unit['text']), word) if entity_unit else set()
+        support_recall = len(meaningful_own & meaningful_doc)/max(1, len(meaningful_own))
+        operator_difference = bool(entity_unit and operators(parent) != entity_unit['operators'])
+        role_difference = bool(entity_unit and role_order_changed(parent, entity_unit['parent'], word))
+        missing_names = {value for value in named if value not in self.entity_postings}
+        result = {'family': 'number' if nums else 'entity' if missing_names else 'unsupported_addition',
                   'supported_numbers': numeric_supported, 'supported_entities': entity_supported,
-                  'entity_mentions': sorted(named), 'content_words': len(own),
-                  'aligned_content_recall': len(own & unit['content'])/max(1, len(own)) if unit else 0.0}
+                  'entity_mentions': sorted(named), 'missing_entities': sorted(missing_names),
+                  'content_words': len(meaningful_own), 'refusal_only': is_refusal_only(parent),
+                  'operator_difference': operator_difference, 'role_difference': role_difference,
+                  'aligned_content_recall': support_recall}
         if len(self.cache) < 512 and len(text) <= 4096:
             self.cache[key] = result
         return result
 
 
-def apply(table, answer, document, options=None):
-    options = config() if options is None else options
-    stages = options.get('stages', [])
-    if not stages:
-        return table
+def annotate(table, answer, document, options):
     context = Context(answer, document, options.get('parameters', {}))
+    return dict(table, rows=[dict(row, precision_evidence=context.analyse(row)) for row in table['rows']])
+
+
+def filter_annotated(table, options):
+    stages = options.get('stages', [])
+    parameters = options.get('parameters', {})
     rows = []
     for row in table['rows']:
-        evidence = context.analyse(row)
+        evidence = row['precision_evidence']
         if 'numbers' in stages and evidence['supported_numbers']:
             continue
         if 'entities' in stages and evidence['supported_entities']:
             continue
-        rows.append(dict(row, precision_evidence=evidence, precision_type=evidence['family']))
+        if 'unsupported_additions' in stages:
+            if evidence['refusal_only']:
+                continue
+            if evidence['family'] == 'unsupported_addition':
+                if evidence['content_words'] < parameters.get('minimum_meaningful_words', 2):
+                    continue
+                if (evidence['aligned_content_recall'] >= parameters.get('unsupported_support_cutoff', 1.0)
+                        and not evidence['operator_difference'] and not evidence['role_difference']):
+                    continue
+        rows.append(dict(row, precision_type=evidence['family']))
     return dict(table, rows=rows)
+
+
+def apply(table, answer, document, options=None):
+    options = config() if options is None else options
+    if not options.get('stages'):
+        return table
+    return filter_annotated(annotate(table, answer, document, options), options)

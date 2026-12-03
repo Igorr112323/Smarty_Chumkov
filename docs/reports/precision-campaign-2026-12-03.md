@@ -24,3 +24,23 @@ F1=`2TP/(2TP+FP+FN)`, tokenFPR=`FP/(FP+TN)`; spanTN/FPR=null. Это числа 
 ### Entity-stage implementation (next CI pending)
 
 General abbreviation/spelling equivalences plus one-sided lexical support suppress an entity claim only if its predicate/content, operators and numeric facts are also supported. Finite multi-name role inversions are not licensed by name occurrence alone. No factual entity relations or acceptance IDs/text tables are added. Current `precision_config.json` enables `numbers, entities`; the independent raw scorer remains unchanged. The numbers in the table above remain the latest completed official evidence until this stage's Actions results are collected.
+## Precision 1.2b — сущности: полный CI завершён
+
+Source `a612dc84002a621df8b01aff64ffded06c36c099`. [Semantic/dev CI47227597600](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47227597600): **28/32 (errors22/24; clean6/8)**, независимый dev23/28 (14/14;9/14). [Frozen train/val CI47227597569](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47227597569): **valSpanF1=0.37593984962406013; tokenFPR=0.3213352685050798**. Raw refit/repeat/bundled runtime и precision-config recheck успешны; val product-gate остаётся красным. [Обычный CI47227597594](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47227597594) зелёный.
+
+|Уровень (TP/FP/FN/TN)|Train|Val|
+|---|---|---|
+|span_level|`1729/325/211/null`|`25/59/24/null`|
+|token_level|`36458/7006/7411/63059`|`963/1107/556/2338`|
+|pair_existence|`1791/263/17/513`|`40/44/6/60`|
+|fragment_candidate_level|`1698/316/2717/28746`|`25/55/60/1234`|
+
+F1=2TP/(2TP+FP+FN); FPR=FP/(FP+TN). Убираются только доказанно поддержанные entity claims; совпадения имени недостаточно без содержания/операторов/чисел/ролей. RF/Россия и общие aliases — эквивалентность референта, не таблица фактов. Acceptance/oracle/evaluator не менялись.
+
+**Минимум ещё не достигнут:** clean6/8<7, valF1 .37594<.42. Ошибки22/24 сохранены. Следующий отдельный этап — содержательные unsupported additions; после него снова полный semantic+train/val CI. Held не использовался; M19/#26 CLOSED.
+
+### Unsupported-additions implementation (next CI pending)
+
+Only a substantive assertion with at least two meaningful words and absent lexical support remains eligible as an unsupported addition. Generic discourse and document-information refusals are not new world facts; their full sentence context is retained, and subsequent positive assertions are not hidden with a refusal prefix. Explicit operator/argument inversions are exempt from the support veto. A 36-cell val-only grid selects the lexical-support cutoff; no acceptance labels enter selection. Internal support indexing now protects decimal dots (a separate-dev discovery), without changing product candidates, the boundary decoder, the protocol or the evaluator.
+
+[Windows evidence and outstanding actual-Release condition](https://github.com/Igorr112323/Smarty_Chumkov/issues/25#issuecomment-7395747224): source a612dc8, 7,207,802 bytes, OS10.0.26100, version/standalone launch exit0, SHA256 ede82afd0c300a76efaea52daf744aadcafcdf57f578432a47bd02e0674d42b9. Model smoke deferred until M17 head. #25 remains OPEN.

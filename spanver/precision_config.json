@@ -2,12 +2,15 @@
   "schema": "precision-v1",
   "stages": [
     "numbers",
-    "entities"
+    "entities",
+    "unsupported_additions"
   ],
   "selection_split": "val",
   "parameters": {
     "number_window": 5,
-    "number_context_overlap": 0.5
+    "number_context_overlap": 0.5,
+    "minimum_meaningful_words": 2,
+    "unsupported_support_cutoff": 1.0
   },
   "training_data_sha256": {
     "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",

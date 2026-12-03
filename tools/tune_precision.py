@@ -14,8 +14,9 @@ from tools.protocol_common import provenance, sha256, write_json
 from tools.sweep_detector import compact, objective
 
 
-def predict(pair, table, options):
-    filtered = precision.apply(table, pair['model_output'], pair['document_text'], options)
+def predict(pair, table, options, *, annotated=False):
+    filtered = (precision.filter_annotated(table, options) if annotated else
+                precision.apply(table, pair['model_output'], pair['document_text'], options))
     decoder, boundary = ranker.decoder_config(), boundaries.config()
     spans = ranker.decode_candidates(filtered, threshold=decoder['threshold'], gate=decoder['gate'],
                                      max_spans=boundary['max_spans'], nms_iou=.1)
@@ -35,15 +36,22 @@ def main(argv=None):
     tables = {pair['pair_id']: ranker.score_candidates(pair['model_output'], pair['document_text']) for pair in val}
     grid, best = [], None
     for window, overlap in itertools.product((3, 5, 8), (.35, .5, .75)):
-        options = {'schema': 'precision-v1', 'stages': stages, 'selection_split': 'val',
-                   'parameters': {'number_window': window, 'number_context_overlap': overlap},
-                   'training_data_sha256': data['training_data_sha256'], 'ranker_sha256': sha256('spanver/ranker_weights.json')}
-        result = metrics(val, lambda pair: predict(pair, tables[pair['pair_id']], options))
-        cell = {'parameters': options['parameters'], 'raw': compact(result), 'threshold': ranker.decoder_config()['threshold']}
-        grid.append(cell)
-        key = objective(cell) + (overlap, -window)
-        if result['token_level']['fpr'] <= .35 and (best is None or key > best[0]):
-            best = key, options, result
+        base = {'schema': 'precision-v1', 'stages': stages, 'selection_split': 'val',
+                'parameters': {'number_window': window, 'number_context_overlap': overlap},
+                'training_data_sha256': data['training_data_sha256'], 'ranker_sha256': sha256('spanver/ranker_weights.json')}
+        prepared = {pair['pair_id']: precision.annotate(tables[pair['pair_id']], pair['model_output'], pair['document_text'], base) for pair in val}
+        cutoffs = (.5, .65, .8, 1.0) if 'unsupported_additions' in stages else (1.0,)
+        for cutoff in cutoffs:
+            parameters = dict(base['parameters'])
+            if 'unsupported_additions' in stages:
+                parameters.update(minimum_meaningful_words=2, unsupported_support_cutoff=cutoff)
+            options = dict(base, parameters=parameters)
+            result = metrics(val, lambda pair: predict(pair, prepared[pair['pair_id']], options, annotated=True))
+            cell = {'parameters': parameters, 'raw': compact(result), 'threshold': ranker.decoder_config()['threshold']}
+            grid.append(cell)
+            key = objective(cell) + (cutoff, overlap, -window)
+            if result['token_level']['fpr'] <= .35 and (best is None or key > best[0]):
+                best = key, options, result
     if best is None:
         raise ValueError('no precision configuration satisfies frozen tokenFPR <= .35')
     _, options, result = best
