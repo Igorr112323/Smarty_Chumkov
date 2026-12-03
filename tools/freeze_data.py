@@ -130,7 +130,7 @@ def build(out, *, acceptance=False, fingerprint_path=None, reason="", access_log
     groups = {"train": train, "val": val}
     if held is not None:
         groups["held"] = held
-    qc = {"datasets": {role: inspect_strict(pairs) for role, pairs in groups.items()}, "isolation": split_integrity(groups)}
+    qc = {"datasets": {role: inspect_strict(pairs, preserve_evaluation_membership=role in {"val", "held"}) for role, pairs in groups.items()}, "isolation": split_integrity(groups)}
     qc["all_pass"] = all(result["ok"] for result in qc["datasets"].values()) and qc["isolation"]["ok"]
     if not train or not val:
         qc["all_pass"] = False
@@ -157,6 +157,7 @@ def build(out, *, acceptance=False, fingerprint_path=None, reason="", access_log
         "qc_sha256": sha256(out / "qc.json"),
         "all_pass": qc["all_pass"],
         "semantic_labels_manually_verified": False,
+        "evaluation_repeats_policy": "Keep immutable source observations/weights and publish repeat counts; conflicting annotations for exact identical input always fail QC. Training repeats are quarantined.",
         "historical_data": "v1/v2/v3 retained for audit only; never valid training inputs outside this registry",
         "prior_models_contaminated": True,
         "prior_models_note": "All legacy heads/checkpoints must be retrained on this registry before acceptance; filtering data cannot untrain weights.",

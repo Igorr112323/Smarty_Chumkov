@@ -69,13 +69,13 @@ interval.start <= token.end   <= interval.end
 
 ## 5. Fragment-candidate FPR
 
-Для M6 конечное множество задаётся детерминированным `spanver.module.candidate_spans(answer)`; его координаты уже уникализированы самим генератором. Для каждого кандидата:
+Для M6 конечное множество задаётся **замороженным** `spanver.protocol_candidates.candidate_spans(answer)` (`audit-candidates-v1`): это неизменённая копия baseline `spanver.module.candidate_spans`, выделенная до изменений детектора. Regex предложений `[^.!?\n]+[.!?]*`, клауз `[^,;:]+[,;:]?`, минимум 10 символов после strip; для ответов до 20000 символов добавляются пары соседних клауз и весь ответ. Координаты уникализируются. Последующее расширение candidate generation детектора не должно менять знаменатель M6. Для каждого кандидата:
 
 - actual positive: кандидат имеет IoU≥0,5 хотя бы с одним gold span;
 - predicted positive: его **точные** `(start,end)` присутствуют среди выданных spans;
 - по этим условиям строятся TP/FP/FN/TN и `fragment_fpr=FP/(FP+TN)`.
 
-Predicted span, не входящий в candidate universe, остаётся FP в `span_level`, но не добавляется в candidate confusion matrix. Это осознанное определение candidate-classification FPR, а не универсальная вероятность ложного интервала.
+Predicted span, не входящий в candidate universe, остаётся FP в `span_level`, но не добавляется в candidate confusion matrix; их число обязательно раскрывается как `out_of_universe_predictions`. Это осознанное определение candidate-classification FPR, а не универсальная вероятность ложного интервала.
 
 ## 6. Формулы
 

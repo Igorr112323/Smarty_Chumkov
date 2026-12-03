@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import sys
+import subprocess
 import zlib
 from pathlib import Path
 
@@ -17,28 +18,48 @@ sys.path.insert(0, str(ROOT))
 from tools.protocol_common import provenance
 
 PUBLIC_FILES = {"manifest.json", "qc.json", "protected_fingerprints.json", "semantic.json", "train.json", "val.json", "held.json", "verification.json", "smoke.json", "exe.json", "bench.json", "ci-summary.json", "model-provenance.json"}
-CHUNK = 40000
+CHUNK = 2800
 MAX_BYTES = 4_000_000
 TITLE = "117812-evidence"
 
 
-def frames(path, source):
+def frames(path, source, *, compact=False, chunk=CHUNK):
     path = Path(path)
     if path.name not in PUBLIC_FILES:
         raise ValueError("only allowlisted public JSON reports can be published; never datasets")
     raw = path.read_bytes()
     if len(raw) > MAX_BYTES:
         raise ValueError("report too large")
-    json.loads(raw)
+    parsed = json.loads(raw)
+    if compact and path.name != "protected_fingerprints.json":
+        removed = {}
+        for field in ("source_sha256", "builder_source_sha256"):
+            if field in parsed and isinstance(parsed[field], dict):
+                removed[field] = parsed.pop(field)
+        if removed:
+            parsed["original_report_sha256"] = hashlib.sha256(raw).hexdigest()
+            parsed["source_manifests_sha256"] = hashlib.sha256(json.dumps(removed, sort_keys=True).encode()).hexdigest()
+            parsed["evidence_note"] = "Compact Check copy; full SHA manifests are in the CI artifact."
+            raw = (json.dumps(parsed, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     encoded = base64.b64encode(zlib.compress(raw, level=9)).decode("ascii")
-    count = max(1, (len(encoded) + CHUNK - 1) // CHUNK)
-    return [{"name": path.name, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw), "part": index + 1, "parts": count, "encoding": "zlib-base64", "source": source, "data": encoded[index * CHUNK:(index + 1) * CHUNK]} for index in range(count)]
+    count = max(1, (len(encoded) + chunk - 1) // chunk)
+    return [{"name": path.name, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw), "part": index + 1, "parts": count, "encoding": "zlib-base64", "source": source, "data": encoded[index * chunk:(index + 1) * chunk]} for index in range(count)]
+
+
+def publish_comment(issue, frame):
+    repository = os.environ.get("GITHUB_REPOSITORY", "")
+    if repository != "Igorr112323/Smarty_Chumkov":
+        raise ValueError("evidence comments are scoped to the project repository")
+    body = "<!--117812-evidence-->\n<details><summary>CI evidence: " + frame["name"] + f" · part {frame['part']}/{frame['parts']} · run {frame['source']['run_id']}</summary>\n\n" + frame["source"]["run_url"] + "\n\n```json\n" + json.dumps(frame, separators=(",", ":")) + "\n```\n</details>"
+    payload = json.dumps({"body": body})
+    subprocess.run(["gh", "api", "--method", "POST", f"repos/{repository}/issues/{issue}/comments", "--input", "-", "--silent"], input=payload, text=True, check=True)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--directory", required=True)
     parser.add_argument("--source-run", help="metadata of the original Actions run when republishing its public artifact")
+    parser.add_argument("--publish-issue", type=int, help="manual acceptance only: public full JSON beyond Check message limits")
     args = parser.parse_args(argv)
     source = provenance()
     if args.source_run:
@@ -49,9 +70,21 @@ def main(argv=None):
     for path in sorted(Path(args.directory).rglob("*.json")):
         if path.name not in PUBLIC_FILES:
             continue
-        for frame in frames(path, source):
+        # Native Check messages truncate at 4 KiB; source SHA maps are large.
+        # Full fingerprints are published only by explicit manual acceptance.
+        if args.publish_issue:
+            for frame in frames(path, source, chunk=48000):
+                frame["emitter_run_id"] = os.environ["GITHUB_RUN_ID"]
+                publish_comment(args.publish_issue, frame)
+        compact_frames = frames(path, source, compact=True)
+        if path.name == "protected_fingerprints.json" or len(compact_frames) > 5:
+            print(f"Full public {path.name} is in CI artifacts" + (" and issue evidence comments" if args.publish_issue else ""), flush=True)
+            continue
+        for frame in compact_frames:
             message = json.dumps(frame, ensure_ascii=True, separators=(",", ":"))
             escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            if len(escaped) > 3900:
+                raise ValueError("Check evidence frame exceeds message limit")
             print(f"::notice title={TITLE}::{escaped}", flush=True)
 
 

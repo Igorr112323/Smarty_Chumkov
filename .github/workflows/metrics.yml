@@ -70,10 +70,14 @@ jobs:
           if-no-files-found: error
 
   held-acceptance:
+    permissions:
+      contents: read
+      issues: write
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'data-freeze' || inputs.mode == 'quality'))
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     env:
+      GH_TOKEN: ${{ github.token }}
       SPANVER_ACCEPTANCE: '1'
       ACCEPTANCE_REASON: ${{ inputs.reason || 'scheduled immutable held acceptance; not for tuning' }}
     steps:
@@ -100,7 +104,7 @@ jobs:
           --output out/metrics/held.json --acceptance --reason "$ACCEPTANCE_REASON" --enforce-targets
       - name: Public QC/manifest/fingerprints evidence (no held texts)
         if: always()
-        run: python tools/annotate_evidence.py --directory out
+        run: python tools/annotate_evidence.py --directory out --publish-issue 26
       - uses: actions/upload-artifact@v4
         if: always()
         with:

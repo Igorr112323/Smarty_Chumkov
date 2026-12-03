@@ -26,7 +26,7 @@ def reconstruct(frames):
     first = frames[0]
     if first["name"] not in PUBLIC_FILES or first["encoding"] != "zlib-base64":
         raise ValueError("not public evidence")
-    if not 0 < first["bytes"] <= MAX_BYTES or not 1 <= first["parts"] <= 20:
+    if not 0 < first["bytes"] <= MAX_BYTES or not 1 <= first["parts"] <= 200:
         raise ValueError("invalid report limits")
     fields = ("name", "sha256", "bytes", "parts", "encoding", "source")
     if any(any(frame[key] != first[key] for key in fields) for frame in frames):
@@ -53,7 +53,11 @@ def fetch(run_id, out):
         for annotation in annotations:
             if annotation.get("title") != TITLE:
                 continue
-            frame = json.loads(annotation["message"])
+            try:
+                frame = json.loads(annotation["message"])
+            except ValueError:
+                print(f"Ignoring truncated legacy Check annotation from job {job['id']}")
+                continue
             source_id = int(frame["source"]["run_id"])
             if source_id == run["id"]:
                 source_run = run
@@ -65,6 +69,35 @@ def fetch(run_id, out):
             if frame["source"]["sha"] != source_run["head_sha"] or frame["source"]["run_url"] != source_run["html_url"]:
                 raise ValueError("annotation source identity does not match GitHub run metadata")
             collected[(source_id, job["id"], frame["name"], frame["sha256"])].append(frame)
+    # Full public manifests/fingerprints exceed native Check message limits.
+    # Manual acceptance publishes them as collapsed issue comments, never held text.
+    if any(job["conclusion"] != "skipped" and ("held-acceptance" in job["name"] or "public-evidence" in job["name"]) for job in jobs):
+        page = 1
+        while True:
+            comments = gh_json("api", f"repos/{REPOSITORY}/issues/26/comments?per_page=100&page={page}")
+            for comment in comments:
+                body = comment.get("body", "")
+                if not body.startswith("<!--117812-evidence-->"):
+                    continue
+                try:
+                    frame = json.loads(body.split("```json\n", 1)[1].split("\n```", 1)[0])
+                except (ValueError, IndexError):
+                    continue
+                if str(frame.get("emitter_run_id")) != str(run_id):
+                    continue
+                source_id = int(frame["source"]["run_id"])
+                if source_id == run["id"]:
+                    source_run = run
+                else:
+                    if source_id not in original_runs:
+                        original_runs[source_id] = gh_json("api", f"repos/{REPOSITORY}/actions/runs/{source_id}")
+                    source_run = original_runs[source_id]
+                if frame["source"]["sha"] != source_run["head_sha"] or frame["source"]["run_url"] != source_run["html_url"]:
+                    raise ValueError("comment evidence source does not match GitHub run")
+                collected[(source_id, f"public-{run_id}", frame["name"], frame["sha256"])].append(frame)
+            if len(comments) < 100:
+                break
+            page += 1
     count = 0
     for (source_id, job_id, name, digest), parts in collected.items():
         source_run = run if source_id == run["id"] else original_runs[source_id]

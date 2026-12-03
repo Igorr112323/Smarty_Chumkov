@@ -129,3 +129,18 @@ def test_synthetic_insertion_never_drops_preexisting_gold():
     rows = [pair(str(index), doc=("Совершенно посторонняя длинная информация о музейных экспонатах, расположенных в старинном кирпичном здании. " if index % 2 else "Астрономы наблюдали необыкновенное скопление ярчайших галактик, удалённых на огромное расстояние от обсерватории. "), answer=answer, spans=[span("Ошибка", 0, 5)]) for index in range(3)]
     generated = generate(rows, 3)
     assert all(item["source_style"] == "short" for item in generated)
+
+
+def test_frozen_evaluation_repeats_cannot_be_deleted_or_change_weight_silently():
+    first = pair('first', spans=[span('Ответ', 0, 4)])
+    repeated = dict(first, pair_id='repeat')
+    report = inspect_strict([first, repeated], preserve_evaluation_membership=True)
+    assert report['ok']
+    assert report['pairs'] == 2  # source observations/weights are retained
+    assert report['normalized_input_repeats'] == 1
+    assert report['repeated_pair_ids'] == ['repeat']
+    assert not inspect_strict([first, repeated])['ok']  # never allowed in active train
+    conflicting = dict(first, pair_id='conflict', spans=[], clean=True)
+    report = inspect_strict([first, conflicting], preserve_evaluation_membership=True)
+    assert not report['ok']
+    assert report['errors']['conflicting_annotations_for_identical_input'] == 1

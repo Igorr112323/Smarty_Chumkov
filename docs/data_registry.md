@@ -58,6 +58,8 @@ python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --out
 
 Development builder вообще не открывает `gold1200*`/held. Он проверяет SHA исходных train-only файлов против freeze fingerprints. Несовпадение требует нового журналируемого структурного acceptance, а не локального чтения held.
 
+Повторы внутри фиксированного val/held не удаляются ради метрик: сохраняются исходные membership и веса наблюдений, а `qc.json` публикует `normalized_input_repeats` и ID повторов. Для совершенно одинакового документа и ответа разметка обязана совпадать после C1U; конфликт — блокирующая ошибка QC. Это не ослабляет запрет пересечений между splits. В train повторные inputs уходят в карантин.
+
 В `manifest.json` — входные и выходные SHA, точная версия правила, QC SHA, quarantine counts и исходный код builder. Timestamp/run URL живут в отдельном access log, не портят детерминированность JSONL.
 
 Legacy builders v2/v3 оставлены для аудита с manual-only guard. В v2 held membership не передвигается ради размера train; конфликтующие train rows заменяются из резерва по фиксированному порядку. В v3 фильтруется не только `mfava_train`, но и встроенная training-копия в combined dataset.

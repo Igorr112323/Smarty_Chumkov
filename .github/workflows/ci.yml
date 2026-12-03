@@ -90,6 +90,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: write
     env:
       GH_TOKEN: ${{ github.token }}
       EVIDENCE_RUN: ${{ inputs.evidence_run }}
@@ -120,4 +121,4 @@ jobs:
           name: ${{ inputs.evidence_artifact }}
           path: out/public-artifact
       - name: Publish only allowlisted JSON, never training/held text
-        run: python tools/annotate_evidence.py --directory out/public-artifact --source-run out/source-run.json
+        run: python tools/annotate_evidence.py --directory out/public-artifact --source-run out/source-run.json --publish-issue 26

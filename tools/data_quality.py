@@ -79,12 +79,14 @@ def repair_text_and_union(pair):
     return dict(pair, spans=spans, clean=not spans)
 
 
-def inspect_strict(pairs):
+def inspect_strict(pairs, *, preserve_evaluation_membership=False):
     errors = Counter()
     examples = []
     total_spans = 0
     seen_ids = set()
     seen_pairs = set()
+    exact_inputs = {}
+    repeated_inputs = []
 
     def error(code, pair_id):
         errors[code] += 1
@@ -108,8 +110,16 @@ def inspect_strict(pairs):
             error("control_characters", ident)
         content_key = pair_key(pair)
         if content_key in seen_pairs:
-            error("duplicate_document_answer", ident)
+            repeated_inputs.append(ident)
+            if not preserve_evaluation_membership:
+                error("duplicate_document_answer", ident)
         seen_pairs.add(content_key)
+        exact_key = (document, answer)
+        raw_spans = pair.get("spans")
+        label_signature = sorted(json.dumps({key: span.get(key) for key in ("start", "end", "type")}, sort_keys=True) for span in (raw_spans if isinstance(raw_spans, list) else []) if isinstance(span, dict))
+        if exact_key in exact_inputs and exact_inputs[exact_key] != label_signature:
+            error("conflicting_annotations_for_identical_input", ident)
+        exact_inputs.setdefault(exact_key, label_signature)
         if not isinstance(pair.get("spans"), list):
             error("spans_not_list", ident)
             continue
@@ -139,7 +149,7 @@ def inspect_strict(pairs):
             for left, right in intervals[:index]:
                 if start <= right:
                     error("overlapping_or_nested_spans", ident)
-    return {"pairs": len(pairs), "spans": total_spans, "errors": dict(sorted(errors.items())), "examples": examples, "ok": not errors}
+    return {"pairs": len(pairs), "spans": total_spans, "errors": dict(sorted(errors.items())), "examples": examples, "normalized_input_repeats": len(repeated_inputs), "repeated_pair_ids": repeated_inputs, "evaluation_membership_preserved": preserve_evaluation_membership, "ok": not errors}
 
 
 def split_integrity(groups):

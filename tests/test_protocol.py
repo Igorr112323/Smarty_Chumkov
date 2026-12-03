@@ -117,3 +117,18 @@ def test_core_reader_blocks_legacy_protected_dataset_before_open(tmp_path, monke
         read_jsonl(tmp_path / "gold1200_v3.jsonl")
     with pytest.raises(ValueError, match="protected"):
         load_split(tmp_path / "renamed.jsonl", "test")
+
+
+def test_fragment_universe_is_frozen_independently_of_detector(monkeypatch):
+    from spanver.protocol_candidates import CANDIDATE_UNIVERSE_VERSION, candidate_spans
+
+    text = 'Первый длинный фрагмент, второй длинный фрагмент. Третье предложение.'
+    universe = candidate_spans(text)
+    assert CANDIDATE_UNIVERSE_VERSION == 'audit-candidates-v1'
+    assert universe
+    assert candidate_spans('short') == []
+    monkeypatch.setattr('spanver.module.candidate_spans', lambda _: [])
+    assert candidate_spans(text) == universe
+    result = metrics([{'model_output': text, 'spans': []}], lambda _: [])
+    assert result['fragment_candidate_level']['candidate_universe_size'] == len(universe)
+    assert result['fragment_candidate_level']['universe_version'] == CANDIDATE_UNIVERSE_VERSION

@@ -4,7 +4,10 @@ import os
 import re
 from pathlib import Path
 
-from .module import IOU_THRESHOLD, candidate_spans, verify
+from .module import verify
+from .protocol_candidates import CANDIDATE_UNIVERSE_VERSION, candidate_spans
+
+IOU_THRESHOLD = 0.5
 
 PROTOCOL_VERSION = "1.0.0"
 TOKEN_RE = re.compile(r"\S+")
@@ -125,6 +128,7 @@ def metrics(pairs, predictor, iou_threshold=IOU_THRESHOLD):
     token_tp = token_fp = token_fn = token_tn = 0
     fragment_tp = fragment_fp = fragment_fn = fragment_tn = 0
     type_correct = 0
+    out_of_universe = 0
     with_spans = 0
     for pair in pairs:
         answer = pair.get("model_output") or ""
@@ -170,7 +174,10 @@ def metrics(pairs, predictor, iou_threshold=IOU_THRESHOLD):
         token_tn += len(token_positions(answer)) - len(gold_tokens | predicted_tokens)
 
         selected = {(span["start"], span["end"]) for span in predicted}
-        for start, end, _fragment in candidate_spans(answer):
+        universe = candidate_spans(answer)
+        universe_coordinates = {(start, end) for start, end, _ in universe}
+        out_of_universe += sum((span["start"], span["end"]) not in universe_coordinates for span in predicted)
+        for start, end, _fragment in universe:
             actual = any(iou(start, end, span["start"], span["end"]) >= iou_threshold for span in gold)
             flagged = (start, end) in selected
             if actual and flagged:
@@ -187,6 +194,9 @@ def metrics(pairs, predictor, iou_threshold=IOU_THRESHOLD):
     legacy_pair_result = confusion(legacy_tp, legacy_fp, legacy_fn, negatives - negatives_flagged)
     pair_result = confusion(pair_tp, pair_fp, pair_fn, pair_tn)
     fragment_result = confusion(fragment_tp, fragment_fp, fragment_fn, fragment_tn)
+    fragment_result["universe_version"] = CANDIDATE_UNIVERSE_VERSION
+    fragment_result["out_of_universe_predictions"] = out_of_universe
+    fragment_result["candidate_universe_size"] = fragment_tp + fragment_fp + fragment_fn + fragment_tn
     return {
         "protocol_version": PROTOCOL_VERSION,
         "formulas": FORMULAS,
