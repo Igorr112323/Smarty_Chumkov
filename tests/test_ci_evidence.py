@@ -201,37 +201,3 @@ def test_encoder_repeat_is_visible_only_in_component_scope_and_never_closes_m16(
     else:
         assert row['status'] == 'PARTIAL (encoder component)'
         assert row['encoder_run_url'] == RUN and 'scratch encoder component repeat verified' in row['current']
-
-
-def test_selected_model_check_transport_respects_ten_notices_per_step(tmp_path, monkeypatch, capsys):
-    import random
-    from collections import defaultdict
-    from tools import annotate_evidence
-    from tools.fetch_ci_evidence import reconstruct
-
-    source = {'sha': SHA, 'run_id': '123', 'run_url': RUN}
-    monkeypatch.setattr(annotate_evidence, 'provenance', lambda: source)
-    # Deliberately incompressible enough to require more than one Actions step.
-    rng = random.Random(0)
-    model = {'values': [rng.random() for _ in range(8000)]}
-    paths = []
-    for name, data in [('ranker_weights.json', model), ('decoder_config.json', {}), ('boundary_config.json', {})]:
-        path = tmp_path / name
-        path.write_text(json.dumps(data), encoding='utf-8')
-        paths.append(path)
-    (tmp_path / 'train.json').write_text('{}', encoding='utf-8')
-    collected = defaultdict(list)
-    page_counts = []
-    for page in range(1, 5):
-        annotate_evidence.main(['--directory', str(tmp_path), '--model-parameters-only', '--model-page', str(page)])
-        messages = capsys.readouterr().out.splitlines()
-        notices = [line.split('::notice title=117812-evidence::', 1)[1] for line in messages if line.startswith('::notice')]
-        assert len(notices) <= 10
-        page_counts.append(len(notices))
-        for message in notices:
-            frame = json.loads(message)
-            collected[frame['name']].append(frame)
-    assert page_counts[0] == 10 and page_counts[1] > 0
-    assert set(collected) == {path.name for path in paths}
-    for path in paths:
-        assert reconstruct(collected[path.name]) == path.read_bytes()

@@ -3,13 +3,17 @@
 No existing model, head, checkpoint, semantic oracle or protected data is read.
 Val selects the model and EXACT candidate/pair-gate thresholds under tokenFPR <= .35. Boundaries
 come from D1.3, with max_spans rechecked on val for the new score distribution.
-Runtime inference is the stdlib forest export, not sklearn predictions.
+Runtime inference is the stdlib candidate export, not sklearn predictions.
+For exact CI reproduction install requirements-train-lexical.txt and use
+PYTHONHASHSEED=0, OPENBLAS_CORETYPE=Haswell and single-thread BLAS/OMP settings.
+The BLAS choice affects training only, not the portable stdlib runtime.
 """
 import argparse
 from collections import Counter
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import platform
 import sys
@@ -154,6 +158,7 @@ def run(train, val, data, out, fixed_boundaries):
     import numpy as np
     import scipy
     import sklearn
+    from threadpoolctl import threadpool_info
 
     augmented, augmentation = generate(train)
     vectors, labels, weights, counts, groups = train_rows(train + augmented)
@@ -220,6 +225,10 @@ def run(train, val, data, out, fixed_boundaries):
             'train_pairs': len(train), 'val_pairs': len(val), 'augmentation': augmentation, 'candidate_rows': len(labels),
             'row_counts': counts, 'feature_count': X.shape[1], 'features': list(fresh_ranker.FEATURE_NAMES),
             'versions': {'python': platform.python_version(), 'numpy': np.__version__, 'scipy': scipy.__version__, 'scikit_learn': sklearn.__version__},
+            'numerical_environment': {'python_hash_seed': os.environ.get('PYTHONHASHSEED'),
+                                      'openblas_coretype': os.environ.get('OPENBLAS_CORETYPE'),
+                                      'thread_pools': [{key: pool.get(key) for key in ('internal_api', 'architecture', 'num_threads', 'version')}
+                                                       for pool in threadpool_info()]},
             'config': chosen, 'boundary_options': boundary_options, 'model_parameters': params,
             'independent_repeat_exact_match': True, 'stdlib_export_max_abs_error': parity_error,
             'val': val_result, 'grid': grid, 'threshold_curve_points': len(all_curves),
