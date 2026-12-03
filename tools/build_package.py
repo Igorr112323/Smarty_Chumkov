@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
-LIMIT_BYTES = 614400
+LIMIT_BYTES = 600000
 README = """spanver {version}
 
 Локальная проверка ответа модели против документа.
@@ -23,7 +23,8 @@ README = """spanver {version}
 Модельный режим (нужны torch, transformers и каталог весов rubert-tiny2):
   python -m spanver verify --backend model --weights models\\rubert-tiny2 --answer a.txt --document d.txt
   python -m spanver serve --port 8765 --backend model --weights models\\rubert-tiny2
-  головка и порог берутся из artifacts/model_head.json (создаёт tools/run_model_eval.py)
+  путь пока не прошёл приёмку: нужна head после обучения на чистом data registry;
+  старый tools/run_model_eval.py нельзя использовать для тюнинга по test/held
 
 Сеть и GPU не используются. Канонический сплит: spanver/splits.json.
 """
@@ -54,17 +55,19 @@ def build(out="artifacts"):
     target = target_dir / name
     files = collect()
     payload = README.format(version=version()).encode("utf-8")
-    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED) as archive:
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in files:
             arcname = f"spanver/{path.relative_to(ROOT / 'spanver').as_posix()}"
             info = zipfile.ZipInfo(arcname, date_time=FIXED_TIME)
+            info.create_system = 3
             info.external_attr = 0o644 << 16
-            info.compress_type = zipfile.ZIP_STORED
-            archive.writestr(info, path.read_bytes())
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, path.read_bytes(), compresslevel=9)
         info = zipfile.ZipInfo("README.txt", date_time=FIXED_TIME)
+        info.create_system = 3
         info.external_attr = 0o644 << 16
-        info.compress_type = zipfile.ZIP_STORED
-        archive.writestr(info, payload)
+        info.compress_type = zipfile.ZIP_DEFLATED
+        archive.writestr(info, payload, compresslevel=9)
     digest = hashlib.sha256(target.read_bytes()).hexdigest()
     size = target.stat().st_size
     summary = {
@@ -90,8 +93,12 @@ def build(out="artifacts"):
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="artifacts")
+    parser.add_argument("--update-pin", action="store_true", help="Обновить проверяемый package.sha256; изменение должно войти в PR")
     args = parser.parse_args(argv)
-    build(args.out)
+    target = build(args.out)
+    if args.update_pin:
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        (ROOT / "package.sha256").write_text(f"{digest}  {target.name}\n", encoding="utf-8")
     return 0
 
 

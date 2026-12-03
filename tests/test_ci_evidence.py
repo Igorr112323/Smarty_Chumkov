@@ -1,0 +1,70 @@
+import json
+from pathlib import Path
+
+import yaml
+
+from tools.build_dashboard import render
+from tools.summarize_semantic import main as summarize_semantic
+
+ROOT = Path(__file__).resolve().parent.parent
+SHA = "a" * 40
+RUN = "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/123"
+
+
+def test_workflow_matrix_and_mandatory_unmasked_acceptance():
+    workflows = {path.name: yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader) for path in (ROOT / ".github/workflows").glob("*.yml")}
+    assert {"ci.yml", "semantic.yml", "metrics.yml", "bench.yml", "package.yml", "exe.yml", "dashboard.yml"} <= set(workflows)
+    matrix = workflows["ci.yml"]["jobs"]["tests"]["strategy"]["matrix"]
+    assert matrix["python"] == ["3.10", "3.11"]
+    assert matrix["environment"] == ["clean", "full"]
+    for name, workflow in workflows.items():
+        text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+        assert "continue-on-error" not in text
+        assert "|| true" not in text
+        assert "git push" not in text
+        assert "git commit" not in text
+        assert workflow["permissions"]["contents"] == "read"
+    assert "pull_request" in workflows["semantic.yml"]["on"]
+    assert workflows["semantic.yml"]["jobs"]["acceptance-32"]["steps"][3]["run"].startswith("python -m pytest")
+    held = workflows["metrics.yml"]["jobs"]["held-acceptance"]
+    assert "workflow_dispatch" in held["if"] and "schedule" in held["if"]
+    assert "pull_request" not in held["if"]
+    assert held["env"]["SPANVER_ACCEPTANCE"] == "1"
+    assert set(workflows["evaluate.yml"]["on"]) == {"workflow_dispatch"}
+
+
+def test_dashboard_rejects_local_and_other_commit_measurements(tmp_path):
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    (reports / "qc.json").write_text(json.dumps({"datasets": {}, "all_pass": True}))
+    run_dir = reports / "1"
+    run_dir.mkdir()
+    (run_dir / "_run.json").write_text(json.dumps({"head_sha": "b" * 40, "run_url": RUN, "conclusion": "success"}))
+    (run_dir / "semantic.json").write_text(json.dumps({"passed": 32}))
+    result = render(reports, SHA, tmp_path / "dashboard")
+    assert not result["all_closed"]
+    assert all(row["status"] == "NOT VERIFIED" and not row["closed"] for row in result["metrics"])
+
+
+def test_dashboard_uses_ci_counts_and_escapes_untrusted_artifact_text(tmp_path):
+    run_dir = tmp_path / "reports" / "1"
+    run_dir.mkdir(parents=True)
+    (run_dir / "_run.json").write_text(json.dumps({"head_sha": SHA, "run_url": RUN, "conclusion": "failure"}))
+    (run_dir / "semantic.json").write_text(json.dumps({"provenance": {"sha": SHA}, "passed": 8, "total": 32, "clean_passed": 8, "clean_total": 8, "errors_caught": 0, "error_total": 24, "all_pass": False}))
+    (run_dir / "bench.json").write_text(json.dumps({"scenarios": [{"backend": "<script>alert(1)</script>", "scenario": "answer-1000", "answer_chars": 1000, "document_chars": 1000, "status": "error", "passed": False}]}))
+    result = render(tmp_path / "reports", SHA, tmp_path / "dashboard")
+    rows = {row["metric"]: row for row in result["metrics"]}
+    assert rows["M7"]["current"].startswith("8/32")
+    assert rows["M7"]["status"] == "FAIL (acceptance)"
+    assert rows["M7"]["run_url"] == RUN
+    page = (tmp_path / "dashboard/index.html").read_text(encoding="utf-8")
+    assert "<script>" not in page and "&lt;script&gt;" in page
+
+
+def test_semantic_summary_never_passes_missing_cases(tmp_path):
+    directory = tmp_path / "cases"
+    directory.mkdir()
+    output = tmp_path / "report.json"
+    assert summarize_semantic(["--input", str(directory), "--output", str(output), "--enforce"]) == 1
+    result = json.loads(output.read_text())
+    assert result["total"] == 0 and not result["all_pass"]

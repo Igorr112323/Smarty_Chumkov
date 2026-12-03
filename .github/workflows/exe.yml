@@ -1,0 +1,50 @@
+name: windows-exe
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: exe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      PYTHONHASHSEED: '0'
+      SOURCE_DATE_EPOCH: '1767225600'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - run: python -m pip install pyinstaller==6.11.1
+      - name: Build standalone lexical executable (model runtime not yet bundled)
+        run: >-
+          python -m PyInstaller --clean --noconfirm --onefile --console --noupx
+          --name spanver --paths . --collect-data spanver
+          --exclude-module torch --exclude-module transformers --exclude-module numpy
+          --exclude-module sklearn --exclude-module pyarrow
+          --distpath out/exe tools/exe_entry.py
+      - name: Smoke outside checkout, size gate, SHA256SUMS
+        run: python tools/exe_smoke.py --exe out/exe/spanver.exe --output out/exe/exe.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-exe
+          path: out/exe/
+          if-no-files-found: error

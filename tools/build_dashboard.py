@@ -1,0 +1,104 @@
+"""STATUS/HTML derived only from downloaded Actions artifacts with commit/run identity."""
+import argparse
+import html
+import json
+from pathlib import Path
+
+TARGETS = {
+    "M1": "span F1 ≥ 0.55", "M2": "token F1 ≥ 0.58", "M3": "answer F1 ≥ 0.65",
+    "M4": "token FPR ≤ 0.35", "M5": "answer FPR ≤ 0.30", "M6": "fragment FPR ≤ 0.20",
+    "M7": "semantic 32/32", "M8": "calibration max/LOO ≤ 0.15", "M9": "5 honest per-token features",
+    "M10": "1k, both backends ≤ 0.025 s", "M11": "50k, both backends ≤ 0.8 s", "M12": "2M scenarios, both backends ≤ 45 s",
+    "M13": "2M+1 → 4xx", "M14": "wrong type → controlled 4xx", "M15": "monotonic confidence",
+    "M16": "ZIP ≤ 600000 bytes, deterministic + SHA + retrain cycle", "M17": "model_head + clean-clone model CLI",
+    "M18": "Windows exe ≤ 9000000 bytes, deterministic + smoke", "M19": "strict QC + disjoint frozen active data",
+    "M20": "all documentation figures from CI",
+}
+
+
+def evidence(reports, sha):
+    rows = []
+    for identity_path in sorted(Path(reports).glob("*/_run.json")):
+        identity = json.loads(identity_path.read_text(encoding="utf-8"))
+        url = identity.get("run_url", "")
+        if identity.get("head_sha") != sha or not url.startswith("https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/"):
+            continue
+        for path in sorted(identity_path.parent.rglob("*.json")):
+            if path == identity_path or path.name == "protected_fingerprints.json":
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            if data.get("provenance", {}).get("sha") not in (None, sha):
+                continue
+            rows.append((path.name, data, identity))
+    return rows
+
+
+def render(reports, sha, out):
+    rows = {metric: {"metric": metric, "target": target, "current": "not measured by CI for this commit", "status": "NOT VERIFIED", "run_url": None, "closed": False} for metric, target in TARGETS.items()}
+    measurements = evidence(reports, sha)
+
+    def put(metric, current, passed, run, *, partial=False, stage="acceptance"):
+        rows[metric].update(current=current, status=("PARTIAL" if partial and passed else "PASS" if passed else "FAIL") + f" ({stage})", run_url=run["run_url"], closed=passed and not partial and run["conclusion"] == "success")
+
+    for name, data, run in measurements:
+        if name in {"val.json", "held.json"} and data.get("protocol_version") == "1.0.0" and "target_status" in data:
+            is_held = name == "held.json" and data.get("acceptance") is True
+            if not is_held and any(row["metric"] == "M1" and row["status"].endswith("(held)") for row in rows.values()):
+                continue
+            specs = (("M1", "span_level", "f1", "M1_span_f1"), ("M2", "token_level", "f1", "M2_token_f1"), ("M3", "pair_existence", "f1", "M3_pair_f1"), ("M4", "token_level", "fpr", "M4_token_fpr"), ("M5", "pair_existence", "fpr", "M5_pair_fpr"), ("M6", "fragment_candidate_level", "fpr", "M6_fragment_fpr"))
+            for metric, level, field, check in specs:
+                put(metric, f"{data[level][field]:.6f}", bool(data["target_status"]["checks"][check]), run, partial=not is_held, stage="held" if is_held else "val only; not closed")
+        elif name == "semantic.json" and "passed" in data:
+            put("M7", f"{data['passed']}/{data['total']}; clean {data['clean_passed']}/{data['clean_total']}; errors {data['errors_caught']}/{data['error_total']}", data["all_pass"], run)
+        elif name == "qc.json" and "datasets" in data:
+            is_acceptance = "held" in data["datasets"]
+            if not is_acceptance and rows["M19"]["closed"]:
+                continue
+            put("M19", "strict QC " + ("pass" if data["all_pass"] else "fail") + "; " + ", ".join(f"{role}: {info['pairs']} pairs" for role, info in sorted(data["datasets"].items())), data["all_pass"], run, partial=not is_acceptance, stage="structural data only")
+        elif name == "verification.json" and "pin" in data:
+            put("M16", f"ZIP {data['bytes']} bytes; SHA/pin {'match' if data['checks']['pin'] else 'mismatch'}; retrain cycle not verified", data["all_pass"], run, partial=True, stage="packaging")
+        elif name == "exe.json" and "bytes" in data:
+            put("M18", f"{data['bytes']} bytes; lexical smoke {'pass' if data['all_pass'] else 'fail'}; model {'verified' if data.get('model_backend_verified') else 'not verified'}", data["all_pass"], run, partial=not data.get("deterministic", False), stage="Windows")
+        elif name == "bench.json" and "scenarios" in data:
+            for metric, size in (("M10", 1000), ("M11", 50000), ("M12", 2000000)):
+                cells = [row for row in data["scenarios"] if (row["answer_chars"] == size and row["document_chars"] < 2000000) or (size == 2000000 and row["document_chars"] == 2000000)]
+                if not cells:
+                    continue
+                current = "; ".join(f"{row['backend']}/{row['scenario']}: " + (f"{row['max_seconds']:.6f} s" if row.get("status") == "measured" else row["status"]) for row in cells)
+                enough = {row["backend"] for row in cells} == {"lexical", "model"}
+                put(metric, current, enough and all(row.get("passed", False) for row in cells), run, stage="speed")
+    output = Path(out)
+    output.mkdir(parents=True, exist_ok=True)
+    report = {"source_sha": sha, "all_closed": all(row["closed"] for row in rows.values()), "metrics": list(rows.values()), "policy": "no run identity = no measurement; val is never held acceptance; no numbers imported from archived reports"}
+    (output / "status.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    markdown = ["# Проект 117812 — подтверждённое состояние", "", f"Снимок исходного кода: `{sha}`. Это snapshot CI, а не обещание достижения целей.", "", "Числа ниже взяты только из Actions-артефактов этого SHA. NOT VERIFIED означает отсутствие подтверждения, не успех. Val не закрывает held-метрики. Архивные отчёты не являются актуальной сдачей.", "", "| Метрика | Цель | CI-результат | Статус | Run |", "|---|---|---|---|---|"]
+    for row in rows.values():
+        link = f"[Actions]({row['run_url']})" if row["run_url"] else "—"
+        markdown.append(f"| {row['metric']} | {row['target']} | {row['current']} | {row['status']} | {link} |")
+    (output / "STATUS.md").write_text("\n".join(markdown) + "\n", encoding="utf-8")
+    html_rows = []
+    for row in rows.values():
+        link = f'<a href="{html.escape(row["run_url"], quote=True)}">Actions</a>' if row["run_url"] else "—"
+        cells = "".join(f"<td>{html.escape(str(row[key]))}</td>" for key in ("metric", "target", "current", "status"))
+        html_rows.append(f"<tr>{cells}<td>{link}</td></tr>")
+    page = '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>117812 · CI evidence</title><style>body{font:15px system-ui;margin:2rem;color:#14202b}table{border-collapse:collapse}td,th{border:1px solid #cad3dc;padding:.65rem;text-align:left}tr:nth-child(even){background:#f1f5f9}code{overflow-wrap:anywhere}</style><h1>Проект 117812 · CI evidence</h1><p>Source SHA: <code>' + html.escape(sha) + '</code></p><p>Val is not held acceptance. Missing evidence is not a pass.</p><table><thead><tr><th>Метрика</th><th>Цель</th><th>Сейчас</th><th>Статус</th><th>Run</th></tr></thead><tbody>' + "".join(html_rows) + '</tbody></table></html>'
+    (output / "index.html").write_text(page + "\n", encoding="utf-8")
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reports", default="out/ci-evidence")
+    parser.add_argument("--sha", required=True)
+    parser.add_argument("--out", default="out/dashboard")
+    args = parser.parse_args(argv)
+    render(args.reports, args.sha, args.out)
+
+
+if __name__ == "__main__":
+    main()

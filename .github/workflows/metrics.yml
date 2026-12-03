@@ -1,0 +1,128 @@
+name: metrics
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '20 1 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'development, data-freeze, or quality'
+        type: choice
+        options: [development, data-freeze, quality]
+        default: development
+      reason:
+        description: 'Required for protected access'
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+      reason:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: metrics-${{ github.ref }}-${{ inputs.mode || github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  development:
+    if: github.event_name != 'schedule' && (inputs.mode == '' || inputs.mode == 'development')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build train/val only from approved opaque fingerprints
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Train metrics (no targets enforced on train)
+        run: python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train --output out/metrics/train.json
+      - name: Val development gate (not a held acceptance)
+        run: python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --output out/metrics/val.json --enforce-targets
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: development-metrics
+          path: |
+            out/metrics/
+            out/data/qc.json
+            out/data/manifest.json
+            out/data/quarantine.json
+          if-no-files-found: error
+
+  held-acceptance:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'data-freeze' || inputs.mode == 'quality'))
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      SPANVER_ACCEPTANCE: '1'
+      ACCEPTANCE_REASON: ${{ inputs.reason || 'scheduled immutable held acceptance; not for tuning' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Structural data freeze only; no predictions or threshold selection
+        if: inputs.mode == 'data-freeze'
+        run: python tools/freeze_data.py --acceptance --reason "$ACCEPTANCE_REASON" --out out/data
+      - name: Prepare frozen data for immutable quality acceptance
+        if: inputs.mode != 'data-freeze'
+        run: python tools/freeze_data.py --acceptance --reason "$ACCEPTANCE_REASON" --out out/data
+      - name: Reject legacy contaminated heads before held predictions
+        if: inputs.mode != 'data-freeze'
+        run: python tools/check_model_provenance.py --data-manifest out/data/manifest.json
+      - name: Held target gates, without question, immutable model/config
+        if: inputs.mode != 'data-freeze'
+        run: >-
+          python tools/evaluate_protocol.py --dataset out/data/held351_v4.jsonl --split held
+          --output out/metrics/held.json --acceptance --reason "$ACCEPTANCE_REASON" --enforce-targets
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-registry-${{ github.run_id }}
+          path: |
+            out/data/train.jsonl
+            out/data/val.jsonl
+            out/data/manifest.json
+            out/data/qc.json
+            out/data/quarantine.json
+            out/data/protected_fingerprints.json
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-evidence-${{ github.run_id }}
+          path: |
+            out/metrics/
+            out/data/manifest.json
+            out/data/qc.json
+            out/acceptance/
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: protected-held-${{ github.run_id }}
+          path: out/data/held351_v4.jsonl
+          if-no-files-found: warn
+          retention-days: 90

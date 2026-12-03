@@ -4,6 +4,7 @@
 artifacts/gold1200_v2.jsonl (1200 пар, test/extra).>Co rule C1 из convert_labels_v3.
 Старые версии не удаляются. Проверяется doc_overlap с held-out = 0.
 """
+import argparse
 import hashlib
 import json
 import sys
@@ -14,6 +15,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from convert_labels_v3 import convert_all
 from spanver.evaluate import load_split, read_jsonl
+from tools.data_quality import document_keys
+from tools.protocol_common import log_access
 
 
 def write(path, rows):
@@ -25,15 +28,27 @@ def write(path, rows):
     return hashlib.sha256(target.read_bytes()).hexdigest(), target.stat().st_size
 
 
-def main():
+def remove_protected_training(rows, held):
+    protected = set().union(*(document_keys(pair) for pair in held)) if held else set()
+    return [pair for pair in rows if pair.get("split") not in {"train", "train_extra"} or not (document_keys(pair) & protected)]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reason", required=True)
+    args = parser.parse_args(argv)
+    log_access(ROOT / "out/acceptance/access.jsonl", [ROOT / "artifacts/gold1200_v2.jsonl", ROOT / "artifacts/gold.jsonl"], args.reason, "legacy-v3-structural-rebuild")
     base = load_split(str(ROOT / "artifacts/gold.jsonl"), "train") + load_split(str(ROOT / "artifacts/gold.jsonl"), "val")
     mfava = read_jsonl(str(ROOT / "artifacts/mfava_train_v2.jsonl"))
     v2 = read_jsonl(str(ROOT / "artifacts/gold1200_v2.jsonl"))
     held = [p for p in v2 if p.get("split") in ("test", "extra")]
-    held_docs = {hashlib.sha256((p.get("document_text") or "").encode()).hexdigest() for p in held}
-    excluded = [p["pair_id"] for p in mfava
-                if hashlib.sha256((p.get("document_text") or "").encode()).hexdigest() in held_docs]
-    mfava = [p for p in mfava if p["pair_id"] not in set(excluded)]
+    held_docs = set().union(*(document_keys(pair) for pair in held))
+    filtered_mfava = remove_protected_training(mfava, held)
+    excluded = sorted({pair["pair_id"] for pair in mfava} - {pair["pair_id"] for pair in filtered_mfava})
+    mfava = filtered_mfava
+    # Both the standalone training file AND its embedded copy must be filtered.
+    v2 = remove_protected_training(v2, held)
+    base = remove_protected_training(base, held)
     shas = {}
     shas["gold_v3.jsonl"] = write("artifacts/gold_v3.jsonl", convert_all(base))
     shas["mfava_train_v3.jsonl"] = write("artifacts/mfava_train_v3.jsonl", convert_all(mfava))
@@ -41,10 +56,11 @@ def main():
     train_v3 = read_jsonl(str(ROOT / "artifacts/gold_v3.jsonl"))
     mfava_v3 = read_jsonl(str(ROOT / "artifacts/mfava_train_v3.jsonl"))
     v3 = read_jsonl(str(ROOT / "artifacts/gold1200_v3.jsonl"))
-    docs_train = {hashlib.sha256((p.get("document_text") or "").encode()).hexdigest()
-                  for p in train_v3 + mfava_v3}
-    docs_held_v3 = {hashlib.sha256((p.get("document_text") or "").encode()).hexdigest()
-                    for p in v3 if p.get("split") in ("test", "extra")}
+    combined_train = [pair for pair in v3 if pair.get("split") in {"train", "train_extra"}]
+    docs_train = set().union(*(document_keys(pair) for pair in train_v3 + mfava_v3 + combined_train))
+    docs_held_v3 = set().union(*(document_keys(pair) for pair in v3 if pair.get("split") in ("test", "extra")))
+    if docs_train & docs_held_v3:
+        raise ValueError("training/held document keys still overlap")
     manifest = {
         "rule": "C1_min_containing_clause from tools/convert_labels_v3.py",
         "sources": {

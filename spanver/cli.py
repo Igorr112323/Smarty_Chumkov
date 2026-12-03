@@ -39,8 +39,8 @@ def main(argv=None):
     serve_parser.add_argument("--weights", default=None)
     serve_parser.add_argument("--head", default="artifacts/model_head.json")
     evaluate_parser = subparsers.add_parser("evaluate")
-    evaluate_parser.add_argument("--data", default="artifacts/gold.jsonl")
-    evaluate_parser.add_argument("--split", default="test")
+    evaluate_parser.add_argument("--data", default="out/data/val.jsonl")
+    evaluate_parser.add_argument("--split", default="val")
     report_parser = subparsers.add_parser("report")
     report_parser.add_argument("--data", default="artifacts/gold.jsonl")
     report_parser.add_argument("--out", default="artifacts")
@@ -74,7 +74,10 @@ def main(argv=None):
             return 2
         return 0
     if args.command == "evaluate":
-        pairs = load_split(args.data, args.split)
+        try:
+            pairs = load_split(args.data, args.split)
+        except ValueError as error:
+            parser.error(str(error))
         print(json.dumps(evaluate_pairs(pairs), ensure_ascii=False, indent=2))
         return 0
     if args.command == "compliance":
