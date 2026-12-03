@@ -45,3 +45,26 @@ jobs:
           name: semantic-acceptance-32
           path: out/semantic/
           if-no-files-found: error
+
+  semantic-dev:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Independent 28-case synthetic dev (not part of acceptance32)
+        run: python tools/evaluate_semantic_dev.py --enforce
+      - name: Public dev counts from the frozen evaluator
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/semantic-dev
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semantic-dev
+          path: out/semantic-dev/
+          if-no-files-found: error
