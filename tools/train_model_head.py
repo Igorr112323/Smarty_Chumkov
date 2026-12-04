@@ -238,7 +238,15 @@ def main(argv=None):
     if args.repeat_matrix:
         matrix=json.loads(Path(args.repeat_matrix).read_text());parameters=json.loads(Path(args.repeat_parameters).read_text())
         _,forest=fit(matrix,parameters);write_json(Path(args.out)/'model.json',forest);return 0
-    run(args)
+    try:
+        run(args)
+    except Exception as error:
+        import traceback
+        failure = {'provenance': provenance(), 'all_pass': False, 'phase': 'head fit/selection',
+                   'error_type': type(error).__name__, 'error': str(error), 'traceback': traceback.format_exc()[-10000:]}
+        write_json(Path(args.out)/'model-head-training.json', failure)
+        print('::error::' + (type(error).__name__ + ': ' + str(error)).replace('%','%25').replace('\n','%0A'))
+        raise
     return 0
 
 
