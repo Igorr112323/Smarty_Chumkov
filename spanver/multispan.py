@@ -13,11 +13,12 @@ from pathlib import Path
 
 SCHEMA = 'interval-evidence-v1'
 ANCHORED = 'anchored-claims-v1'
+EVIDENCE = 'structured-evidence-v2'
 CONFIG = Path(__file__).with_name('multispan_config.json')
 
 
 def decode(table, policy):
-    if policy.get('decoder') == ANCHORED:
+    if policy.get('decoder') in (ANCHORED, EVIDENCE):
         return anchored(table, policy)
     if table['gate_probability'] < policy['gate']:
         return []
@@ -53,7 +54,7 @@ def lexical_config():
     if not CONFIG.is_file():
         return None
     data = json.loads(CONFIG.read_text(encoding='utf-8'))
-    if data['schema'] not in (SCHEMA, ANCHORED):
+    if data['schema'] not in (SCHEMA, ANCHORED, EVIDENCE):
         raise ValueError('unknown multispan decoder schema')
     for name, field in (('ranker_weights.json', 'ranker_sha256'), ('precision_config.json', 'precision_sha256')):
         digest = hashlib.sha256(CONFIG.with_name(name).read_bytes()).hexdigest()
@@ -81,6 +82,16 @@ def with_units(table, answer):
     return dict(table, atomic_spans=units)
 
 
+def evidence_allowed(row, policy):
+    if policy.get('decoder') != EVIDENCE or row['precision_type'] != 'unsupported_addition':
+        return True
+    evidence = row['precision_evidence']
+    if evidence['content_words'] < policy['minimum_content_words']:
+        return False
+    return not (evidence['aligned_content_recall'] >= policy['addition_support_cutoff']
+                and not evidence['operator_difference'] and not evidence['role_difference'])
+
+
 def anchored(table, policy):
     """Preserve the primary prediction; decompound and add independent claims.
 
@@ -90,14 +101,27 @@ def anchored(table, policy):
     """
     if table['gate_probability'] < policy['gate']:
         return []
-    eligible = [r for r in table['rows'] if r['risk'] >= policy['thresholds'][r['precision_type']] + policy['margin']]
+    structured = policy.get('decoder') == EVIDENCE
+    def usable(row):
+        return evidence_allowed(row, policy) and row['risk'] >= policy['thresholds'][row['precision_type']] + policy['margin']
+    eligible = [r for r in table['rows'] if usable(r)]
     if not eligible:
         return []
     eligible.sort(key=lambda r: (-r['risk'], r['start'], r['end']))
     primary = eligible[0]
-    atoms = [r for r in eligible if (r['start'], r['end']) in table['atomic_spans']]
+    def independent(row):
+        if not structured:
+            return True
+        evidence = row['precision_evidence']
+        if evidence['aligned_content_recall'] < policy['split_min_alignment']:
+            return False
+        return (bool(evidence['explicit_kind'] or evidence['operator_difference'] or evidence['role_difference'])
+                or row['precision_type'] in ('number', 'entity')
+                or evidence['content_words']*(1.-evidence['aligned_content_recall']) >= policy['minimum_novel_words'])
+    atoms = [r for r in eligible if (r['start'], r['end']) in table['atomic_spans'] and independent(r)]
     children = [r for r in atoms if primary['start'] <= r['start'] and r['end'] <= primary['end']
-                and (r['start'], r['end']) != (primary['start'], primary['end'])]
+                and (r['start'], r['end']) != (primary['start'], primary['end'])
+                and (not structured or r['risk'] >= primary['risk'] - policy['split_risk_drop'])]
     unit_policy = dict(policy, decoder=SCHEMA, thresholds={f: 0. for f in policy['thresholds']}, margin=0., length_power=.5)
     split = decode(dict(table, rows=children), unit_policy)
     coverage = sum(s['end']-s['start']+1 for s in split) / (primary['end']-primary['start']+1)

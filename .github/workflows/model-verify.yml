@@ -34,6 +34,8 @@ jobs:
       - name: Actual feature meaning tests, not just vector width
         if: always()
         run: python tools/summarize_feature_tests.py --junit out/model-delivery/unit.xml --out out/model-delivery/feature-semantics.json
+      - name: Exact fast-runtime feature equality to frozen reference on ALL val and synthetic cases
+        run: python tools/verify_feature_equivalence.py
       - name: Actual delivered model, frozen val and post-selection semantic control
         run: python tools/evaluate_ensemble.py --registry out/data --weights models/rubert-tiny2 --out out/model-eval
       - name: Package pin and offline clean-extraction model CLI

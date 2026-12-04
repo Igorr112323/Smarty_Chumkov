@@ -68,28 +68,43 @@ def search(val, dev, tables, base):
         return ((int(feasible), dev_passed if not feasible else 0) + objective(raw)), raw, dev_passed
     best = None
     summaries = []
-    for coverage, strength in ((c,s) for c in (.5,.8) for s in (0.,.25,.5,.75)):
-        for start in (None, .4, .7):
-            current = dict(base, decoder=multispan.ANCHORED, max_spans=0, secondary_threshold=0., split_coverage=coverage, secondary_strength=strength)
-            current['thresholds'] = copy.deepcopy(base['thresholds']) if start is None else {f: start for f in ensemble.FAMILIES}
-            key, raw, dev_passed = evaluate(current)
-            for _ in range(3):
-                changed = False
-                for family in ensemble.FAMILIES:
-                    fb = key, current, raw, dev_passed
-                    for cut in grids[family]:
-                        p = dict(current, thresholds=dict(current['thresholds'], **{family: cut}))
-                        pk, pr, pd = evaluate(p)
-                        if pk > fb[0]:
-                            fb = pk, p, pr, pd
-                    if fb[0] > key:
-                        changed = True
-                        key, current, raw, dev_passed = fb
-                if not changed:
-                    break
-            summaries.append({'policy': current, 'val': compact(raw), 'dev_passed': dev_passed})
-            if best is None or key > best[0]:
-                best = key, current, raw, dev_passed
+    rule_grids = {
+        'addition_support_cutoff': (1., .9, .8, .7, .6),
+        'minimum_content_words': (2, 3, 4),
+        'gate': tuple(sorted({base['gate'], 0., .001, .003, .01, .03, .1, .3, .5})),
+        'split_min_alignment': (0., .25, .5, .75, 1.),
+        'minimum_novel_words': (1., 2., 3.),
+        'split_risk_drop': (0., .05, .15, .3, 1.),
+        'split_coverage': (.5, .8, 1.),
+        'secondary_strength': (0., .5, .75, .9, 1.),
+    }
+    for start in (None, .4, .7):
+        current = dict(base, decoder=multispan.EVIDENCE, max_spans=0, secondary_threshold=0.,
+                       split_coverage=.8, secondary_strength=1., split_min_alignment=.5,
+                       minimum_novel_words=2., split_risk_drop=.15,
+                       addition_support_cutoff=1., minimum_content_words=2)
+        current['thresholds'] = copy.deepcopy(base['thresholds']) if start is None else {f: start for f in ensemble.FAMILIES}
+        key, raw, dev_passed = evaluate(current)
+        for _ in range(3):
+            changed = False
+            for name, values in list(rule_grids.items()) + [('type:' + family, grids[family]) for family in ensemble.FAMILIES]:
+                fb = key, current, raw, dev_passed
+                for value in values:
+                    if name.startswith('type:'):
+                        p = dict(current, thresholds=dict(current['thresholds'], **{name[5:]: value}))
+                    else:
+                        p = dict(current, **{name: value})
+                    pk, pr, pd = evaluate(p)
+                    if pk > fb[0]:
+                        fb = pk, p, pr, pd
+                if fb[0] > key:
+                    changed = True
+                    key, current, raw, dev_passed = fb
+            if not changed:
+                break
+        summaries.append({'policy': current, 'val': compact(raw), 'dev_passed': dev_passed})
+        if best is None or key > best[0]:
+            best = key, current, raw, dev_passed
     return best, {'cells_evaluated': evaluated, 'starts': summaries,
                   'search': 'three-round coordinate search, <=40 observed cuts/type; explicitly not exhaustive joint optimum'}
 
@@ -110,7 +125,7 @@ def observe(pairs, tables, policy):
 
 
 def diagnostics(pairs, raw_tables, filtered_tables, policy):
-    gold_types, fp_types, stages, details = {}, {}, Counter(), []
+    gold_types, fp_types, stages, details, false_positives = {}, {}, Counter(), [], []
     for p in pairs:
         pid = p['pair_id']; gold = p['spans']
         table = filtered_tables[pid]
@@ -125,14 +140,20 @@ def diagnostics(pairs, raw_tables, filtered_tables, policy):
         for j, g in enumerate(gold):
             raw = [r for r in raw_tables[pid]['rows'] if iou(r['start'], r['end'], g['start'], g['end']) >= .5]
             kept = [r for r in table['rows'] if iou(r['start'], r['end'], g['start'], g['end']) >= .5]
+            allowed = [r for r in kept if multispan.evidence_allowed(r, policy)]
+            eligible = [r for r in allowed if r['risk'] >= policy['thresholds'][r['precision_type']] + policy['margin']]
             stage = ('matched' if j in used_gold else 'no_candidate' if not raw else 'filtered' if not kept
-                     else 'gate' if table['gate_probability'] < policy['gate'] else 'score_or_joint_selection')
+                     else 'gate' if table['gate_probability'] < policy['gate'] else 'decoder_evidence_filter' if not allowed
+                     else 'below_type_cut' if not eligible else 'joint_selection')
             family = g.get('type', g.get('label', 'unspecified'))
             gold_types.setdefault(family, Counter())[stage] += 1
             stages[stage] += 1
             if j not in used_gold:
                 details.append({'pair_id': pid, 'gold_type': family, 'start': g['start'], 'end': g['end'], 'stage': stage,
-                                'best_raw_iou': max((iou(r['start'], r['end'], g['start'], g['end']) for r in raw_tables[pid]['rows']), default=0.)})
+                                'best_raw_iou': max((iou(r['start'], r['end'], g['start'], g['end']) for r in raw_tables[pid]['rows']), default=0.),
+                                'surviving_candidates': [{'start': r['start'], 'end': r['end'], 'risk': r['risk'], 'type': r['precision_type'],
+                                    'atomic': (r['start'], r['end']) in table.get('atomic_spans', ()),
+                                    'evidence': r.get('precision_evidence')} for r in sorted(kept, key=lambda r: -r['risk'])[:5]]})
         for j, s in enumerate(predicted):
             if j in used_predictions:
                 continue
@@ -140,9 +161,15 @@ def diagnostics(pairs, raw_tables, filtered_tables, policy):
             bucket['total'] += 1
             bucket['on_clean' if not gold else 'on_error_pair'] += 1
             best_iou = max((iou(s['start'], s['end'], g['start'], g['end']) for g in gold), default=0.)
-            bucket['duplicate_match' if best_iou >= .5 else 'localization' if best_iou > 0 else 'no_gold_overlap'] += 1
+            reason = 'duplicate_match' if best_iou >= .5 else 'localization' if best_iou > 0 else 'no_gold_overlap'
+            bucket[reason] += 1
+            original = next(r for r in table['rows'] if (r['start'], r['end']) == (s['start'], s['end']))
+            false_positives.append({'pair_id': pid, 'start': s['start'], 'end': s['end'], 'type': s['type'],
+                                    'risk': s['risk'], 'reason': reason, 'on_clean': not bool(gold),
+                                    'evidence': original.get('precision_evidence')})
     return {'by_gold_type': {k: dict(v) for k, v in gold_types.items()}, 'stages': dict(stages),
-            'fp_by_candidate_type': {k: dict(v) for k, v in fp_types.items()}, 'unmatched_gold': details}
+            'fp_by_candidate_type': {k: dict(v) for k, v in fp_types.items()}, 'unmatched_gold': details,
+            'false_positives': false_positives}
 
 
 def run(args):

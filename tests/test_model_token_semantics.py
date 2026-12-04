@@ -1,7 +1,7 @@
 """Meaning tests, not just vector width. No corpus or trained head is opened."""
 import math
 import pytest
-from spanver import model_features as f
+from spanver import fast_features as f
 
 
 def test_overlap_is_per_word_not_number_missing_or_substring():

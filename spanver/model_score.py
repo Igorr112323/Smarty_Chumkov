@@ -313,6 +313,10 @@ def verify_model(answer, document, weights, head_path=HEAD_FILE, threshold=None,
     from .model_features import MAX_MODEL_CANDIDATES, load_model, pair_features, weights_files, weights_sha
 
     weights_files(weights)
+    from .model_runtime import ensemble_predictor
+    predictor = ensemble_predictor(weights, head_path)
+    if predictor is not None:
+        return predictor(answer, document)
     pack = load_head(head_path)
     if "ensemble_head" in pack:
         from .ensemble import verify_ensemble

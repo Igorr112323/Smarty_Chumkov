@@ -69,7 +69,7 @@ def decode(table, policy):
     Secondary threshold is a val-selected conservative extra-span cutoff, not
     an acceptance-ID exception. No forced sentence splitting or relabeling.
     """
-    if policy.get('decoder') in ('interval-evidence-v1', 'anchored-claims-v1'):
+    if policy.get('decoder') in ('interval-evidence-v1', 'anchored-claims-v1', 'structured-evidence-v2'):
         from .multispan import decode as joint_decode
         return joint_decode(table, policy)
     if table['gate_probability'] < policy['gate']:
@@ -127,6 +127,10 @@ class Predictor:
                 from .model_score import HeadInvalid
                 raise HeadInvalid('source-mixture curve encoder/feature schema mismatch')
         self.bundle = model_features.load_model(weights)
+        # Match the fitted deterministic CPU feature environment; avoid CPU
+        # oversubscription for the small frozen encoder. No statistical change.
+        if 'torch' in self.bundle:
+            self.bundle['torch'].set_num_threads(1)
         if self.bundle['sha'] != self.head['weights_sha256']:
             from .model_score import HeadInvalid
             raise HeadInvalid('encoder changed during model loading')
@@ -134,9 +138,10 @@ class Predictor:
     def __call__(self, answer, document):
         import time
         start = time.perf_counter()
-        table, tokens = feature_table(self.bundle, answer or '', document or '')
+        from .fast_features import feature_table as runtime_feature_table
+        table, tokens = runtime_feature_table(self.bundle, answer or '', document or '')
         scored = precision.apply(score_table(table, self.head, self.head['policy']['alpha']), answer or '', document or '')
-        if self.head['policy'].get('decoder') == 'anchored-claims-v1':
+        if self.head['policy'].get('decoder') in ('anchored-claims-v1', 'structured-evidence-v2'):
             from .multispan import with_units
             scored = with_units(scored, answer or '')
         spans = decode(scored, self.head['policy'])
@@ -159,4 +164,5 @@ class Predictor:
 
 
 def verify_ensemble(answer, document, weights, head_path=DEFAULT_HEAD):
-    return Predictor(weights, head_path)(answer, document)
+    from .model_runtime import ensemble_predictor
+    return ensemble_predictor(weights, head_path)(answer, document)

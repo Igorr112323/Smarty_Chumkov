@@ -81,3 +81,32 @@ def test_anchored_additions_are_unit_aligned_not_extra_isolated_digits():
     assert len(multispan.decode(table, p)) == 1
     table['rows'].append(row(*second, .95))
     assert len(multispan.decode(table, p)) == 2
+
+
+def test_structured_unit_evidence_preserves_supported_paraphrase_and_splits_two_local_errors():
+    p = dict(policy(), decoder=multispan.EVIDENCE, split_coverage=.8, secondary_strength=1.,
+             split_min_alignment=.5, minimum_novel_words=2., split_risk_drop=.15,
+             minimum_content_words=2, addition_support_cutoff=.9)
+    evidence = {'content_words': 5, 'aligned_content_recall': .6, 'operator_difference': False,
+                'role_difference': False, 'explicit_kind': None}
+    def scored(left, right, risk, **extra):
+        return dict(row(left,right,risk), precision_evidence=dict(evidence, **extra))
+    table = {'gate_probability': 1., 'atomic_spans': {(0,30), (32,63)},
+             'rows': [scored(0,63,.99), scored(0,30,.9), scored(32,63,.9)]}
+    assert len(multispan.decode(table, p)) == 2
+    table['rows'][2]['precision_evidence']['aligned_content_recall'] = 0.
+    assert len(multispan.decode(table,p)) == 1  # unrelated unit lacks local alignment
+    supported = scored(0,30,.99, aligned_content_recall=.95)
+    assert not multispan.evidence_allowed(supported,p)
+    supported['precision_evidence']['operator_difference'] = True
+    assert multispan.evidence_allowed(supported,p)  # never erase an operator change as a paraphrase
+
+
+def test_fn_diagnostic_separates_score_failure_from_eligible_decoder_suppression():
+    p = policy()
+    pair = {'pair_id': 'diagnostic', 'model_output': 'учебный пример контрастных границ', 'document_text': '',
+            'spans': [{'start': 1, 'end': 3, 'type': 'entity'}]}
+    table = {'gate_probability':1., 'rows': [row(1,3,.1,'entity')]}
+    assert select_multispan.diagnostics([pair], {'diagnostic': table}, {'diagnostic': table}, p)['stages'] == {'below_type_cut': 1}
+    table['gate_probability'] = 0.
+    assert select_multispan.diagnostics([pair], {'diagnostic': table}, {'diagnostic': table}, p)['stages'] == {'gate': 1}

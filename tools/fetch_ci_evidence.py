@@ -71,11 +71,24 @@ def fetch(run_id, out):
             collected[(source_id, job["id"], frame["name"], frame["sha256"], json.dumps(frame["source"], sort_keys=True))].append(frame)
     # Full public manifests/fingerprints exceed native Check message limits.
     # Manual acceptance publishes them as collapsed issue comments, never held text.
-    if any(job["conclusion"] != "skipped" and ("held-acceptance" in job["name"] or "public-evidence" in job["name"]) for job in jobs):
+    public_issues = set()
+    for job in jobs:
+        if job.get('conclusion') == 'skipped':
+            continue
+        name = job.get('name', '')
+        if 'held-acceptance' in name or 'public-evidence' in name:
+            public_issues.add(26)
+        for label, issue in (('decoder', 28), ('encoder-adapter', 24), ('contract-share', 15)):
+            if label in name:
+                public_issues.add(issue)
+    native_names = {(source_id, name) for source_id, _, name, _, _ in collected}
+    for issue in sorted(public_issues):
         page = 1
         while True:
-            comments = gh_json("api", f"repos/{REPOSITORY}/issues/26/comments?per_page=100&page={page}")
+            comments = gh_json("api", f"repos/{REPOSITORY}/issues/{issue}/comments?per_page=100&page={page}")
             for comment in comments:
+                if issue != 26 and comment.get('user', {}).get('login') != 'github-actions[bot]':
+                    continue
                 body = comment.get("body", "")
                 if not body.startswith("<!--117812-evidence-->"):
                     continue
@@ -86,6 +99,10 @@ def fetch(run_id, out):
                 if str(frame.get("emitter_run_id")) != str(run_id):
                     continue
                 source_id = int(frame["source"]["run_id"])
+                # Prefer the already verified native Check copy; public bot
+                # comments fill only reports too large for Check annotations.
+                if issue != 26 and (source_id, frame['name']) in native_names:
+                    continue
                 if source_id == run["id"]:
                     source_run = run
                 else:

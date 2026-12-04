@@ -214,3 +214,29 @@ def test_empirical_span_confidence_is_visible_without_claiming_model_or_ai_share
     row=next(r for r in result['metrics']if r['metric']=='M15')
     assert 'val spans 17' in row['current'] and 'not model/ai_share' in row['current']
     assert row['status'].startswith('PARTIAL') and not row['closed']
+
+
+def test_large_decoder_candidate_recovered_from_bot_comments_without_native_duplicates(tmp_path, monkeypatch):
+    from tools import fetch_ci_evidence as fetcher
+    from tools.annotate_evidence import frames, TITLE
+    source = {'sha': SHA, 'run_id': '123', 'run_url': RUN}
+    paths = [tmp_path/'decoder-selection.json', tmp_path/'decoder-candidate.json']
+    for path in paths:
+        path.write_text(json.dumps({'synthetic': path.name}))
+    native = frames(paths[0], source)
+    comments = []
+    for path in paths:
+        for frame in frames(path,source):
+            frame['emitter_run_id'] = '123'
+            comments.append({'user': {'login': 'github-actions[bot]'}, 'body': '<!--117812-evidence-->\n```json\n'+json.dumps(frame)+'\n```'})
+    comments += [{'user': {'login': 'someone-else'}, 'body': comments[-1]['body']}]
+    def api(*args):
+        endpoint = args[-1]
+        if '/issues/28/comments' in endpoint: return comments
+        if '/annotations' in endpoint: return [{'title': TITLE, 'message': json.dumps(f)} for f in native]
+        if '/jobs?' in endpoint: return {'jobs':[{'id':321,'name':'decoder / select','conclusion':'success'}]}
+        return {'id':123,'head_sha':SHA,'html_url':RUN,'run_attempt':1,'name':'clean-training','event':'workflow_dispatch','conclusion':'success'}
+    monkeypatch.setattr(fetcher,'gh_json',api)
+    assert fetcher.fetch(123,tmp_path/'evidence') == 2
+    assert len(list((tmp_path/'evidence').rglob('decoder-selection.json'))) == 1
+    assert len(list((tmp_path/'evidence').rglob('decoder-candidate.json'))) == 1

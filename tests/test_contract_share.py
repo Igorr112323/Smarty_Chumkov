@@ -49,7 +49,8 @@ def test_contract_estimator_exposes_lexical_proof_and_not_model_curve(tmp_path, 
     predictor = object.__new__(ensemble.Predictor)
     predictor.head = {'policy': {'alpha': .1, 'gate': 0.}}
     predictor.bundle = {'sha': 'a'*64}
-    monkeypatch.setattr(ensemble, 'feature_table', lambda *args: ({'rows': [], 'gate_probability': 0.}, []))
+    from spanver import fast_features
+    monkeypatch.setattr(fast_features, 'feature_table', lambda *args: ({'rows': [], 'gate_probability': 0.}, []))
     monkeypatch.setattr(ensemble.precision, 'apply', lambda table, *_: table)
     result = predictor(answer, document)
     assert result['ai_share'] == value
