@@ -143,6 +143,27 @@ def test_model_share_is_separate_grounding_signal_not_head_mean_risk():
     assert share_calibration.model_signal(.4, rows) > .34
 
 
+def test_empty_answer_remains_zero_even_when_fitted_curve_has_positive_intercept(tmp_path, monkeypatch):
+    config = tmp_path / 'source-curves.json'
+    curve = {'slope': 1.2, 'intercept': .08}
+    config.write_text(json.dumps({'curves': {'lexical': curve, 'model': curve}}))
+    monkeypatch.setattr(share_calibration, 'FILE', config)
+    assert share_calibration.predict(0.) == .08  # do not silently edit a CI fit
+    result = verify('', 'Учебный документ.')
+    assert result['spans'] == [] and result['ai_share'] == 0.
+    assert result['meta']['ai_share_validation_accepted'] is False
+
+
+@pytest.mark.parametrize('proof,accepted', [(None, False), (False, False), (True, True), ('true', False), (1, False)])
+def test_source_curve_availability_is_not_validation_acceptance(tmp_path, monkeypatch, proof, accepted):
+    config = tmp_path / 'source-curves.json'
+    monkeypatch.setattr(share_calibration, 'FILE', config)
+    assert share_calibration.validation_accepted() is False
+    payload = {} if proof is None else {'validation_accepted': proof}
+    config.write_text(json.dumps(payload))
+    assert share_calibration.validation_accepted() is accepted
+
+
 def test_unidentifiable_or_wrong_direction_mixtures_are_rejected():
     with pytest.raises(ValueError,match='identifiable'):
         share_calibration.fit([(.3,0.),(.3,.5),(.3,1.)])
