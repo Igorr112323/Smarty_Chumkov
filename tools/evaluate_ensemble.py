@@ -6,6 +6,7 @@ have finished. Frozen protocol counters and matching are imported unchanged.
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -59,6 +60,8 @@ def main(argv=None):
     parser.add_argument('--registry',default='out/data');parser.add_argument('--weights',default='models/rubert-tiny2')
     parser.add_argument('--head',default=str(ensemble.DEFAULT_HEAD));parser.add_argument('--out',default='out/model-eval')
     args=parser.parse_args(argv)
+    if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('SPANVER_ACCEPTANCE'):
+        parser.error('quality/control evaluation is CI-only, never local/held context')
     _,val,data=load_registry(args.registry,with_provenance=True)
     predictor=ensemble.Predictor(args.weights,args.head)
     predictions={p['pair_id']:predictor(p['model_output'],p['document_text'])['spans'] for p in val}

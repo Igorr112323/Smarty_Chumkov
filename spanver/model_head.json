@@ -22497,7 +22497,7 @@
     "margin": 0.01,
     "thresholds": {
       "number": 0.3057979947330251,
-      "entity": 0.6372188867320278,
+      "entity": 0.6,
       "unsupported_addition": 0.27529769182090946,
       "contradiction": 0.28985054905785473,
       "scope": 0.28985054905785473
@@ -22506,48 +22506,82 @@
     "nms_iou": 0.1,
     "max_spans": 0,
     "secondary_threshold": 0.0,
-    "decoder": "structured-evidence-v3",
-    "primary_length_power": 0.025,
+    "decoder": "structured-independent-v4",
+    "primary_length_power": 0.1,
     "split_coverage": 0.8,
     "secondary_strength": 1.0,
     "split_min_alignment": 0.5,
     "minimum_novel_words": 2.0,
-    "split_risk_drop": 0.15,
+    "split_risk_drop": 1.0,
     "addition_support_cutoff": 0.9,
-    "minimum_content_words": 2
+    "minimum_content_words": 2,
+    "allow_unaligned_units": true,
+    "novel_unit_strength": 0.7423880802010312,
+    "unaligned_unit_scope": "sentence",
+    "secondary_strength_by_type": {
+      "number": 0.0,
+      "entity": 0.0,
+      "unsupported_addition": 0.0,
+      "contradiction": 1.0,
+      "scope": 1.0
+    }
   },
   "span_calibration": {
     "schema": "span-confidence-v1",
     "scope": "fresh lexical default; not model/ai_share",
     "fit_split": "val",
     "prior_split": "train",
-    "prior_precision": 0.8552829243865798,
+    "prior_precision": 0.8494776828110161,
     "total_prior_observations": 1,
     "val_observations": 70,
     "blocks": [
       {
         "risk_min": 0.2853,
-        "risk_max": 0.9,
-        "total": 60,
-        "correct": 20,
-        "empirical_precision": 0.3333333333333333,
-        "confidence": 0.3406847360242241
-      },
-      {
-        "risk_min": 0.9139,
         "risk_max": 0.9553,
-        "total": 3,
-        "correct": 1,
-        "empirical_precision": 0.3333333333333333,
-        "confidence": 0.3406847360242241
+        "total": 65,
+        "correct": 21,
+        "empirical_precision": 0.3230769230769231,
+        "confidence": 0.33049101828444555
       },
       {
         "risk_min": 0.9565,
-        "risk_max": 0.9778,
-        "total": 7,
-        "correct": 5,
-        "empirical_precision": 0.7142857142857143,
-        "confidence": 0.716271590484318
+        "risk_max": 0.9565,
+        "total": 1,
+        "correct": 1,
+        "empirical_precision": 1.0,
+        "confidence": 0.9978799673635353
+      },
+      {
+        "risk_min": 0.9576,
+        "risk_max": 0.9576,
+        "total": 1,
+        "correct": 1,
+        "empirical_precision": 1.0,
+        "confidence": 0.9978799673635353
+      },
+      {
+        "risk_min": 0.9648,
+        "risk_max": 0.9648,
+        "total": 1,
+        "correct": 1,
+        "empirical_precision": 1.0,
+        "confidence": 0.9978799673635353
+      },
+      {
+        "risk_min": 0.969,
+        "risk_max": 0.969,
+        "total": 1,
+        "correct": 1,
+        "empirical_precision": 1.0,
+        "confidence": 0.9978799673635353
+      },
+      {
+        "risk_min": 0.9721,
+        "risk_max": 0.9721,
+        "total": 1,
+        "correct": 1,
+        "empirical_precision": 1.0,
+        "confidence": 0.9978799673635353
       }
     ]
   },
@@ -22598,14 +22632,14 @@
     "val_or_semantic_or_held_used": false
   },
   "decoder_selection_source": {
-    "created_utc": "2026-12-04T02:53:29.838592+00:00",
-    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47254229503",
-    "run_id": "47254229503",
+    "created_utc": "2026-12-04T14:55:00.172947+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47358080974",
+    "run_id": "47358080974",
     "run_attempt": "1",
     "actor": "Igorr112323",
     "event": "workflow_dispatch",
-    "sha": "da427e5ef2d3be630f50a90b1fad55f0004af4ca",
-    "runner_sha": "da427e5ef2d3be630f50a90b1fad55f0004af4ca",
+    "sha": "1cec86acaae548e67cdff555a154e769b3cbc14f",
+    "runner_sha": "1cec86acaae548e67cdff555a154e769b3cbc14f",
     "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
   }
 }
