@@ -1,5 +1,7 @@
 # PR50 continuation — CI receipts, 2026-12-04
 
+> **Historical v2/v3 snapshot.** For the later exact v4 freeze and renewed controls, use [model-session-v3-results.md](model-session-v3-results.md): semantic 32/32 in both backends, 654 CI regressions, actual larger-encoder negative, and still-failing val F1 / model 1k / cold50k. The older numbers below are retained as historical evidence, not current acceptance.
+
 Work remains on draft PR50 / `arena/a09b0669-smarty-chumkov`. No main merge, held reads, evaluator changes, historical forest promotion or #25 publication retry. `docs/model-session-v2.md` records experiments before their execution. Local unit tests are mechanical regressions, never product measurements.
 
 ## M8 / #15 — delivered restricted lexical contract, not authorship

@@ -1,5 +1,7 @@
 # PR50 v3 — next experiment declaration BEFORE results
 
+> Declaration and chronological locks below are retained as written before each experiment. The completed [CI results and raw aggregate receipts](reports/model-session-v3-results.md) supersede pending-result statements: post-freeze semantic 32/32 in both backends and 654 CI regressions pass, but val F1 ≥ .47, strict new dev 20/20 and model 1k/cold50k remain unmet. No policy/model change followed renewed acceptance; PR50 stays draft.
+
 Baseline source e654a02: ensemble Span26/44/23/null, F1.4369747899, token1085/968/434/2477, FPR.2809869376. Semantic30/32. All are existing CI results, not local measurements. No held reads, matcher/evaluator changes, publication retry or main merge.
 
 ## Authorized diagnosis and independent class control
