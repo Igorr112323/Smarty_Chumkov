@@ -51,5 +51,14 @@ def ensemble_predictor(weights, head_path):
     return _load(str(Path(weights).absolute()), str(Path(head_path).absolute()), identity)
 
 
+def load_bundle(weights):
+    """Dispatch only an explicitly SHA-covered int8 marker; old path unchanged."""
+    model_features.weights_files(weights)
+    from . import quantized_encoder
+    if quantized_encoder.marked(weights):
+        return quantized_encoder.load(weights)
+    return model_features.load_model(weights)
+
+
 def clear():
     _load.cache_clear()

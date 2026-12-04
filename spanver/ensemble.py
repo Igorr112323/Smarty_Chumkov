@@ -126,7 +126,8 @@ class Predictor:
             if curve.get('contract_backend') != 'lexical' and (curve['weights_sha256'] != self.head['weights_sha256'] or curve['feature_schema_version'] != self.head['feature_schema_version']):
                 from .model_score import HeadInvalid
                 raise HeadInvalid('source-mixture curve encoder/feature schema mismatch')
-        self.bundle = model_features.load_model(weights)
+        from .model_runtime import load_bundle
+        self.bundle = load_bundle(weights)
         # Match the fitted deterministic CPU feature environment; avoid CPU
         # oversubscription for the small frozen encoder. No statistical change.
         if 'torch' in self.bundle:

@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap]
         default: lexical
       feature_run:
         description: 'Optional earlier model-head CI feature artifact; SHA/encoder/registry/extractor verified'
@@ -156,3 +156,32 @@ jobs:
     uses: ./.github/workflows/adapter.yml
     with:
       feature_run: ${{ inputs.feature_run || '47240687476' }}
+
+  multierror-diagnosis:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'multierror-diagnosis'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/multierror-diagnosis.yml
+
+  encoder-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'encoder-probe'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/encoder-swap.yml
+    with:
+      stage: probe
+
+  encoder-swap:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'encoder-swap'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/encoder-swap.yml
+    with:
+      stage: compare
+      source_run: ${{ inputs.feature_run }}

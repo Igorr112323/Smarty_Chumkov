@@ -1,0 +1,107 @@
+name: encoder-swap-experiment
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        default: probe
+      source_run:
+        type: string
+        default: ''
+permissions:
+  contents: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  encoder-provision:
+    if: inputs.stage == 'probe'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-encoder-swap.txt
+      - name: Resolve immutable upstream revision BEFORE any task data; int8 export and safe offline reload
+        env:
+          HF_HUB_OFFLINE: '0'
+          TRANSFORMERS_OFFLINE: '0'
+        run: python tools/provision_encoder_swap.py
+      - name: Public source, license, exact weight budget and offline reload receipt
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/encoder-provision --publish-issue 24
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encoder-swap-bundle
+          path: |
+            out/encoder-provision/bundle/
+            out/encoder-provision/encoder-provision.json
+          retention-days: 90
+          if-no-files-found: error
+  encoder-comparison:
+    if: inputs.stage == 'compare'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-encoder-swap.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+          name: encoder-swap-bundle
+          path: out/reused-encoder
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/reused-head
+      - name: Train on identical approved data; compare current ensemble, two independent fits
+        run: python tools/compare_encoder_swap.py --provision out/reused-encoder --baseline-cache out/reused-head
+      - name: Full regressions after new encoder loader, including empty-answer interception
+        if: always()
+        run: |
+          python -m pytest -q -m 'not semantic' --junitxml=out/encoder-comparison/unit.xml
+          python tools/summarize_feature_tests.py --junit out/encoder-comparison/unit.xml --out out/encoder-comparison/feature-semantics.json
+      - name: Public full comparison; negative result remains negative
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/encoder-comparison --publish-issue 24
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encoder-swap-comparison
+          path: out/encoder-comparison/
+          retention-days: 90
+          if-no-files-found: error
