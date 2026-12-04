@@ -80,12 +80,23 @@ jobs:
           name: windows-exe
           path: out/windows-preview
       - name: Require measured size, repeat, standalone Windows smoke and full passport
-        run: python tools/windows_passport.py --directory out/windows-preview --tag "$WINDOWS_PREVIEW_TAG"
+        run: python tools/ci_command.py --output out/windows-preview/windows-release.json -- python tools/windows_passport.py --directory out/windows-preview --tag "$WINDOWS_PREVIEW_TAG"
       - name: Publish explicitly scoped M18 prerelease, never a full-product release
         run: >-
+          python tools/ci_command.py --output out/windows-preview/windows-release.json --
           gh release create "$WINDOWS_PREVIEW_TAG" --repo "$GITHUB_REPOSITORY"
           --target "$GITHUB_SHA" --prerelease
           --title "SpanVer Windows preview (M18 only)"
           --notes-file out/windows-preview/windows-release-notes.md
           out/windows-preview/spanver.exe out/windows-preview/SHA256SUMS
           out/windows-preview/windows-passport.json out/windows-preview/exe.json
+
+      - name: Public publication result, including failures
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/windows-preview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-passport
+          path: out/windows-preview/
+          if-no-files-found: error
