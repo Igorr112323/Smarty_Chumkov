@@ -18,6 +18,7 @@ FEATURE_NAMES = tuple(fresh_ranker.FEATURE_NAMES) + tuple(
 ) + ('fresh_lexical_score',)
 FAMILIES = ('number', 'entity', 'unsupported_addition', 'contradiction', 'scope')
 DEFAULT_HEAD = Path(__file__).with_name('model_head.json')
+SCORE_CACHE_LIMIT = 512
 
 
 def file_sha(path):
@@ -59,8 +60,20 @@ def model_risk(vector, head):
 
 
 def score_table(table, head, alpha):
-    return dict(table, rows=[dict(row, lexical_risk=row['risk'], model_risk=(m := model_risk(row['head_vector'], head)),
-                                 risk=(1.0-alpha)*row['risk'] + alpha*m) for row in table['rows']])
+    # Deterministic tree output depends only on this exact vector and head.
+    # Reuse is bounded to THIS call, never by text, position or across requests.
+    # Every original row and its original arithmetic/order are preserved.
+    cache, rows = {}, []
+    for row in table['rows']:
+        key = tuple(row['head_vector'])
+        m = cache.get(key)
+        if m is None:
+            m = model_risk(row['head_vector'], head)
+            if len(cache) < SCORE_CACHE_LIMIT:
+                cache[key] = m
+        rows.append(dict(row, lexical_risk=row['risk'], model_risk=m,
+                         risk=(1.0-alpha)*row['risk'] + alpha*m))
+    return dict(table, rows=rows)
 
 
 def decode(table, policy):

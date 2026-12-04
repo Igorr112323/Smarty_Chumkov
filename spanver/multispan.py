@@ -69,19 +69,21 @@ def with_units(table, answer):
     """Label existing candidates aligned to sentence/clause boundaries; add none."""
     from .claims import CLAUSE_BREAK_RE
     from .module import sentence_spans
-    units = set()
+    units, sentence_units = set(), set()
     def add(left, stop):
         while left < stop and answer[left].isspace(): left += 1
         while stop > left and answer[stop-1].isspace(): stop -= 1
         if left < stop:
             units.add((left, stop-1))
+            return (left, stop-1)
     for left, right in sentence_spans(answer):
-        add(left, right+1)
+        whole = add(left, right+1)
+        if whole is not None: sentence_units.add(whole)
         cursor = left
         for match in CLAUSE_BREAK_RE.finditer(answer, left, right+1):
             add(cursor, match.start()); cursor = match.end()
         add(cursor, right+1)
-    return dict(table, atomic_spans=units)
+    return dict(table, atomic_spans=units, sentence_units=sentence_units)
 
 
 def evidence_allowed(row, policy):
@@ -123,8 +125,12 @@ def anchored(table, policy):
         # Unsupported independent claims need not align with the document.
         # Only v4 may admit sufficiently novel ORIGINAL sentence/clause units;
         # every unit still passes its learned risk/type cut and split/drop gate.
-        if (policy.get('decoder') == EVIDENCE4 and policy.get('allow_unaligned_units') and novel):
-            return True
+        if policy.get('decoder') == EVIDENCE4 and policy.get('allow_unaligned_units') and novel:
+            cut = policy['thresholds'][row['precision_type']] + policy['margin']
+            strong = row['risk'] >= cut + policy.get('novel_unit_strength', 0.)*(1.-cut)
+            sentence = (row['start'],row['end']) in table.get('sentence_units', ())
+            if strong and (policy.get('unaligned_unit_scope','all') == 'all' or sentence):
+                return True
         if evidence['aligned_content_recall'] < policy['split_min_alignment']:
             return False
         return (bool(evidence['explicit_kind'] or evidence['operator_difference'] or evidence['role_difference'])

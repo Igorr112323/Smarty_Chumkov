@@ -157,3 +157,22 @@ def test_v4_two_novel_units_can_split_compound_without_fabricated_alignment_or_s
     assert {r['risk'] for r in result}=={.84,.91}
     p['allow_unaligned_units']=False
     assert len(multispan.decode(table,p))==1
+
+
+def test_high_confidence_unaligned_route_can_require_sentences_not_dependent_clauses():
+    from spanver.module import sentence_spans
+    text='Новый учебный объект создан. Другой учебный объект объявлен.'
+    units=sentence_spans(text)
+    evidence={'content_words':3,'aligned_content_recall':0.,'operator_difference':False,
+              'role_difference':False,'explicit_kind':None}
+    rows=[dict(row(0,len(text)-1,.99),precision_evidence=evidence)]+[dict(row(*u,.9),precision_evidence=evidence)for u in units]
+    table=multispan.with_units({'gate_probability':1.,'rows':rows},text)
+    p=dict(policy(),decoder=multispan.EVIDENCE4,primary_length_power=.025,split_coverage=.8,
+           secondary_strength=1.,split_min_alignment=.5,minimum_novel_words=2.,split_risk_drop=.2,
+           minimum_content_words=2,addition_support_cutoff=.9,allow_unaligned_units=True,
+           novel_unit_strength=.75,unaligned_unit_scope='sentence')
+    assert len(multispan.decode(table,p))==2
+    table['sentence_units']=set()
+    assert len(multispan.decode(table,p))==1
+    p['unaligned_unit_scope']='all';p['novel_unit_strength']=1.
+    assert len(multispan.decode(table,p))==1  # exact cutoff still applies to novel units

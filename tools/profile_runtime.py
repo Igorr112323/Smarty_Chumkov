@@ -18,33 +18,44 @@ def worker(a):
     from spanver.module import verify
     answer,document=fixture(a.size),fixture(min(a.size,5000))
     if a.backend=='model':
-        from spanver.model_score import verify_model
-        predict=lambda:verify_model(answer,document,a.weights)
+        def predict():
+            from spanver.model_score import verify_model
+            return verify_model(answer,document,a.weights)
     else:predict=lambda:verify(answer,document)
-    t=time.perf_counter();predict();cold=time.perf_counter()-t
-    profile=cProfile.Profile();profile.enable();predict();profile.disable()
+    profile=cProfile.Profile()
+    result={'backend':a.backend,'size':a.size,'phase':a.phase}
+    if a.phase=='warm':
+        t=time.perf_counter();predict();result['cold_seconds']=time.perf_counter()-t
+    # Cold attribution is a DIFFERENT fresh worker; never pollute/replace the
+    # unprofiled cold number or compare these instrumented numbers with gates.
+    t=time.perf_counter();profile.enable();predict();profile.disable()
+    result[a.phase+'_cprofile_seconds']=time.perf_counter()-t
     data=[]
     for (filename,line,name),(primitive,calls,total,cumulative,_) in pstats.Stats(profile).stats.items():
         data.append({'function':str(filename)+':'+str(line)+':'+name,'calls':calls,
                      'self_seconds':total,'cumulative_seconds':cumulative})
-    print(json.dumps({'backend':a.backend,'size':a.size,'cold_seconds':cold,
-                     'warm_cprofile_top':sorted(data,key=lambda x:-x['cumulative_seconds'])[:35]}))
+    result[a.phase+'_cprofile_top']=sorted(data,key=lambda x:-x['cumulative_seconds'])[:45]
+    print(json.dumps(result))
 
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true')
     p.add_argument('--backend',choices=('lexical','model'));p.add_argument('--size',type=int)
+    p.add_argument('--phase',choices=('cold','warm'),default='warm')
     p.add_argument('--weights',default='models/rubert-tiny2');p.add_argument('--out',default='out/decoder/runtime-profile.json');a=p.parse_args(argv)
     if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('SPANVER_ACCEPTANCE'):p.error('CI only, never held')
     if a.worker:return worker(a)
     rows=[]
     for backend in ('lexical','model'):
         for size in (1000,50000):
-            result=subprocess.run([sys.executable,__file__,'--worker','--backend',backend,'--size',str(size),'--weights',a.weights],
-                                  capture_output=True,text=True,check=True,timeout=120)
-            rows.append(json.loads(result.stdout.splitlines()[-1]))
+            row={}
+            for phase in ('warm','cold'):
+                result=subprocess.run([sys.executable,__file__,'--worker','--phase',phase,'--backend',backend,'--size',str(size),'--weights',a.weights],
+                                      capture_output=True,text=True,check=True,timeout=120)
+                row.update(json.loads(result.stdout.splitlines()[-1]))
+            row.pop('phase');rows.append(row)
     write_json(a.out,{'provenance':provenance(),'scope':'CI cProfile attribution only; overhead means these are NOT frozen benchmark gates',
-                     'rows':rows,'cross_request_user_text_cache':False})
+                     'rows':rows,'cold_profile_is_separate_worker':True,'cross_request_user_text_cache':False})
     return 0
 
 

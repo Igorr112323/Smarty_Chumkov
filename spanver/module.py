@@ -98,6 +98,8 @@ STOPWORDS = frozenset(
 
 _TRANSLATION = str.maketrans({**QUOTES, **DASHES})
 _SPACE_RE = re.compile(r"\s+")
+# Proven non-Cf ranges only; everything else takes the original category scan.
+_FORMAT_SAFE_RE = re.compile(r"^[\x00-\xac\xae-\u052f\u2000-\u200a\u2010-\u2029\u2030-\u205f\u2116]*$")
 
 
 def normalize(text):
@@ -111,8 +113,9 @@ def normalize(text):
     if not unicodedata.is_normalized("NFKC", text):
         text = "".join(unicodedata.normalize("NFKC", char) for char in text)
     text = _SPACE_RE.sub(" ", text).translate(_TRANSLATION)
-    category = unicodedata.category
-    text = "".join(char for char in text if category(char) != "Cf")
+    if _FORMAT_SAFE_RE.fullmatch(text) is None:
+        category = unicodedata.category
+        text = "".join(char for char in text if category(char) != "Cf")
     return text.replace("Σ", "σ").lower()
 
 

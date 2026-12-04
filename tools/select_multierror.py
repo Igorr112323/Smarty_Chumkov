@@ -75,7 +75,8 @@ def search(val, dev, tables, base, *, priority='class', thorough=True, floor=Non
         grids[family]=sorted({0.,1.,base['thresholds'][family],.2,.3,.4,.5,.6,.7,.8,.9}|
                              {max(0.,math.nextafter(v-base['margin'],-math.inf)) for v in observed})
     strength=(0.,.25,.5,.75,.9,1.)
-    rules={'allow_unaligned_units':(False,True),'primary_length_power':(0.,.025,.05,.1,.25,.5),
+    rules={'allow_unaligned_units':(False,True),'novel_unit_strength':(0.,.5,.75,.9),
+           'unaligned_unit_scope':('sentence','all'),'primary_length_power':(0.,.025,.05,.1,.25,.5),
            'minimum_novel_words':(1.,2.,3.,4.),'split_min_alignment':(0.,.25,.5,.75),
            'split_coverage':(.5,.8,1.),'split_risk_drop':(.05,.15,.3,1.),
            'addition_support_cutoff':(1.,.9,.8,.7),'minimum_content_words':(2,3,4),
@@ -89,7 +90,7 @@ def search(val, dev, tables, base, *, priority='class', thorough=True, floor=Non
     best=None;summaries=[]
     for start in ((None,.4,.7) if thorough else (None,)):
         current=copy.deepcopy(base)
-        current.update(decoder=multispan.EVIDENCE4,max_spans=0,allow_unaligned_units=True,
+        current.update(decoder=multispan.EVIDENCE4,max_spans=0,allow_unaligned_units=True,novel_unit_strength=.75,unaligned_unit_scope='sentence',
                        secondary_strength_by_type={f:base.get('secondary_strength_by_type',{}).get(f,base['secondary_strength']) for f in ensemble.FAMILIES})
         if start is not None:current['thresholds']={f:start for f in ensemble.FAMILIES}
         key,raw,d=evaluate(current)
@@ -142,7 +143,10 @@ def run(a):
         calibration=span_confidence.fit(val_obs,prior)
         result['backends'][backend]={'control':control,'val':vraw,'train':traw,'policy':policy,'dev':passed,'selection':selection,
               'all_pass':bool(key[0]),'class_closed_on_dev':passed['old_passed']==28 and passed['multi_passed']==20,
-              'diagnostics':diagnostics(val,raw,tables,policy)}
+              'diagnostics':diagnostics(val,raw,tables,policy),
+              'development_diagnostics':diagnostics(dev,raw,tables,policy),
+              'development_cases':[{'pair_id':p['pair_id'],'group':p['dev_group'],
+                   'span':metrics([p],lambda p:ensemble.decode(tables[p['pair_id']],policy))['span_level']}for p in dev]}
         if backend=='ensemble':head.update(policy=policy,span_calibration=calibration,decoder_selection_source=provenance())
         else:lexical={'schema':multispan.EVIDENCE4,'policy':policy,'span_calibration':calibration,
                        'ranker_sha256':sha256(ROOT/'spanver/ranker_weights.json'),'precision_sha256':sha256(ROOT/'spanver/precision_config.json'),

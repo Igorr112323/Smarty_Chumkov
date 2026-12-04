@@ -78,7 +78,7 @@ def fetch(run_id, out):
         name = job.get('name', '')
         if 'held-acceptance' in name or 'public-evidence' in name:
             public_issues.add(26)
-        for label, issue in (('decoder', 28), ('encoder-adapter', 24), ('encoder-provision', 24), ('encoder-swap', 24), ('contract-share', 15)):
+        for label, issue in (('decoder', 28), ('multierror', 28), ('encoder-adapter', 24), ('encoder-provision', 24), ('encoder-swap', 24), ('contract-share', 15)):
             if label in name:
                 public_issues.add(issue)
     native_names = {(source_id, name) for source_id, _, name, _, _ in collected}
