@@ -152,7 +152,7 @@ class Predictor:
                            'weights_key': self.bundle['sha'][:16], 'elapsed_ms': int(1000*(time.perf_counter()-start)),
                            'ai_share_raw': raw_share,
                            'ai_share_calibrated': share_calibration.FILE.is_file(),
-                           'ai_share_validation_accepted': False,
+                           'ai_share_validation_accepted': share_calibration.validation_accepted(),
                            'ai_share_scope': 'EXPERIMENTAL separate model source-mixture curve; validation FAILED; NOT verified AI authorship'}}
         return result
 

@@ -437,7 +437,8 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
             support = sum(1 for item in features if item[-1]) / len(features) if features else 0.0
         covered += length * (1.0 - support)
     raw_share = covered / total if total else 0.0
-    ai_share = calibrate_share(raw_share)
+    ai_share = calibrate_share(raw_share) if total else 0.0
+    from .share_calibration import validation_accepted
     elapsed = int(round((time.perf_counter() - started) * 1000))
     return {
         "spans": spans,
@@ -448,7 +449,7 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
             "n_spans": len(spans),
             "ai_share_raw": raw_share,
             "ai_share_calibrated": Path(__file__).with_name("share_calibration.json").is_file(),
-            "ai_share_validation_accepted": False,
+            "ai_share_validation_accepted": validation_accepted(),
             "ai_share_scope": "EXPERIMENTAL source-mixture curve; source-disjoint validation FAILED; not verified AI authorship",
             "elapsed_ms": elapsed,
         },

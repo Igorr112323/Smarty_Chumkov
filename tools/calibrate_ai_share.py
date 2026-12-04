@@ -92,6 +92,7 @@ def main(argv=None):
             for row in rows:handle.write(json.dumps(dict(row,split=split),ensure_ascii=False)+'\n')
     payload={'schema':'source-mixture-share-v1','scope':'synthetic document/response sentence-source mixture fraction; NOT verified AI authorship',
              'fit_split':'train','evaluation_split':'val','ai_origin_ground_truth':False,'curves':curves,
+             'validation_accepted':all(x['all_pass']for x in evaluations.values()),
              'training_data_sha256':data['training_data_sha256'],'weights_sha256':bundle['sha'],
              'feature_schema_version':model_features.FEATURE_SCHEMA_VERSION,'source_mixtures_sha256':sha256(out/'source-mixtures.jsonl'),
              'training_source':provenance()}

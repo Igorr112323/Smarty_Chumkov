@@ -40,3 +40,8 @@ def model_signal(lexical_raw, token_rows):
     # mixture generation, not fitted against the validation mixtures.
     cosine_deficit = sum((1.-r['values'][2])/2 for r in token_rows)/max(1,len(token_rows))
     return .8*lexical_raw + .2*cosine_deficit
+
+
+def validation_accepted():
+    # Older CI configs deliberately omit acceptance; missing proof is false.
+    return bool(FILE.is_file() and json.loads(FILE.read_text(encoding='utf-8')).get('validation_accepted') is True)
