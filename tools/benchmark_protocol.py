@@ -15,6 +15,7 @@ from tools.protocol_common import provenance, source_manifest, write_json
 
 TEXT = "Лаборатория изучает свойства материалов. Исследование проводится при температуре двадцать градусов. "
 SIZES = (1000, 10000, 50000, 2000000)
+SESSION_LIMITS = {1000: .03, 10000: None, 50000: 1., 2000000: 60.}
 LIMITS = {1000: 0.025, 10000: None, 50000: 0.8, 2000000: 45.0}
 
 
@@ -104,9 +105,13 @@ def main(argv=None):
                 row.update(status="measured", passed=row["limit_seconds"] is None or row["max_seconds"] <= row["limit_seconds"])
         except subprocess.TimeoutExpired:
             row.update(status="timeout", passed=False, timeout_seconds=args.timeout)
+        row["session_limit_seconds"] = SESSION_LIMITS[max(row["answer_chars"], row["document_chars"]) if max(row["answer_chars"], row["document_chars"]) == 2000000 else row["answer_chars"]]
+        row["session_passed"] = row["status"] == "measured" and (row["session_limit_seconds"] is None or row["max_seconds"] <= row["session_limit_seconds"])
         report["scenarios"].append(row)
         write_json(args.output, report)
         print(json.dumps(row, ensure_ascii=False), flush=True)
+    report["session_all_pass"] = all(row.get("session_passed", False) for row in report["scenarios"])
+    report["session_scope"] = "Additional user-session limits; original frozen gates remain unchanged"
     report["all_pass"] = all(row["passed"] for row in report["scenarios"])
     write_json(args.output, report)
     return 1 if args.enforce and not report["all_pass"] else 0

@@ -143,3 +143,13 @@ jobs:
       contents: read
       issues: write
     uses: ./.github/workflows/contract-share.yml
+
+  encoder-adapter:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'adapter'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/adapter.yml
+    with:
+      feature_run: ${{ inputs.feature_run || '47240687476' }}
