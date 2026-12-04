@@ -221,7 +221,7 @@ def ai_share(scored, answer):
     return round(covered / total, 4) if total else 0.0
 
 
-HEAD_FILE = "artifacts/model_head.json"
+HEAD_FILE = str(Path(__file__).with_name("model_head.json"))
 
 
 HEAD_SCHEMA_VERSION = "spanver-model-head-v1"
@@ -299,6 +299,9 @@ def load_head(path=HEAD_FILE):
         data = json.loads(target.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         raise HeadInvalid("model head is unreadable or invalid JSON") from error
+    if isinstance(data, dict) and data.get("schema") == "lexical-token-ensemble-v1":
+        from .ensemble import load_head as load_ensemble_head
+        return {"ensemble_head": load_ensemble_head(path)}
     _validate_head(data)
     return {
         "head": {"weights": data["weights"], "mean": data["mean"], "scale": data["scale"]},
@@ -312,6 +315,9 @@ def verify_model(answer, document, weights, head_path=HEAD_FILE, threshold=None,
 
     weights_files(weights)
     pack = load_head(head_path)
+    if "ensemble_head" in pack:
+        from .ensemble import verify_ensemble
+        return verify_ensemble(answer, document, weights, head_path)
     if pack["weights_sha256"] != weights_sha(weights):
         raise HeadInvalid("model head encoder bundle SHA-256 mismatch (weights/config/tokenizer); refit the matching head")
     limit = pack["threshold"] if threshold is None else threshold

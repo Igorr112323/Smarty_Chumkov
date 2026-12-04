@@ -1,0 +1,80 @@
+name: model-head
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/model-head.yml'
+      - 'requirements-train-head.txt'
+      - 'tools/train_model_head.py'
+      - 'spanver/model_features.py'
+      - 'spanver/ensemble.py'
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: 'Haswell'
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+
+concurrency:
+  group: model-head-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  clean-head:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-train-head.txt
+      - run: python -m pip install -r requirements-train-head.txt
+      - name: Assemble frozen encoder offline; no encoder training or network download
+        run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - name: Approved train/val only; no held context
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Per-token feature meaning, offsets, schema and binding tests
+        run: python -m pytest -q tests/test_model_token_semantics.py tests/test_model_head_binding.py tests/test_ensemble.py
+      - name: Fresh head grid, val-only ensemble policy and independent process refit
+        run: python tools/train_model_head.py --registry out/data --weights models/rubert-tiny2 --out out/model-head
+      - name: Post-selection frozen-evaluator semantic control, never training input
+        run: python tools/evaluate_ensemble.py --head out/model-head/model_head.json --weights models/rubert-tiny2 --registry out/data --out out/model-eval
+      - name: Public compact measurements
+        if: always()
+        run: |
+          python tools/annotate_evidence.py --directory out/model-head
+          python tools/annotate_evidence.py --directory out/model-eval
+      - name: Public head weights and full source manifests for offline review
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/model-head --publish-issue 24
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: model-head-candidate
+          path: |
+            out/model-head/
+            out/model-eval/
+            out/data/manifest.json
+            out/data/qc.json
+          retention-days: 90
+          if-no-files-found: error

@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 from .model_features import ModelUnavailable
-from .model_score import HeadMissing, verify_model
+from .model_score import HEAD_FILE, HeadMissing, verify_model
 from .module import verify
 
 PAGE = """<!DOCTYPE html>
@@ -197,7 +197,7 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
-def serve(port=8765, host="0.0.0.0", backend="lexical", weights=None, head="artifacts/model_head.json"):
+def serve(port=8765, host="0.0.0.0", backend="lexical", weights=None, head=HEAD_FILE):
     Handler.backend = backend
     Handler.weights = weights
     Handler.head = head

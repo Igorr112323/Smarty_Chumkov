@@ -35,7 +35,7 @@ def test_head_roundtrip_binds_feature_order_schema_threshold_and_complete_encode
     assert raw["schema"] == scoring.HEAD_SCHEMA_VERSION
     assert raw["encoder_id_version"] == features.ENCODER_ID_VERSION
     assert raw["feature_schema_version"] == features.FEATURE_SCHEMA_VERSION
-    assert 'unaccepted' in raw['feature_schema_version']  # not an M9 closure
+    assert raw['feature_schema_version'] == 'token-five-v2'  # schema binding, not M9 quality acceptance
 
 
 @pytest.mark.parametrize("name", ["model.safetensors", "config.json", "vocab.txt", "tokenizer_config.json", "added_tokens.json", "model.safetensors.index.json"])

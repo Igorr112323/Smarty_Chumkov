@@ -6,7 +6,7 @@ from .api import serve
 from .build import build
 from .evaluate import evaluate_pairs, load_split
 from .model_features import ModelUnavailable
-from .model_score import HeadMissing, verify_model
+from .model_score import HEAD_FILE, HeadMissing, verify_model
 from .module import verify
 
 
@@ -33,13 +33,13 @@ def main(argv=None):
     verify_parser.add_argument("--question", default=None,
                                help="контекст вопроса; fresh D1 default проверяет документ+ответ, не включает legacy v26")
     verify_parser.add_argument("--weights", default=None)
-    verify_parser.add_argument("--head", default="artifacts/model_head.json")
+    verify_parser.add_argument("--head", default=HEAD_FILE)
     serve_parser = subparsers.add_parser("serve")
     serve_parser.add_argument("--port", type=int, default=8765)
     serve_parser.add_argument("--host", default="0.0.0.0")
     serve_parser.add_argument("--backend", choices=("lexical", "model"), default="lexical")
     serve_parser.add_argument("--weights", default=None)
-    serve_parser.add_argument("--head", default="artifacts/model_head.json")
+    serve_parser.add_argument("--head", default=HEAD_FILE)
     evaluate_parser = subparsers.add_parser("evaluate")
     evaluate_parser.add_argument("--data", default="out/data/val.jsonl")
     evaluate_parser.add_argument("--split", default="val")
