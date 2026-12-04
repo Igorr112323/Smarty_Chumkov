@@ -385,8 +385,13 @@ def calibrate_share(raw):
 
 
 def confidence(risk):
-    span = max(1e-9, 1.0 - THRESHOLD)
-    return round(min(1.0, max(0.0, 0.5 + (risk - THRESHOLD) / span * 0.5)), 4)
+    """Uncalibrated raw-score fallback for explicit historical experiments.
+
+    The default fresh ranker replaces this with train/val empirical span
+    precision AFTER final selection. The absent model head has no accepted
+    calibration; do not apply a lexical calibration to its different scores.
+    """
+    return round(min(1.0, max(0.0, risk)), 4)
 
 
 def sentence_spans(answer):

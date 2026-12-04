@@ -201,3 +201,16 @@ def test_encoder_repeat_is_visible_only_in_component_scope_and_never_closes_m16(
     else:
         assert row['status'] == 'PARTIAL (encoder component)'
         assert row['encoder_run_url'] == RUN and 'scratch encoder component repeat verified' in row['current']
+
+
+def test_empirical_span_confidence_is_visible_without_claiming_model_or_ai_share(tmp_path):
+    run_dir=tmp_path/'reports/1'
+    run_dir.mkdir(parents=True)
+    (run_dir/'_run.json').write_text(json.dumps({'head_sha':SHA,'run_url':RUN,'conclusion':'failure'}))
+    report={'provenance':{'sha':SHA},'all_pass':True,'monotonic':True,'high_risk_nonzero':True,
+            'calibration':{'val_observations':17}}
+    (run_dir/'span-calibration.json').write_text(json.dumps(report))
+    result=render(tmp_path/'reports',SHA,tmp_path/'dashboard')
+    row=next(r for r in result['metrics']if r['metric']=='M15')
+    assert 'val spans 17' in row['current'] and 'not model/ai_share' in row['current']
+    assert row['status'].startswith('PARTIAL') and not row['closed']

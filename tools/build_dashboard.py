@@ -78,6 +78,10 @@ def render(reports, sha, out):
                     and data.get("saved_checkpoint_validation_recomputed") is True
                     and all(data.get(flag) is False for flag in ("runtime_promoted", "complete_runtime_provenance", "held_inference_authorized", "protected_data_used_for_selection"))):
                 encoder_training = run
+        elif name == "span-calibration.json" and "calibration" in data:
+            put("M15", f"monotonic {data.get('monotonic')}; high-risk nonzero {data.get('high_risk_nonzero')}; "
+                f"val spans {data['calibration']['val_observations']}; empirical train/val lexical calibration, not model/ai_share",
+                bool(data.get('all_pass')), run, partial=True, stage="fresh lexical confidence")
         elif name == "exe.json" and "bytes" in data:
             put("M18", f"{data['bytes']} bytes; lexical smoke {'pass' if data['all_pass'] else 'fail'}; deterministic {data.get('deterministic', 'not measured')}; model {'verified' if data.get('model_backend_verified') else 'not verified'}", data["all_pass"], run, partial=not (data.get("deterministic", False) and data.get("model_backend_verified", False)), stage="Windows")
         elif name == "bench.json" and "scenarios" in data:

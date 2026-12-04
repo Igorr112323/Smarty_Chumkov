@@ -287,7 +287,8 @@ def score_candidates(answer, document, *, context=None, use_mode=True):
             "config": config, "local_mode": local_mode}
 
 
-def decode_candidates(table, *, gate=None, threshold=None, max_spans=None, nms_iou=None, collect_support=False):
+def decode_candidates(table, *, gate=None, threshold=None, max_spans=None, nms_iou=None, collect_support=False,
+                      type_thresholds=None, margin=0.0):
     """Pure product decoder, also used verbatim by the val sweep and trainer."""
     from .module import confidence, predict_type
 
@@ -305,9 +306,18 @@ def decode_candidates(table, *, gate=None, threshold=None, max_spans=None, nms_i
     order = sorted(range(len(scored)), key=lambda index: (-scored[index]["risk"], scored[index]["start"]))
     accepted = []
     for index in order:
-        if scored[index]["risk"] < threshold:
-            break
         candidate = scored[index]
+        if type_thresholds is None:
+            if candidate['risk'] < threshold:
+                break
+        else:
+            family = candidate.get('precision_type')
+            if family not in type_thresholds:
+                raise ValueError('missing decision threshold for precision type: ' + str(family))
+            if candidate['risk'] < type_thresholds[family] + margin:
+                # A later, lower-risk candidate of another type may still pass.
+                # Per-type decisions must never use the scalar threshold break.
+                continue
         if any(
             iou(candidate["start"], candidate["end"], other["start"], other["end"]) > nms_iou
             for other in accepted
@@ -358,6 +368,17 @@ def decoder_config():
     return _DECODER_CONFIG
 
 
+_TYPE_CONFIG = None
+
+
+def type_config():
+    global _TYPE_CONFIG
+    if _TYPE_CONFIG is None:
+        payload = json.loads(Path(__file__).with_name('type_thresholds.json').read_text(encoding='utf-8'))
+        _TYPE_CONFIG = payload['parameters']
+    return _TYPE_CONFIG
+
+
 def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nms_iou=None,
                  collect_support=False, question=None, context=None):
     """Default product scorer plus a separately val-selected operating point.
@@ -383,16 +404,24 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
         gate = -1.0
     from . import boundaries
     boundary = {} if explicit else boundaries.config()
+    policy = type_config() if fresh_active and not explicit else {}
     selected = decode_candidates(table, gate=gate, threshold=saved.get("threshold", threshold),
                                  max_spans=boundary.get("max_spans", saved.get("max_spans", max_spans)),
-                                 nms_iou=saved.get("nms_iou", nms_iou), collect_support=collect_support)
+                                 nms_iou=saved.get("nms_iou", nms_iou), collect_support=collect_support,
+                                 type_thresholds=policy.get("thresholds"), margin=policy.get("margin", 0.0))
     if explicit or not boundary:
         return selected
     options = {key: boundary[key] for key in ("snap_mode", "merge_gap_tokens", "min_tokens")}
+    def finish(spans):
+        spans = boundaries.apply(spans, answer, **options)
+        if fresh_active:
+            from .span_confidence import apply as calibrated_confidence
+            spans = calibrated_confidence(spans)
+        return spans
     if collect_support:
         spans, support = selected
-        return boundaries.apply(spans, answer, **options), support
-    return boundaries.apply(selected, answer, **options)
+        return finish(spans), support
+    return finish(selected)
 
 
 def _select_spans_v26(payload, answer, document, question, collect_support,

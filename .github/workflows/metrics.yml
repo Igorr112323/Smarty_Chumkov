@@ -101,12 +101,19 @@ jobs:
         run: python tools/sweep_detector.py --registry out/data --out out/metrics/threshold --verify-config spanver/decoder_config.json
       - name: Val-selected precision configuration recheck (raw ranker sweep above remains independent)
         run: python tools/tune_precision.py --registry out/data --out out/metrics/precision --verify-config spanver/precision_config.json
+      - name: Per-type thresholds plus positive margin, full joint val recheck
+        run: python tools/tune_type_thresholds.py --registry out/data --out out/decisions/types --verify-config spanver/type_thresholds.json
+      - name: Empirical monotone span precision from train/val predictions (not ai_share)
+        run: python tools/calibrate_span_confidence.py --registry out/data --out out/decisions/span-confidence --verify-config spanver/span_confidence.json
       - name: Train metrics (no targets enforced on train)
         if: always()
         run: python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train --output out/metrics/train.json
       - name: Val development gate (not a held acceptance)
         if: always()
         run: python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --output out/metrics/val.json --enforce-targets
+      - name: Public type-decision and confidence evidence (separate annotation budget)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/decisions
       - name: Public JSON evidence in Check annotations
         if: always()
         run: python tools/annotate_evidence.py --directory out/metrics
@@ -114,7 +121,9 @@ jobs:
         if: always()
         with:
           name: development-metrics
-          path: out/metrics/
+          path: |
+            out/metrics/
+            out/decisions/
           if-no-files-found: error
 
   held-acceptance:
