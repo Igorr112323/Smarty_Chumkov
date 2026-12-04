@@ -11,10 +11,11 @@ import json
 from pathlib import Path
 import re
 
-from .claims import NUMBER_RE
-from .claim_evidence import describe
+from .claims import NUMBER_RE, NEGATION_RE
+from .claim_evidence import SCOPES
 from .entity_support import canonical_text as entity_text, names as entity_names, compatible_roles
 from .assertions import support_sentences, is_refusal_only, meaningful, role_order_changed
+from .logic_support import canonical_word, compare as compare_logic
 from .module import STOPWORDS, TOKEN_RE, normalize, sentence_spans, stem
 
 _CONFIG = None
@@ -56,9 +57,15 @@ def content(text):
             if m.group() not in STOPWORDS and len(m.group()) > 1]
 
 
+def logical_content(text):
+    masked = NUMBER_RE.sub(' ', entity_text(text))
+    return [canonical_word(m.group()) for m in TOKEN_RE.finditer(masked)
+            if m.group() not in STOPWORDS and len(m.group()) > 1]
+
+
 def operators(text):
-    info = describe(text)
-    return (bool(info['negation']), frozenset(info['scopes']))
+    normalized = normalize(text).replace('ё', 'е').strip()
+    return (bool(NEGATION_RE.search(text)), frozenset(name for name, pattern in SCOPES.items() if pattern.search(normalized)))
 
 
 def numeric_windows(text, width):
@@ -79,6 +86,7 @@ class Context:
         self.starts = [left for left, _ in self.sentences]
         self.units, self.postings, seen = [], defaultdict(list), set()
         self.entity_postings = defaultdict(list)
+        self.logical_postings = defaultdict(list)
         self.document_names = entity_names(document)
         for left, right in support_sentences(document):
             parent = document[left:right+1]
@@ -98,7 +106,11 @@ class Context:
                     self.postings[value].append(index)
                 for value in unit['entity_content']:
                     self.entity_postings[value].append(index)
-        self.cache = {}
+                if options.get('logical_evidence'):
+                    unit['logical_content'] = set(logical_content(text))
+                    for value in unit['logical_content']:
+                        self.logical_postings[value].append(index)
+        self.cache, self.logic_cache, self.role_cache, self.refusal_cache = {}, {}, {}, {}
 
     def parent(self, row):
         index = bisect_right(self.starts, row['start'])-1
@@ -142,9 +154,36 @@ class Context:
         meaningful_doc = meaningful(entity_text(entity_unit['text']), word) if entity_unit else set()
         support_recall = len(meaningful_own & meaningful_doc)/max(1, len(meaningful_own))
         operator_difference = bool(entity_unit and operators(parent) != entity_unit['operators'])
-        role_difference = bool(entity_unit and role_order_changed(parent, entity_unit['parent'], word))
+        role_key = (parent, entity_unit['parent']) if entity_unit else None
+        role_difference = self.role_cache.get(role_key)
+        if role_difference is None:
+            role_difference = bool(entity_unit and role_order_changed(parent, entity_unit['parent'], word))
+            if len(self.role_cache) < 512 and len(parent) <= 4096:
+                self.role_cache[role_key] = role_difference
         missing_names = {value for value in named if value not in self.entity_postings}
-        result = {'family': 'number' if nums else 'entity' if missing_names else 'unsupported_addition',
+        logic = {'logical_support': False, 'explicit_kind': None, 'causal_support': False, 'causal_inversion': False}
+        if self.options.get('logical_evidence'):
+            cached_logic = self.logic_cache.get(parent)
+            if cached_logic is None:
+                logical_own = set(logical_content(parent))
+                logical_candidates = {i for value in logical_own for i in self.logical_postings.get(value, ())}
+                logical_best = max(logical_candidates, key=lambda i: (len(logical_own & self.units[i]['logical_content'])/max(1, len(logical_own | self.units[i]['logical_content'])), -i)) if logical_candidates else None
+                if logical_best is not None:
+                    logical_unit = self.units[logical_best]
+                    changed_roles = role_order_changed(parent, logical_unit['parent'], canonical_word)
+                    logic = compare_logic(parent, logical_unit['parent'], logical_content,
+                                          minimum_alignment=self.options.get('contradiction_alignment', .8),
+                                          role_difference=changed_roles)
+                cached_logic = logic
+                if len(self.logic_cache) < 512 and len(parent) <= 4096:
+                    self.logic_cache[parent] = cached_logic
+            logic = dict(cached_logic)
+            logic['logical_support'] = logic['logical_support'] and (not nums or numeric_supported)
+            # A supported number/name cannot veto an explicit fact inversion.
+            if logic['explicit_kind']:
+                numeric_supported = entity_supported = False
+        family = logic['explicit_kind'] or ('number' if nums else 'entity' if missing_names else 'unsupported_addition')
+        result = {'family': family, **logic,
                   'supported_numbers': numeric_supported, 'supported_entities': entity_supported,
                   'entity_mentions': sorted(named), 'missing_entities': sorted(missing_names),
                   'content_words': len(meaningful_own), 'refusal_only': is_refusal_only(parent),
@@ -156,7 +195,8 @@ class Context:
 
 
 def annotate(table, answer, document, options):
-    context = Context(answer, document, options.get('parameters', {}))
+    parameters = dict(options.get('parameters', {}), logical_evidence='contradictions' in options.get('stages', []))
+    context = Context(answer, document, parameters)
     return dict(table, rows=[dict(row, precision_evidence=context.analyse(row)) for row in table['rows']])
 
 
@@ -169,6 +209,8 @@ def filter_annotated(table, options):
         if 'numbers' in stages and evidence['supported_numbers']:
             continue
         if 'entities' in stages and evidence['supported_entities']:
+            continue
+        if 'contradictions' in stages and evidence['logical_support']:
             continue
         if 'unsupported_additions' in stages:
             if evidence['refusal_only']:

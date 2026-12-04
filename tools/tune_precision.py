@@ -35,9 +35,13 @@ def main(argv=None):
     stages = args.stages or precision.config()['stages']
     tables = {pair['pair_id']: ranker.score_candidates(pair['model_output'], pair['document_text']) for pair in val}
     grid, best = [], None
-    for window, overlap in itertools.product((3, 5, 8), (.35, .5, .75)):
+    alignments = (.6, .8, 1.0) if 'contradictions' in stages else (None,)
+    for window, overlap, alignment in itertools.product((3, 5, 8), (.35, .5, .75), alignments):
+        parameters = {'number_window': window, 'number_context_overlap': overlap}
+        if alignment is not None:
+            parameters['contradiction_alignment'] = alignment
         base = {'schema': 'precision-v1', 'stages': stages, 'selection_split': 'val',
-                'parameters': {'number_window': window, 'number_context_overlap': overlap},
+                'parameters': parameters,
                 'training_data_sha256': data['training_data_sha256'], 'ranker_sha256': sha256('spanver/ranker_weights.json')}
         prepared = {pair['pair_id']: precision.annotate(tables[pair['pair_id']], pair['model_output'], pair['document_text'], base) for pair in val}
         cutoffs = (.5, .65, .8, 1.0) if 'unsupported_additions' in stages else (1.0,)
@@ -49,7 +53,7 @@ def main(argv=None):
             result = metrics(val, lambda pair: predict(pair, prepared[pair['pair_id']], options, annotated=True))
             cell = {'parameters': parameters, 'raw': compact(result), 'threshold': ranker.decoder_config()['threshold']}
             grid.append(cell)
-            key = objective(cell) + (cutoff, overlap, -window)
+            key = objective(cell) + (cutoff, alignment or 0, overlap, -window)
             if result['token_level']['fpr'] <= .35 and (best is None or key > best[0]):
                 best = key, options, result
     if best is None:

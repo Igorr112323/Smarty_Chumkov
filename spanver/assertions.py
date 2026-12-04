@@ -59,23 +59,32 @@ def role_order_changed(answer, document, word):
     This is not 'any reordering is a contradiction': there must be nonempty
     lexical arguments on BOTH sides of the same predicate, aligned crosswise.
     """
-    if not compatible_roles(answer, document):
-        return True
     a, d = list(TOKEN_RE.finditer(answer)), list(TOKEN_RE.finditer(document))
 
     def values(matches):
         from .precision import content
         return set(content(' '.join(m.group() for m in matches)))
 
+    positions = {}
+    for j, match in enumerate(d):
+        positions.setdefault(word(match.group()), []).append(j)
+    sides = {}
     for i, match in enumerate(a):
         raw = normalize(match.group())
-        if raw in COPULAS or not FINITE.search(raw):
+        # Reflexive/passive and prepositional-adjunct reorderings do not
+        # establish an explicit subject/object swap.
+        if raw in COPULAS or raw.endswith(('ся', 'сь')) or not FINITE.search(raw):
             continue
-        for j, other in enumerate(d):
-            if word(raw) != word(other.group()):
-                continue
-            al, ar = values(a[:i]), values(a[i+1:])
-            dl, dr = values(d[:j]), values(d[j+1:])
-            if al and ar and dl and dr and al <= dr and ar <= dl and not (al <= dl and ar <= dr):
+        matches = positions.get(word(raw), ())
+        if not matches:
+            continue
+        al, ar = values(a[:i]), values(a[i+1:])
+        if not al or not ar:
+            continue
+        for j in matches:
+            if j not in sides:
+                sides[j] = values(d[:j]), values(d[j+1:])
+            dl, dr = sides[j]
+            if dl and dr and al <= dr and ar <= dl and not (al <= dl and ar <= dr):
                 return True
     return False

@@ -323,7 +323,7 @@ def decode_candidates(table, *, gate=None, threshold=None, max_spans=None, nms_i
                 "start": item["start"],
                 "end": item["end"],
                 "risk": round(item["risk"], 4),
-                "type": predict_type(item["text"], 0.0),
+                "type": item.get("precision_type") or predict_type(item["text"], 0.0),
                 "confidence": confidence(item["risk"]),
             }
         )
