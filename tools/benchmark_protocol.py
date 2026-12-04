@@ -61,8 +61,8 @@ def worker(args):
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="out/bench/bench.json")
-    parser.add_argument("--weights", default="models")
-    parser.add_argument("--head", default="artifacts/model_head.json")
+    parser.add_argument("--weights", default="models/rubert-tiny2")
+    parser.add_argument("--head", default=str(ROOT / "spanver/model_head.json"))
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--enforce", action="store_true")
     parser.add_argument("--worker", action="store_true")

@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share]
+        options: [lexical, model-head, ai-share, model-verify]
         default: lexical
       reason:
         description: 'Train/val-only experiment purpose (candidate, not product acceptance)'
@@ -49,7 +49,7 @@ jobs:
         run: python -m pytest -q tests/test_training_registry.py tests/test_training_evidence.py tests/test_ci_evidence.py tests/test_unit_data_guard.py tests/test_calibration.py
 
   lexical-candidate:
-    if: github.event_name == 'workflow_dispatch' && inputs.component != 'model-head' && inputs.component != 'ai-share'
+    if: github.event_name == 'workflow_dispatch' && inputs.component != 'model-head' && inputs.component != 'ai-share' && inputs.component != 'model-verify'
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     env:
@@ -115,3 +115,7 @@ jobs:
       contents: read
       issues: write
     uses: ./.github/workflows/share-calibration.yml
+
+  model-delivery:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'model-verify'
+    uses: ./.github/workflows/model-verify.yml

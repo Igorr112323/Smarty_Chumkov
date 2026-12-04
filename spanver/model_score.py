@@ -300,7 +300,8 @@ def load_head(path=HEAD_FILE):
         raise HeadInvalid("model head is unreadable or invalid JSON") from error
     if isinstance(data, dict) and data.get("schema") == "lexical-token-ensemble-v1":
         from .ensemble import load_head as load_ensemble_head
-        return {"ensemble_head": load_ensemble_head(path)}
+        ensemble_head = load_ensemble_head(path)
+        return dict(ensemble_head, ensemble_head=ensemble_head)
     _validate_head(data)
     return {
         "head": {"weights": data["weights"], "mean": data["mean"], "scale": data["scale"]},
@@ -329,16 +330,23 @@ def verify_model(answer, document, weights, head_path=HEAD_FILE, threshold=None,
         raise HeadInvalid("encoder bundle changed while loading the model")
     text = answer or ""
     rows = pair_features(bundle, text, document or "", MAX_MODEL_CANDIDATES)
+    from .module import verify as lexical_verify
+    from .share_calibration import model_signal, predict as calibrate_source_share
+    from .model_features import answer_token_features
+    source_raw = lexical_verify(text, document or '')['meta']['ai_share_raw']
+    source_raw = model_signal(source_raw, answer_token_features(bundle, text, document or ''))
     scored = score_rows(rows, pack["head"])
     chosen = select_spans(scored, limit, max_spans)
     return {
         "spans": spans_payload(chosen, text),
-        "ai_share": ai_share(scored, text),
+        "ai_share": calibrate_source_share(source_raw, backend="model"),
         "meta": {
             "answer_len": len(text),
             "doc_len": len(document or ""),
             "n_spans": len(chosen),
             "backend": "model",
+            "ai_share_raw": source_raw,
+            "ai_share_scope": "synthetic source-mixture curve; not verified AI authorship",
             "candidates": len(rows),
             "weights_key": bundle["sha"][:16],
         },
