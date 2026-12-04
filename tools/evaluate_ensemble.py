@@ -69,6 +69,11 @@ def main(argv=None):
         expected=json.loads(head_training.read_text())['val']
         matches=compact(val_raw)==compact(expected)
         if not matches:raise ValueError('actual model runtime differs from fitted selection metrics')
+    if matches is None:
+        evidence=json.loads((ROOT/'data/model_head_evidence.json').read_text())
+        if evidence['head_sha256']!=sha256(args.head):raise ValueError('bundled head differs from measured CI evidence')
+        matches=compact(val_raw)==compact(evidence['val'])
+        if not matches:raise ValueError('bundled head actual runtime differs from measured CI selection')
     acceptance=semantic(predictor,ROOT/'tests/fixtures/semantic_acceptance.json')
     dev=semantic(predictor,ROOT/'tests/fixtures/semantic_dev_v1.json')
     checks={'clean8':acceptance['clean_passed']==8,'errors_at_least22':acceptance['errors_caught']>=22,
