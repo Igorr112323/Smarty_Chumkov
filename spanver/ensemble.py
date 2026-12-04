@@ -137,12 +137,15 @@ class Predictor:
             for span in spans:
                 span['confidence'] = probability(span['risk'], calibration)
         lexical = lexical_verify(answer, document)
-        result = {'spans': spans, 'ai_share': lexical['ai_share'],
+        from . import share_calibration
+        raw_share = share_calibration.model_signal(lexical['meta']['ai_share_raw'], tokens)
+        result = {'spans': spans, 'ai_share': share_calibration.predict(raw_share, backend='model'),
                   'meta': {'backend': 'ensemble', 'answer_len': len(answer or ''), 'doc_len': len(document or ''),
                            'n_spans': len(spans), 'candidates': len(table['rows']), 'answer_tokens': len(tokens),
                            'feature_schema_version': model_features.FEATURE_SCHEMA_VERSION,
                            'weights_key': self.bundle['sha'][:16], 'elapsed_ms': int(1000*(time.perf_counter()-start)),
-                           'ai_share_scope': 'uncalibrated model path pending separate source-mixture curve'}}
+                           'ai_share_raw': raw_share,
+                           'ai_share_scope': 'separate synthetic source-mixture model curve; NOT verified AI authorship'}}
         return result
 
 

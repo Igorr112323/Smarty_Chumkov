@@ -208,17 +208,16 @@ def save_table(table, path):
 
 
 def ai_share(scored, answer):
-    from .module import sentence_spans
-
-    text = answer or ""
-    by_span = {(item["start"], item["end"]): item["risk"] for item in scored}
-    total = 0.0
-    covered = 0.0
-    for start, end in sentence_spans(text):
-        length = end - start + 1
-        total += length
-        covered += length * by_span.get((start, end), 0.0)
-    return round(covered / total, 4) if total else 0.0
+    # Historical aggregate rows can supply grounding, not provenance of AI.
+    # Never average head risks: the classifier predicts factual mismatch, not
+    # response-source mixture fraction.
+    from .share_calibration import predict
+    weighted, total = 0.0, 0
+    for row in scored:
+        size = row['end'] - row['start'] + 1
+        weighted += size * (1.0-row['values'][7])
+        total += size
+    return predict(weighted/total if total else 0.0, backend='model')
 
 
 HEAD_FILE = str(Path(__file__).with_name("model_head.json"))
