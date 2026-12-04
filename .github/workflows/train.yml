@@ -9,6 +9,10 @@ on:
         type: choice
         options: [lexical, model-head, ai-share, model-verify]
         default: lexical
+      feature_run:
+        description: 'Optional earlier model-head CI feature artifact; SHA/encoder/registry/extractor verified'
+        type: string
+        default: ''
       reason:
         description: 'Train/val-only experiment purpose (candidate, not product acceptance)'
         type: string
@@ -107,7 +111,10 @@ jobs:
     permissions:
       contents: read
       issues: write
+      actions: read
     uses: ./.github/workflows/model-head.yml
+    with:
+      feature_run: ${{ inputs.feature_run }}
 
   share-calibration:
     if: github.event_name == 'workflow_dispatch' && inputs.component == 'ai-share'

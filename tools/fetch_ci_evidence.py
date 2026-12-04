@@ -68,7 +68,7 @@ def fetch(run_id, out):
                 source_run = original_runs[source_id]
             if frame["source"]["sha"] != source_run["head_sha"] or frame["source"]["run_url"] != source_run["html_url"]:
                 raise ValueError("annotation source identity does not match GitHub run metadata")
-            collected[(source_id, job["id"], frame["name"], frame["sha256"])].append(frame)
+            collected[(source_id, job["id"], frame["name"], frame["sha256"], json.dumps(frame["source"], sort_keys=True))].append(frame)
     # Full public manifests/fingerprints exceed native Check message limits.
     # Manual acceptance publishes them as collapsed issue comments, never held text.
     if any(job["conclusion"] != "skipped" and ("held-acceptance" in job["name"] or "public-evidence" in job["name"]) for job in jobs):
@@ -94,12 +94,12 @@ def fetch(run_id, out):
                     source_run = original_runs[source_id]
                 if frame["source"]["sha"] != source_run["head_sha"] or frame["source"]["run_url"] != source_run["html_url"]:
                     raise ValueError("comment evidence source does not match GitHub run")
-                collected[(source_id, f"public-{run_id}", frame["name"], frame["sha256"])].append(frame)
+                collected[(source_id, f"public-{run_id}", frame["name"], frame["sha256"], json.dumps(frame["source"], sort_keys=True))].append(frame)
             if len(comments) < 100:
                 break
             page += 1
     count = 0
-    for (source_id, job_id, name, digest), parts in collected.items():
+    for (source_id, job_id, name, digest, _source_identity), parts in collected.items():
         source_run = run if source_id == run["id"] else original_runs[source_id]
         directory = Path(out) / str(source_id)
         directory.mkdir(parents=True, exist_ok=True)

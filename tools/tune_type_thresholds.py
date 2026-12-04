@@ -49,7 +49,7 @@ def objective(raw):
             -raw['token_level']['fpr'],-raw['pair_existence']['fpr'])
 
 
-def select(val, tables):
+def select(val, tables, *, margins=MARGINS):
     boundary=boundaries.config()
     if boundary['max_spans'] != 1:
         raise ValueError('cached per-type selector requires the committed max_spans=1; no protocol change')
@@ -86,7 +86,7 @@ def select(val, tables):
     curve=[]
     best=None
     total_points=0
-    for margin in MARGINS:
+    for margin in margins:
         prior_base=prior-margin
         # Offset and base are not statistically separately identifiable on a
         # finite score grid. Store the positive margin explicitly; do not claim

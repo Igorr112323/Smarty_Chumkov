@@ -90,8 +90,15 @@ def policy_search(pairs, tables, alpha):
         grids[family] = sorted({0., 1., .3, .5, .7, .9} | {max(0., math.nextafter(v,-math.inf)) for v in observed})
     all_scores = sorted({r['risk'] for t in tables.values() for r in t['rows']})
     global_grid = sorted({0., 1., .3, .5, .7, .9} | set(all_scores[::max(1,len(all_scores)//60)]))
-    best = None
-    summaries = []
+    # Exact joint max1 control retains every eligible type's score breakpoint;
+    # a coarse coordinate search must not underperform the committed lexical
+    # operating point merely because a quantile missed its narrow interval.
+    from tools.tune_type_thresholds import select as exact_max1
+    selected, exact_raw, _, _ = exact_max1(pairs, tables, margins=(.01,))
+    exact_policy = {'alpha':alpha,'margin':selected['margin'],'thresholds':selected['thresholds'],
+                    'gate':.0029193536361599454,'nms_iou':.1,'max_spans':1,'secondary_threshold':1.0}
+    best = (objective(exact_raw), exact_policy, exact_raw)
+    summaries = [{'policy':exact_policy,'raw':compact(exact_raw),'search':'exact joint max1'}]
     for max_spans, secondary in ((1, 1.0), (2, .7), (2, .85), (2, .95), (3, .85)):
         current = {'alpha': alpha, 'margin': .01, 'thresholds': {f:.29 for f in families},
                    'gate': .0029193536361599454, 'nms_iou': .1, 'max_spans': max_spans, 'secondary_threshold': secondary}
@@ -154,21 +161,56 @@ def run(args):
     source = {name:sha256(ROOT/name) for name in ('spanver/model_features.py','spanver/ensemble.py','spanver/fresh_ranker.py','spanver/claims.py')}
     cache = out/'features.jsonl'
     out.mkdir(parents=True,exist_ok=True)
-    with cache.open('w',encoding='utf-8') as handle:
+    if args.feature_cache:
+        import ast
+        cache_root=Path(args.feature_cache)
+        def unique(name):
+            paths=list(cache_root.rglob(name))
+            if len(paths)!=1:raise ValueError('feature artifact requires exactly one '+name)
+            return paths[0]
+        original=json.loads(unique('model-head-training.json').read_text())
+        if original['training_data_sha256']!=data['training_data_sha256'] or original['encoder_sha256']!=bundle['sha'] or original['augmentation']!=augmentation:
+            raise ValueError('cached feature registry/encoder/augmentation mismatch')
+        for name in ('spanver/model_features.py','spanver/fresh_ranker.py','spanver/claims.py'):
+            if original['feature_source_sha256'][name]!=sha256(ROOT/name):raise ValueError('feature source changed: '+name)
+        # Runtime ai_share code can evolve without invalidating extraction.
+        # Compare the extraction functions themselves against the verified old
+        # source; never accept an arbitrary legacy feature cache by filename.
+        source_sha=original['provenance']['sha']
+        raw_source=json.loads(subprocess.check_output(['gh','api',f'repos/Igorr112323/Smarty_Chumkov/contents/spanver/ensemble.py?ref={source_sha}']))
+        old_source=base64.b64decode(raw_source['content'])
+        if hashlib.sha256(old_source).hexdigest()!=original['feature_source_sha256']['spanver/ensemble.py']:
+            raise ValueError('cached extraction source SHA mismatch')
+        def functions(source):
+            return {n.name:ast.dump(n,include_attributes=False)for n in ast.parse(source).body if isinstance(n,ast.FunctionDef)and n.name in ('feature_table','token_summary')}
+        if functions(old_source)!=functions((ROOT/'spanver/ensemble.py').read_bytes()):raise ValueError('feature extraction functions changed')
+        original_cache=unique('features.jsonl');original_matrix=unique('matrix.json')
+        if sha256(original_cache)!=original['feature_cache_sha256'] or sha256(original_matrix)!=original['feature_matrix_sha256']:
+            raise ValueError('cached feature bytes differ from original CI evidence')
+        import shutil
+        shutil.copyfile(original_cache,cache)
+        matrix=json.loads(original_matrix.read_text())
+        for line in cache.read_text().splitlines():
+            row=json.loads(line);tables[row['split']][row['pair_id']]=row['table']
         for split,pairs in (('train',training),('val',val)):
-            for i,p in enumerate(pairs):
-                table,tokens = ensemble.feature_table(bundle,p['model_output'],p['document_text'])
-                tables[split][p['pair_id']] = table
-                handle.write(json.dumps({'pair_id':p['pair_id'],'split':split,'table':table},ensure_ascii=False)+'\n')
-                if split == 'train':
-                    synthetic = p.get('source_dataset') == 'approved-train-derived-microclaims'
-                    for row in table['rows']:
-                        quality = max((iou(row['start'],row['end'],g['start'],g['end']) for g in p.get('spans',[])),default=0.)
-                        positive = quality >= .5
-                        matrix['vectors'].append(row['head_vector']);matrix['quality'].append(quality);matrix['labels'].append(int(positive))
-                        matrix['weights'].append((.35 if synthetic else 1.)/math.sqrt(max(1,len(table['rows'])))*(4. if positive else 1.))
-                if i % 100 == 0:
-                    print('features',split,i,'/',len(pairs),'answer_tokens',len(tokens),flush=True)
+            if set(tables[split])!={p['pair_id']for p in pairs}:raise ValueError('feature cache pair membership differs')
+        print('Verified feature cache from CI',original['provenance']['run_url'],flush=True)
+    else:
+        with cache.open('w',encoding='utf-8') as handle:
+            for split,pairs in (('train',training),('val',val)):
+                for i,p in enumerate(pairs):
+                    table,tokens = ensemble.feature_table(bundle,p['model_output'],p['document_text'])
+                    tables[split][p['pair_id']] = table
+                    handle.write(json.dumps({'pair_id':p['pair_id'],'split':split,'table':table},ensure_ascii=False)+'\n')
+                    if split == 'train':
+                        synthetic = p.get('source_dataset') == 'approved-train-derived-microclaims'
+                        for row in table['rows']:
+                            quality = max((iou(row['start'],row['end'],g['start'],g['end']) for g in p.get('spans',[])),default=0.)
+                            positive = quality >= .5
+                            matrix['vectors'].append(row['head_vector']);matrix['quality'].append(quality);matrix['labels'].append(int(positive))
+                            matrix['weights'].append((.35 if synthetic else 1.)/math.sqrt(max(1,len(table['rows'])))*(4. if positive else 1.))
+                    if i % 100 == 0:
+                        print('features',split,i,'/',len(pairs),'answer_tokens',len(tokens),flush=True)
     write_json(out/'matrix.json',matrix)
     all_cells=[]
     best=None
@@ -231,7 +273,7 @@ def run(args):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--registry',default='out/data');parser.add_argument('--weights',default='models/rubert-tiny2');parser.add_argument('--out',default='out/model-head')
-    parser.add_argument('--repeat-matrix');parser.add_argument('--repeat-parameters')
+    parser.add_argument('--feature-cache');parser.add_argument('--repeat-matrix');parser.add_argument('--repeat-parameters')
     args=parser.parse_args(argv)
     if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('GITHUB_EVENT_NAME') not in {'pull_request','workflow_dispatch'} or os.environ.get('SPANVER_ACCEPTANCE'):
         parser.error('head training is CI-only, train/val only; never local or held context')

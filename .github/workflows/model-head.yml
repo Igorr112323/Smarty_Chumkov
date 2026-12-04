@@ -3,6 +3,10 @@ name: model-head
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      feature_run:
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -30,6 +34,7 @@ jobs:
     permissions:
       contents: read
       issues: write
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -49,8 +54,22 @@ jobs:
         run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
       - name: Per-token feature meaning, offsets, schema and binding tests
         run: python -m pytest -q tests/test_model_token_semantics.py tests/test_model_head_binding.py tests/test_ensemble.py
+      - uses: actions/download-artifact@v4
+        if: inputs.feature_run != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.feature_run }}
+          name: model-head-candidate
+          path: out/reused-head
       - name: Fresh head grid, val-only ensemble policy and independent process refit
-        run: python tools/train_model_head.py --registry out/data --weights models/rubert-tiny2 --out out/model-head
+        env:
+          FEATURE_RUN: ${{ inputs.feature_run }}
+        run: |
+          if [ -n "$FEATURE_RUN" ]; then
+            python tools/train_model_head.py --registry out/data --weights models/rubert-tiny2 --out out/model-head --feature-cache out/reused-head
+          else
+            python tools/train_model_head.py --registry out/data --weights models/rubert-tiny2 --out out/model-head
+          fi
       - name: Post-selection frozen-evaluator semantic control, never training input
         run: python tools/evaluate_ensemble.py --head out/model-head/model_head.json --weights models/rubert-tiny2 --registry out/data --out out/model-eval
       - name: Public compact measurements
