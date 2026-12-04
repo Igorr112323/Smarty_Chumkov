@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      windows_preview_tag:
+        description: 'Optional M18-only prerelease, windows-vX.Y.Z-pr50-suffix; never complete product'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -51,3 +56,36 @@ jobs:
           name: windows-exe
           path: out/exe/
           if-no-files-found: error
+
+  publish-windows-preview:
+    needs: windows-smoke
+    if: github.event_name == 'workflow_dispatch' && inputs.windows_preview_tag != ''
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WINDOWS_PREVIEW_TAG: ${{ inputs.windows_preview_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-exe
+          path: out/windows-preview
+      - name: Require measured size, repeat, standalone Windows smoke and full passport
+        run: python tools/windows_passport.py --directory out/windows-preview --tag "$WINDOWS_PREVIEW_TAG"
+      - name: Publish explicitly scoped M18 prerelease, never a full-product release
+        run: >-
+          gh release create "$WINDOWS_PREVIEW_TAG" --repo "$GITHUB_REPOSITORY"
+          --target "$GITHUB_SHA" --prerelease
+          --title "SpanVer Windows preview (M18 only)"
+          --notes-file out/windows-preview/windows-release-notes.md
+          out/windows-preview/spanver.exe out/windows-preview/SHA256SUMS
+          out/windows-preview/windows-passport.json out/windows-preview/exe.json

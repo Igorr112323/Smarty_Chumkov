@@ -440,11 +440,17 @@ def answer_token_features(bundle, answer, document):
     Empty documents produce zero document attention/cosine/overlap, not NaN.
     No global user-text feature cache and no legacy fitted cache is used.
     """
-    if bundle['kind'] != 'hf':
-        raise ModelUnavailable('token-five-v2 requires an offset-capable HF tokenizer; refit for other encoders')
     tokenizer = bundle['tokenizer']
-    encoded = tokenizer(answer, add_special_tokens=False, return_offsets_mapping=True, truncation=False)
-    ids, offsets = encoded['input_ids'], encoded['offset_mapping']
+    if bundle['kind'] == 'local':
+        encoded_chars = [(tokenizer.index.get(char, tokenizer.unk_id), (i, i+1))
+                         for i, original in enumerate(answer) for char in original.lower()]
+        ids = [item[0] for item in encoded_chars]
+        offsets = [item[1] for item in encoded_chars]
+        cls_id, sep_id = tokenizer.cls_id, tokenizer.sep_id
+    else:
+        encoded = tokenizer(answer, add_special_tokens=False, return_offsets_mapping=True, truncation=False)
+        ids, offsets = encoded['input_ids'], encoded['offset_mapping']
+        cls_id, sep_id = tokenizer.cls_token_id, tokenizer.sep_token_id
     if not ids:
         return []
     pieces, stems = index_chunks(document)
@@ -456,10 +462,11 @@ def answer_token_features(bundle, answer, document):
         fragment = answer[offsets[begin][0]:offsets[end-1][1]]
         best = None
         for index in retrieve(fragment, pieces, stems):
-            doc_ids = tokenizer(pieces[index], add_special_tokens=False, truncation=True, max_length=SEGMENT_TOKENS)['input_ids']
+            doc_ids = (tokenizer.ids(pieces[index], SEGMENT_TOKENS) if bundle['kind'] == 'local' else
+                       tokenizer(pieces[index], add_special_tokens=False, truncation=True, max_length=SEGMENT_TOKENS)['input_ids'])
             if not doc_ids:
                 continue
-            sequence = [tokenizer.cls_token_id] + doc_ids + [tokenizer.sep_token_id] + ids[begin:end] + [tokenizer.sep_token_id]
+            sequence = [cls_id] + doc_ids + [sep_id] + ids[begin:end] + [sep_id]
             doc_start, doc_stop = 1, 1 + len(doc_ids)
             answer_start, answer_stop = doc_stop + 1, doc_stop + 1 + end - begin
             attentions, hidden = bundle['forward'](sequence)
