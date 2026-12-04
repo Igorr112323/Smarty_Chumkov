@@ -44,6 +44,44 @@ def source_curves_accepted(data):
                             for field in ("val_max_error", "loo_max_error", "source_group_loo_max_error"))
                     for result in backends.values()))
 
+CONTRACT_SHARE_CHECKS = {
+    'exact_ci_config', 'config_sha', 'original_source', 'independent_fits',
+    'lexical_only_contract', 'no_ai_origin_claim', 'model_estimator_not_shipped',
+    'original_signal_source_sha', 'signal_fit_prediction_ast_unchanged', 'approved_data_sha',
+    'same_val_raw_and_predictions_as_original_ci', 'both_backends_same_lexical_contract',
+    'val_max_error', 'model_contract_max_error', 'leave_one_mixture_out',
+    'leave_one_source_group_out', 'empty_both_backends',
+}
+
+
+def contract_share_accepted(data):
+    """User-approved restricted M8: lexical synthetic estimator in both routes.
+
+    A calibration-only fit, missing rows/provenance or a green generic all_pass
+    cannot stand in for the actual delivered runtime verification.
+    """
+    values = ('val_max_error', 'model_contract_max_error', 'loo_max_error', 'source_group_loo_max_error')
+    checks = data.get('checks', {})
+    rows = data.get('validation', [])
+    source = data.get('calibration_source', {})
+    digest = data.get('config_sha256', '')
+    quarters = {0., .25, .5, .75, 1.}
+    groups = {row.get('group') for row in rows}
+    return (data.get('all_pass') is True and data.get('contract_estimator') == 'lexical'
+            and data.get('model_estimator_status') == 'experimental_not_shipped'
+            and CONTRACT_SHARE_CHECKS <= set(checks) and all(checks[key] is True for key in CONTRACT_SHARE_CHECKS)
+            and all(type(data.get(key)) in (float, int) and math.isfinite(data[key]) and 0. <= data[key] <= .15 for key in values)
+            and len(digest) == 64 and set(digest) <= set('0123456789abcdef')
+            and str(source.get('run_id', '')).isdecimal() and len(source.get('sha', '')) == 40
+            and source.get('run_url') == 'https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/' + str(source.get('run_id'))
+            and len(rows) == 30 and len(groups) == 6 and None not in groups
+            and all({row.get('target') for row in rows if row.get('group') == group} == quarters for group in groups)
+            and all(row.get('accepted') is True and row.get('model_status') == 'experimental_not_shipped'
+                    and type(row.get('lexical')) in (int, float) and type(row.get('model_contract')) in (int, float)
+                    and row['lexical'] == row['model_contract'] and math.isfinite(row['lexical'])
+                    and abs(row['lexical']-row['target']) <= .15 for row in rows))
+
+
 TARGETS = {
     "M1": "span F1 ≥ 0.55", "M2": "token F1 ≥ 0.58", "M3": "answer F1 ≥ 0.65",
     "M4": "token FPR ≤ 0.35", "M5": "answer FPR ≤ 0.30", "M6": "fragment FPR ≤ 0.20",
@@ -148,6 +186,14 @@ def render(reports, sha, out):
             if data.get('backends'):
                 figures='; '.join(f"{b} max={e['val_max_error']:.6f}, LOO={e['loo_max_error']:.6f}, groupLOO={e['source_group_loo_max_error']:.6f}"for b,e in data['backends'].items())
                 put("M8",figures,source_curves_accepted(data),run,partial=True,stage="synthetic source-mixture experiment; runtime curve delivery separate; NOT AI-origin labels")
+        elif name == 'contract-share-verification.json':
+            accepted = contract_share_accepted(data)
+            share_calibration = {'run_url': run['run_url'], 'contract_estimator': data.get('contract_estimator'),
+                                 'model_estimator_status': data.get('model_estimator_status'),
+                                 'config_sha256': data.get('config_sha256'), 'all_pass': accepted, 'note': data.get('scope')}
+            figures = '; '.join(f"{key}={data.get(key)}" for key in ('val_max_error', 'model_contract_max_error', 'loo_max_error', 'source_group_loo_max_error'))
+            put('M8', 'lexical estimator in BOTH backends; ' + figures, accepted, run,
+                stage='user-approved synthetic sentence-source scope; NOT authorship; model estimator NOT accepted')
         elif name == "exe.json" and "bytes" in data:
             put("M18", f"{data['bytes']} bytes; lexical smoke {'pass' if data['all_pass'] else 'fail'}; deterministic {data.get('deterministic', 'not measured')}; model {'verified' if data.get('model_backend_verified') else 'not verified'}", data["all_pass"], run, partial=not (data.get("deterministic", False) and data.get("model_backend_verified", False)), stage="Windows")
         elif name == "bench.json" and "scenarios" in data:

@@ -161,3 +161,39 @@ def test_model_html_escapes_report_text(tmp_path):
     rows_for(tmp_path)
     page = (tmp_path / "dashboard/index.html").read_text()
     assert "<script>" not in page and "&lt;script&gt;" in page
+
+
+def contract_report():
+    from tools.build_dashboard import CONTRACT_SHARE_CHECKS
+    rows = [{'group': f'source-{g}', 'target': quarter, 'raw': quarter, 'lexical': quarter,
+             'model_contract': quarter, 'accepted': True, 'model_status': 'experimental_not_shipped'}
+            for g in range(6) for quarter in (0., .25, .5, .75, 1.)]
+    return {'all_pass': True, 'contract_estimator': 'lexical', 'model_estimator_status': 'experimental_not_shipped',
+            'config_sha256': '4'*64, 'checks': dict.fromkeys(CONTRACT_SHARE_CHECKS, True),
+            'calibration_source': {'run_id': '8', 'sha': 'b'*40, 'run_url': BASE_URL + '8'},
+            'val_max_error': 0., 'model_contract_max_error': 0., 'loo_max_error': 0.,
+            'source_group_loo_max_error': 0., 'validation': rows}
+
+
+def test_restricted_m8_requires_actual_lexical_runtime_in_both_routes_and_independent_proof(tmp_path):
+    report = contract_report()
+    save_report(tmp_path/'reports', 10, 'contract-share-verification.json', report)
+    row = rows_for(tmp_path)['M8']
+    assert row['closed'] and 'NOT authorship' in row['status'] and 'model estimator NOT accepted' in row['status']
+    assert 'BOTH backends' in row['current']
+
+
+@pytest.mark.parametrize('change', ['no_repeat', 'model_curve', 'missing_rows', 'drop_hard_group',
+                                    'different_routes', 'bad_error', 'no_original_run', 'no_proof'])
+def test_restricted_m8_never_closes_from_fit_only_missing_rows_or_misleading_green_flag(tmp_path, change):
+    report = contract_report()
+    if change == 'no_repeat': report['checks']['independent_fits'] = False
+    elif change == 'model_curve': report['model_estimator_status'] = 'accepted'
+    elif change == 'missing_rows': report['validation'] = []
+    elif change == 'drop_hard_group': report['validation'] = report['validation'][5:]
+    elif change == 'different_routes': report['validation'][0]['model_contract'] = .5
+    elif change == 'bad_error': report['val_max_error'] = .48
+    elif change == 'no_original_run': report['calibration_source'] = {}
+    elif change == 'no_proof': report['checks'] = {}
+    save_report(tmp_path/'reports', 10, 'contract-share-verification.json', report)
+    assert not rows_for(tmp_path)['M8']['closed']
