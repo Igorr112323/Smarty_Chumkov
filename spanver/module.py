@@ -358,30 +358,9 @@ def predict_type(text, support):
     return "contradiction"
 
 
-CALIBRATION_POINTS = (
-    (0.0, 0.0),
-    (0.173, 0.25),
-    (0.3321, 0.5),
-    (0.4892, 0.75),
-    (0.6542, 1.0),
-)
-
-
 def calibrate_share(raw):
-    value = max(0.0, min(1.0, raw))
-    points = CALIBRATION_POINTS
-    if value <= points[0][0]:
-        return round(points[0][1], 4)
-    for index in range(1, len(points)):
-        left_raw, left_share = points[index - 1]
-        right_raw, right_share = points[index]
-        if value <= right_raw:
-            span = right_raw - left_raw
-            if span <= 0:
-                return round(right_share, 4)
-            weight = (value - left_raw) / span
-            return round(left_share + weight * (right_share - left_share), 4)
-    return round(points[-1][1], 4)
+    from .share_calibration import predict
+    return predict(raw, backend='lexical')
 
 
 def confidence(risk):
@@ -466,7 +445,8 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
             "answer_len": len(text),
             "doc_len": len(doc),
             "n_spans": len(spans),
-            "ai_share_raw": round(raw_share, 4),
+            "ai_share_raw": raw_share,
+            "ai_share_scope": "synthetic source-mixture calibration; not verified AI authorship",
             "elapsed_ms": elapsed,
         },
     }

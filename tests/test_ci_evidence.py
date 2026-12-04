@@ -117,7 +117,7 @@ def test_clean_training_workflow_cannot_opt_into_protected_context():
     assert set(workflow['on']) == {'pull_request', 'workflow_dispatch'}
     assert 'SPANVER_ACCEPTANCE' not in text and '--acceptance' not in text
     job = workflow['jobs']['lexical-candidate']
-    assert job['if'] == "github.event_name == 'workflow_dispatch' && inputs.component != 'model-head'"
+    assert job['if'] == "github.event_name == 'workflow_dispatch' && inputs.component != 'model-head' && inputs.component != 'ai-share'"
     commands = '\n'.join(step.get('run', '') for step in job['steps'])
     assert commands.count('python tools/train_ranker.py --registry out/data') == 2
     assert '--fingerprints data/protected_fingerprints.json' in commands

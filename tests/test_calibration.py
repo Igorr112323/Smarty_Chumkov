@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from spanver.module import CALIBRATION_POINTS, calibrate_share, sentence_spans, verify
+from spanver.module import calibrate_share, sentence_spans, verify
+from spanver import share_calibration
 from tools import make_calibration as tool
 from tools.freeze_data import write_jsonl
 from tools.protocol_common import sha256, write_json
@@ -113,11 +114,12 @@ def test_mixture_output_cannot_use_symlinked_parent_to_escape_protected_name(tmp
 
 
 def test_calibrate_share_interpolation_is_monotone_and_bounded_not_a_quality_claim():
-    # Legacy curve is unchanged; these invariants do not validate its lineage or M8.
-    values = [calibrate_share(raw) for raw, _ in CALIBRATION_POINTS]
+    observations = [(0.1, 0.), (0.3, .25), (0.5, .5), (0.7, .75), (0.9, 1.)]
+    payload = share_calibration.fit(observations)
+    values = [share_calibration.predict(i/100, payload=payload) for i in range(101)]
     assert values == sorted(values)
-    assert calibrate_share(0.0) == 0.0
-    assert calibrate_share(1.0) == 1.0
+    assert values[0] == 0. and values[-1] == 1.
+    assert abs(share_calibration.predict(.5, payload=payload)-.5) < 1e-4
     assert 0.0 <= calibrate_share(0.42) <= 1.0
 
 
@@ -132,3 +134,17 @@ def test_sentence_spans_have_valid_inclusive_coordinates():
     spans = sentence_spans(text)
     assert spans
     assert all(0 <= start <= end < len(text) for start, end in spans)
+
+
+def test_model_share_is_separate_grounding_signal_not_head_mean_risk():
+    rows = [{'values':[.2,.5,.8,1.,0.]}]
+    assert share_calibration.model_signal(.4, rows) == pytest.approx(.34)
+    rows[0]['values'][2] = -.2
+    assert share_calibration.model_signal(.4, rows) > .34
+
+
+def test_unidentifiable_or_wrong_direction_mixtures_are_rejected():
+    with pytest.raises(ValueError,match='identifiable'):
+        share_calibration.fit([(.3,0.),(.3,.5),(.3,1.)])
+    with pytest.raises(ValueError,match='positively'):
+        share_calibration.fit([(.1,1.),(.3,.5),(.8,0.)])

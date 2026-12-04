@@ -1,0 +1,45 @@
+name: source-mixture-calibration
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  calibration:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-train-head.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Fit on train source groups; evaluate val mixtures and group-out refits
+        run: python tools/calibrate_ai_share.py --registry out/data --out out/share
+      - name: Public calibration evidence, not human AI-origin labels
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/share --publish-issue 15
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-mixture-calibration
+          path: out/share/
+          if-no-files-found: error
