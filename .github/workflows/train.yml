@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select]
         default: lexical
       feature_run:
         description: 'Optional earlier model-head CI feature artifact; SHA/encoder/registry/extractor verified'
@@ -185,3 +185,13 @@ jobs:
     with:
       stage: compare
       source_run: ${{ inputs.feature_run }}
+
+  multierror-select:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'multierror-select'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/multierror-select.yml
+    with:
+      feature_run: ${{ inputs.feature_run || '47240687476' }}

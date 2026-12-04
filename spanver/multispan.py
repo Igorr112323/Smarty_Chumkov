@@ -15,11 +15,12 @@ SCHEMA = 'interval-evidence-v1'
 ANCHORED = 'anchored-claims-v1'
 EVIDENCE = 'structured-evidence-v2'
 EVIDENCE3 = 'structured-evidence-v3'
+EVIDENCE4 = 'structured-independent-v4'
 CONFIG = Path(__file__).with_name('multispan_config.json')
 
 
 def decode(table, policy):
-    if policy.get('decoder') in (ANCHORED, EVIDENCE, EVIDENCE3):
+    if policy.get('decoder') in (ANCHORED, EVIDENCE, EVIDENCE3, EVIDENCE4):
         return anchored(table, policy)
     if table['gate_probability'] < policy['gate']:
         return []
@@ -55,7 +56,7 @@ def lexical_config():
     if not CONFIG.is_file():
         return None
     data = json.loads(CONFIG.read_text(encoding='utf-8'))
-    if data['schema'] not in (SCHEMA, ANCHORED, EVIDENCE, EVIDENCE3):
+    if data['schema'] not in (SCHEMA, ANCHORED, EVIDENCE, EVIDENCE3, EVIDENCE4):
         raise ValueError('unknown multispan decoder schema')
     for name, field in (('ranker_weights.json', 'ranker_sha256'), ('precision_config.json', 'precision_sha256')):
         digest = hashlib.sha256(CONFIG.with_name(name).read_bytes()).hexdigest()
@@ -84,7 +85,7 @@ def with_units(table, answer):
 
 
 def evidence_allowed(row, policy):
-    if policy.get('decoder') not in (EVIDENCE, EVIDENCE3) or row['precision_type'] != 'unsupported_addition':
+    if policy.get('decoder') not in (EVIDENCE, EVIDENCE3, EVIDENCE4) or row['precision_type'] != 'unsupported_addition':
         return True
     evidence = row['precision_evidence']
     if evidence['content_words'] < policy['minimum_content_words']:
@@ -102,14 +103,14 @@ def anchored(table, policy):
     """
     if table['gate_probability'] < policy['gate']:
         return []
-    structured = policy.get('decoder') in (EVIDENCE, EVIDENCE3)
+    structured = policy.get('decoder') in (EVIDENCE, EVIDENCE3, EVIDENCE4)
     def usable(row):
         return evidence_allowed(row, policy) and row['risk'] >= policy['thresholds'][row['precision_type']] + policy['margin']
     eligible = [r for r in table['rows'] if usable(r)]
     if not eligible:
         return []
     eligible.sort(key=lambda r: (-r['risk'], r['start'], r['end']))
-    if policy.get('decoder') == EVIDENCE3:
+    if policy.get('decoder') in (EVIDENCE3, EVIDENCE4):
         power = policy['primary_length_power']
         primary = max(eligible, key=lambda r: (r['risk']*(r['end']-r['start']+1)**power, r['risk'], -r['start'], -r['end']))
     else:
@@ -118,11 +119,16 @@ def anchored(table, policy):
         if not structured:
             return True
         evidence = row['precision_evidence']
+        novel = evidence['content_words']*(1.-evidence['aligned_content_recall']) >= policy['minimum_novel_words']
+        # Unsupported independent claims need not align with the document.
+        # Only v4 may admit sufficiently novel ORIGINAL sentence/clause units;
+        # every unit still passes its learned risk/type cut and split/drop gate.
+        if (policy.get('decoder') == EVIDENCE4 and policy.get('allow_unaligned_units') and novel):
+            return True
         if evidence['aligned_content_recall'] < policy['split_min_alignment']:
             return False
         return (bool(evidence['explicit_kind'] or evidence['operator_difference'] or evidence['role_difference'])
-                or row['precision_type'] in ('number', 'entity')
-                or evidence['content_words']*(1.-evidence['aligned_content_recall']) >= policy['minimum_novel_words'])
+                or row['precision_type'] in ('number', 'entity') or novel)
     atoms = [r for r in eligible if (r['start'], r['end']) in table['atomic_spans'] and independent(r)]
     children = [r for r in atoms if primary['start'] <= r['start'] and r['end'] <= primary['end']
                 and (r['start'], r['end']) != (primary['start'], primary['end'])
@@ -138,7 +144,8 @@ def anchored(table, policy):
     outside = []
     for row in atoms:
         cut = policy['thresholds'][row['precision_type']] + policy['margin']
-        secondary = cut + policy['secondary_strength'] * (1.-cut)
+        strength = policy.get('secondary_strength_by_type', {}).get(row['precision_type'], policy['secondary_strength'])
+        secondary = cut + strength * (1.-cut)
         if row['risk'] < secondary:
             continue
         if any(not (row['end'] < s['start'] or row['start'] > s['end']) for s in accepted):

@@ -126,3 +126,34 @@ def test_structured_primary_length_prior_does_not_let_a_numeric_atom_hide_an_exi
     assert result[0]['risk'] == .95  # selection priority is NOT a fabricated probability
     p['primary_length_power'] = 0.
     assert multispan.decode(table,p)[0]['start'] == 20
+
+
+def test_v4_extra_independent_entity_uses_declared_per_type_strength_not_hidden_max1():
+    p=dict(policy(),decoder=multispan.EVIDENCE4,primary_length_power=.025,split_coverage=.8,
+           secondary_strength=1.,secondary_strength_by_type={'entity':.5},
+           split_min_alignment=.5,minimum_novel_words=2.,split_risk_drop=.15,
+           minimum_content_words=2,addition_support_cutoff=.9,allow_unaligned_units=True)
+    evidence={'content_words':4,'aligned_content_recall':.6,'operator_difference':False,
+              'role_difference':False,'explicit_kind':None}
+    entity=dict(row(0,31,.85,'entity'),precision_evidence=evidence)
+    number=dict(row(34,75,.96,'number'),precision_evidence=evidence)
+    table={'gate_probability':1.,'atomic_spans':{(0,31),(34,75)},'rows':[entity,number]}
+    assert len(multispan.decode(table,p))==2
+    p['secondary_strength_by_type']['entity']=1.
+    assert len(multispan.decode(table,p))==1
+
+
+def test_v4_two_novel_units_can_split_compound_without_fabricated_alignment_or_scores():
+    p=dict(policy(),decoder=multispan.EVIDENCE4,primary_length_power=.025,split_coverage=.8,
+           secondary_strength=1.,split_min_alignment=.5,minimum_novel_words=2.,split_risk_drop=.2,
+           minimum_content_words=2,addition_support_cutoff=.9,allow_unaligned_units=True)
+    evidence={'content_words':3,'aligned_content_recall':0.,'operator_difference':False,
+              'role_difference':False,'explicit_kind':None}
+    rows=[dict(row(0,70,.98),precision_evidence=evidence),dict(row(0,33,.84),precision_evidence=evidence),
+          dict(row(35,70,.91),precision_evidence=evidence)]
+    table={'gate_probability':1.,'atomic_spans':{(0,33),(35,70)},'rows':rows}
+    result=multispan.decode(table,p)
+    assert [(r['start'],r['end']) for r in result]==[(35,70),(0,33)]
+    assert {r['risk'] for r in result}=={.84,.91}
+    p['allow_unaligned_units']=False
+    assert len(multispan.decode(table,p))==1

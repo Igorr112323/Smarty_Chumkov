@@ -69,7 +69,7 @@ def decode(table, policy):
     Secondary threshold is a val-selected conservative extra-span cutoff, not
     an acceptance-ID exception. No forced sentence splitting or relabeling.
     """
-    if policy.get('decoder') in ('interval-evidence-v1', 'anchored-claims-v1', 'structured-evidence-v2', 'structured-evidence-v3'):
+    if policy.get('decoder') in ('interval-evidence-v1', 'anchored-claims-v1', 'structured-evidence-v2', 'structured-evidence-v3', 'structured-independent-v4'):
         from .multispan import decode as joint_decode
         return joint_decode(table, policy)
     if table['gate_probability'] < policy['gate']:
@@ -142,7 +142,7 @@ class Predictor:
         from .fast_features import feature_table as runtime_feature_table
         table, tokens = runtime_feature_table(self.bundle, answer or '', document or '')
         scored = precision.apply(score_table(table, self.head, self.head['policy']['alpha']), answer or '', document or '')
-        if self.head['policy'].get('decoder') in ('anchored-claims-v1', 'structured-evidence-v2', 'structured-evidence-v3'):
+        if self.head['policy'].get('decoder') in ('anchored-claims-v1', 'structured-evidence-v2', 'structured-evidence-v3', 'structured-independent-v4'):
             from .multispan import with_units
             scored = with_units(scored, answer or '')
         spans = decode(scored, self.head['policy'])
