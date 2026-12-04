@@ -42,6 +42,23 @@ def model_signal(lexical_raw, token_rows):
     return .8*lexical_raw + .2*cosine_deficit
 
 
+def copy_novelty(answer, document):
+    """Fraction of sentence units not copied from document units (NOT AI origin).
+
+    Unit-count weighting matches the declared synthetic source-count target;
+    unlike a support deficit it does not call supported paraphrases copies.
+    Unicode/case/whitespace normalization does not rewrite facts or offsets.
+    """
+    import re
+    import unicodedata
+    def units(text):
+        return [re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', m.group()).casefold()).strip()
+                for m in re.finditer(r'[^.!?\n]+[.!?]?', text or '') if m.group().strip()]
+    source = set(units(document))
+    response = units(answer)
+    return sum(unit not in source for unit in response) / len(response) if response else 0.
+
+
 def validation_accepted():
     # Older CI configs deliberately omit acceptance; missing proof is false.
     return bool(FILE.is_file() and json.loads(FILE.read_text(encoding='utf-8')).get('validation_accepted') is True)

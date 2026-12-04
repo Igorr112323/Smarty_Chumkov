@@ -69,6 +69,9 @@ def decode(table, policy):
     Secondary threshold is a val-selected conservative extra-span cutoff, not
     an acceptance-ID exception. No forced sentence splitting or relabeling.
     """
+    if policy.get('decoder') == 'interval-evidence-v1':
+        from .multispan import decode as joint_decode
+        return joint_decode(table, policy)
     if table['gate_probability'] < policy['gate']:
         return []
     accepted = []

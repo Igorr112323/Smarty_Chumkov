@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter]
         default: lexical
       feature_run:
         description: 'Optional earlier model-head CI feature artifact; SHA/encoder/registry/extractor verified'
@@ -53,7 +53,7 @@ jobs:
         run: python -m pytest -q tests/test_training_registry.py tests/test_training_evidence.py tests/test_ci_evidence.py tests/test_unit_data_guard.py tests/test_calibration.py
 
   lexical-candidate:
-    if: github.event_name == 'workflow_dispatch' && inputs.component != 'model-head' && inputs.component != 'ai-share' && inputs.component != 'model-verify'
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'lexical'
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     env:
@@ -126,3 +126,20 @@ jobs:
   model-delivery:
     if: github.event_name == 'workflow_dispatch' && inputs.component == 'model-verify'
     uses: ./.github/workflows/model-verify.yml
+
+  decoder:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'decoder'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/decoder.yml
+    with:
+      feature_run: ${{ inputs.feature_run || '47240687476' }}
+
+  contract-share:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'contract-share'
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/contract-share.yml
