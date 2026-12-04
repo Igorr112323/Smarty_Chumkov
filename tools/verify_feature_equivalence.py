@@ -15,7 +15,7 @@ import subprocess
 import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from spanver import ensemble, fast_features, model_features
+from spanver import ensemble, fast_features, model_features, model_runtime
 from tools.protocol_common import provenance, sha256, write_json
 from tools.training_registry import load_registry
 
@@ -47,6 +47,8 @@ def main(argv=None):
         else:
             checks['reference_' + name] = old == current
     bundle = model_features.load_model(a.weights); bundle['torch'].set_num_threads(1)
+    runtime_bundle = model_runtime.load_bundle(a.weights); runtime_bundle['torch'].set_num_threads(1)
+    if bundle['sha'] != runtime_bundle['sha']: raise ValueError('runtime/reference encoder bytes differ')
     report = {'provenance': provenance(), **data, 'reference_commit': REFERENCE, 'reference_source_sha256': sources,
               'runtime_source_sha256': {name: sha256(ROOT/name) for name in ('spanver/fast_features.py', 'spanver/token_ranges.py', 'spanver/model_runtime.py')},
               'encoder_sha256': bundle['sha'], 'feature_schema_version': model_features.FEATURE_SCHEMA_VERSION,
@@ -64,7 +66,7 @@ def main(argv=None):
     token_count, candidate_count = 0, 0
     for pid, answer, document in pairs:
         expected = ensemble.feature_table(bundle, answer, document)
-        actual = fast_features.feature_table(bundle, answer, document)
+        actual = fast_features.feature_table(runtime_bundle, answer, document)
         left, right = canonical(expected), canonical(actual)
         first_hash.update(pid.encode()+b'\0'+left+b'\n'); second_hash.update(pid.encode()+b'\0'+right+b'\n')
         if left != right:
@@ -77,7 +79,8 @@ def main(argv=None):
     checks['canonical_feature_digest_exact'] = first_hash.hexdigest() == second_hash.hexdigest()
     report.update(all_pass=all(checks.values()), val_pairs=len(val), synthetic_pairs=len(synthetic),
                   answer_tokens=token_count, candidates=candidate_count,
-                  reference_features_sha256=first_hash.hexdigest(), runtime_features_sha256=second_hash.hexdigest())
+                  reference_features_sha256=first_hash.hexdigest(), runtime_features_sha256=second_hash.hexdigest(),
+                  separate_original_and_optimized_model_instances=True)
     write_json(a.out, report); print(json.dumps(report, indent=2))
     return int(not report['all_pass'])
 

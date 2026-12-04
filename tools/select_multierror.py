@@ -116,8 +116,24 @@ def search(val, dev, tables, base, *, priority='class', thorough=True, floor=Non
                     p=variant(variant(seed,'cut:'+family,cut),'extra:'+family,extra)
                     pk,pr,pd=evaluate(p)
                     if pk>best[0]:best=pk,p,pr,pd
+    if thorough:
+        # Coupled high-confidence novelty and compound coverage can be invisible
+        # to a coordinate walk: a route alone may add FP, a coverage change alone
+        # may change no prediction. Still val+declared dev only, no blind input.
+        seed=best[1]
+        for scope in ('sentence','all'):
+            for novelty in (0.,.5,.75,.9):
+                for coverage in (.5,.65,.8,1.):
+                    for power in (0.,.025,.1,.25):
+                        for cut in grids['unsupported_addition']:
+                            p=copy.deepcopy(seed)
+                            p.update(allow_unaligned_units=True,unaligned_unit_scope=scope,
+                                     novel_unit_strength=novelty,split_coverage=coverage,primary_length_power=power)
+                            p['thresholds']['unsupported_addition']=cut
+                            pk,pr,pd=evaluate(p)
+                            if pk>best[0]:best=pk,p,pr,pd
     return best,{'control':control,'val_floor':compact(val_floor),'cells':evaluated,'starts':summaries,
-                  'priority':priority,'search':'coordinate then per-type cut x extra-strength joint grids, not exhaustive'}
+                  'priority':priority,'search':'coordinate, per-type cut x extra-strength, then coupled novelty/scope/coverage/primary/addition-cut grids; not exhaustive'}
 
 
 def run(a):
@@ -141,12 +157,17 @@ def run(a):
         assert compact(selected)==compact(vraw)
         prior=min(1-1e-12,max(1e-12,sum(y for _,y in train_obs)/max(1,len(train_obs))))
         calibration=span_confidence.fit(val_obs,prior)
+        dev_cases=[]
+        for p in dev:
+            trace={};predicted=multispan.anchored(tables[p['pair_id']],policy,trace=trace)
+            assert predicted==ensemble.decode(tables[p['pair_id']],policy)
+            dev_cases.append({'pair_id':p['pair_id'],'group':p['dev_group'],'prediction':predicted,
+                              'span':metrics([p],lambda _:predicted)['span_level'],'decoder_trace':trace})
         result['backends'][backend]={'control':control,'val':vraw,'train':traw,'policy':policy,'dev':passed,'selection':selection,
               'all_pass':bool(key[0]),'class_closed_on_dev':passed['old_passed']==28 and passed['multi_passed']==20,
               'diagnostics':diagnostics(val,raw,tables,policy),
               'development_diagnostics':diagnostics(dev,raw,tables,policy),
-              'development_cases':[{'pair_id':p['pair_id'],'group':p['dev_group'],
-                   'span':metrics([p],lambda p:ensemble.decode(tables[p['pair_id']],policy))['span_level']}for p in dev]}
+              'development_cases':dev_cases}
         if backend=='ensemble':head.update(policy=policy,span_calibration=calibration,decoder_selection_source=provenance())
         else:lexical={'schema':multispan.EVIDENCE4,'policy':policy,'span_calibration':calibration,
                        'ranker_sha256':sha256(ROOT/'spanver/ranker_weights.json'),'precision_sha256':sha256(ROOT/'spanver/precision_config.json'),

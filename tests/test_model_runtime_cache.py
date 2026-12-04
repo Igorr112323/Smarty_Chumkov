@@ -76,3 +76,40 @@ def test_same_path_atomic_replacement_and_symlink_invalidate_warm_cache(artifact
     with pytest.raises(model_score.HeadInvalid, match='symlink'):
         model_score.verify_model('Учебный ответ.', 'Документ.', directory, path)
     assert len(loads) == 1
+
+
+def test_hf_mask_guard_is_instance_local_preserves_no_mask_warning_and_inference_math():
+    from contextlib import contextmanager
+    events=[]
+    class Torch:
+        @staticmethod
+        @contextmanager
+        def inference_mode():
+            events.append('inference')
+            yield
+    class Model:
+        training=False
+        def warn_if_padding_and_no_attention_mask(self, ids, mask):
+            events.append(('original_warning',mask))
+    original=Model();other=Model()
+    def forward(ids):
+        original.warn_if_padding_and_no_attention_mask(ids,[1]*len(ids))
+        return tuple(2*i+1 for i in ids)
+    bundle={'model':original,'torch':Torch,'kind':'hf','forward':forward}
+    prepared=model_runtime.prepare_frozen_hf(bundle)
+    assert prepared['forward']([1,2,3])==(3,5,7)
+    assert events==['inference']  # skip only the explicitly inapplicable warning
+    other.warn_if_padding_and_no_attention_mask([1],[1])
+    original.warn_if_padding_and_no_attention_mask([1],None)
+    assert events==['inference',('original_warning',[1]),('original_warning',None)]
+    assert Model.warn_if_padding_and_no_attention_mask.__name__=='warn_if_padding_and_no_attention_mask'
+
+
+def test_hf_inference_setup_refuses_training_mode_and_keeps_non_hf_path():
+    class Training:
+        training=True
+    bundle={'model':Training(),'kind':'hf'}
+    with pytest.raises(model_features.ModelUnavailable,match='eval'):
+        model_runtime.prepare_frozen_hf(bundle)
+    for other in ({'sha':'synthetic'}, {'kind':'local','model':Training()}):
+        assert model_runtime.prepare_frozen_hf(other) is other

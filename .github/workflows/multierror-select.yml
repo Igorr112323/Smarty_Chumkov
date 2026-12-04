@@ -44,6 +44,14 @@ jobs:
           name: model-head-candidate
           path: out/reused-head
       - run: python tools/ci_command.py --output out/decoder/decoder-runner.json -- python tools/select_multierror.py --feature-cache out/reused-head --out out/decoder
+      - name: Full mechanical regressions, no blind semantic read
+        if: always()
+        run: |
+          python -m pytest -q -m 'not semantic' --junitxml=out/decoder/unit.xml
+          python tools/summarize_feature_tests.py --junit out/decoder/unit.xml --out out/decoder/feature-semantics.json
+      - name: Original vs optimized model instances, exact five-token/candidate features on ALL val
+        if: always()
+        run: python tools/verify_feature_equivalence.py --out out/decoder/feature-equivalence.json
       - name: Runtime attribution, not gate measurements
         if: always()
         run: python tools/profile_runtime.py

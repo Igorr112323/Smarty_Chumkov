@@ -51,13 +51,40 @@ def ensemble_predictor(weights, head_path):
     return _load(str(Path(weights).absolute()), str(Path(head_path).absolute()), identity)
 
 
+def prepare_frozen_hf(bundle):
+    """Exact inference-only runtime setup, without patching global HF/Torch.
+
+    HF4.44's padding WARNING checks torch._dynamo before noticing that our
+    explicit attention_mask makes that warning inapplicable. Short-circuit
+    only the mask-present no-op on this frozen instance; keep the full original
+    diagnostic if called without a mask. Model tensors/forward math unchanged.
+    """
+    model = bundle.get('model')
+    if bundle.get('kind') != 'hf' or model is None:
+        return bundle
+    if model.training:
+        raise model_features.ModelUnavailable('runtime optimization requires a frozen eval encoder')
+    warning = getattr(model, 'warn_if_padding_and_no_attention_mask', None)
+    if callable(warning):
+        def mask_present_no_warning(input_ids, attention_mask):
+            if attention_mask is not None:
+                return None
+            return warning(input_ids, attention_mask)
+        model.warn_if_padding_and_no_attention_mask = mask_present_no_warning
+    forward, torch = bundle['forward'], bundle['torch']
+    def infer(ids):
+        with torch.inference_mode():
+            return forward(ids)
+    return dict(bundle, forward=infer)
+
+
 def load_bundle(weights):
     """Dispatch only an explicitly SHA-covered int8 marker; old path unchanged."""
     model_features.weights_files(weights)
     from . import quantized_encoder
     if quantized_encoder.marked(weights):
-        return quantized_encoder.load(weights)
-    return model_features.load_model(weights)
+        return prepare_frozen_hf(quantized_encoder.load(weights))
+    return prepare_frozen_hf(model_features.load_model(weights))
 
 
 def clear():
