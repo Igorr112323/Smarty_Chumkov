@@ -14,11 +14,12 @@ from pathlib import Path
 SCHEMA = 'interval-evidence-v1'
 ANCHORED = 'anchored-claims-v1'
 EVIDENCE = 'structured-evidence-v2'
+EVIDENCE3 = 'structured-evidence-v3'
 CONFIG = Path(__file__).with_name('multispan_config.json')
 
 
 def decode(table, policy):
-    if policy.get('decoder') in (ANCHORED, EVIDENCE):
+    if policy.get('decoder') in (ANCHORED, EVIDENCE, EVIDENCE3):
         return anchored(table, policy)
     if table['gate_probability'] < policy['gate']:
         return []
@@ -54,7 +55,7 @@ def lexical_config():
     if not CONFIG.is_file():
         return None
     data = json.loads(CONFIG.read_text(encoding='utf-8'))
-    if data['schema'] not in (SCHEMA, ANCHORED, EVIDENCE):
+    if data['schema'] not in (SCHEMA, ANCHORED, EVIDENCE, EVIDENCE3):
         raise ValueError('unknown multispan decoder schema')
     for name, field in (('ranker_weights.json', 'ranker_sha256'), ('precision_config.json', 'precision_sha256')):
         digest = hashlib.sha256(CONFIG.with_name(name).read_bytes()).hexdigest()
@@ -83,7 +84,7 @@ def with_units(table, answer):
 
 
 def evidence_allowed(row, policy):
-    if policy.get('decoder') != EVIDENCE or row['precision_type'] != 'unsupported_addition':
+    if policy.get('decoder') not in (EVIDENCE, EVIDENCE3) or row['precision_type'] != 'unsupported_addition':
         return True
     evidence = row['precision_evidence']
     if evidence['content_words'] < policy['minimum_content_words']:
@@ -101,14 +102,18 @@ def anchored(table, policy):
     """
     if table['gate_probability'] < policy['gate']:
         return []
-    structured = policy.get('decoder') == EVIDENCE
+    structured = policy.get('decoder') in (EVIDENCE, EVIDENCE3)
     def usable(row):
         return evidence_allowed(row, policy) and row['risk'] >= policy['thresholds'][row['precision_type']] + policy['margin']
     eligible = [r for r in table['rows'] if usable(r)]
     if not eligible:
         return []
     eligible.sort(key=lambda r: (-r['risk'], r['start'], r['end']))
-    primary = eligible[0]
+    if policy.get('decoder') == EVIDENCE3:
+        power = policy['primary_length_power']
+        primary = max(eligible, key=lambda r: (r['risk']*(r['end']-r['start']+1)**power, r['risk'], -r['start'], -r['end']))
+    else:
+        primary = eligible[0]
     def independent(row):
         if not structured:
             return True

@@ -34,7 +34,7 @@ Metadata identifies `ai_share_estimator=lexical`, `ai_share_signal_schema=senten
 | Delivered90/10 ensemble max1 control | 25/46/24/null | .4166666666666667 | 1015/967/504/2478 | .2806966618287373 | prior28/28 |
 | Ensemble interval-evidence candidate | 18/32/31/null | .36363636363636365 | 921/849/598/2596 | .24644412191582002 | 28/28 |
 
-**Not promoted.** No cardinality cap is insufficient: joint excess-risk utility selects numeric atoms at the expense of useful localization. The next anchored-claim decoder is declared in the experiment specification and selected in CI on val/dev, not semantic32. Its result is pending at this report revision.
+**Not promoted.** No cardinality cap is insufficient: joint excess-risk utility selects numeric atoms at the expense of useful localization. The next anchored-claim decoder is declared in the experiment specification and selected in CI on val/dev, not semantic32. Its CI result47250997299 is also negative: both backends23TP/54FP/26FN, SpanF1.36507936507936506, dev28/28; ensemble token1000/967/519/2478, FPR.2806966618287373. Neither candidate is promoted. A third structured-evidence selection with per-type support/content rules and a val-selected gate is running; see the preregistration.
 
 ### Mandatory baseline ensemble FN by gold type
 
@@ -73,7 +73,16 @@ The unconstrained interval policy lowered addition FP34→13 but raised number F
 | .25 | 18/37/31/null | .34615384615384615 | 952/1011/567/2434 | .2934687953555878 | 28/28 |
 | .5 | 17/84/32/null | .22666666666666666 | 969/1166/550/2279 | .3384615384615385 | 28/28 |
 
-Best adapter weight0, gain0, not promotable. Also below the actual delivered max1 ensemble .4166667 above; the additional loss is due to decoder, so this is not falsely presented as a pure adapter-only drop from .4167. A parallel fresh two-fit experiment with the anchored decoder uses the same train specification and untouched val/dev selection perimeter. No acceptance32 detail is being used to select either experiment.
+Best adapter weight0, gain0, not promotable. Also below the actual delivered max1 ensemble .4166667 above; the additional loss is due to decoder, so this is not falsely presented as a pure adapter-only drop from .4167. The second fresh two-fit experiment [47251252079](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47251252079) at c4ef788 repeats the comparison with the anchored decoder. Independent weights match again, export probability error3.774758283725532e-15. Again best adapter weight0, gain0, not promotable. No acceptance32 detail is used to select either experiment.
+
+| Adapter weight, same anchored decoder selected on val/dev | Span TP/FP/FN/TN | SpanF1 | Token TP/FP/FN/TN | TokenFPR | Dev |
+|---|---|---:|---|---:|---:|
+| 0 control | 23/54/26/null | .36507936507936506 | 1000/967/519/2478 | .2806966618287373 | 28/28 |
+| .1 | 20/50/29/null | .33613445378151263 | 865/968/654/2477 | .2809869375907112 | 28/28 |
+| .25 | 18/37/31/null | .34615384615384615 | 808/676/711/2769 | .19622641509433963 | 28/28 |
+| .5 | 17/72/32/null | .2463768115942029 | 815/1151/704/2294 | .33410740203193035 | 28/28 |
+
+The actual Plan B request is fulfilled as a measured negative result, not as an unexecuted plan or a claim of base-encoder fine-tuning. It does not justify replacing the current90/10 ensemble.
 
 ## Proposed RAGTruth expansion: audited, NOT approved for this fit
 
@@ -81,9 +90,40 @@ Same decoder CI source audit: `ragtruth_ru.jsonl` has6000 pairs/7830 spans, `rag
 
 ## Remaining acceptance
 
-- Anchored decoder val/dev and any promotion: pending.
+- Initial interval and anchored decoders: measured negative, not promoted. Structured-evidence val/dev selection pending.
 - Full post-freeze semantic32: pending for the selected new decoder; no fixture-based iteration.
 - SpanF1≥.45/tokenFPR≤.35: not yet established by the initial interval/adapter experiments.
-- Actual shipped-head50k/2M speed rerun: pending. Preserve original .025/.8/45 gates and report the requested .03/1/60 limits separately.
+- Actual shipped-head50k/2M speed: measured and passes both limit sets at5d6e3b6;1k remains red (see full cold/warm table below). A new promoted head/config will be remeasured.
 - All regression tests, empty answer and offline package parity will be rerun on final selected runtime.
 - #25 remains paused, #26 remains structurally closed, PR50 remains draft.
+
+## Exact speed acceleration — CI proof and actual shipped-head measurements
+
+Runtime optimization at `5d6e3b6` retains the original source-bound full extractor for fit/cache provenance. [Actual delivery/equality CI47253046224](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47253046224) is **SUCCESS**: all150 approved val pairs plus4 synthetic empty/multi-window pairs (8900 token rows,3525 candidates) have byte-identical canonical token rows AND candidate vectors between the old full extractor and actual accelerated runtime. Both full-stream hashes are `eb242f7cb0033f57a0d6c5733458a1db4e4127773a7cce57f4d0d97a5ead4031`. Reference source/AST, feature meaning tests, entire unit regression step, current-val predictions and offline extracted CLI parity also passed. Contract M8 identity/withheld-mixture checks still pass unchanged.
+
+This is not a missing-head/mocked benchmark or a global cache of user responses. The original delivered head SHA6b5b532d… and exact frozen encoder run normally. Artifact reuse persists only validated immutable model resources; token neural-input memoization and interval indexes are bounded and per-request. All answer tokens/windows and document retrieval are retained. Cold resource loading is reported separately, not hidden in a warmed figure.
+
+[Speed CI47253051038](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47253051038), actual shipped runtime at5d6e3b6, **FAIL overall** because the1k gates do not all pass. Original frozen limits .025/.8/45 were NOT weakened; session limits .03/1/60 are additional columns. All below are direct CI measurements, seconds, not extrapolations.
+
+| Backend / scenario | Cold | Worst warmed | Frozen gate | Session gate |
+|---|---:|---:|---|---|
+| lexical1k | .0737503300000526 | .0264465760000121 | **FAIL** >.025 | PASS≤.03 |
+| lexical10k diagnostic | .1824895510000033 | .1679107090000116 | diagnostic | diagnostic |
+| lexical50k | .08216026300010526 | .06241856900010134 | PASS≤.8 | PASS≤1 |
+| lexical2M answer /5k document | 2.21219398300002 | 2.164998145000027 | PASS≤45 | PASS≤60 |
+| lexical1k answer /2M document | 3.389891247000037 | 3.28214260499999 | PASS≤45 | PASS≤60 |
+| lexical2M answer /2M document | 5.674413157000004 | 5.489595117000022 | PASS≤45 | PASS≤60 |
+| model1k | 3.184344784000018 | .07351988499999607 | **FAIL** >.025 | **FAIL** >.03 |
+| model10k diagnostic | 2.5517496499999197 | .38285483900006057 | diagnostic | diagnostic |
+| model50k | 2.6101049180000473 | .4568320070000027 | PASS≤.8 | PASS≤1 |
+| model2M answer /5k document | 15.031126253000025 | 12.433249580999927 | PASS≤45 | PASS≤60 |
+| model1k answer /2M document | 7.3673862580000105 | 5.116749714000093 | PASS≤45 | PASS≤60 |
+| model2M answer /2M document | 19.740566019000084 | 17.134521215000063 | PASS≤45 | PASS≤60 |
+
+Original benchmark uses worst of5 warmed samples for<2M and1 warmed sample for2M, separate worker per scenario, with cold time also recorded. The1k failure remains visible; passing50k/2M does not close all speed metrics. These synthetic repeated-text protocol scenarios do not establish worst-case speed on arbitrary unique2M text.
+
+## Third decoder-only result and final val-only refinement
+
+[CI47253042251](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47253042251): v2 lexical24/45/25/null, SpanF1.4067796610169492, token947/924/572/2521 (FPR.26821480406386067); ensemble25/45/24/null, SpanF1.42016806722689076, token1015/935/504/2510 (FPR.2714078374455733), dev28/28. This is a real but small FP reduction; **.45 is not yet met**.
+
+The now detailed ensemble FN breakdown is18 below per-type cut,5 eligible but suppressed in selection,1 precision-filtered,0 raw generation gaps. Most residual errors are ranking/localization, not a lack of candidate spans. The CI diagnostics show existing high-risk whole claims sometimes lose to slightly higher-risk tiny atoms. The last preregistered val/dev refinement adds a length prior to PRIMARY priority (without changing reported risk) and a joint support/content/cut/gate grid to avoid coordinate-search coupling. No new semantic32 result is read or used before that candidate freezes. Both negative Plan B runs remain rejected, not called quality-target passes.

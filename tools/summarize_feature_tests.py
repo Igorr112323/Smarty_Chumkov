@@ -18,13 +18,21 @@ EXPECTED={
 
 def main(argv=None):
     p=argparse.ArgumentParser();p.add_argument('--junit',required=True);p.add_argument('--out',required=True);a=p.parse_args(argv)
-    tree=ET.parse(a.junit);outcomes={}
+    tree=ET.parse(a.junit);outcomes={};counts={'passed':0,'failed':0,'errors':0,'skipped':0};empty_passed=False
     for case in tree.iter('testcase'):
+        state=('errors' if case.find('error') is not None else 'failed' if case.find('failure') is not None
+               else 'skipped' if case.find('skipped') is not None else 'passed')
+        counts[state]+=1
+        if case.attrib.get('name')=='test_empty_answer_remains_zero_even_when_fitted_curve_has_positive_intercept':
+            empty_passed=state=='passed'
         if case.attrib.get('name') in EXPECTED:
-            outcomes[case.attrib['name']]=not any(case.find(tag)is not None for tag in ('failure','error','skipped'))
+            outcomes[case.attrib['name']]=state=='passed'
+    regressions=dict(counts,total=sum(counts.values()),empty_answer_intercept_passed=empty_passed,
+                     at_least_500_executed=sum(counts[k]for k in ('passed','failed','errors'))>=500)
+    regressions['all_pass']=regressions['at_least_500_executed'] and empty_passed and not(counts['failed'] or counts['errors'])
     data={'provenance':provenance(),'feature_schema_version':FEATURE_SCHEMA_VERSION,'features':list(ATTENTION_FEATURES),
           'transformer_channels':list(ATTENTION_FEATURES[:3]),'lexical_per_token_channels':list(ATTENTION_FEATURES[3:]),
-          'meaning_tests':outcomes,'all_pass':set(outcomes)==EXPECTED and all(outcomes.values()),
+          'meaning_tests':outcomes,'unit_regressions':regressions,'all_pass':set(outcomes)==EXPECTED and all(outcomes.values()),
           'scope':'Synthetic feature semantics/offset tests only; not hallucination quality or AI-origin acceptance'}
     write_json(a.out,data);return int(not data['all_pass'])
 

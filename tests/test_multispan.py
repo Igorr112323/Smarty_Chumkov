@@ -110,3 +110,19 @@ def test_fn_diagnostic_separates_score_failure_from_eligible_decoder_suppression
     assert select_multispan.diagnostics([pair], {'diagnostic': table}, {'diagnostic': table}, p)['stages'] == {'below_type_cut': 1}
     table['gate_probability'] = 0.
     assert select_multispan.diagnostics([pair], {'diagnostic': table}, {'diagnostic': table}, p)['stages'] == {'gate': 1}
+
+
+def test_structured_primary_length_prior_does_not_let_a_numeric_atom_hide_an_existing_whole_claim():
+    p = dict(policy(), decoder=multispan.EVIDENCE3, split_coverage=.8, secondary_strength=1.,
+             split_min_alignment=.5, minimum_novel_words=2., split_risk_drop=.15,
+             minimum_content_words=2, addition_support_cutoff=.9, primary_length_power=.05)
+    evidence = {'content_words': 5, 'aligned_content_recall': .6, 'operator_difference': False,
+                'role_difference': False, 'explicit_kind': None}
+    whole = dict(row(0,249,.95,'number'), precision_evidence=evidence)
+    atom = dict(row(20,21,.99,'number'), precision_evidence=evidence)
+    table = {'gate_probability': 1., 'rows': [whole,atom], 'atomic_spans': set()}
+    result = multispan.decode(table,p)
+    assert [(s['start'],s['end']) for s in result] == [(0,249)]
+    assert result[0]['risk'] == .95  # selection priority is NOT a fabricated probability
+    p['primary_length_power'] = 0.
+    assert multispan.decode(table,p)[0]['start'] == 20

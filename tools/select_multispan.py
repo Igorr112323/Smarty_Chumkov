@@ -69,6 +69,7 @@ def search(val, dev, tables, base):
     best = None
     summaries = []
     rule_grids = {
+        'primary_length_power': (0., .025, .05, .1, .25, .5),
         'addition_support_cutoff': (1., .9, .8, .7, .6),
         'minimum_content_words': (2, 3, 4),
         'gate': tuple(sorted({base['gate'], 0., .001, .003, .01, .03, .1, .3, .5})),
@@ -79,8 +80,8 @@ def search(val, dev, tables, base):
         'secondary_strength': (0., .5, .75, .9, 1.),
     }
     for start in (None, .4, .7):
-        current = dict(base, decoder=multispan.EVIDENCE, max_spans=0, secondary_threshold=0.,
-                       split_coverage=.8, secondary_strength=1., split_min_alignment=.5,
+        current = dict(base, decoder=multispan.EVIDENCE3, max_spans=0, secondary_threshold=0.,
+                       primary_length_power=0., split_coverage=.8, secondary_strength=1., split_min_alignment=.5,
                        minimum_novel_words=2., split_risk_drop=.15,
                        addition_support_cutoff=1., minimum_content_words=2)
         current['thresholds'] = copy.deepcopy(base['thresholds']) if start is None else {f: start for f in ensemble.FAMILIES}
@@ -105,8 +106,21 @@ def search(val, dev, tables, base):
         summaries.append({'policy': current, 'val': compact(raw), 'dev_passed': dev_passed})
         if best is None or key > best[0]:
             best = key, current, raw, dev_passed
+    # Coupled support/cut/gate effects can be invisible to a coordinate walk.
+    # Evaluate this declared joint grid, preserving all frozen dev constraints.
+    seed = best[1]
+    for support in rule_grids['addition_support_cutoff']:
+        for minimum in rule_grids['minimum_content_words']:
+            for gate in rule_grids['gate']:
+                for cut in grids['unsupported_addition']:
+                    policy = dict(seed, addition_support_cutoff=support, minimum_content_words=minimum, gate=gate,
+                                  thresholds=dict(seed['thresholds'], unsupported_addition=cut))
+                    key, raw, dev_passed = evaluate(policy)
+                    if key > best[0]:
+                        best = key, policy, raw, dev_passed
+    summaries.append({'policy': best[1], 'val': compact(best[2]), 'dev_passed': best[3], 'stage': 'joint-addition-gate'})
     return best, {'cells_evaluated': evaluated, 'starts': summaries,
-                  'search': 'three-round coordinate search, <=40 observed cuts/type; explicitly not exhaustive joint optimum'}
+                  'search': 'three-round coordinate search including primary length prior; then joint addition support/content/cut/gate grid; not exhaustive over all parameters'}
 
 
 def observe(pairs, tables, policy):
