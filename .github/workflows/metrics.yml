@@ -104,7 +104,12 @@ jobs:
       - name: Per-type thresholds plus positive margin, full joint val recheck
         run: python tools/tune_type_thresholds.py --registry out/data --out out/decisions/types --verify-config spanver/type_thresholds.json
       - name: Empirical monotone span precision from train/val predictions (not ai_share)
-        run: python tools/calibrate_span_confidence.py --registry out/data --out out/decisions/span-confidence --verify-config spanver/span_confidence.json
+        run: |
+          if test -f spanver/multispan_config.json; then
+            python tools/calibrate_span_confidence.py --registry out/data --joint-decoder --out out/decisions/span-confidence --verify-config spanver/multispan_config.json
+          else
+            python tools/calibrate_span_confidence.py --registry out/data --out out/decisions/span-confidence --verify-config spanver/span_confidence.json
+          fi
       - name: Train metrics (no targets enforced on train)
         if: always()
         run: python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train --output out/metrics/train.json

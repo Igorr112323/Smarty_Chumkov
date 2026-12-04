@@ -41,7 +41,9 @@ def fit(observations, prior_precision):
 def config():
     global _CONFIG
     if _CONFIG is None:
-        _CONFIG=json.loads(Path(__file__).with_name('span_confidence.json').read_text(encoding='utf-8'))
+        from .multispan import lexical_config
+        joint=lexical_config()
+        _CONFIG=joint['span_calibration'] if joint is not None else json.loads(Path(__file__).with_name('span_confidence.json').read_text(encoding='utf-8'))
     return _CONFIG
 
 

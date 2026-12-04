@@ -7,7 +7,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
-from spanver import ranker, precision, span_confidence
+from spanver import ranker, precision, span_confidence, multispan
 from spanver.evaluate import match_spans, metrics, FORMULAS
 from tools.protocol_common import provenance, sha256, write_json
 from tools.training_registry import load_registry
@@ -20,7 +20,10 @@ def observe(pairs, parameters):
     results={}
     for pair in pairs:
         table=precision.apply(ranker.score_candidates(pair['model_output'],pair['document_text']),pair['model_output'],pair['document_text'])
-        spans=decoded(pair,table,parameters['thresholds'],parameters['margin'])
+        if parameters.get('decoder'):
+            spans=multispan.decode(multispan.with_units(table,pair['model_output']),parameters)
+        else:
+            spans=decoded(pair,table,parameters['thresholds'],parameters['margin'])
         results[pair['pair_id']]=spans
         previous=0
         # Prefix deltas identify the matched prediction without copying or
@@ -43,23 +46,31 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--registry',default='out/data')
     parser.add_argument('--threshold-config',default='spanver/type_thresholds.json')
+    parser.add_argument('--joint-decoder',action='store_true',help='Reproduce the ACTIVE joint decoder confidence, not the historical max1 control')
     parser.add_argument('--out',default='out/metrics/span-confidence')
     parser.add_argument('--write-config')
     parser.add_argument('--verify-config')
     args=parser.parse_args(argv)
     train,val,data=load_registry(args.registry,with_provenance=True)
-    parameters=json.loads(Path(args.threshold_config).read_text())['parameters']
+    joint=multispan.lexical_config() if args.joint_decoder else None
+    if args.joint_decoder and joint is None:
+        parser.error('--joint-decoder requires the delivered multispan_config.json')
+    parameters=joint['policy'] if joint else json.loads(Path(args.threshold_config).read_text())['parameters']
     train_obs,train_metrics=observe(train,parameters)
     val_obs,val_metrics=observe(val,parameters)
-    prior=sum(y for _,y in train_obs)/len(train_obs)
+    prior=min(1.-1e-12,max(1e-12,sum(y for _,y in train_obs)/max(1,len(train_obs))))
     payload=span_confidence.fit(val_obs,prior)
-    payload.update(training_data_sha256=data['training_data_sha256'],
-                   ranker_sha256=sha256(ROOT/'spanver/ranker_weights.json'),
-                   precision_sha256=sha256(ROOT/'spanver/precision_config.json'),
-                   type_thresholds_sha256=sha256(args.threshold_config))
+    if not joint:
+        payload.update(training_data_sha256=data['training_data_sha256'],
+                       ranker_sha256=sha256(ROOT/'spanver/ranker_weights.json'),
+                       precision_sha256=sha256(ROOT/'spanver/precision_config.json'),
+                       type_thresholds_sha256=sha256(args.threshold_config))
     if args.write_config:
         write_json(args.write_config,payload)
-    verified=json.loads(Path(args.verify_config).read_text())==payload if args.verify_config else None
+    verified=None
+    if args.verify_config:
+        expected=json.loads(Path(args.verify_config).read_text())
+        verified=(expected==joint and expected['span_calibration']==payload) if joint else expected==payload
     probe=[span_confidence.probability(i/10000,payload)for i in range(10001)]
     monotonic=all(a<=b for a,b in zip(probe,probe[1:]))
     high_nonzero=all(value>0 for value in probe[7000:])
@@ -77,6 +88,8 @@ def main(argv=None):
                 runtime_matches=False
     runtime_matches = runtime_matches and compact(metrics(val,lambda p:runtime_results[p['pair_id']])) == compact(val_metrics)
     report={'provenance':provenance(),'runtime_matches':runtime_matches,'python':sys.version,'platform':platform.platform(),'formulas':FORMULAS,'scope':'development span-confidence only; not ai_share/head; raw risks/coordinates unchanged',
+            'decoder_policy':parameters if joint else 'historical max1/type-cut control',
+            'joint_decoder_active':bool(joint),
             'method':'val PAVA + one total train-precision prior observation spread over val sample; step extrapolation to nearest observed end block',
             'conditional_loo_note':'calibration-only LOO, operating-point selection is not nested; not held/generalization acceptance',
             'monotonic':monotonic,'high_risk_nonzero':high_nonzero,'committed_config_verified':verified,

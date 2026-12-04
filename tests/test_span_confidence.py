@@ -70,3 +70,26 @@ def test_default_fresh_outputs_empirical_confidence():
     for span in result['spans']:
         assert span['confidence']==probability(span['risk'])>0
     assert confidence(.8)==.8  # explicit historical fallback is no longer anchored at .98
+
+
+def test_current_joint_decoder_observations_use_its_selected_coordinates_not_max1(monkeypatch):
+    from tools import calibrate_span_confidence as tool
+    from spanver import ensemble, multispan
+    answer = 'Первый учебный блок. Второй учебный блок.'
+    from spanver.module import sentence_spans
+    units = sentence_spans(answer)
+    evidence = {'content_words': 4, 'aligned_content_recall': .8, 'operator_difference': True,
+                'role_difference': False, 'explicit_kind': 'contradiction'}
+    rows = [{'start': 0, 'end': len(answer)-1, 'risk': .99, 'precision_type':'contradiction','precision_evidence':evidence}]
+    rows += [{'start':l,'end':r,'risk':.95,'precision_type':'contradiction','precision_evidence':evidence} for l,r in units]
+    monkeypatch.setattr(tool.ranker,'score_candidates',lambda *_:{'rows':rows,'gate_probability':1.})
+    monkeypatch.setattr(tool.precision,'apply',lambda table,*_:table)
+    policy = {'decoder':multispan.EVIDENCE3, 'primary_length_power':0., 'split_coverage':.8,
+              'split_min_alignment':.5,'split_risk_drop':.15,'secondary_strength':1.,'minimum_novel_words':2.,
+              'minimum_content_words':2,'addition_support_cutoff':.9,'gate':0.,'margin':.01,
+              'thresholds':dict.fromkeys(ensemble.FAMILIES,.3)}
+    pair = {'pair_id':'unit','model_output':answer,'document_text':'Учебный документ.',
+            'spans':[{'start':l,'end':r} for l,r in units]}
+    observations, report = tool.observe([pair],policy)
+    assert observations == [(.95,1),(.95,1)]
+    assert report['span_level']['tp']==2 and report['span_level']['fp']==report['span_level']['fn']==0

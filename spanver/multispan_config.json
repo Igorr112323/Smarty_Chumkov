@@ -1,0 +1,71 @@
+{
+  "schema": "structured-evidence-v3",
+  "policy": {
+    "alpha": 0.0,
+    "margin": 0.01,
+    "thresholds": {
+      "number": 0.2918548712561147,
+      "entity": 0.6275751605034461,
+      "unsupported_addition": 0.2898505490578547,
+      "contradiction": 0.28985054905785473,
+      "scope": 0.28985054905785473
+    },
+    "gate": 0.0029193536361599454,
+    "nms_iou": 0.1,
+    "max_spans": 0,
+    "secondary_threshold": 0.0,
+    "decoder": "structured-evidence-v3",
+    "primary_length_power": 0.025,
+    "split_coverage": 0.8,
+    "secondary_strength": 1.0,
+    "split_min_alignment": 0.5,
+    "minimum_novel_words": 2.0,
+    "split_risk_drop": 0.15,
+    "addition_support_cutoff": 0.9,
+    "minimum_content_words": 2
+  },
+  "span_calibration": {
+    "schema": "span-confidence-v1",
+    "scope": "fresh lexical default; not model/ai_share",
+    "fit_split": "val",
+    "prior_split": "train",
+    "prior_precision": 0.8536340852130326,
+    "total_prior_observations": 1,
+    "val_observations": 69,
+    "blocks": [
+      {
+        "risk_min": 0.2999,
+        "risk_max": 0.9379,
+        "total": 59,
+        "correct": 19,
+        "empirical_precision": 0.3220338983050847,
+        "confidence": 0.3296281866894839
+      },
+      {
+        "risk_min": 0.9401,
+        "risk_max": 0.9966,
+        "total": 10,
+        "correct": 7,
+        "empirical_precision": 0.7,
+        "confidence": 0.7021947726459004
+      }
+    ]
+  },
+  "ranker_sha256": "372691ae7d7a32cb4dd977f67388621450d71bd81b8757397034a44e80dd474d",
+  "precision_sha256": "1f05c166c6386f17ec39634c7fc43b7971dfed78982d543a7f393f0f1103b6d3",
+  "training_data_sha256": {
+    "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+    "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+  },
+  "selection_source": {
+    "created_utc": "2026-12-04T02:50:59.044173+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47254229503",
+    "run_id": "47254229503",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "da427e5ef2d3be630f50a90b1fad55f0004af4ca",
+    "runner_sha": "da427e5ef2d3be630f50a90b1fad55f0004af4ca",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  }
+}
