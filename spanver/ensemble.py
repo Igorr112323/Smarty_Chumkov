@@ -145,6 +145,7 @@ class Predictor:
                            'feature_schema_version': model_features.FEATURE_SCHEMA_VERSION,
                            'weights_key': self.bundle['sha'][:16], 'elapsed_ms': int(1000*(time.perf_counter()-start)),
                            'ai_share_raw': raw_share,
+                           'ai_share_calibrated': share_calibration.FILE.is_file(),
                            'ai_share_scope': 'separate synthetic source-mixture model curve; NOT verified AI authorship'}}
         return result
 

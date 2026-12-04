@@ -137,7 +137,7 @@ runButton.addEventListener('click', run);
 class Handler(BaseHTTPRequestHandler):
     backend = "lexical"
     weights = None
-    head = "artifacts/model_head.json"
+    head = HEAD_FILE
 
     def payload(self, answer, document, question=None):
         """Лексический бэкенд принимает вопрос: с ним включается модель v26 (52 признака)."""

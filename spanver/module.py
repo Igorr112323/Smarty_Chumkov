@@ -446,6 +446,7 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
             "doc_len": len(doc),
             "n_spans": len(spans),
             "ai_share_raw": raw_share,
+            "ai_share_calibrated": __import__("pathlib").Path(__file__).with_name("share_calibration.json").is_file(),
             "ai_share_scope": "synthetic source-mixture calibration; not verified AI authorship",
             "elapsed_ms": elapsed,
         },

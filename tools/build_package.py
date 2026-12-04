@@ -23,8 +23,9 @@ README = """spanver {version}
 Модельный режим (нужны torch и локальный encoder bundle; для HF также transformers):
   python -m spanver verify --backend model --weights models\\encoder --answer a.txt --document d.txt
   python -m spanver serve --port 8765 --backend model --weights models\\encoder
-  путь пока не прошёл приёмку: принятая head/full-runtime provenance отсутствуют;
-  head должна быть обучена на clean train/val и точно привязана к encoder/tokenizer.
+  CI-trained ensemble head включена: spanver/model_head.json (lexical+frozen encoder).
+  Энкодер: offline assembled models\\rubert-tiny2, head привязана к encoder/tokenizer/schema.
+  Это development delivery, не held/full-product quality acceptance.
   tools/run_model_eval.py retired: он не обучает head и отказывает до IO.
 
 Inference не использует сеть и GPU. spanver/splits.json — исторический artifact,
