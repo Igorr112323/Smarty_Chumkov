@@ -28,7 +28,7 @@ env:
   TRANSFORMERS_OFFLINE: '1'
 
 concurrency:
-  group: clean-training-${{ github.ref }}-${{ github.event_name }}
+  group: clean-training-${{ github.ref }}-${{ github.event_name }}-${{ inputs.component || 'policy' }}
   cancel-in-progress: false
 
 jobs:
