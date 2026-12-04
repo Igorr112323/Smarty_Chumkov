@@ -47,6 +47,13 @@ jobs:
           }
       - name: Smoke outside checkout, size gate, SHA256SUMS
         run: python tools/exe_smoke.py --exe out/exe/spanver.exe --compare out/exe-first/spanver.exe --output out/exe/exe.json
+      - name: Retain verified offline passport WITHOUT any Release or API request
+        shell: pwsh
+        run: |
+          $version = python -c "from spanver import __version__; print(__version__)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/windows_passport.py --directory out/exe --tag "windows-v${version}-pr50-$env:SPANVER_SOURCE_SHA"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Public JSON evidence in Check annotations (no artifact redirect needed)
         if: always()
         run: python tools/annotate_evidence.py --directory out/exe
@@ -55,6 +62,7 @@ jobs:
         with:
           name: windows-exe
           path: out/exe/
+          retention-days: 90
           if-no-files-found: error
 
   publish-windows-preview:

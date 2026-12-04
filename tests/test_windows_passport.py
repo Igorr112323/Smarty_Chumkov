@@ -21,6 +21,7 @@ def test_passport_is_explicitly_not_complete_product_or_model_runtime(tmp_path):
     assert not p['python_required'] and p['minimum_os']=='Windows 10 x64'
     notes=(tmp_path/'windows-release-notes.md').read_text()
     assert 'NOT the complete accepted' in notes and p['exe_sha256'] in notes
+    assert 'not proof of authorship' in notes and 'or publication' in notes
     with pytest.raises(ValueError,match='never a complete'):
         build(tmp_path,'v0.2.0')
 
@@ -30,3 +31,13 @@ def test_tampering_or_smoke_failure_prevents_preview_publication(tmp_path):
     (tmp_path/'exe.json').write_text(json.dumps(row))
     with pytest.raises(ValueError,match='measured M18'):
         build(tmp_path,'windows-v0.2.0-pr50-unit')
+
+
+def test_build_retains_passport_without_enabling_release_publication():
+    from pathlib import Path
+    workflow = (Path(__file__).resolve().parent.parent / '.github/workflows/exe.yml').read_text()
+    build_job, publish_job = workflow.split('  publish-windows-preview:', 1)
+    assert 'python tools/windows_passport.py --directory out/exe ' in build_job
+    assert 'retention-days: 90' in build_job
+    assert 'gh release' not in build_job and 'gh api' not in build_job
+    assert "github.event_name == 'workflow_dispatch' && inputs.windows_preview_tag != ''" in publish_job

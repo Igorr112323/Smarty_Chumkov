@@ -37,7 +37,7 @@ def build(directory, tag):
     write_json(directory/'windows-passport.json',passport)
     notes=f'''# SpanVer Windows preview — M18 only
 
-**This is a scoped prerelease, NOT the complete accepted M1–M20 product.** The full-product release gate is unchanged. Semantic quality/head/ai_share acceptance are separate open work.
+**This is a scoped prerelease, NOT the complete accepted M1–M20 product.** The full-product release gate is unchanged. Semantic/full-product quality and model-specific ai_share acceptance remain separate. A validated lexical synthetic source-mixture estimator is not proof of authorship, model-specific estimator acceptance or publication.
 
 - Source: `{p['sha']}`; [measured Windows CI]({p['run_url']}).
 - `spanver.exe`: **{report['bytes']} bytes** (limit9,000,000).
