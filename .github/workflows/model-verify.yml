@@ -29,6 +29,9 @@ jobs:
       - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
       - name: Full synthetic meaning/binding/runtime suite
         run: python -m pytest -q -m 'not semantic' --junitxml=out/model-delivery/unit.xml
+      - name: Actual feature meaning tests, not just vector width
+        if: always()
+        run: python tools/summarize_feature_tests.py --junit out/model-delivery/unit.xml --out out/model-delivery/feature-semantics.json
       - name: Actual delivered model, frozen val and post-selection semantic control
         run: python tools/evaluate_ensemble.py --registry out/data --weights models/rubert-tiny2 --out out/model-eval
       - name: Package pin and offline clean-extraction model CLI

@@ -1,6 +1,7 @@
 import math
 import re
 import time
+from pathlib import Path
 import unicodedata
 
 from .locate import DASHES, QUOTES
@@ -446,8 +447,9 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
             "doc_len": len(doc),
             "n_spans": len(spans),
             "ai_share_raw": raw_share,
-            "ai_share_calibrated": __import__("pathlib").Path(__file__).with_name("share_calibration.json").is_file(),
-            "ai_share_scope": "synthetic source-mixture calibration; not verified AI authorship",
+            "ai_share_calibrated": Path(__file__).with_name("share_calibration.json").is_file(),
+            "ai_share_validation_accepted": False,
+            "ai_share_scope": "EXPERIMENTAL source-mixture curve; source-disjoint validation FAILED; not verified AI authorship",
             "elapsed_ms": elapsed,
         },
     }

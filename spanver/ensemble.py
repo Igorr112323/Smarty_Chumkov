@@ -117,6 +117,12 @@ def load_head(path=DEFAULT_HEAD, weights=None):
 class Predictor:
     def __init__(self, weights, head_path=DEFAULT_HEAD):
         self.head = load_head(head_path, weights)
+        from . import share_calibration
+        if share_calibration.FILE.is_file():
+            curve = json.loads(share_calibration.FILE.read_text())
+            if curve['weights_sha256'] != self.head['weights_sha256'] or curve['feature_schema_version'] != self.head['feature_schema_version']:
+                from .model_score import HeadInvalid
+                raise HeadInvalid('source-mixture curve encoder/feature schema mismatch')
         self.bundle = model_features.load_model(weights)
         if self.bundle['sha'] != self.head['weights_sha256']:
             from .model_score import HeadInvalid
@@ -146,7 +152,8 @@ class Predictor:
                            'weights_key': self.bundle['sha'][:16], 'elapsed_ms': int(1000*(time.perf_counter()-start)),
                            'ai_share_raw': raw_share,
                            'ai_share_calibrated': share_calibration.FILE.is_file(),
-                           'ai_share_scope': 'separate synthetic source-mixture model curve; NOT verified AI authorship'}}
+                           'ai_share_validation_accepted': False,
+                           'ai_share_scope': 'EXPERIMENTAL separate model source-mixture curve; validation FAILED; NOT verified AI authorship'}}
         return result
 
 

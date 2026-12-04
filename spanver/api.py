@@ -90,7 +90,7 @@ async function run() {
     if (!response.ok) { throw new Error('HTTP ' + response.status); }
     const data = await response.json();
     const spans = data.spans || [];
-    summary.textContent = 'Доля участия ИИ: ' + data.ai_share.toFixed(4) +
+    summary.textContent = 'Синтетический source-mixture показатель (не авторство): ' + data.ai_share.toFixed(4) +
       ' · фрагментов: ' + spans.length +
       ' · ответ ' + data.meta.answer_len + ' зн., документ ' + data.meta.doc_len +
       ' зн., ' + data.meta.elapsed_ms + ' мс';

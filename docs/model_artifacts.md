@@ -25,3 +25,12 @@ HF metadata содержит фактический `model.config.model_type`, �
 ## Acceptance остаётся отдельной
 
 Synthetic tests создают искусственные assets, ловят mismatch/NaN/vector length/потерю tokenizer binding и проверяют mechanics на tiny random models. Это не измерение detector quality. Реальная поставка по-прежнему требует clean train/val head/encoder/остальных learned dependencies, полного provenance и всех зелёных acceptance workflows одного source/config SHA. Encoder-component repeat из `train-encoder.yml` не является такой head или поставкой. [Полный runtime provenance gate](runtime_provenance.md) требует все learned зависимости и подтверждает точные evidence bytes исходными CI Checks; один bundle/head SHA не заменяет цепочку. Legacy `run_model_eval.py` теперь явно retired до любых IO, replacement full head producer ещё отсутствует.
+
+
+## PR50 token-five-v2 delivery (supersedes legacy feature semantics above)
+
+`spanver/model_features.py` now computes attention share, normalized document-attention entropy and cosine, plus explicitly lexical token-specific document overlap and epistemic-cue membership. It no longer aliases aggregate number_missing as overlap or stem_support as uncertainty. Source offsets cover every answer encoder token; per-candidate summaries are derived from those rows. Meaning tests include supported vs missing numbers, subwords, cue locality, uniform vs concentrated attention, cosine direction and multi-window coverage. Old heads/caches with legacy schema are invalid.
+
+CI-trained `spanver/model_head.json` is bundled in the Python ZIP and bound to the exact frozen encoder/tokenizer/schema and lexical component. `--backend model --weights models/rubert-tiny2` selects lexical+model ensemble, not pure head replacement. The stdlib lexical backend remains the default. This does not produce `data/runtime_provenance.json` or authorize held.
+
+`spanver/share_calibration.json` contains measured, separate **experimental** source-mixture curves, not five manual points or mean head risk. Source-disjoint val validation failed; see `data/share_calibration_evidence.json`. M8 is NOT accepted, and UI/meta explicitly say this is not verified AI-origin share. Do not infer full model or product quality from successful binding, delivery or synthetic meaning tests.
