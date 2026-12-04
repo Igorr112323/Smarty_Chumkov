@@ -240,3 +240,26 @@ def test_large_decoder_candidate_recovered_from_bot_comments_without_native_dupl
     assert fetcher.fetch(123,tmp_path/'evidence') == 2
     assert len(list((tmp_path/'evidence').rglob('decoder-selection.json'))) == 1
     assert len(list((tmp_path/'evidence').rglob('decoder-candidate.json'))) == 1
+
+
+def test_same_job_two_bench_reports_never_overwrite_one_another(tmp_path, monkeypatch):
+    from tools import fetch_ci_evidence as fetcher
+    from tools.annotate_evidence import frames, TITLE
+    source={'sha':SHA,'run_id':'123','run_url':RUN}
+    annotations=[]
+    for name in ('baseline','replacement'):
+        path=tmp_path/name/'bench.json';path.parent.mkdir()
+        path.write_text(json.dumps({'synthetic_scope':name}))
+        annotations += [{'title':TITLE,'message':json.dumps(f)}for f in frames(path,source)]
+    def api(*args):
+        endpoint=args[-1]
+        if '/issues/24/comments' in endpoint:return []
+        if '/annotations' in endpoint:return annotations
+        if '/jobs?' in endpoint:return {'jobs':[{'id':321,'name':'encoder-swap / comparison','conclusion':'success'}]}
+        return {'id':123,'head_sha':SHA,'html_url':RUN,'run_attempt':1,'name':'clean-training','event':'workflow_dispatch','conclusion':'success'}
+    monkeypatch.setattr(fetcher,'gh_json',api)
+    for _ in range(2):
+        assert fetcher.fetch(123,tmp_path/'evidence')==2
+        reports=list((tmp_path/'evidence').rglob('bench.json'))
+        assert len(reports)==2
+        assert {json.loads(p.read_text())['synthetic_scope']for p in reports}=={'baseline','replacement'}

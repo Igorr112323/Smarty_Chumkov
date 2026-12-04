@@ -122,9 +122,14 @@ def fetch(run_id, out):
         directory.mkdir(parents=True, exist_ok=True)
         identity = {"head_sha": source_run["head_sha"], "run_url": source_run["html_url"], "run_id": source_id, "run_attempt": source_run["run_attempt"], "workflow": source_run["name"], "event": source_run["event"], "conclusion": source_run["conclusion"], "transport_run_id": run["id"]}
         (directory / "_run.json").write_text(json.dumps(identity, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        raw = reconstruct(parts)
         target = directory / str(job_id) / name
+        # A comparison can publish baseline-speed/bench.json AND replacement-
+        # speed/bench.json from ONE job. Never silently overwrite one digest.
+        if target.exists() and target.read_bytes() != raw:
+            target = directory / str(job_id) / digest / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(reconstruct(parts))
+        target.write_bytes(raw)
         count += 1
     print(f"Read {count} public CI reports from Check annotations of run {run_id}")
     return count

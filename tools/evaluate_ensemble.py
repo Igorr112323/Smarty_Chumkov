@@ -74,16 +74,19 @@ def main(argv=None):
         if evidence['head_sha256']!=sha256(args.head):raise ValueError('bundled head differs from measured CI evidence')
         matches=compact(val_raw)==compact(evidence['val'])
         if not matches:raise ValueError('bundled head actual runtime differs from measured CI selection')
-    acceptance=semantic(predictor,ROOT/'tests/fixtures/semantic_acceptance.json')
+    # Blind control is aggregate-only; never expose case identities for a
+    # follow-up policy selection. All head/config bytes must already be frozen.
+    acceptance={k:v for k,v in semantic(predictor,ROOT/'tests/fixtures/semantic_acceptance.json').items()if k!='cases'}
+    multi=semantic(predictor,ROOT/'tests/fixtures/multierror_dev_v3.json')
     dev=semantic(predictor,ROOT/'tests/fixtures/semantic_dev_v1.json')
     checks={'clean8':acceptance['clean_passed']==8,'errors_at_least22':acceptance['errors_caught']>=22,
             'actual_runtime_matches_selection':matches is not False,'model_nonzero_weight':0.<predictor.head['policy']['alpha']<1.}
     report={'provenance':provenance(),'scope':'model/ensemble development; not held acceptance','protocol_version':'1.0.0','formulas':FORMULAS,
             **data,'head_sha256':sha256(args.head),'weights_sha256':predictor.bundle['sha'],
             'feature_schema_version':predictor.head['feature_schema_version'],'policy':predictor.head['policy'],
-            'val':val_raw,'semantic':acceptance,'semantic_dev':dev,'checks':checks,'all_pass':all(checks.values()),
-            'session_targets':{'span_f1_ge_045':val_raw['span_level']['f1']>=.45,'token_fpr_le_035':val_raw['token_level']['fpr']<=.35,
-                               'semantic32':acceptance['passed']==32}}
+            'val':val_raw,'semantic':acceptance,'semantic_dev':dev,'multierror_dev':multi,'checks':checks,'all_pass':all(checks.values()),
+            'session_targets':{'span_f1_ge_047':val_raw['span_level']['f1']>=.47,'token_fpr_le_035':val_raw['token_level']['fpr']<=.35,
+                               'semantic32':acceptance['passed']==32,'multierror_dev20':multi['passed']==20}}
     write_json(Path(args.out)/'model-eval-report.json',report)
     write_json(Path(args.out)/'recall-analysis.json',recall(val,predictions))
     print(json.dumps({'val':compact(val_raw),'semantic':{k:v for k,v in acceptance.items()if k not in ('cases','raw')},'checks':checks},indent=2),flush=True)

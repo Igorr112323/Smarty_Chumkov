@@ -132,8 +132,38 @@ def search(val, dev, tables, base, *, priority='class', thorough=True, floor=Non
                             p['thresholds']['unsupported_addition']=cut
                             pk,pr,pd=evaluate(p)
                             if pk>best[0]:best=pk,p,pr,pd
+    novelty_refinement=[]
+    if thorough:
+        # Fine val-derived strength intervals, not a manually chosen value for
+        # one dev miss. Keep all other geometry/type cuts frozen in this stage.
+        # Midpoints also represent the 'exclude this val boundary' side, which
+        # an include-only nextafter grid can miss after floating arithmetic.
+        seed=best[1]
+        for scope in ('sentence','all'):
+            boundaries={0.,1.,seed.get('novel_unit_strength',0.)}
+            for p in val:
+                table=tables[p['pair_id']]
+                for row in table['rows']:
+                    coordinate=(row['start'],row['end'])
+                    if coordinate not in table['atomic_spans'] or (scope=='sentence'and coordinate not in table['sentence_units']):continue
+                    if not multispan.evidence_allowed(row,seed):continue
+                    evidence=row['precision_evidence']
+                    if evidence['content_words']*(1.-evidence['aligned_content_recall'])<seed['minimum_novel_words']:continue
+                    cut=seed['thresholds'][row['precision_type']]+seed['margin']
+                    if cut<1.:
+                        value=(row['risk']-cut)/(1.-cut)
+                        if 0.<value<1.:boundaries.add(value)
+            boundaries=sorted(boundaries)
+            if len(boundaries)>160:boundaries=[boundaries[round(i*(len(boundaries)-1)/159)]for i in range(160)]
+            grid=sorted(set(boundaries)|{(left+right)/2 for left,right in zip(boundaries,boundaries[1:])})
+            for value in grid:
+                policy=dict(seed,allow_unaligned_units=True,unaligned_unit_scope=scope,novel_unit_strength=value)
+                pk,pr,pd=evaluate(policy)
+                if pk>best[0]:best=pk,policy,pr,pd
+            novelty_refinement.append({'scope':scope,'val_boundaries':len(boundaries),'grid_cells':len(grid)})
     return best,{'control':control,'val_floor':compact(val_floor),'cells':evaluated,'starts':summaries,
-                  'priority':priority,'search':'coordinate, per-type cut x extra-strength, then coupled novelty/scope/coverage/primary/addition-cut grids; not exhaustive'}
+                  'novelty_refinement':novelty_refinement,
+                  'priority':priority,'search':'coordinate, cut x extra-strength, coupled novelty/scope/coverage/primary/addition-cut, then val-excess interval refinement at fixed geometry; bounded and not exhaustive'}
 
 
 def run(a):
