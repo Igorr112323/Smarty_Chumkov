@@ -41,7 +41,8 @@ def test_synthetic_quantized_bert_safe_reload_and_five_token_channels(tmp_path):
     config.to_json_file(tmp_path/'config.json')
     model = transformers.BertModel(config).eval()
     quantized = torch.ao.quantization.quantize_dynamic(model,{torch.nn.Linear},dtype=torch.qint8)
-    torch.save(quantized.state_dict(),tmp_path/quantized_encoder.WEIGHTS)
+    quantized_encoder.write_state(torch,quantized.state_dict(),tmp_path/quantized_encoder.WEIGHTS)
+    assert torch.load(tmp_path/quantized_encoder.WEIGHTS,weights_only=True)['format']==quantized_encoder.STATE_FORMAT
     bundle = quantized_encoder.load(tmp_path)
     first = model_features.answer_token_features(bundle,'Учебный завод выпустил детали.','Учебный завод.')
     second = fast_features.answer_token_features(bundle,'Учебный завод выпустил детали.','Учебный завод.')

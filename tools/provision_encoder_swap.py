@@ -56,12 +56,13 @@ def run(a):
     model.config.spanver_dynamic_int8 = marker
     model.config.to_json_file(bundle/'config.json')
     tokenizer.save_pretrained(str(bundle))
-    torch.save(quantized.state_dict(), bundle/quantized_encoder.WEIGHTS)
+    quantized_encoder.write_state(torch, quantized.state_dict(), bundle/quantized_encoder.WEIGHTS)
     report['quantization'] = marker
     report['files_sha256'] = {p.name: sha256(p) for p in bundle.iterdir() if p.is_file()}
     report['weights_bytes'] = (bundle/quantized_encoder.WEIGHTS).stat().st_size
     report['bundle_bytes'] = sum(p.stat().st_size for p in bundle.iterdir() if p.is_file())
     report['weights_sha256'] = model_features.weights_sha(bundle)
+    write_json(out/'encoder-provision.json', report)
     # Actual safe offline reload and all five token channels, not a file-size claim.
     del quantized, model
     loaded = quantized_encoder.load(bundle)
@@ -75,7 +76,7 @@ def run(a):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--revision', default='main'); p.add_argument('--out', default='out/encoder-provision')
+    p.add_argument('--revision', default='4036cab694767a299f2b9e6492909664d9414229'); p.add_argument('--out', default='out/encoder-provision')
     a = p.parse_args(argv)
     if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('SPANVER_ACCEPTANCE'):
         p.error('provisioning is CI-only and never protected-data context')
