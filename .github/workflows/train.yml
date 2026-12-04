@@ -4,6 +4,11 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      component:
+        description: 'Fresh lexical candidate or frozen-encoder model head'
+        type: choice
+        options: [lexical, model-head]
+        default: lexical
       reason:
         description: 'Train/val-only experiment purpose (candidate, not product acceptance)'
         type: string
@@ -44,7 +49,7 @@ jobs:
         run: python -m pytest -q tests/test_training_registry.py tests/test_training_evidence.py tests/test_ci_evidence.py tests/test_unit_data_guard.py tests/test_calibration.py
 
   lexical-candidate:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.component != 'model-head'
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     env:
@@ -96,3 +101,10 @@ jobs:
             out/data/qc.json
           if-no-files-found: error
           retention-days: 90
+
+  head-candidate:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'model-head'
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/model-head.yml
