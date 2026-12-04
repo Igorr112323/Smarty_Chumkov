@@ -32,12 +32,16 @@ def mixtures(pairs, role):
         document=build_document(pool)
         doc_pool=sentences(document)
         response_pool=[s for p in pool for s in sentences(p['model_output'])]
+        count = 4 * (min(COUNT, len(doc_pool), len(response_pool)) // 4)
+        if count < 4:
+            raise ValueError(f'insufficient complete source sentences in {role}-{group}: document={len(doc_pool)}, response={len(response_pool)}')
+        print('mixture source pool', role, group, len(doc_pool), len(response_pool), 'sample_count', count, flush=True)
         for share in SHARES:
             rng=random.Random(1009*group+int(share*100))
-            n_response=round(COUNT*share)
-            sampled=interleave(pick(doc_pool,COUNT-n_response,rng),pick(response_pool,n_response,rng))
-            result.append({'group':f'{role}-{group}','share':n_response/COUNT,'text':' '.join(t for _,t in sampled),
-                           'document':document,'n_response':n_response,'n_document':COUNT-n_response,
+            n_response=round(count*share)
+            sampled=interleave(pick(doc_pool,count-n_response,rng),pick(response_pool,n_response,rng))
+            result.append({'group':f'{role}-{group}','share':n_response/count,'text':' '.join(t for _,t in sampled),
+                           'document':document,'n_response':n_response,'n_document':count-n_response,
                            'source_pair_ids':[p['pair_id']for p in pool],
                            'components':[{'source':s,'text':t}for s,t in sampled],
                            'share_definition':SHARE_DEFINITION,'ai_origin_ground_truth':False})

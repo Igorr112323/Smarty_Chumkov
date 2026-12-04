@@ -33,7 +33,7 @@ jobs:
       - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
       - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
       - name: Fit on train source groups; evaluate val mixtures and group-out refits
-        run: python tools/calibrate_ai_share.py --registry out/data --out out/share
+        run: python tools/ci_command.py --output out/share/share-runner.json -- python tools/calibrate_ai_share.py --registry out/data --out out/share
       - name: Public calibration evidence, not human AI-origin labels
         if: always()
         run: python tools/annotate_evidence.py --directory out/share --publish-issue 15
