@@ -34,7 +34,7 @@ Metadata identifies `ai_share_estimator=lexical`, `ai_share_signal_schema=senten
 | Delivered90/10 ensemble max1 control | 25/46/24/null | .4166666666666667 | 1015/967/504/2478 | .2806966618287373 | prior28/28 |
 | Ensemble interval-evidence candidate | 18/32/31/null | .36363636363636365 | 921/849/598/2596 | .24644412191582002 | 28/28 |
 
-**Not promoted.** No cardinality cap is insufficient: joint excess-risk utility selects numeric atoms at the expense of useful localization. The next anchored-claim decoder is declared in the experiment specification and selected in CI on val/dev, not semantic32. Its CI result47250997299 is also negative: both backends23TP/54FP/26FN, SpanF1.36507936507936506, dev28/28; ensemble token1000/967/519/2478, FPR.2806966618287373. Neither candidate is promoted. A third structured-evidence selection with per-type support/content rules and a val-selected gate is running; see the preregistration.
+**Not promoted.** No cardinality cap is insufficient: joint excess-risk utility selects numeric atoms at the expense of useful localization. The next anchored-claim decoder is declared in the experiment specification and selected in CI on val/dev, not semantic32. Its CI result47250997299 is also negative: both backends23TP/54FP/26FN, SpanF1.36507936507936506, dev28/28; ensemble token1000/967/519/2478, FPR.2806966618287373. Neither candidate is promoted. Subsequent v2/v3 structured-evidence selections and the final frozen v3 runtime verification are recorded below; only the non-regressing v3 candidate is promoted.
 
 ### Mandatory baseline ensemble FN by gold type
 
@@ -88,14 +88,15 @@ The actual Plan B request is fulfilled as a measured negative result, not as an 
 
 Same decoder CI source audit: `ragtruth_ru.jsonl` has6000 pairs/7830 spans, `ragtruth_ru_negative.jsonl`1500 negative pairs. Invalid coordinates0, opaque protected/val document overlap0. It is machine-translated Russian with transferred original labels, not12k manually verified Russian spans. Sources are not in approved `data-v4.1.0`; no unregistered data was passed into the trainer or silently added to the frozen manifest. A separately approved versioned train-only extension is needed; this is a data permission/provenance blocker, not evidence of absent candidates in the current val.
 
-## Remaining acceptance
+## Current acceptance after the frozen v3 checks
 
-- Initial interval and anchored decoders: measured negative, not promoted. Structured-evidence val/dev selection pending.
-- Full post-freeze semantic32: pending for the selected new decoder; no fixture-based iteration.
-- SpanF1≥.45/tokenFPR≤.35: not yet established by the initial interval/adapter experiments.
-- Actual shipped-head50k/2M speed: measured and passes both limit sets at5d6e3b6;1k remains red (see full cold/warm table below). A new promoted head/config will be remeasured.
-- All regression tests, empty answer and offline package parity will be rerun on final selected runtime.
-- #25 remains paused, #26 remains structurally closed, PR50 remains draft.
+- V3 is frozen/promoted at9033527 after val/dev-only CI selection; earlier negative decoders/adapters are not promoted.
+- Full post-freeze semantic control: **30/32, clean8/8, errors22/24**, in BOTH backends. Regression floor holds, but the32/32 target **FAILS**. No case-level inspection or acceptance-driven retuning follows this control.
+- Ensemble val **SpanF1.4369747899159664 <.45**; tokenFPR.2809869375907112≤.35. Lexical SpanF1.4406779661016949 also misses.45. Quality acceptance remains incomplete.
+- Final actual-head50k/2M warmed scenarios pass BOTH gate sets; model1k.042210481s still fails BOTH. Model cold50k1.458654306s is separate and above1s. The prior slower CI samples remain recorded below, not replaced or hidden.
+- Final delivery CI47255491709: **627 passed,0 failed/errors/skipped**, explicit empty-answer/intercept test passed; active lexical confidence, full feature equality, actual model predictions and network-denied outside-checkout CLI all verified.
+- M8/#15 remains closed only for the proven lexical synthetic source-mixture estimator. Both actual Plan B experiments remain measured negatives, not an accepted adapter.
+- #25 publication remains paused; #26 remains structurally closed; no held read, main merge or complete-product acceptance. PR50 remains draft.
 
 ## Exact speed acceleration — CI proof and actual shipped-head measurements
 
@@ -127,3 +128,77 @@ Original benchmark uses worst of5 warmed samples for<2M and1 warmed sample for2M
 [CI47253042251](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47253042251): v2 lexical24/45/25/null, SpanF1.4067796610169492, token947/924/572/2521 (FPR.26821480406386067); ensemble25/45/24/null, SpanF1.42016806722689076, token1015/935/504/2510 (FPR.2714078374455733), dev28/28. This is a real but small FP reduction; **.45 is not yet met**.
 
 The now detailed ensemble FN breakdown is18 below per-type cut,5 eligible but suppressed in selection,1 precision-filtered,0 raw generation gaps. Most residual errors are ranking/localization, not a lack of candidate spans. The CI diagnostics show existing high-risk whole claims sometimes lose to slightly higher-risk tiny atoms. The last preregistered val/dev refinement adds a length prior to PRIMARY priority (without changing reported risk) and a joint support/content/cut/gate grid to avoid coordinate-search coupling. No new semantic32 result is read or used before that candidate freezes. Both negative Plan B runs remain rejected, not called quality-target passes.
+
+## Final frozen v3: actual CI delivery, not complete quality acceptance
+
+[Val/dev-only selection CI47254229503](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47254229503) at da427e5 produced the exact candidate bytes frozen in9033527. The original learned model SHA `235c3730fd8814dc5cdc1f97a2068a16dc7a6b918d512c864260ef3aea00f62e` is unchanged; no head or encoder is refitted locally. Ensemble alpha remains.1, not a lexical substitution. Only policy, matching span-confidence calibration and selection provenance change.
+
+| Backend / policy | Span TP/FP/FN/TN | SpanF1 | Token TP/FP/FN/TN | TokenFPR | Dev |
+|---|---|---:|---|---:|---:|
+| lexical original max1 | 24/46/25/null | 0.40336134453781514 | 947/956/572/2489 | 0.2775036284470247 | 28/28 |
+| lexical frozen v3 | 26/43/23/null | 0.4406779661016949 | 1085/924/434/2521 | 0.26821480406386067 | 28/28 |
+| ensemble original max1 | 25/46/24/null | 0.4166666666666667 | 1015/967/504/2478 | 0.2806966618287373 | 28/28 |
+| ensemble frozen v3 | 26/44/23/null | 0.4369747899159664 | 1085/968/434/2477 | 0.2809869375907112 | 28/28 |
+
+Val still contains150 pairs/49 gold spans. The ensemble gains2.0308pp SpanF1 over its original max1 control, but **does NOT reach.45**. This small non-regressing improvement is not labeled session acceptance.
+
+The selected v3 policy has `max_spans=0`, primary length power.025, split coverage.8, minimum local alignment.5, novelty2 words, split risk drop.15, addition support cutoff.9 and minimum content2. Extra-unit strength is1: removing the cardinality cap alone does NOT establish recall of every independent error. Existing independently scored unit candidates may replace a compound, but restrictive evidence/score rules can still suppress valid units. No gold-aware splitting or matcher changes are used. Exact per-type thresholds/gate and both full raw matrices are in `data/decoder_selection_evidence.json` / `spanver/{model_head,multispan_config}.json`.
+
+### Final ensemble FN by gold type (all49 golds accounted for)
+
+| Gold type | Matched | Below type cut | Pair gate | Eligible, joint-selection miss | Filtered | Absent raw candidate |
+|---|---:|---:|---:|---:|---:|---:|
+| number | 8 | 0 | 0 | 1 | 0 | 0 |
+| entity | 3 | 2 | 0 | 0 | 0 | 0 |
+| contradiction | 3 | 5 | 0 | 1 | 0 | 0 |
+| unsupported_addition | 10 | 8 | 0 | 2 | 1 | 0 |
+| scope | 0 | 1 | 0 | 0 | 0 | 0 |
+| temporal | 1 | 2 | 0 | 0 | 0 | 0 |
+| omission | 1 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **26** | **18** | **0** | **4** | **1** | **0** |
+
+No demonstrated raw generation gap: the remaining23 misses are18 below cut,4 joint selection and1 precision-filtered. This is a ranking/localization/evidence problem, not permission to add unregistered RAGTruth data.
+
+| Final ensemble FP candidate type | Total (baseline) | On clean | On error pair | No gold overlap | Localization |
+|---|---:|---:|---:|---:|---:|
+| unsupported_addition | 32 (34) | 21 | 11 | 25 | 7 |
+| entity | 1 (1) | 1 | 0 | 1 | 0 |
+| number | 11 (11) | 10 | 1 | 10 | 1 |
+| **Total** | **44 (46)** | **32** | **12** | **36** | **8** |
+
+### Post-freeze blind control and actual delivered runtime
+
+[Lexical semantic CI47255494747](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47255494747) is **FAIL** at the full32 target:30/32, clean8/8, errors22/24; dev28/28. [Actual ensemble delivery CI47255491709](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47255491709) independently reports the SAME counters on the frozen head. Ensemble semantic raw span TP/FP/FN/TN24/0/2/null, token118/0/4/67, pair-existence24/0/0/8. Detecting some error in every error-containing answer is NOT the same as correctly localizing every required error. Two strict cases still fail. No failed-case details were read to select another policy.
+
+The delivery job is green because its explicit regression floor is clean8/errors≥22 plus val/runtime equality; its `session_targets` correctly retain `span_f1_ge_045=false` and `semantic32=false`. Green mechanical delivery is not green quality acceptance.
+
+- Non-semantic unit suite: **627 passed,0 failed,0 errors,0 skipped**. The explicit empty-answer/positive-intercept check and all4 per-token meaning checks pass; these are separate receipt fields, not an inference from vector width.
+- Active default lexical joint-confidence calibration is reproduced exactly, and actual runtime coordinates/risks match the frozen val report. Monotone/nonzero checks pass. Val in-sample Brier.2171707513 and conditional LOO.2355314643 are development calibration evidence, NOT an independent acceptance set or ai_share calibration.
+- Exact fast/reference equality: 150val+4synthetic, 8900token rows/3525candidates; both canonical hashes in THIS run `ab06fb4c15244acb38ac89490fbc1830078cad5d228d01485292ea7813face45`. Reference source/AST checks remain pinned to c4ef788. No approximated feature or dropped window is substituted.
+- Offline CLI: extracted outside checkout, network denied, actual ensemble output equals runtime. Source ZIP340981 bytes, SHA `d896ff4569d654e77f778b69a318b67295b3d19f728cf4a3cb8829671ce694f0`; head SHA `a3d67752906efac00914c67ea4e6ac4882aea5970f46e26dacd39370ddce76fe`; encoder SHA `0c9bc782f0395f436c3de02adf16e91db3d2ae4240831b1bcf59af3f62862cf0`.
+- M8 is reconfirmed unchanged in both backends: all17 config/source/AST/independent-mixture/empty checks pass; maximum source-disjoint synthetic error.050000000000000044. Model-specific share remains experimental, not shipped as the contract estimator.
+
+### Final actual frozen-head speed (same protocol, no cherry-picked retry)
+
+[CI47255498718](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47255498718) at9033527 is **FAIL overall**: the model1k gate remains red. Below are cold and worst warmed seconds from its actual runtime, not fitted/extrapolated timings. Frozen.025/.8/45 and session.03/1/60 limits are unchanged. This is a separate post-freeze run; earlier failures above remain valid observations.
+
+| Backend / scenario | Cold seconds | Worst warmed seconds | Frozen gate | Session gate |
+|---|---:|---:|---|---|
+| lexical 1k | 0.153927102000 | 0.024467138000 | PASS | PASS |
+| lexical 10k diagnostic | 0.168221605000 | 0.152676937000 | diagnostic | diagnostic |
+| lexical 50k | 0.077102859000 | 0.059254084000 | PASS | PASS |
+| lexical 2M answer /5k document | 2.124979246000 | 2.066981814000 | PASS | PASS |
+| lexical 1k answer /2M document | 3.194085492000 | 3.149727716000 | PASS | PASS |
+| lexical 2M answer /2M document | 5.280092064000 | 5.210835796000 | PASS | PASS |
+| model 1k | 1.882788490000 | 0.042210481000 | **FAIL** | **FAIL** |
+| model 10k diagnostic | 1.441509678000 | 0.207422439000 | diagnostic | diagnostic |
+| model 50k | 1.458654306000 | 0.310860399000 | PASS | PASS |
+| model 2M answer /5k document | 9.060787835000 | 7.607315300000 | PASS | PASS |
+| model 1k answer /2M document | 3.921875025000 | 2.723915922000 | PASS | PASS |
+| model 2M answer /2M document | 11.714903369000 | 10.348948063000 | PASS | PASS |
+
+Final lexical gates pass in this run, though the earlier1k.02645s miss shows the frozen.025 boundary is tight. Model50k/2M warmed scenarios pass both sets, but model1k.042210481s exceeds BOTH.025/.03. Cold model50k1.458654306s exceeds1s: do not claim universal cold≤1s. The protocol uses5 warmed samples below2M,1 at2M, separate worker per scenario. These repeated-text synthetic cases do not establish a worst-case bound on arbitrary unique2M input.
+
+### Packaging-only follow-up, no statistical selection
+
+[Automatic Windows CI47255497617](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47255497617) built identical7,288,236-byte EXEs but its standalone runtime **FAILED**: Windows `autocrlf` changed the raw `ranker_weights.json` bytes, correctly rejected by the new decoder binding. A local Git Windows-style checkout reproduced different component hashes (not a model fit/performance measurement). `.gitattributes` now pins packaged Python/JSON to LF; a regression exercises real `git -c core.autocrlf=true checkout-index` and asserts original bytes plus both decoder component hashes. SHA validation is NOT relaxed. This follow-up does not change the frozen head/config or source ZIP hash. Its Windows CI outcome is recorded separately when available; the failed EXE above is NOT presented as ready. No release-upload retry is made; #25 remains paused.
