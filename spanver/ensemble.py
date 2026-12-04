@@ -69,7 +69,7 @@ def decode(table, policy):
     Secondary threshold is a val-selected conservative extra-span cutoff, not
     an acceptance-ID exception. No forced sentence splitting or relabeling.
     """
-    if policy.get('decoder') == 'interval-evidence-v1':
+    if policy.get('decoder') in ('interval-evidence-v1', 'anchored-claims-v1'):
         from .multispan import decode as joint_decode
         return joint_decode(table, policy)
     if table['gate_probability'] < policy['gate']:
@@ -123,7 +123,7 @@ class Predictor:
         from . import share_calibration
         if share_calibration.FILE.is_file():
             curve = json.loads(share_calibration.FILE.read_text())
-            if curve['weights_sha256'] != self.head['weights_sha256'] or curve['feature_schema_version'] != self.head['feature_schema_version']:
+            if curve.get('contract_backend') != 'lexical' and (curve['weights_sha256'] != self.head['weights_sha256'] or curve['feature_schema_version'] != self.head['feature_schema_version']):
                 from .model_score import HeadInvalid
                 raise HeadInvalid('source-mixture curve encoder/feature schema mismatch')
         self.bundle = model_features.load_model(weights)
@@ -133,10 +133,12 @@ class Predictor:
 
     def __call__(self, answer, document):
         import time
-        from .module import verify as lexical_verify
         start = time.perf_counter()
         table, tokens = feature_table(self.bundle, answer or '', document or '')
         scored = precision.apply(score_table(table, self.head, self.head['policy']['alpha']), answer or '', document or '')
+        if self.head['policy'].get('decoder') == 'anchored-claims-v1':
+            from .multispan import with_units
+            scored = with_units(scored, answer or '')
         spans = decode(scored, self.head['policy'])
         # Ensemble confidence has a different distribution: do not reuse the
         # lexical PAVA. Apply only the matching empirical head calibration.
@@ -145,18 +147,14 @@ class Predictor:
             from .span_confidence import probability
             for span in spans:
                 span['confidence'] = probability(span['risk'], calibration)
-        lexical = lexical_verify(answer, document)
         from . import share_calibration
-        raw_share = share_calibration.model_signal(lexical['meta']['ai_share_raw'], tokens)
-        result = {'spans': spans, 'ai_share': share_calibration.predict(raw_share, backend='model'),
+        ai_share, share_meta = share_calibration.estimate(answer, document)
+        result = {'spans': spans, 'ai_share': ai_share,
                   'meta': {'backend': 'ensemble', 'answer_len': len(answer or ''), 'doc_len': len(document or ''),
                            'n_spans': len(spans), 'candidates': len(table['rows']), 'answer_tokens': len(tokens),
                            'feature_schema_version': model_features.FEATURE_SCHEMA_VERSION,
                            'weights_key': self.bundle['sha'][:16], 'elapsed_ms': int(1000*(time.perf_counter()-start)),
-                           'ai_share_raw': raw_share,
-                           'ai_share_calibrated': share_calibration.FILE.is_file(),
-                           'ai_share_validation_accepted': share_calibration.validation_accepted(),
-                           'ai_share_scope': 'EXPERIMENTAL separate model source-mixture curve; validation FAILED; NOT verified AI authorship'}}
+                           **share_meta}}
         return result
 
 

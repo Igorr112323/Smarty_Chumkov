@@ -30,3 +30,28 @@ def test_contract_fitter_refuses_local_before_registry_read(monkeypatch):
     with pytest.raises(SystemExit) as error:
         calibrate_contract_share.main([])
     assert error.value.code == 2
+
+
+def test_contract_estimator_exposes_lexical_proof_and_not_model_curve(tmp_path, monkeypatch):
+    import json
+    from spanver import share_calibration, ensemble
+    config = tmp_path/'curve.json'
+    config.write_text(json.dumps({'signal_schema': 'sentence-copy-novelty-v1',
+        'curves': {'lexical': {'slope': 1., 'intercept': .02}},
+        'accepted_backends': {'lexical': True, 'model': False}}))
+    monkeypatch.setattr(share_calibration, 'FILE', config)
+    answer, document = 'Исходная фраза. Другая фраза.', 'Исходная фраза.'
+    value, meta = share_calibration.estimate(answer, document)
+    assert value == .52 and meta['ai_share_validation_accepted'] is True
+    assert meta['ai_share_estimator'] == 'lexical'
+    assert share_calibration.validation_accepted('model') is False
+    assert share_calibration.estimate('', document)[0] == 0.
+    predictor = object.__new__(ensemble.Predictor)
+    predictor.head = {'policy': {'alpha': .1, 'gate': 0.}}
+    predictor.bundle = {'sha': 'a'*64}
+    monkeypatch.setattr(ensemble, 'feature_table', lambda *args: ({'rows': [], 'gate_probability': 0.}, []))
+    monkeypatch.setattr(ensemble.precision, 'apply', lambda table, *_: table)
+    result = predictor(answer, document)
+    assert result['ai_share'] == value
+    assert result['meta']['ai_share_estimator'] == 'lexical'
+    assert result['meta']['model_ai_share_status'] == 'experimental_not_shipped'

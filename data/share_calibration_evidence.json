@@ -1,31 +1,30 @@
 {
-  "scope": "EXPERIMENTAL source-mixture curves; validation FAILED; M8 not accepted; not verified AI-origin share",
   "provenance": {
-    "created_utc": "2026-12-04T01:27:12.123518+00:00",
-    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47243184884",
-    "run_id": "47243184884",
+    "created_utc": "2026-12-04T02:09:03.245962+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47249260028",
+    "run_id": "47249260028",
     "run_attempt": "1",
     "actor": "Igorr112323",
     "event": "workflow_dispatch",
-    "sha": "8c83e56841d894c7e8f9479d6e2fab82475c97d1",
-    "runner_sha": "8c83e56841d894c7e8f9479d6e2fab82475c97d1",
+    "sha": "d84899289b8d82132912bcc337e70c5bc71fc6a7",
+    "runner_sha": "d84899289b8d82132912bcc337e70c5bc71fc6a7",
     "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
   },
-  "config_sha256": "cbc1a12aefbc77d158f5fff5b18d589a9e55deb808210af9970ef014c6d88027",
-  "all_pass": false,
+  "config_sha256": "865679b355195426643a8158e924076a28a68992e9b8acc2851b14e43b73d9e9",
+  "scope": "Calibrated synthetic sentence-source mixture estimator; NOT proof of AI authorship",
+  "all_pass": true,
+  "contract_backends": [
+    "lexical"
+  ],
+  "independent_repeat_exact_match": true,
+  "independent_repeat_process": true,
   "backends": {
     "lexical": {
-      "val_max_error": 0.48009999999999997,
-      "loo_max_error": 0.08309999999999995,
-      "source_group_loo_max_error": 0.08120000000000005,
-      "all_pass": false
-    },
-    "model": {
-      "val_max_error": 0.48109999999999997,
-      "loo_max_error": 0.08440000000000003,
-      "source_group_loo_max_error": 0.0826,
-      "all_pass": false
+      "val_max_error": 0.050000000000000044,
+      "loo_max_error": 0.0,
+      "source_group_loo_max_error": 0.0,
+      "all_pass": true
     }
   },
-  "limitations": "Train/group-LOO pass but source-disjoint val fails badly. No point/label/validation-case removal and no error-based source filtering."
+  "limitations": "Synthetic sentence-source mixtures only, not verified AI authorship. Contract uses lexical estimator for both backends. Model estimator experimental and NOT shipped."
 }

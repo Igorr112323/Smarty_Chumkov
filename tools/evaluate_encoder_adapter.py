@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from spanver import encoder_adapter, ensemble, model_features, precision
+from spanver import encoder_adapter, ensemble, model_features, precision, multispan
 from spanver.evaluate import metrics
 from tools.evaluate_ensemble import semantic
 from tools.protocol_common import provenance, sha256, write_json
@@ -46,7 +46,7 @@ def main(argv=None):
                         vector = encoder_adapter.representation(bundle, text, pieces, stems)
                         cached[text] = encoder_adapter.probability(vector, adapter)
                     row['risk'] = (1-beta)*row['risk']+beta*cached[text]
-            return {'spans': ensemble.decode(table, cell['policy'])}
+            return {'spans': ensemble.decode(multispan.with_units(table, answer), cell['policy'])}
         raw = metrics(val, lambda pair: predict(pair['model_output'], pair['document_text'])['spans'])
         if compact(raw) != compact(cell['val']):
             raise ValueError('adapter actual runtime differs from CI selection: ' + label)

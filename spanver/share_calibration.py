@@ -59,6 +59,32 @@ def copy_novelty(answer, document):
     return sum(unit not in source for unit in response) / len(response) if response else 0.
 
 
-def validation_accepted():
+def validation_accepted(backend='lexical'):
     # Older CI configs deliberately omit acceptance; missing proof is false.
-    return bool(FILE.is_file() and json.loads(FILE.read_text(encoding='utf-8')).get('validation_accepted') is True)
+    if not FILE.is_file():
+        return False
+    payload = json.loads(FILE.read_text(encoding='utf-8'))
+    if 'accepted_backends' in payload:
+        return payload['accepted_backends'].get(backend) is True
+    return backend == 'lexical' and payload.get('validation_accepted') is True
+
+
+def estimate(answer, document):
+    """The shipped contract estimator is lexical in BOTH product backends.
+
+    The model-specific signal is deliberately not exposed as contract ai_share.
+    Curve availability is distinct from CI validation acceptance and authorship.
+    Empty/whitespace-only input remains zero regardless of fitted intercept.
+    """
+    raw = copy_novelty(answer, document)
+    payload = json.loads(FILE.read_text(encoding='utf-8')) if FILE.is_file() else {}
+    calibrated = payload.get('signal_schema') == 'sentence-copy-novelty-v1' and 'lexical' in payload.get('curves', {})
+    value = predict(raw, payload=payload['curves']['lexical']) if calibrated else round(raw, 4)
+    if not (answer or '').strip():
+        value = 0.
+    accepted = calibrated and payload.get('accepted_backends', {}).get('lexical') is True
+    return value, {'ai_share_raw': raw, 'ai_share_calibrated': calibrated,
+                   'ai_share_validation_accepted': accepted, 'ai_share_estimator': 'lexical',
+                   'ai_share_signal_schema': 'sentence-copy-novelty-v1',
+                   'ai_share_scope': 'Calibrated synthetic sentence-source mixture; NOT proof of AI authorship' if accepted else 'UNCALIBRATED synthetic sentence-copy novelty; NOT proof of AI authorship',
+                   'model_ai_share_status': 'experimental_not_shipped'}

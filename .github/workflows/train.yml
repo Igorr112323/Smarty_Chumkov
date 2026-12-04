@@ -125,6 +125,9 @@ jobs:
 
   model-delivery:
     if: github.event_name == 'workflow_dispatch' && inputs.component == 'model-verify'
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/model-verify.yml
 
   decoder:

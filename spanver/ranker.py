@@ -399,11 +399,11 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     if fresh_active and not explicit:
         from .precision import apply as precision_filter
         table = precision_filter(table, answer or '', document or '')
-        from .multispan import lexical_config, decode as joint_decode
+        from .multispan import lexical_config, decode as joint_decode, with_units
         joint = lexical_config()
         if joint is not None:
             from .span_confidence import probability
-            spans = joint_decode(table, joint['policy'])
+            spans = joint_decode(with_units(table, answer or ''), joint['policy'])
             for span in spans:
                 span['confidence'] = probability(span['risk'], joint['span_calibration'])
             support = {(row['start'], row['end']): row['features'][16] for row in table['rows']}

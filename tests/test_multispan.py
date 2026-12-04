@@ -57,3 +57,27 @@ def test_fp_analysis_uses_prediction_order_matching_not_type_correct_counter():
     result = select_multispan.diagnostics([pair], {'synthetic': table}, {'synthetic': table}, policy())
     assert result['stages'] == {'matched': 1}
     assert result['fp_by_candidate_type']['entity']['total'] == 1
+
+
+def test_anchored_decoder_splits_compound_using_existing_units_without_losing_primary():
+    from spanver.module import sentence_spans
+    text = 'Первый учебный блок. Второй учебный блок. Третий учебный блок.'
+    units = sentence_spans(text)
+    rows = [row(0, len(text)-1, .99)] + [row(left, right, .9) for left, right in units]
+    p = dict(policy(), decoder=multispan.ANCHORED, split_coverage=.8, secondary_strength=.5)
+    table = multispan.with_units({'rows': rows, 'gate_probability': 1.}, text)
+    assert {(s['start'], s['end']) for s in multispan.decode(table, p)} == set(units)
+    table['rows'] = [rows[0], rows[1]]  # only one independently scored child
+    assert [(s['start'], s['end']) for s in multispan.decode(table, p)] == [(0, len(text)-1)]
+
+
+def test_anchored_additions_are_unit_aligned_not_extra_isolated_digits():
+    text = 'Основной учебный блок. Далее стоит 987.'
+    from spanver.module import sentence_spans
+    first, second = sentence_spans(text)
+    digit = text.index('987')
+    table = multispan.with_units({'gate_probability': 1., 'rows': [row(*first, .99), row(digit, digit+2, .98)]}, text)
+    p = dict(policy(), decoder=multispan.ANCHORED, split_coverage=.8, secondary_strength=0.)
+    assert len(multispan.decode(table, p)) == 1
+    table['rows'].append(row(*second, .95))
+    assert len(multispan.decode(table, p)) == 2

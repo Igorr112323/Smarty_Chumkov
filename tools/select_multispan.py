@@ -68,9 +68,9 @@ def search(val, dev, tables, base):
         return ((int(feasible), dev_passed if not feasible else 0) + objective(raw)), raw, dev_passed
     best = None
     summaries = []
-    for power in POWERS:
+    for coverage, strength in ((c,s) for c in (.5,.8) for s in (0.,.25,.5,.75)):
         for start in (None, .4, .7):
-            current = dict(base, decoder=multispan.SCHEMA, max_spans=0, secondary_threshold=0., length_power=power)
+            current = dict(base, decoder=multispan.ANCHORED, max_spans=0, secondary_threshold=0., split_coverage=coverage, secondary_strength=strength)
             current['thresholds'] = copy.deepcopy(base['thresholds']) if start is None else {f: start for f in ensemble.FAMILIES}
             key, raw, dev_passed = evaluate(current)
             for _ in range(3):
@@ -163,7 +163,7 @@ def run(args):
               'base_head_sha256': sha256(ensemble.DEFAULT_HEAD), 'feature_cache_source': cache_report['provenance'], 'backends': {}}
     lexical_payload = None
     for backend, alpha in (('lexical', 0.), ('ensemble', head['policy']['alpha'])):
-        tables = {p['pair_id']: precision.apply(ensemble.score_table(raw_tables[p['pair_id']], head, alpha), p['model_output'], p['document_text']) for p in train + val + dev}
+        tables = {p['pair_id']: multispan.with_units(precision.apply(ensemble.score_table(raw_tables[p['pair_id']], head, alpha), p['model_output'], p['document_text']), p['model_output']) for p in train + val + dev}
         if backend == 'ensemble':
             base = dict(head['policy'])
         else:
@@ -185,7 +185,7 @@ def run(args):
             head['policy'] = policy; head['span_calibration'] = confidence
             head['decoder_selection_source'] = provenance()
         else:
-            lexical_payload = {'schema': multispan.SCHEMA, 'policy': policy, 'span_calibration': confidence,
+            lexical_payload = {'schema': policy['decoder'], 'policy': policy, 'span_calibration': confidence,
                 'ranker_sha256': sha256(ROOT/'spanver/ranker_weights.json'), 'precision_sha256': sha256(ROOT/'spanver/precision_config.json'),
                 'training_data_sha256': data['training_data_sha256'], 'selection_source': provenance()}
     write_json(out/'model_head.json', head)

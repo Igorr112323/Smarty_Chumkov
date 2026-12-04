@@ -12,10 +12,13 @@ import json
 from pathlib import Path
 
 SCHEMA = 'interval-evidence-v1'
+ANCHORED = 'anchored-claims-v1'
 CONFIG = Path(__file__).with_name('multispan_config.json')
 
 
 def decode(table, policy):
+    if policy.get('decoder') == ANCHORED:
+        return anchored(table, policy)
     if table['gate_probability'] < policy['gate']:
         return []
     power = policy.get('length_power', .5)
@@ -50,10 +53,67 @@ def lexical_config():
     if not CONFIG.is_file():
         return None
     data = json.loads(CONFIG.read_text(encoding='utf-8'))
-    if data['schema'] != SCHEMA:
+    if data['schema'] not in (SCHEMA, ANCHORED):
         raise ValueError('unknown multispan decoder schema')
     for name, field in (('ranker_weights.json', 'ranker_sha256'), ('precision_config.json', 'precision_sha256')):
         digest = hashlib.sha256(CONFIG.with_name(name).read_bytes()).hexdigest()
         if data[field] != digest:
             raise ValueError('multispan decoder component changed: ' + name)
     return data
+
+
+def with_units(table, answer):
+    """Label existing candidates aligned to sentence/clause boundaries; add none."""
+    from .claims import CLAUSE_BREAK_RE
+    from .module import sentence_spans
+    units = set()
+    def add(left, stop):
+        while left < stop and answer[left].isspace(): left += 1
+        while stop > left and answer[stop-1].isspace(): stop -= 1
+        if left < stop:
+            units.add((left, stop-1))
+    for left, right in sentence_spans(answer):
+        add(left, right+1)
+        cursor = left
+        for match in CLAUSE_BREAK_RE.finditer(answer, left, right+1):
+            add(cursor, match.start()); cursor = match.end()
+        add(cursor, right+1)
+    return dict(table, atomic_spans=units)
+
+
+def anchored(table, policy):
+    """Preserve the primary prediction; decompound and add independent claims.
+
+    Only additional/split candidates must align to existing semantic units.
+    Atoms such as isolated digits cannot crowd out a good primary localization.
+    There is no global cardinality cap and no gold/span fabrication.
+    """
+    if table['gate_probability'] < policy['gate']:
+        return []
+    eligible = [r for r in table['rows'] if r['risk'] >= policy['thresholds'][r['precision_type']] + policy['margin']]
+    if not eligible:
+        return []
+    eligible.sort(key=lambda r: (-r['risk'], r['start'], r['end']))
+    primary = eligible[0]
+    atoms = [r for r in eligible if (r['start'], r['end']) in table['atomic_spans']]
+    children = [r for r in atoms if primary['start'] <= r['start'] and r['end'] <= primary['end']
+                and (r['start'], r['end']) != (primary['start'], primary['end'])]
+    unit_policy = dict(policy, decoder=SCHEMA, thresholds={f: 0. for f in policy['thresholds']}, margin=0., length_power=.5)
+    split = decode(dict(table, rows=children), unit_policy)
+    coverage = sum(s['end']-s['start']+1 for s in split) / (primary['end']-primary['start']+1)
+    if len(split) >= 2 and coverage >= policy['split_coverage']:
+        accepted = split
+    else:
+        accepted = [{'start': primary['start'], 'end': primary['end'], 'risk': round(primary['risk'],4),
+                     'type': primary['precision_type'], 'confidence': round(primary['risk'],4)}]
+    outside = []
+    for row in atoms:
+        cut = policy['thresholds'][row['precision_type']] + policy['margin']
+        secondary = cut + policy['secondary_strength'] * (1.-cut)
+        if row['risk'] < secondary:
+            continue
+        if any(not (row['end'] < s['start'] or row['start'] > s['end']) for s in accepted):
+            continue
+        outside.append(row)
+    accepted.extend(decode(dict(table, rows=outside), unit_policy))
+    return sorted(accepted, key=lambda s: (-s['risk'], s['start'], s['end']))

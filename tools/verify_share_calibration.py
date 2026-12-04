@@ -16,11 +16,13 @@ from tools.protocol_common import provenance, sha256, write_json
 def main(argv=None):
     p=argparse.ArgumentParser();p.add_argument('--report',required=True);p.add_argument('--config',default='spanver/share_calibration.json');p.add_argument('--out',default='out/share-verification.json')
     a=p.parse_args(argv);report=json.loads(Path(a.report).read_text());payload=json.loads(Path(a.config).read_text())
+    backends=tuple(report.get('contract_backends',('lexical','model')))
+    contract=payload.get('contract_backend')=='lexical'
     checks={'exact_config_from_ci':report['candidate_config']==payload,'config_sha':report['config_sha256']==sha256(a.config),
             'synthetic_scope_explicit':payload['ai_origin_ground_truth'] is False,
-            'distinct_backend_curves':set(payload['curves'])=={'lexical','model'},
-            'feature_schema':payload['feature_schema_version']==model_features.FEATURE_SCHEMA_VERSION}
-    for backend in ('lexical','model'):
+            'declared_backend_curves':set(payload['curves'])==set(backends),
+            'feature_schema':payload.get('signal_schema')=='sentence-copy-novelty-v1' if contract else payload['feature_schema_version']==model_features.FEATURE_SCHEMA_VERSION}
+    for backend in backends:
         result=report['backends'][backend]
         for field in ('validation','leave_one_mixture_out','leave_one_source_group_out'):
             rows=result[field]

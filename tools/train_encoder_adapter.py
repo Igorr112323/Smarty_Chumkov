@@ -15,7 +15,7 @@ import sys
 import zlib
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from spanver import encoder_adapter, ensemble, model_features, precision
+from spanver import encoder_adapter, ensemble, model_features, precision, multispan
 from spanver.evaluate import iou, metrics
 from tools.model_feature_cache import load as load_cache
 from tools.protocol_common import provenance, sha256, write_json
@@ -115,7 +115,7 @@ def run(args):
     parity = float(np.max(np.abs(expected-actual)))
     if parity > 1e-10:
         raise ValueError('encoder adapter export parity failed')
-    base_tables = {p['pair_id']: precision.apply(ensemble.score_table(raw_tables[p['pair_id']], head, head['policy']['alpha']), p['model_output'], p['document_text']) for p in val + dev}
+    base_tables = {p['pair_id']: multispan.with_units(precision.apply(ensemble.score_table(raw_tables[p['pair_id']], head, head['policy']['alpha']), p['model_output'], p['document_text']), p['model_output']) for p in val + dev}
     risks = {pid: {coords: encoder_adapter.probability(v, adapter) for coords, v in entries.items()} for pid, entries in encoded.items() if pid in base_tables}
     cells, chosen = [], None
     for beta in BETAS:

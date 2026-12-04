@@ -25,3 +25,11 @@ RAGTruth_ru is NOT in the current approved registry. Audit its actual counts/coo
 ## 4. Speed and regressions
 
 Re-run all existing benchmark scenarios, including actual model50k and2M. Preserve the frozen original benchmark gates; additionally report the user's session limits separately:1k≤.03s,50k≤1s,2M≤60s. Keep red gates and timed-out lower bounds visible, not substitute a missing head or extrapolated speed. Full unit suite includes empty-answer/intercept regression; blind semantic is separate post-selection CI. No README/STATUS hand editing, main merge or structural M19/#26 reopening.
+
+### Decoder revision after first CI val/dev result (before blind-suite inspection)
+
+CI47249259119: unconstrained interval utility is a **negative result**: ensemble18TP/32FP/31FN, F1.363636, dev28/28, versus delivered25/46/24/.416667. It over-selects numeric atoms (number FP11→17), while suppressing addition FP34→13 at the cost of recall. Do not promote it just because the CI experiment completed successfully.
+
+Next declared decoder `anchored-claims-v1` retains the original highest-risk primary candidate. Split it only when at least2 already-scored, eligible, non-overlapping sentence/clause-aligned children cover .5/.8 of its characters. Additional errors outside accepted predictions must also align to existing sentence/clause candidates; no isolated numeric/name atoms are added as extra errors. Primary predictions may still have any original granularity. Confidence strength for extra units is cut + strength*(1-cut), strength0/.25/.5/.75, selected on val/dev by the same coordinate procedure. No cardinality cap, generated spans, score fabrication, fixture-specific facts or matcher changes. This revision follows the val FP/localization diagnosis; the blind32 results have not been inspected or used.
+
+CI source audit47249259119: actual RAGTruth_ru has6000 pairs/7830 spans plus1500 negative pairs, not12k verified Russian spans. Coordinates valid, opaque protected/val overlaps0; Russian text is machine-translated and not manually reverified. Neither source is in the approved freeze. No direct unapproved train read/promotion is substituted for a versioned approved train-only registry extension; that remains separate data work.

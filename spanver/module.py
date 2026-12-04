@@ -411,34 +411,8 @@ def select(scored, limit, nms_iou=NMS_IOU):
 
 def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
     """Собирает ответ по контракту из уже выбранных спанов и поддержки предложений."""
-    if support_by_span is None:
-        support_by_span = {}
-        for start, end, _fragment in candidate_spans(text):
-            whole = start == 0 and end == len(text) - 1
-            _, support = feature_vector(
-                text[start : end + 1],
-                len(text),
-                document_tokens,
-                whole,
-                None,
-                None,
-                start,
-                len(doc),
-            )
-            support_by_span[(start, end)] = support
-    covered = 0.0
-    total = 0.0
-    for start, end in sentence_spans(text):
-        length = end - start + 1
-        total += length
-        support = support_by_span.get((start, end))
-        if support is None:
-            features = token_features(text[start : end + 1], document_tokens)
-            support = sum(1 for item in features if item[-1]) / len(features) if features else 0.0
-        covered += length * (1.0 - support)
-    raw_share = covered / total if total else 0.0
-    ai_share = calibrate_share(raw_share) if total else 0.0
-    from .share_calibration import validation_accepted
+    from .share_calibration import estimate
+    ai_share, share_meta = estimate(text, doc)
     elapsed = int(round((time.perf_counter() - started) * 1000))
     return {
         "spans": spans,
@@ -447,10 +421,7 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
             "answer_len": len(text),
             "doc_len": len(doc),
             "n_spans": len(spans),
-            "ai_share_raw": raw_share,
-            "ai_share_calibrated": Path(__file__).with_name("share_calibration.json").is_file(),
-            "ai_share_validation_accepted": validation_accepted(),
-            "ai_share_scope": "EXPERIMENTAL source-mixture curve; source-disjoint validation FAILED; not verified AI authorship",
+            **share_meta,
             "elapsed_ms": elapsed,
         },
     }

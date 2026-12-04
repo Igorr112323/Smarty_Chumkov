@@ -211,13 +211,12 @@ def ai_share(scored, answer):
     # Historical aggregate rows can supply grounding, not provenance of AI.
     # Never average head risks: the classifier predicts factual mismatch, not
     # response-source mixture fraction.
-    from .share_calibration import predict
     weighted, total = 0.0, 0
     for row in scored:
         size = row['end'] - row['start'] + 1
         weighted += size * (1.0-row['values'][7])
         total += size
-    return predict(weighted/total if total else 0.0, backend='model')
+    return round(max(0., min(1., weighted/total)), 4) if total else 0.
 
 
 HEAD_FILE = str(Path(__file__).with_name("model_head.json"))
@@ -330,23 +329,19 @@ def verify_model(answer, document, weights, head_path=HEAD_FILE, threshold=None,
         raise HeadInvalid("encoder bundle changed while loading the model")
     text = answer or ""
     rows = pair_features(bundle, text, document or "", MAX_MODEL_CANDIDATES)
-    from .module import verify as lexical_verify
-    from .share_calibration import model_signal, predict as calibrate_source_share
-    from .model_features import answer_token_features
-    source_raw = lexical_verify(text, document or '')['meta']['ai_share_raw']
-    source_raw = model_signal(source_raw, answer_token_features(bundle, text, document or ''))
+    from .share_calibration import estimate
+    contract_share, share_meta = estimate(text, document or '')
     scored = score_rows(rows, pack["head"])
     chosen = select_spans(scored, limit, max_spans)
     return {
         "spans": spans_payload(chosen, text),
-        "ai_share": calibrate_source_share(source_raw, backend="model"),
+        "ai_share": contract_share,
         "meta": {
             "answer_len": len(text),
             "doc_len": len(document or ""),
             "n_spans": len(chosen),
             "backend": "model",
-            "ai_share_raw": source_raw,
-            "ai_share_scope": "synthetic source-mixture curve; not verified AI authorship",
+            **share_meta,
             "candidates": len(rows),
             "weights_key": bundle["sha"][:16],
         },

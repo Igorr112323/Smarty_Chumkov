@@ -4,6 +4,7 @@ on:
   workflow_call:
 permissions:
   contents: read
+  actions: read
 env:
   SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   HF_HUB_OFFLINE: '1'
@@ -12,6 +13,7 @@ env:
   MKL_NUM_THREADS: '1'
   OPENBLAS_NUM_THREADS: '1'
   TOKENIZERS_PARALLELISM: 'false'
+  GH_TOKEN: ${{ github.token }}
 jobs:
   model-delivery:
     runs-on: ubuntu-22.04
@@ -39,6 +41,8 @@ jobs:
           python tools/build_package.py --out out/package
           python tools/verify_package.py --directory out/package
           python tools/verify_model_delivery.py --package out/package/spanver-0.2.0.zip --weights models/rubert-tiny2 --out out/model-delivery
+      - name: Actual shipped lexical contract ai_share in BOTH backends, original CI identity and all withheld mixtures
+        run: python tools/verify_contract_share.py
       - name: Public measured delivery and evaluator reports
         if: always()
         run: |
