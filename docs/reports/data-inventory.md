@@ -6,13 +6,15 @@
 кампании V6 1→2→3→4→5→6. Финальный campaign retrain, изменение gold, promotion
 и blind control **не разрешены самим этим отчётом**. Новое разрешение пользователя
 на Parts1–5 и combined VAL-only retrain, не ожидающий A/B, зарегистрировано
-отдельно в [parallel-front plan](../v6-parallel-levers-plan.md); старые measured
-pins и завершённый MT/probe остаются закрыты. Held по-прежнему не открывается.
+отдельно в [parallel-front plan](../v6-parallel-levers-plan.md) и
+[Phase-S protocol](../v6-parallel-study-plan.md); исторические ограничения
+supplement ниже не отменяют этот новый research scope. Старые measured pins
+и завершённый MT/probe остаются закрыты. Held по-прежнему не открывается.
 Реальных независимых проходов
 A/B, исторического guide/cohort lock и арбитража пока нет; human agreement —
 **null / не измерено**, не 0 и не model–human F1.
 
-**Короткий итог:**
+**Короткий итог исторического дополнения A–F:**
 - Все29 source paths инвентаризированы; в пяти QC-passed research outputs
   **0 запрещённых VAL/held overlaps**. Не все исходные корпуса прошли QC.
 - Один fixed silver.20 arm: VAL SpanF1 **.436975→.423729**, **−1.3246 pp**;
@@ -63,11 +65,39 @@ Uniform exact supplied-text E→I исправление14 endpoints измен�
 current lineage не обнаружено. **67+1 unresolved strings не исправлялись
 догадкой**. Post-C1U equality не independent annotation confirmation.
 
-Подготовлены6000 explicit synthetic pairs/6500 spans и1000 RuFacts weak pairs;
-никакой новой quality gain этим не заявлено. Подробная таблица
-`dataset→convention→−1→off-by-one`, correction log, SHA и ограничения — в
-[parallel-front report](v6-parallel-front.md). Старые таблицы/метрики ниже
-относятся к завершённому supplement; новые fit receipts будут отдельными.
+Подготовлены6000 explicit synthetic pairs/6500 spans и1000 RuFacts weak pairs.
+Затем отдельный sole **[Phase-S CI47513062018](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47513062018)**
+@`6291d02`, attempt1, **SUCCESS /quality goal FAIL** завершил13 full arms,
+включая четыре isolated lexical families, all-four, TRAIN OOF и RuFacts.1/.2/.3.
+Каждый lexical/gate/head triplet независимо точно refit в отдельном процессе;
+3 OOF forests также. **1036 mechanical PASS**, не human review.
+
+| Новый parallel lever, свободный VAL operating point | SpanF1 | Δ против corrected control |
+|---|---:|---:|
+| original fresh reference /corrected control | **.4369747899** | .0000000000 |
+| +6000 synthetic | .3652173913 | **−.0717573986** |
+| +TRAIN OOF mining | .3826086957 | **−.0543660943** |
+| лучшая отдельная lexical family: phrase coverage | .4098360656 | **−.0271387243** |
+| all-four lexical | .3773584906 | **−.0596162993** |
+| лучший RuFacts weight.1 | .3937007874 | **−.0432740025** |
+| combined frozen, rejected for promotion | **.3826086957** | **−.0543660943** |
+
+Label-only rescoring старых predictions на corrected VAL **не изменило ни одну
+raw metric**; coordinate refit после свободной selection также не улучшил
+SpanF1. Ни один lexical family/all-four не прошёл≥+.005, accepted set пуст;
+RuFacts не включён по prospective rule. Combined заморожен по плану, после
+чего genuine five-channel full-VAL150 runtime parity **PASS**, без tuning.
+Цель≥.46 **не достигнута**; текущий control остаётся fallback, product defaults
+не изменены. Held/A/B/control/speed acceptance этим не закрыты.
+
+Полная таблица `dataset→convention→−1→off-by-one`, correction log, SHA,
+13-arm numerical/FN–FP/raw-four-matrix map и дальнейший human-gold путь к.50 —
+в [parallel-front report](v6-parallel-front.md). Отдельный
+[terminal receipt](../../data/levers_v6_study_receipt.json) запрещает повтор;
+artifact15930378851 содержит raw matrices/repeats/search curves/freeze, а
+[public evidence index](v6-parallel-evidence/index.json) — неизменённые reports.
+Старые таблицы/метрики ниже по-прежнему относятся к завершённому supplement,
+не подменены новыми результатами и не объявлены human-review acceptance.
 
 ## 2. Источники и права: все коллекции `Dataset/`
 
@@ -122,7 +152,7 @@ unlabeled/QA/retrieval record в проверенный clean.
 
 | Файл в `Dataset/` | Доступный объём | Кто/как создал метки, стиль и source coordinates | Предыдущее использование; допуск сейчас |
 |---|---:|---|---|
-| `1_rushallu_rag_gold/ruscibench-rag.csv` | 345 пар | Human substrings в `answer`, без offsets; научные RAG ответы. Имена annotators отсутствуют. Строки локализуются только при единственном exact occurrence | Источник исторического gold, TRAIN/VAL/test. Только audit; не новый независимый набор |
+| `1_rushallu_rag_gold/ruscibench-rag.csv` | 345 пар | Human substrings в `answer`, без offsets; научные RAG ответы. Имена annotators отсутствуют. Нынешний strict auxiliary adapter требует единственного exact occurrence; исторический `spanver.locate` допускал также normalized matching и выбор ещё не использованного occurrence | Источник исторического gold, TRAIN/VAL/test. Только audit; не новый независимый набор |
 | `1_rushallu_rag_gold/sberquad-rag.csv` | 655 пар | То же, общий/энциклопедический домен; substring→I, не source-exclusive offsets | То же; protected overlaps исключены до разбора labels |
 | `2_rushallu_rag_pairs/ruscibench-train-rag.parquet` | **LFS pointer**, строки неизвестны | Retrieval/generated pair pool, не human boundary gold; координат нет | Содержимое не получено, QC/admission отсутствуют |
 | `2_rushallu_rag_pairs/sberquad-train-rag.parquet` | 1626 пар | RAG generation/retrieval pool; target hallucination spans отсутствуют | Исторические unlabeled/candidate эксперименты и blacklist; не clean/boundary supervision |
@@ -186,8 +216,11 @@ VAL SHA `d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6`.
 C1U/P1 — общие механические reconciliation rules, не новая semantic verification.
 `span.text` после C1U переписан по offsets: его equality не подтверждает
 независимо исходную разметку или отсутствие off-by-one. Текущий generator v26
-конструирует `start+len(clause)-1`, а не читает end из архивных512 E; требуется
-новый audit всей цепочки до и после C1U, а не предположение о двойном `−1`.
+конструирует `start+len(clause)-1`, а не читает end из архивных512 E.
+Последующий coordinate-first CI47511311367 проверил всю доступную current
+цепочку до/после C1U:395/395 supplied donor clauses inclusive на обеих стадиях;
+двойной decrement не найден. Это не сертификат сохранности отсутствующих
+pre-C1 human annotation fields.
 Held частично содержит **original-human mFAVA-derived** аннотацию; это факт
 provenance и ценности контроля, не новая оценка качества и не сертификат
 сохранности исходных human boundaries после C1/C1U.
@@ -307,9 +340,11 @@ silver slice equality поэтому также не является human sema
 
 Сильные whole-pair отказы: у Actions RU 1808 записей содержат unverified
 transferred spans (весь пример исключён), ещё49 не проходят converted QC;
-у EN54 converted failures и68 duplicate inputs. У gold_v3/старого v26 stale
-coordinates не исправлялись ради нового результата; основной parent уже имеет
-собственную прежнюю механическую C1U/P1 версию. Дополнительный source-text
+у EN54 converted failures и68 duplicate inputs. **В завершённом supplement**
+у gold_v3/старого v26 stale coordinates не исправлялись ради нового результата;
+основной parent уже имеет собственную прежнюю механическую C1U/P1 версию.
+Последующий Phase P отдельно исправил только14 доказанных exact E-only source
+endpoints до rebuild в новом sidecar, не переписав эти historical receipts. Дополнительный source-text
 signature audit измеряет, где **исходный** supplied text действительно
 совпадает с exclusive, но не inclusive slice; арифметики `end=start+len`
 самой по себе недостаточно для ремонта. CI47504236560 подтвердил **512/512**
@@ -399,7 +434,12 @@ coordinate clamp не используются. Пройденный coordinate 
 `spans=[]` и роли `weak_candidate_classification_only_NOT_boundary_gold`.
 Supported silver loader отвергает этот источник как boundary targets.
 Организаторские права и точная annotator/generation процедура остаются
-ограничением; RuFacts не admitted и не использован в новом fit.
+ограничением. **В завершённом supplement47504236560 RuFacts не был admitted
+или использован в fit.** Это не утверждение о последующем Phase S:
+отдельное approval после coordinate-first CI47511311367 разрешает ровно1000
+SHA-pinned TRAIN-only weak pairs для preregistered .1/.2/.3 research arms.
+Ни boundary-gold admission, ни свободные права на распространение, ни product
+promotion из этого не следуют.
 
 ## 8. RAGTruth MT: полный bundle ≠ семантически проверенный перевод
 
@@ -429,8 +469,9 @@ artifact15318805116 `ragtruth-ru`; все **6 translation jobs** SUCCESS.
 
 **Не смешивать два RU набора:** старый Dataset — Google piecewise MT,
 6000positive+1500negative /7830 spans (описание от15.11.2026); Actions — NLLB
-whole-field MT,7664positive /14 289 transfers. Эксперимент фиксированно
-использует первый. EN human origin не «передаёт» статус human RU его переводам.
+whole-field MT,7664positive /14 289 transfers. Завершённый silver.20 эксперимент
+фиксированно использовал первый; новый Phase S не повторяет этот MT arm.
+EN human origin не «передаёт» статус human RU его переводам.
 Прежние README backtranslation/similarity и `verified:true` — не новый
 независимый semantic sample review.
 
@@ -455,7 +496,10 @@ QC/quarantine SHA, probe-lock и каждый output. Это отдельный 
 два указанных research purpose; проверяет approval/parent/output/QC/quarantine/
 lock SHA, roles, inclusive bounds/text/duplicates, bytes/counts, regular-file и
 symlink/hardlink guards. Путь `--auxiliary-registry` сам по себе не разрешение.
-Произвольные extras, RuFacts boundary targets и final campaign retrain запрещены.
+В этом историческом supplement scope произвольные extras, RuFacts boundary
+targets и final campaign retrain были запрещены. Новый parallel research
+использует **другое** committed approval/loader и отдельный Phase-S protocol;
+старый registry не расширялся задним числом.
 
 Протокол до measurement:
 [plan@9ae42b3](https://github.com/Igorr112323/Smarty_Chumkov/blob/9ae42b35c4830615fa1b17c2c2f0d972a3e01846/data/auxiliary_experiment_v6_plan.json),
@@ -576,9 +620,9 @@ checks неизменённого runtime — отдельные engineering reg
 | A | Каталог всех29 source paths, происхождение/права/история, normalized overlaps, all267 mFAVA mappings,102-ID regression | Current-held3 и exact extra50 не выделены из исторической union; часть прав/lineage неизвестна |
 | B | Единый strict converter + authored regressions; CI bounds/text/duplicates/lengths; подтверждённые archived v26 exclusive offsets; **0 prohibited overlaps** во всех5 output files | Не все исходники прошли QC; source metadata correction не означает admission архивных512 |
 | C | Primary human-field/blob identity,267 Russian pairs; исходные шесть типов; outside2 model–human F1 **.2857142857**; на отдельных paired2 inputs human F1 **.2857142857** vs our-gold **.3333333333** | n=2 в каждом diagnostic cohort, independent0;793 full-span claim и права/annotator guide не полностью проверены |
-| D | 6236 pairs,707 decoded claim units/706 valid, median2; strict separate weak roles, organizer rights явны | Неparseable fact strings неизвестны; RuFacts не boundary gold и не admitted |
+| D | 6236 pairs,707 decoded claim units/706 valid, median2; strict separate weak roles, organizer rights явны | Неparseable fact strings неизвестны; RuFacts не boundary gold и не admitted **в этот supplement fit**; последующий Phase S имеет отдельное weak-only approval |
 | E | 6 successful shards,24649/24649 bundle,0 missing; fixed32 mechanical sample; atomic merge regressions | Human semantic translation agreement **null**, RU labels только MT weak |
-| F | Отдельный approved research registry; fixed silver.20 experiment, fresh control и2 exact independent refits, raw VAL/FP-FN; **ΔF1−.0132459764** | Silver rejected, не promotion; human A/B agreement **null**, финальная campaign retrain всё ещё запрещена |
+| F | Отдельный approved research registry; fixed silver.20 experiment, fresh control и2 exact independent refits, raw VAL/FP-FN; **ΔF1−.0132459764** | Silver rejected, не promotion; human A/B agreement **null**. Этот receipt сам не разрешает final campaign; последующее parallel разрешение не является human-review acceptance |
 
 ### Что остаётся открытым
 
@@ -590,11 +634,14 @@ checks неизменённого runtime — отдельные engineering reg
   и primary license, локальная ruSciFact/parquet provenance и corpus rights.
 - Семантическая human проверка deterministic MT sample; mechanical completeness
   и скриптовые флаги её не закрывают.
-- Оригинальные V6 этапы: reviewed-gold-only repeat, новые **5–10k synthetic**,
-  TRAIN-only OOF mining, ≥2 отдельно измеренные lexical families, последующая
-  финальная training/operating-point кампания и genuine int8/TorchScript+batching
-  speed repair. Старые2001 baseline microclaim pairs и новые750 MT пары не
-  выдаются за выполнение требования5–10k synthetic.
+- Reviewed-gold-only repeat и genuine int8/TorchScript+batching speed repair
+  не закрыты. Новый parallel scope не требует ждать A/B для research fit,
+  но не заменяет reviewed-gold acceptance. Требование **5–10k synthetic**
+  относится к отдельным6000 Phase-P pairs, а не старым2001 baseline microclaim
+  pairs или750 MT pairs. TRAIN-only OOF, четыре отдельно измеряемые lexical
+  families и combined training/VAL selection/freeze относятся к отдельному
+  [Phase-S report](v6-parallel-front.md#4-численные-contribution-experiments),
+  не к отрицательному silver supplement выше.
 
 После review приоритет: **reviewed gold > original human mFAVA > silver >
 synthetic**. Другие source fractions требуют отдельных CI preregistrations и
