@@ -118,7 +118,10 @@ def anchored(table, policy, trace=None):
     eligible.sort(key=lambda r: (-r['risk'], r['start'], r['end']))
     if policy.get('decoder') in (EVIDENCE3, EVIDENCE4):
         power = policy['primary_length_power']
-        primary = max(eligible, key=lambda r: (r['risk']*(r['end']-r['start']+1)**power, r['risk'], -r['start'], -r['end']))
+        # Optional class-level localization prior. Missing overrides preserve
+        # the exact frozen-v4 policy; no gold, corpus IDs or text exceptions.
+        by_type = policy.get('primary_length_power_by_type', {})
+        primary = max(eligible, key=lambda r: (r['risk']*(r['end']-r['start']+1)**by_type.get(r['precision_type'], power), r['risk'], -r['start'], -r['end']))
     else:
         primary = eligible[0]
     if trace is not None:
