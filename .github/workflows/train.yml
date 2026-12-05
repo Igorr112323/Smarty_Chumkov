@@ -9,6 +9,11 @@ on:
         type: choice
         options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector]
         default: lexical
+      selector_scope:
+        description: 'Free-selector scope: all heads or isolated lexical control correction'
+        type: choice
+        options: [all, lexical]
+        default: all
       feature_run:
         description: 'Optional earlier model-head CI feature artifact; SHA/encoder/registry/extractor verified'
         type: string
@@ -231,3 +236,5 @@ jobs:
       actions: read
       issues: write
     uses: ./.github/workflows/free-selector.yml
+    with:
+      scope: ${{ inputs.selector_scope || 'all' }}

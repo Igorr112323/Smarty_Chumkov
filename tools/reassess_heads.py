@@ -17,7 +17,7 @@ import sys
 import zlib
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
-from spanver import encoder_adapter, ensemble, fast_features, model_runtime
+from spanver import encoder_adapter, ensemble, fast_features, model_runtime, multispan
 from spanver.evaluate import iou, metrics
 from tools.campaign_fnfp import matrices, table_for
 from tools.detector_augmentation import generate
@@ -135,7 +135,7 @@ def run(a):
     baseline_tables=table_for(val+dev,raw,current,current['policy']['alpha']) if a.group!='base177' else None
     best=None
     for blend in blends:
-        base=copy.deepcopy(current['policy'])
+        base=copy.deepcopy(multispan.lexical_config()['policy'] if a.group=='lexical' else current['policy'])
         if risks is None:
             base['alpha']=blend;scored=table_for(val+dev,raw,head,blend)
         else:

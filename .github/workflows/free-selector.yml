@@ -1,6 +1,10 @@
 name: free-operating-point-reassessment
 on:
   workflow_call:
+    inputs:
+      scope:
+        type: string
+        default: all
 permissions:
   contents: read
   actions: read
@@ -17,6 +21,7 @@ env:
   TRANSFORMERS_OFFLINE: '1'
 jobs:
   retained-runtime-regressions:
+    if: inputs.scope == 'all'
     permissions:
       contents: read
       actions: read
@@ -26,20 +31,8 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - {group: lexical, index: 2}
-          - {group: original, index: 0}
-          - {group: original, index: 1}
-          - {group: original, index: 2}
-          - {group: augmented, index: 0}
-          - {group: augmented, index: 1}
-          - {group: augmented, index: 2}
-          - {group: base177, index: 0}
-          - {group: base177, index: 1}
-          - {group: base177, index: 2}
-          - {group: adapter-original, index: 0}
-          - {group: adapter-anchored, index: 0}
+      matrix: >-
+        ${{ fromJSON(inputs.scope == 'lexical' && '{"include":[{"group":"lexical","index":2}]}' || '{"include":[{"group":"lexical","index":2},{"group":"original","index":0},{"group":"original","index":1},{"group":"original","index":2},{"group":"augmented","index":0},{"group":"augmented","index":1},{"group":"augmented","index":2},{"group":"base177","index":0},{"group":"base177","index":1},{"group":"base177","index":2},{"group":"adapter-original","index":0},{"group":"adapter-anchored","index":0}]}') }}
     permissions:
       contents: read
       actions: read
@@ -104,7 +97,7 @@ jobs:
           if-no-files-found: error
   summary:
     needs: [head, retained-runtime-regressions]
-    if: always()
+    if: always() && inputs.scope == 'all'
     runs-on: ubuntu-22.04
     permissions:
       contents: read

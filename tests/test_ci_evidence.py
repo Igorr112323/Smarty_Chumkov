@@ -216,7 +216,7 @@ def test_empirical_span_confidence_is_visible_without_claiming_model_or_ai_share
     assert row['status'].startswith('PARTIAL') and not row['closed']
 
 
-@pytest.mark.parametrize('job_name', ['decoder / select','fnfp-campaign / policy','runtime-lab / compare','augmentation / refit'])
+@pytest.mark.parametrize('job_name', ['decoder / select','fnfp-campaign / policy','runtime-lab / compare','augmentation / refit','free-selector / summary','paired-verifier / train'])
 def test_large_decoder_candidate_recovered_from_bot_comments_without_native_duplicates(tmp_path, monkeypatch, job_name):
     from tools import fetch_ci_evidence as fetcher
     from tools.annotate_evidence import frames, TITLE
