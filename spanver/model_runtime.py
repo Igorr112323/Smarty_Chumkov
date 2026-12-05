@@ -81,6 +81,9 @@ def prepare_frozen_hf(bundle):
 def load_bundle(weights):
     """Dispatch only an explicitly SHA-covered int8 marker; old path unchanged."""
     model_features.weights_files(weights)
+    from . import compiled_encoder
+    if compiled_encoder.marked(weights):
+        return compiled_encoder.load(weights)
     from . import quantized_encoder
     if quantized_encoder.marked(weights):
         return prepare_frozen_hf(quantized_encoder.load(weights))

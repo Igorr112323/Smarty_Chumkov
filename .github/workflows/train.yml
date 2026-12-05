@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab]
         default: lexical
       feature_run:
         description: 'Optional earlier model-head CI feature artifact; SHA/encoder/registry/extractor verified'
@@ -205,3 +205,11 @@ jobs:
     uses: ./.github/workflows/fnfp-campaign.yml
     with:
       feature_run: ${{ inputs.feature_run || '47240687476' }}
+
+  runtime-lab:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'runtime-lab'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/runtime-lab.yml
