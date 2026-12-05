@@ -121,7 +121,9 @@ def test_shapes_are_not_estimator_invocation_or_model_quality_counts(tmp_path):
     incomplete(folder)
     result = a.audit_incomplete(folder, 23)
     assert result['estimator_invocation_count_not_recoverable_from_matrices_alone'] is True
-    assert 'f1' not in json.dumps(result).lower()
+    # Inspect schema keys, not arbitrary SHA hex values (which may contain f1).
+    assert not {'f1', 'SpanF1', 'OOF', 'metrics'} & set(result)
+    assert all(set(shape) == {'rows', 'features', 'sha256'} for shape in result['matrices'].values())
     with pytest.raises(ValueError, match='width mismatch'):
         a.audit_incomplete(folder, 27)
 
