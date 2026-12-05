@@ -12,8 +12,9 @@ matrices](v6-contract40-evidence/completed-selection-results.md).
 [receipt](../../data/v6_qc_ablation_fixtures_receipt.json). The first authored
 run47564584704 failed one exception-class assertion before corpus access;
 [before/after/reason](../../data/v6_qc_ablation_authored_incident.json), strict
-file guard and numerical plan unchanged. Next is one no-fit preflight, then one
-numerical OOF dispatch only after its successful receipt. No new QC fit/quality/bootstrap has started; silver A/B and stacking
+file guard and numerical plan unchanged. The single no-fit preflight **47564905803**, attempt1@6262b27,
+is now dispatched; [pending record](../../data/v6_qc_ablation_preflight_execution.json).
+Its outcome is not yet asserted. Numerical OOF waits for its successful receipt. No new QC fit/quality/bootstrap has started; silver A/B and stacking
 remain paused. No full-TRAIN fit, new-campaign VAL or held.
 
 [Source-pinned numerical registration](../../data/v6_qc_ablation_plan.json),
