@@ -1,0 +1,143 @@
+name: v6-contract40-technical-completion-of-registered-SELECT
+run-name: Technical completion SELECT47545219874 / ${{ inputs.stage || 'fixtures' }}
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-contract40-completion.yml]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Authored fixtures, or only six missing union bundles plus original bootstrap; no full-TRAIN/VAL/held'
+        type: choice
+        options: [fixtures, complete]
+        default: fixtures
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+concurrency:
+  group: v6-contract40-technical-completion-${{ inputs.stage || 'fixtures' }}
+  cancel-in-progress: false
+jobs:
+  authored-declaration-parity-TRAIN-isolation-fixtures:
+    if: github.event_name == 'push' || inputs.stage == 'fixtures'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Original493 and new declaration-only scope/source guards; no corpus access
+        run: python -c 'from tools.complete_contract40_select_v6 import check_plan; check_plan("fixtures")'
+      - name: Authored-only exact header/parity/TRAIN-only/no-repeat tests, no actual models or source corpora
+        run: |
+          python -m pip install -r requirements-train-lexical.txt pytest==8.3.5 PyYAML==6.0.2
+          python -m pytest -q tests/test_contract40_completion_v6.py tests/test_contract40_existing_audit_v6.py --junitxml=out/contract40-completion-fixtures/unit.xml
+      - name: Preserve public authored prerequisite status even on failure
+        if: always()
+        run: |
+          python - <<'PY'
+          from tools.authored_failure_v6 import summarize
+          from tools.protocol_common import write_json,sha256
+          d=summarize('out/contract40-completion-fixtures/unit.xml')
+          d['schema']='v6-contract40-technical-completion-authored-v1'
+          d['plan_sha256']=sha256('data/v6_contract40_completion_plan.json')
+          d['corpus_opened']=False
+          d['model_operations_on_corpus']=False
+          d['technical_completion_of_SELECT_run']=47545219874
+          d['all_pass']=d['all_pass'] and d['skipped']==0
+          write_json('out/contract40-completion-fixtures/v6-contract40-fixtures.json',d)
+          PY
+          python tools/annotate_evidence.py --directory out/contract40-completion-fixtures --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-contract40-completion-authored
+          path: out/contract40-completion-fixtures/
+          retention-days: 90
+          if-no-files-found: error
+
+  finish-only-six-uncompleted-union-bundles:
+    if: github.event_name == 'workflow_dispatch' && inputs.stage == 'complete'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-train-head.txt}
+      - name: Terminal FAIL retained, authored SUCCESS, exact scope/no-repeat guards BEFORE source access
+        run: |
+          python tools/complete_contract40_select_v6.py --mode guard
+          python tools/complete_contract40_select_v6.py --mode verify-sources
+      - run: python -m pip install -r requirements-train-head.txt
+      - name: Repeat only authored parity/isolation guards before artifact access; not study fits
+        run: python -m pytest -q tests/test_contract40_completion_v6.py tests/test_contract40_existing_audit_v6.py --junitxml=out/contract40-completion-tests/unit.xml
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47545219874'
+          artifact-ids: '15946694085'
+          merge-multiple: true
+          path: out/original-failed-select
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          name: v6-front-preparation
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47502932121'
+          name: v6-auxiliary-qc
+          path: out/auxiliary-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47520037661'
+          name: v6-next-preparation
+          path: out/next-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/feature-source
+      - name: Ready-bundle no-fit re-export parity FIRST, then six missing bundles and original19arm/bootstrap30 only
+        run: python tools/complete_contract40_select_v6.py --mode complete
+      - name: Preserve authored traces if a later prerequisite fails
+        if: failure()
+        run: python tools/authored_failure_v6.py --junit out/contract40-completion-tests/unit.xml --out out/contract40-completion-tests/v6-contract40-fixtures.json
+      - name: Public matrices/conditional CIs/parity hashes only; never private source, models or row predictions
+        if: always()
+        run: |
+          python tools/annotate_evidence.py --directory out/contract40-technical-completion --publish-issue 28
+          python tools/annotate_evidence.py --directory out/contract40-completion-tests --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-contract40-six-bundle-technical-completion
+          path: out/contract40-technical-completion/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-contract40-completion-authored-prerequisite
+          path: out/contract40-completion-tests/
+          retention-days: 90
+          if-no-files-found: warn

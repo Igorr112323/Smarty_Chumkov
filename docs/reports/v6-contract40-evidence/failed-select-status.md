@@ -28,7 +28,7 @@ CI[47545219874](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47545
 | `lexical_all_four` | 83/135/130 | 0.385151 | 0.414080 | не рассчитан: interrupted before bootstrap |
 | `common_union_features` | не завершено | — | — | не рассчитан |
 
-## Read-only audit закрыт, новый numerical run не разрешён
+## Read-only audit закрыт; куратор отдельно разрешил узкое technical completion
 
 [CI47556127857](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47556127857),
 attempt1, source`a9bec813f9b4c0fd7a18a93bcc2cca75472eea81`, job145786651983:
@@ -54,12 +54,17 @@ attempt1, source`a9bec813f9b4c0fd7a18a93bcc2cca75472eea81`, job145786651983:
 6незавершённых union inner/outer bundles (включая восстановление одного abandoned
 unserialized bundle), тот же recipe/данные/folds/seed/selector, independent exact
 refits; затем общий preregistered bootstrap30contrasts по18сохранённым+1новому arm.
-108готовых bundles не повторять. Сам audit этого не разрешает. С учётом прямого
-кураторского «не новый запуск SELECT» требуется явное уточнение о таком узком
-completion-only исключении. До него ни recovery fits, ни QC-ablation, ни AI B,
-ни stacking/VAL не запускаются. Original terminal FAIL receipt не переписывается
-в SUCCESS; будущая recovery, если разрешена, получит собственные provenance/receipt.
-Full-TRAIN fitting остаётся до финального шага5, не включается в technical closure.
+108готовых bundles не повторять. Сам audit этого не разрешает; после его архива
+куратор **явно разрешил ровно такое technical completion**, с дополнительным
+обязательным условием: до первого нового fit переэкспортировать один готовый
+bundle без refit и доказать семантическое совпадение. [Отдельная регистрация](../../protocol/v6-contract40-technical-completion.md),
+[authorization](../../../data/v6_contract40_completion_authorization.json).
+Сначала authored declaration/parity/isolation fixtures, затем только6missing
+bundles+exact refits и прежний all19bootstrap. Новых результатов пока нет.
+Original terminal FAIL receipt не переписывается в SUCCESS; technical completion
+получит собственные provenance/receipt. QC-ablation/AI B/stacking стоят после
+полного OOF closure. Full-TRAIN fitting остаётся до финального шага5; VAL/held
+сейчас не открываются, intermediate CONFIRM запрещён.
 
 Первый authored audit prerequisite47555846351 остановился до artifact read:
 1из17tests ошибочно искал подстроку`f1` внутри arbitrary SHA hex. Read-only

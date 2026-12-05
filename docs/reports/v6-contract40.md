@@ -22,9 +22,11 @@
 повторяется. Read-only CI audit47556127857 **SUCCESS**:108completed fresh bundles
 +108exact independent refits сохранены; union-head matrix123features против
 legacy-export78, модели incomplete bundle не сохранены. Audit не разрешает
-fitting, VAL или переход к следующему lever. Для6недостающих union bundles нужен
-отдельный completion CI run; с учётом «не новый запуск» запрошено узкое разрешение,
-не сделан скрытый SELECT retry. Все493 original pins неизменны. Новая campaign VAL не запускалась; legacy VAL exposure
+fitting, VAL или переход к следующему lever. Для6недостающих union bundles
+куратор отдельно разрешил technical completion с обязательным no-refit re-export
+semantic parity одного готового bundle **до первого нового fit**. [Регистрация](../protocol/v6-contract40-technical-completion.md)
+не разрешает108bundle rerun, новые recipes, full-TRAIN fit или VAL/held. Новых
+численных результатов пока нет. Все493 original pins неизменны. Новая campaign VAL не запускалась; legacy VAL exposure
 раскрыта отдельно в [campaign status](v6-auto-campaign.md#val-exposure-distinction--no-claim-that-legacy-ci-never-reads-val).
 
 Machine-plan SHA:
