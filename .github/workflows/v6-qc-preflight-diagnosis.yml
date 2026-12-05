@@ -1,0 +1,64 @@
+name: v6-QC-preflight-readonly-diagnosis
+run-name: QC preflight47564905803 read-only diagnosis / ${{ github.event_name }}
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-qc-preflight-diagnosis.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+concurrency:
+  group: QC-preflight-existing-artifact-diagnosis
+  cancel-in-progress: false
+jobs:
+  read-only-no-models-no-source-decryption:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {lfs: false, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Bound read-only diagnosis and preserve original numerical registration
+        run: |
+          python -c 'from tools.diagnose_qc_preflight_v6 import check_plan; check_plan()'
+          python -c 'from tools.run_qc_ablation_v6 import check_plan; check_plan("fixtures")'
+      - run: python -m pip install pytest==8.3.5
+      - name: Authored nested-root/ciphertext identity/no-decryption regressions only
+        run: python -m pytest -q tests/test_qc_preflight_diagnosis_v6.py --junitxml=out/QC-readonly-diagnostic-public/unit.xml
+      - name: Exact existing source metadata and one-dispatch guards before download
+        if: github.event_name == 'workflow_dispatch'
+        run: python tools/diagnose_qc_preflight_v6.py --mode guard
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47564905803'
+          artifact-ids: '15951457113'
+          merge-multiple: true
+          path: out/diagnostic-failed-source
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47551713243'
+          artifact-ids: '15945932359'
+          merge-multiple: true
+          path: out/diagnostic-QC-source
+      - name: Export only actual filenames/opaque headers and original encrypted error trace
+        if: github.event_name == 'workflow_dispatch'
+        run: python tools/diagnose_qc_preflight_v6.py --mode diagnose
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: QC-preflight-readonly-layout-and-encrypted-trace
+          path: out/QC-readonly-diagnostic-public/
+          retention-days: 90
+          if-no-files-found: error
