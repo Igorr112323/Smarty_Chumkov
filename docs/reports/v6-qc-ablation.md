@@ -45,13 +45,54 @@ and before/after/reason](../../data/v6_qc_forward_global_actor_plan.json) passed
 [CI47568571537:6zero-skip tests](../../data/v6_qc_forward_global_actor_fixtures_receipt.json).
 The **same** CI recipient continued, not a retry: bot challenge7445246519 →
 dispatch-actor response7445285852, four random TRAIN AES keys only, no source RSA
-key or local dataset decryption. The exact new `ValueError` is still encrypted;
-CI source-plaintext-opening status is not inferred from elapsed time. A separate
-read-only existing-error-ciphertext export is registered, with **no TRAIN packet
-access or preflight/model execution**. No further completion is authorized.
-Numerical OOF remains blocked; no fits/inference/metrics/bootstrap/full-TRAIN/
-VAL/held occurred in either no-fit preflight. Any execution beyond the original
-path-only scope needs a separately justified curator decision. Stage1 complete19arm result
+key or local dataset decryption.
+
+Read-only error-ciphertext recovery **47569672689/job145829361795@10ee29c
+SUCCESS**,5zero-skip authored tests, opened no source packets and performed no
+preflight/model operations. [Diagnosis receipt](../../data/v6_qc_completion_failure_trace_receipt.json)
+authenticates the saved chunk and privately recovered single-file traceback.
+The actual new cause is **not a path error**:
+
+> `ValueError: all6000 R4b changed labels must actually reach pretraining`
+
+This is the frozen `preflight` predicate at `run_qc_ablation_v6.py:218`: a matched
+pretraining binary-`labels` fingerprint is identical BEFORE/AFTER, while the
+registered guard requires inequality. The trace proves four-TRAIN-key exchange,
+exact source admission and pre-fit signature generation were reached/completed
+in CI; the successful signature manifest was **not returned/archived**, because
+the predicate then raised. The480byte failure archive contains only its trace,
+not matrices or per-row target diagnostics. Actual `quality`-array equality/
+differences and effective target-change counts were not exported and are not
+invented here.
+
+Static source inspection explains why a boundary correction need not change a
+classifier target: `target_arrays` thresholds IoU at.5, and the sequential
+classifier's `boosting_v6_next.arrays` consumes only vectors/binary labels/
+weights, not the synthetic IoU `quality` array. This is **not yet a measured
+zero QC effect**. It would be invalid to alter labels, threshold, weights,
+candidate generator or learner simply to force the guard to pass or create an
+uplift. The original preregistration explicitly required nonidentical labels;
+removing that requirement exceeds the granted **path-only** authority.
+
+No further completion or guard change is authorized. Numerical OOF remains
+blocked; zero fits/inference/metrics/bootstrap/full-TRAIN/VAL/held in both
+no-fit preflights. Stage2 is not closed and stages3+ must not proceed.
+
+### Proposed next decision — not applied or dispatched
+
+A separately authorized **predicate-only, target-aware** preflight completion
+could retain every frozen dataset/input/6000/1300/9/200/weight/fold/learner/
+selector/bootstrap rule, but replace the unsupported demand for a nonzero
+binary-label change with independent rederivation of the exact original and
+corrected targets. Recheck all1300proof-bound span changes; preserve identical
+vectors/weights/order and disclose binary-label/IoU-quality equality, including
+which channels the frozen learner actually uses. Missing or corrupted QC must
+still fail; a genuine no-op at the classifier interface must be reportable,
+not repaired into an effect. New authored positive/refusal/no-op regressions,
+formal before/after/reason and a new explicit receipt identity are required.
+Only after a successful new no-fit receipt could the already registered18+18
+QC OOF study run, with an honest zero/negative result allowed. Neither original
+FAIL nor path-completion FAIL would be erased or retroactively passed. Stage1 complete19arm result
 is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and
 stacking remain paused. No full-TRAIN fit, new-campaign VAL or held.
 

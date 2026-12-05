@@ -758,10 +758,22 @@ passed182zero-skip authored regressions, but its sole actual preflight
 [separate receipt](../../data/v6_qc_ablation_preflight_completion_receipt.json).
 A local `/user` identity-route404 was corrected only through a separate six-test
 corpus/key-free CI adapter, preserving dispatch-actor equality; the same run's
-four-TRAIN-key response was posted, no CI retry. The new exact error remains
-saved ciphertext pending read-only recovery; source-plaintext status is not
-guessed. Zero fits/inference/OOF metrics/bootstrap/full-TRAIN/VAL/held in these
-no-fit stages. Original failure/markers/plan/source pins and the new completion
-FAIL are preserved. No further completion is authorized, numerical QC OOF stays
+four-TRAIN-key response was posted, no CI retry. Read-only trace recovery
+**47569672689/job145829361795@10ee29c SUCCESS**,5zero-skip tests,
+[receipt](../../data/v6_qc_completion_failure_trace_receipt.json), confirms the
+new cause: `all6000 R4b changed labels must actually reach pretraining`
+(`run_qc_ablation_v6.py:218`). A matched pretraining binary-label fingerprint
+remained identical and violated the preregistered inequality guard. Source TRAIN
+admission and pre-fit signature generation completed in CI, but no successful
+signature manifest/raw target diagnostics were archived; the480byte failure
+archive contains only the trace. No actual quality-array difference or target
+change count is inferred. Binary IoU≥.5 targets need not change when span
+boundaries change; the frozen sequential classifier consumes vectors/labels/
+weights, not synthetic IoU quality. This static explanation is **not a measured
+null OOF effect**. Do not manufacture a difference by altering labels/thresholds/
+learner/weights. A target-aware predicate-only completion is proposed, **not
+authorized**, because it exceeds path-only repair. Zero fits/inference/OOF
+metrics/bootstrap/full-TRAIN/VAL/held in these no-fit stages. Both FAILs and all
+old source/plan/receipt/execution pins are preserved; numerical QC OOF remains
 blocked.1300fix ΔF1 remains unmeasured, not zero/negative; original SELECT closure
 is unaffected.
