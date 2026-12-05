@@ -533,7 +533,10 @@ Human **A/B agreement=null /не измерено**.
 corpus read/model assembly** при наличии receipt. Исходный plan@9ae42b3 и его
 SHA не обновлялись после метрик; новые metadata errata не переписывают
 preregistration. Дополнительная study требует отдельного preregistration,
-не повторного запуска frozen probe. Held/acceptance/V5control не запускались.
+не повторного запуска frozen probe. Нового **blind/held acceptance** или
+V5control не было. Автоматические PR `acceptance-32`/`semantic-dev`/benchmark
+checks неизменённого runtime — отдельные engineering regressions, **не** новый
+слепой контроль, не held quality и не замена исходного V5control receipt.
 <!-- experiment-results-end -->
 
 ### Покрытие дополнения A–F
