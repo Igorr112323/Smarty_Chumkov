@@ -24,7 +24,7 @@ source-code finding into a measured corpus count or an F1 uplift.
 
 | Deliverable | Evidence status |
 |---|---|
-| Rule / before-after-reason ledger / positive+refusal regressions | Authored; CI validation pending |
+| Rule / before-after-reason ledger / positive+refusal regressions | CI47551548343 SUCCESS:83tests/0failure/0error/0skip; corpus not opened |
 | Full generator consistency audit and residual mismatch remeasurement | Not run |
 | Exact locked250 prediction-free input transfer | Not run; plaintext must remain private |
 | AI-assisted A/B strategy passes and arbitration | 0/250; not human |
@@ -50,3 +50,11 @@ The browser harness incident remains diagnosed but **not repaired** by this
 extension; new proof tests neither change the sealed UI/CSP nor substitute for
 the original failed Chromium evidence. Research mechanics do not establish
 contractual F1≥.50, speed PASS or exhausted resources.
+
+## Sealed authored prerequisite
+
+[CI47551548343](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47551548343),
+source `6429f0e90d9c03b9c6cd1e988a652940f9cf0b7e`: **83 authored tests, 0 failure,
+0 error, 0 skip**, prepare job skipped. [Receipt](../../data/v6_auto_label_qc_fixtures_receipt.json),
+[exact aggregate](v6-auto-evidence/fixtures.json). This closes the proof/AEAD/source-gate
+prerequisite only. Corpus QC, annotations and numerical model quality remain pending.
