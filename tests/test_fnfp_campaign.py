@@ -79,3 +79,14 @@ def test_source_audit_refuses_local_before_source_or_registry(monkeypatch):
     with pytest.raises(SystemExit) as error:
         audit_training_sources.main([])
     assert error.value.code==2
+
+
+def test_cached_confusions_equal_full_evaluator_despite_fragment_metadata():
+    from spanver.evaluate import metrics
+    from tools.tune_type_thresholds import counts,raw_from_counts
+    pairs=[{'pair_id':'mechanical-only','model_output':'Учебный пример.','document_text':'',
+            'spans':[{'start':0,'end':14}]}]
+    raw=metrics(pairs,lambda p:[{'start':0,'end':14}])
+    assert 'universe_version' in raw['fragment_candidate_level']
+    rebuilt=raw_from_counts(counts(raw))
+    assert campaign_fnfp.matrices(raw)==rebuilt

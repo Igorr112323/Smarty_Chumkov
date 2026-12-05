@@ -32,7 +32,11 @@ LEVELS = ('span_level', 'token_level', 'pair_existence', 'fragment_candidate_lev
 
 
 def matrices(raw):
-    return {level: raw[level] for level in LEVELS}
+    # Full fragment reports also carry universe metadata; cached sums contain
+    # the SAME confusion matrix, not those descriptive fields. Never compare
+    # an enriched full dictionary to a count-only reconstruction.
+    fields=('tp','fp','fn','tn','precision','recall','f1','fpr','denominators')
+    return {level:{k:raw[level][k] for k in fields} for level in LEVELS}
 
 
 class Evaluator:
@@ -242,6 +246,8 @@ def run(a):
         if matrices(control_raw) != matrices(baseline_evidence['backends'][backend]['val']):
             raise ValueError('frozen control no longer matches original CI evidence')
         policy, selected, selection = class_search(val, dev, tables, base)
+        report['backends'][backend] = {'policy': policy, 'selection': selection, 'selected_aggregate': selected}
+        write_json(out/'fnfp-campaign.json', report)
         train_obs, train_raw, _ = observe(train, tables, policy)
         val_obs, val_raw, _ = observe(val, tables, policy)
         if matrices(val_raw) != selected['val']:
