@@ -8,9 +8,12 @@ not by relabelling the original failed run as SUCCESS. [All19arms, CIs and raw
 matrices](v6-contract40-evidence/completed-selection-results.md).
 
 **Stage2 quality effects remain unmeasured.** The source proof-only QC counts
-(1300synthetic changes,9endpoint fixes) are not model F1 gains. New corpus-free
-fixtures are being submitted before the one no-fit preflight and one numerical
-OOF dispatch. No new QC fit/quality/bootstrap has started; silver A/B and stacking
+(1300synthetic changes,9endpoint fixes) are not model F1 gains. Corpus-free CI47564754764 **SUCCESS**,140tests/0failures/errors/skips;
+[receipt](../../data/v6_qc_ablation_fixtures_receipt.json). The first authored
+run47564584704 failed one exception-class assertion before corpus access;
+[before/after/reason](../../data/v6_qc_ablation_authored_incident.json), strict
+file guard and numerical plan unchanged. Next is one no-fit preflight, then one
+numerical OOF dispatch only after its successful receipt. No new QC fit/quality/bootstrap has started; silver A/B and stacking
 remain paused. No full-TRAIN fit, new-campaign VAL or held.
 
 [Source-pinned numerical registration](../../data/v6_qc_ablation_plan.json),
