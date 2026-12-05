@@ -264,3 +264,18 @@ def test_same_job_two_bench_reports_never_overwrite_one_another(tmp_path, monkey
         reports=list((tmp_path/'evidence').rglob('bench.json'))
         assert len(reports)==2
         assert {json.loads(p.read_text())['synthetic_scope']for p in reports}=={'baseline','replacement'}
+
+
+def test_aggregate_only_semantic_publication_keeps_the_same_complete_suite_guard(tmp_path):
+    directory=tmp_path/'cases';directory.mkdir()
+    # Authored temporary result, NOT a real acceptance case or a model run.
+    (directory/'one.json').write_text(json.dumps({'case':{'id':1,'name':'synthetic-only',
+        'oracle_spans':[]},'passed':True,'result':{'spans':[]},'matched':0}))
+    output=tmp_path/'semantic.json'
+    assert summarize_semantic(['--input',str(directory),'--output',str(output),
+        '--aggregate-only','--enforce'])==1
+    report=json.loads(output.read_text())
+    assert report['total']==report['passed']==report['clean_passed']==1
+    assert report['all_pass']is False
+    assert 'cases'not in report and 'synthetic-only'not in output.read_text()
+    assert report['publication_scope'].startswith('aggregate-only post-freeze')

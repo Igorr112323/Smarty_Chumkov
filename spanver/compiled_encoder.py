@@ -48,6 +48,8 @@ def metadata(directory):
             with (folder/name).open('rb') as handle:
                 for block in iter(lambda:handle.read(1024*1024),b''):digest.update(block)
             if digest.hexdigest()!=marker[key]:raise ValueError('compiled artifact SHA mismatch: '+name)
+        if not isinstance(marker.get('torch_version'),str) or not marker['torch_version']:
+            raise ValueError('compiled artifact requires an explicit exact Torch version')
         if any(type(marker[k]) is not int or marker[k] < 0 for k in ('cls_token_id','sep_token_id')):
             raise ValueError('compiled tokenizer special ids must be nonnegative integers')
         return marker

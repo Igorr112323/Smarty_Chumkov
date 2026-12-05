@@ -13,6 +13,7 @@ def main(argv=None):
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--enforce", action="store_true")
+    parser.add_argument("--aggregate-only", action="store_true", help="publish counters, never case IDs/names/outcomes")
     args = parser.parse_args(argv)
     rows = []
     for path in sorted(Path(args.input).glob("*.json")):
@@ -43,6 +44,9 @@ def main(argv=None):
             "matched": row["matched"],
         } for row in rows],
     }
+    if args.aggregate_only:
+        report.pop("cases")
+        report["publication_scope"] = "aggregate-only post-freeze control; no case-level feedback"
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

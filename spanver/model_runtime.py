@@ -79,7 +79,7 @@ def prepare_frozen_hf(bundle):
 
 
 def load_bundle(weights):
-    """Dispatch only an explicitly SHA-covered int8 marker; old path unchanged."""
+    """Dispatch SHA-covered experimental formats; the original HF path is unchanged."""
     model_features.weights_files(weights)
     from . import compiled_encoder
     if compiled_encoder.marked(weights):

@@ -15,7 +15,7 @@ def bundle(tmp_path):
         'weight_file':'pytorch_model.bin','tokenizer_file':'tokenizer.json','strategy':'traced','optimized_execution':False,
         'weight_sha256':hashlib.sha256((folder/'pytorch_model.bin').read_bytes()).hexdigest(),
         'tokenizer_sha256':hashlib.sha256((folder/'tokenizer.json').read_bytes()).hexdigest(),
-        'source_encoder_sha256':'0'*64,'cls_token_id':2,'sep_token_id':3}
+        'source_encoder_sha256':'0'*64,'cls_token_id':2,'sep_token_id':3,'torch_version':'pinned-fixture-only'}
     (folder/'config.json').write_text(json.dumps({'model_type':'bert',compiled_encoder.MARKER:marker}))
     return folder,marker
 
@@ -43,6 +43,13 @@ def test_unknown_compiled_format_cannot_fall_back_to_hf_or_pickle(tmp_path):
     (folder/'config.json').write_text(json.dumps({'model_type':'bert',compiled_encoder.MARKER:marker}))
     assert compiled_encoder.marked(folder)
     with pytest.raises(model_features.ModelUnavailable,match='unknown compiled'):
+        compiled_encoder.metadata(folder)
+
+
+def test_missing_torch_version_is_rejected_before_import_or_code_load(tmp_path):
+    folder,marker=bundle(tmp_path);del marker['torch_version']
+    (folder/'config.json').write_text(json.dumps({'model_type':'bert',compiled_encoder.MARKER:marker}))
+    with pytest.raises(model_features.ModelUnavailable,match='explicit exact Torch version'):
         compiled_encoder.metadata(folder)
 
 
