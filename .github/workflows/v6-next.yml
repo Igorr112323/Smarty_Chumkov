@@ -77,3 +77,54 @@ jobs:
           path: out/v6-next-noise/
           retention-days: 90
           if-no-files-found: error
+
+  new-cohort-and-filter-preparation:
+    if: inputs.stage == 'prepare'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Closed noise prerequisite and new-preparation no-repeat/source guard before corpus access
+        run: python -c 'from tools.prepare_v6_next import check_plan; check_plan()'
+      - run: python -m pip install -r requirements-ci.txt -r requirements-train-lexical.txt
+      - name: Authored strict Unicode packet/import/agreement/filter and terminal receipt tests
+        run: python -m pytest -q tests/test_new_human_v6.py tests/test_prepare_v6_next.py tests/test_v6_next_noise_receipt.py tests/test_bootstrap_v6.py tests/test_levers_registry_v6.py tests/test_levers_receipt_v6.py --junitxml=out/v6-next-prepare/unit.xml
+      - name: Verify actual successful coordinate and MT source runs, not new source approval
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          for file in ('data/levers_v6_registry_approval.json','data/auxiliary_registry_v6_approval.json'):
+              a=json.load(open(file));r=json.loads(subprocess.check_output(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/runs/{a['run_id']}"]))
+              assert r['conclusion']==a['conclusion']=='success' and r['run_attempt']==a['run_attempt']==1 and r['head_sha']==a['head_sha']
+          PY
+      - name: Rebuild unchanged parent only, never held
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          name: v6-front-preparation
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47502932121'
+          name: v6-auxiliary-qc
+          path: out/auxiliary-source
+      - name: Freeze new250prediction-free human tasks and separate filtered800; no fitting/inference
+        run: python tools/prepare_v6_next.py
+      - name: Publish only public opaque hashes and aggregate preparation receipt
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/v6-next-prepare --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-next-preparation
+          path: out/v6-next-prepare/
+          retention-days: 90
+          if-no-files-found: error
