@@ -30,15 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import numpy as np
-import torch
-from sklearn.metrics import roc_auc_score
-
-import cand_data_v25 as D
-import cand_train_v25 as T
-import sweep_v16 as S
 import v11_lab as L
-from cand_model_v25 import build_model
 
 CACHE = ROOT / "artifacts/cache_v25"
 SENT_SPLIT = re.compile(r"(?<=[.!?…])\s+")
@@ -68,6 +60,8 @@ def generate(train_pairs, target_count, seed=26):
     rng = random.Random(seed)
     pool = sentence_pool(train_pairs)
     pairs = []
+    if not pool:
+        return pairs
     for index, pair in enumerate(train_pairs):
         if len(pairs) >= target_count:
             break
@@ -75,6 +69,11 @@ def generate(train_pairs, target_count, seed=26):
         document = pair.get("document_text") or ""
         own_key = L.doc_key(pair)
         if len(answer) < 60:
+            continue
+        style = index % 3
+        # Do not silently turn pre-existing annotated errors into negative tokens.
+        # The short arm replaces the answer entirely, so source-answer labels do not apply.
+        if style != 2 and (pair.get("spans") or pair.get("clean") is not True):
             continue
         doc_words = content_words(document)
         for _ in range(6):
@@ -92,7 +91,6 @@ def generate(train_pairs, target_count, seed=26):
             break
         else:
             continue
-        style = index % 3
         if style == 0:            # whole: вставка в конец
             new_answer = answer.rstrip(". ") + ". " + clause
             start = len(answer.rstrip(". ")) + 2
@@ -105,16 +103,20 @@ def generate(train_pairs, target_count, seed=26):
         else:                     # short: только клауза, без исходного ответа
             new_answer = clause
             start = 0
-        spans = [{"start": start, "end": start + len(clause), "text": clause,
+        spans = [{"start": start, "end": start + len(clause) - 1, "text": clause, "type": "unsupported_addition",
                   "label_source": "synthetic_rushallu_style", "clean": False}]
         pairs.append({"pair_id": f"rhstyle_{index:05d}", "query_text": pair.get("query_text") or "",
                       "document_text": document, "model_output": new_answer, "spans": spans,
-                      "split": "train", "source_style": ("whole", "clause", "short")[style],
-                      "source_pair": pair["pair_id"]})
+                      "split": "train", "clean": False, "label_source": "synthetic_rushallu_style",
+                      "source_style": ("whole", "clause", "short")[style],
+                      "source_pair": pair["pair_id"], "donor_document_sha256": source_key})
     return pairs
 
 
 def write_cache(pairs, arm="rh"):
+    import numpy as np
+    import cand_data_v25 as D
+
     tokenizer = D.load_tokenizer()
     limits = {"question": 48, "candidate": 80, "window": 112, "max_len": 244}
     records, tensors = [], []
@@ -139,6 +141,12 @@ def write_cache(pairs, arm="rh"):
 
 
 def train_and_eval(arms, epochs, tag, val_pool, val_tables, val_pairs):
+    import numpy as np
+    import torch
+    from sklearn.metrics import roc_auc_score
+    import cand_train_v25 as T
+    from cand_model_v25 import build_model
+
     torch.set_num_threads(4)
     pool = T.Pool(arms)
     model = build_model()
@@ -181,6 +189,9 @@ def train_and_eval(arms, epochs, tag, val_pool, val_tables, val_pairs):
 
 
 def main(argv=None):
+    import cand_train_v25 as T
+    import sweep_v16 as S
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--count", type=int, default=1200)
     parser.add_argument("--epochs", type=int, default=2)

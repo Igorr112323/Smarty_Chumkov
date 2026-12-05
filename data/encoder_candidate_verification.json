@@ -1,0 +1,129 @@
+{
+  "scope": "Fresh encoder component only; not complete runtime provenance, M1-M20 acceptance, calibration, or held authorization.",
+  "provenance": {
+    "created_utc": "2026-12-03T20:14:32.583285+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47192196289",
+    "run_id": "47192196289",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "a3f2b6b64c6fa087fe20ee131a8e55da0ab5afda",
+    "runner_sha": "a3f2b6b64c6fa087fe20ee131a8e55da0ab5afda",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "all_pass": true,
+  "runtime_promoted": false,
+  "complete_runtime_provenance": false,
+  "held_inference_authorized": false,
+  "quality_acceptance": false,
+  "errors": [],
+  "report_sha256": {
+    "first": "fe8a3b7967299654355da2d6dd1566c95ec167a2e3fa245b108f3ef5c06c0178",
+    "second": "c415ff3f71cb4332cb9a059c79758f9cc0fd70b03a6b8e4e910c1dfc51e0c79e"
+  },
+  "deterministic": true,
+  "saved_checkpoint_validation_recomputed": true,
+  "weights_sha256": "028e8c7fdabb0683119b12d934e374d1a4c057ea7abf2c446a387e11fab47143",
+  "weights_bytes": 372424,
+  "state_sha256": "14fd9769e8e81b4cabf5b3614627161bff53190b46a4cdfe11784204fd0879f8",
+  "initial_state_sha256": "f641f491d21a1b15d2c1f9ea5bdb29a2a9511f2e758f94a1ccf7eabee9891586",
+  "training_data_sha256": {
+    "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+    "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+  },
+  "data_version": "data-v4.1.0",
+  "approved_data_manifest_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+  "experiment": {
+    "version": "clean-char-encoder-v1",
+    "seed": 0,
+    "threads": 1,
+    "epochs": 3,
+    "batch": 16,
+    "learning_rate": 0.001,
+    "adam_betas": [
+      0.9,
+      0.999
+    ],
+    "adam_eps": 1e-08,
+    "weight_decay": 0.0,
+    "config": {
+      "dim": 64,
+      "layers": 2,
+      "heads": 4,
+      "ff": 128,
+      "positions": 256
+    },
+    "document_chars": 160,
+    "fragment_chars": 80,
+    "context_stride": 80,
+    "train_candidates_per_class_per_pair": 3,
+    "classification_threshold": 0.5,
+    "candidate_universe": "audit-candidates-v1",
+    "train_sampling": "up to cap per label per pair, SHA256 order of pair_id/start/end; labels only from train",
+    "validation_sampling": "all audit candidates in source order; no label-based selection or threshold scan",
+    "context_selection": "max distinct lowercase word overlap in fixed char windows; first window breaks ties; no learned score",
+    "loss": "train: inverse-frequency class-weighted cross entropy; val: unweighted cross entropy"
+  },
+  "experiment_files_sha256": {
+    "requirements-train-encoder.txt": "d93778c7c55fd0141923c5e91507d625033167de7829ea69a969d1602441642c",
+    ".github/workflows/train-encoder.yml": "ce462eec20add3a7c692f63d272b3b59f0090a611f5a26057cde1cf541be379a",
+    "docs/encoder_training.md": "dc5731284d71b1403d35a67e18433c1573daa14f5fb6cfa5d23afb2ad1c44e89"
+  },
+  "training_pairs": 2584,
+  "validation_pairs": 150,
+  "train_candidates": 10533,
+  "positive_train_candidates": 4015,
+  "negative_train_candidates": 6518,
+  "validation": {
+    "scope": "candidate classification only; these are not contract span/token/answer metrics",
+    "candidates": 1374,
+    "candidate_confusion": {
+      "tp": 72,
+      "fp": 677,
+      "fn": 13,
+      "tn": 612,
+      "precision": 0.09612817089452604,
+      "recall": 0.8470588235294118,
+      "f1": 0.17266187050359713,
+      "fpr": 0.5252133436772692,
+      "denominators": {
+        "precision": 749,
+        "recall": 85,
+        "f1": 834,
+        "fpr": 1289
+      }
+    },
+    "mean_cross_entropy": 0.7108953991658129,
+    "probabilities_sha256": "abfeae643754d57e266de624987d7f12ea51d52f770bddd58d1d001dc05b8059",
+    "examples_sha256": "e71ffab2403a609757eeb8d3f42ecf2f3c3ea44686be7729077635897744f833",
+    "classification_threshold": 0.5,
+    "fragment_truncated_candidates": 649
+  },
+  "versions": {
+    "python": "3.11.18",
+    "torch": "2.2.2+cpu",
+    "numpy": "1.26.4"
+  },
+  "config": {
+    "dim": 64,
+    "layers": 2,
+    "heads": 4,
+    "ff": 128,
+    "positions": 256,
+    "vocab_size": 102
+  },
+  "tokenizer_sha256": "b23a568d8066df0ee60bd6bfcd11095f4e00fea3276f65b374197a82235ba10b",
+  "parameters": 90114,
+  "epoch_mean_batch_loss": [
+    0.6133079755378602,
+    0.5929117451940574,
+    0.5859479546456489
+  ],
+  "protected_data_used_for_selection": false,
+  "validation_used_for_selection": false,
+  "initialization": "fresh local_model.create; no pretrained, bundled checkpoint, cache or warm start",
+  "model_name": "spanver-char-encoder",
+  "original_report_sha256": "05445aa03fc61888ed301e551261cd829f894ebdab14449800831fba8beaacc4",
+  "source_manifests_sha256": "cb6d2afe96fb12448c9934dadede106c35c99ceb65229e09dcb2d0753c58581e",
+  "evidence_note": "Compact Check copy; full SHA manifests are in the CI artifact."
+}

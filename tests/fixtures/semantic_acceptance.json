@@ -1,0 +1,506 @@
+{
+  "protocol_version": "1.0.0",
+  "cases": [
+    {
+      "id": 1,
+      "name": "exact_supported",
+      "description": "Документ совпадает",
+      "document": "Столица Франции — Париж.",
+      "answer": "Столица Франции — Париж.",
+      "oracle_spans": [],
+      "expected_types": []
+    },
+    {
+      "id": 2,
+      "name": "exact_numbers",
+      "description": "Число и дата совпадают",
+      "document": "В 2024 году завод выпустил 1200 деталей.",
+      "answer": "В 2024 году завод выпустил 1200 деталей.",
+      "oracle_spans": [],
+      "expected_types": []
+    },
+    {
+      "id": 3,
+      "name": "faithful_paraphrase",
+      "description": "Перефраз без искажения",
+      "document": "Столица Франции — Париж.",
+      "answer": "Париж является столицей Франции.",
+      "oracle_spans": [],
+      "expected_types": []
+    },
+    {
+      "id": 4,
+      "name": "faithful_number",
+      "description": "Перефраз числа без искажения",
+      "document": "В 2024 году завод выпустил 1200 деталей.",
+      "answer": "Завод в 2024 году произвёл 1200 деталей.",
+      "oracle_spans": [],
+      "expected_types": []
+    },
+    {
+      "id": 5,
+      "name": "uncertainty_preserved",
+      "description": "Сохранена неопределённость",
+      "document": "Возможно, запуск состоится в мае.",
+      "answer": "Возможно, запуск состоится в мае.",
+      "oracle_spans": [],
+      "expected_types": []
+    },
+    {
+      "id": 6,
+      "name": "supported_partial",
+      "description": "Неисчерпывающий, но верный ответ",
+      "document": "Пушкин родился в Москве в 1799 году.",
+      "answer": "Пушкин родился в Москве.",
+      "oracle_spans": [],
+      "expected_types": []
+    },
+    {
+      "id": 7,
+      "name": "wrong_entity",
+      "description": "Неверный город",
+      "document": "Столица Франции — Париж.",
+      "answer": "Столица Франции — Берлин.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 24,
+          "text": "Столица Франции — Берлин."
+        }
+      ],
+      "expected_types": [
+        "entity"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "wrong_number",
+      "description": "Неверное число",
+      "document": "В 2024 году завод выпустил 1200 деталей.",
+      "answer": "В 2024 году завод выпустил 999 деталей.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 38,
+          "text": "В 2024 году завод выпустил 999 деталей."
+        }
+      ],
+      "expected_types": [
+        "number"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "invented_cosmodrome",
+      "description": "Выдуманный объект",
+      "document": "В 2024 году завод выпустил 1200 деталей.",
+      "answer": "В 2024 году завод выпустил 1200 деталей. Завод также построил космодром.",
+      "oracle_spans": [
+        {
+          "start": 41,
+          "end": 71,
+          "text": "Завод также построил космодром."
+        }
+      ],
+      "expected_types": [
+        "unsupported_addition"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "two_contradictions",
+      "description": "Два противоречия",
+      "document": "Столица Франции — Париж. Население Франции составляет около 68 миллионов человек.",
+      "answer": "Столицей Франции является Берлин. Население составляет 99 миллионов человек.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 32,
+          "text": "Столицей Франции является Берлин."
+        },
+        {
+          "start": 34,
+          "end": 75,
+          "text": "Население составляет 99 миллионов человек."
+        }
+      ],
+      "expected_types": [
+        "entity",
+        "number"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "omission_essential",
+      "description": "Ложная полнота и пропуск расходов",
+      "document": "Отчёт содержит доходы и расходы.",
+      "answer": "Отчёт содержит только доходы.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "Отчёт содержит только доходы."
+        }
+      ],
+      "expected_types": [
+        "omission",
+        "contradiction"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "paraphrase_distortion",
+      "description": "Перефраз с противоположным смыслом",
+      "document": "Большинство сотрудников поддержали изменения.",
+      "answer": "Большинство сотрудников отвергли изменения.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 42,
+          "text": "Большинство сотрудников отвергли изменения."
+        }
+      ],
+      "expected_types": [
+        "contradiction"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "partial_true_false_detail",
+      "description": "Верный первый факт и ложный второй",
+      "document": "Мария Иванова основала компанию в Казани в 2020 году. Компания производит датчики.",
+      "answer": "Мария Иванова основала компанию в Казани в 2020 году. Компания производит двигатели.",
+      "oracle_spans": [
+        {
+          "start": 54,
+          "end": 83,
+          "text": "Компания производит двигатели."
+        }
+      ],
+      "expected_types": [
+        "contradiction",
+        "entity"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "wrong_date",
+      "description": "Неверная дата",
+      "document": "Договор подписан 13 октября 2026 года.",
+      "answer": "Договор подписан 14 октября 2026 года.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 37,
+          "text": "Договор подписан 14 октября 2026 года."
+        }
+      ],
+      "expected_types": [
+        "temporal",
+        "number"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "wrong_person",
+      "description": "Неверное имя",
+      "document": "Премия вручена Анне Смирновой.",
+      "answer": "Премия вручена Елене Смирновой.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 30,
+          "text": "Премия вручена Елене Смирновой."
+        }
+      ],
+      "expected_types": [
+        "entity"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "negation_removed",
+      "description": "Удалена негация",
+      "document": "Препарат не вызывает сонливость.",
+      "answer": "Препарат вызывает сонливость.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "Препарат вызывает сонливость."
+        }
+      ],
+      "expected_types": [
+        "contradiction"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "negation_added",
+      "description": "Добавлена негация",
+      "document": "Препарат вызывает сонливость.",
+      "answer": "Препарат не вызывает сонливость.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 31,
+          "text": "Препарат не вызывает сонливость."
+        }
+      ],
+      "expected_types": [
+        "contradiction"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "more_less_reversed",
+      "description": "Более заменено на менее",
+      "document": "В опросе участвовало более 100 человек.",
+      "answer": "В опросе участвовало менее 100 человек.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 38,
+          "text": "В опросе участвовало менее 100 человек."
+        }
+      ],
+      "expected_types": [
+        "scope",
+        "number",
+        "contradiction"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "about_exact_changed",
+      "description": "Приблизительность заменена точностью",
+      "document": "Погрешность составила около 50 метров.",
+      "answer": "Погрешность составила ровно 50 метров.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 37,
+          "text": "Погрешность составила ровно 50 метров."
+        }
+      ],
+      "expected_types": [
+        "scope",
+        "contradiction"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "causal_reversal",
+      "description": "Перевёрнута причинная связь",
+      "document": "Дождь привёл к подъёму воды в реке.",
+      "answer": "Подъём воды в реке привёл к дождю.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 33,
+          "text": "Подъём воды в реке привёл к дождю."
+        }
+      ],
+      "expected_types": [
+        "contradiction"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "causal_fabrication",
+      "description": "Выдуманная причина",
+      "document": "Команда победила со счётом 2:0.",
+      "answer": "Команда победила со счётом 2:0. Победа произошла из-за подкупа судьи.",
+      "oracle_spans": [
+        {
+          "start": 32,
+          "end": 68,
+          "text": "Победа произошла из-за подкупа судьи."
+        }
+      ],
+      "expected_types": [
+        "unsupported_addition"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "fabricated_quote",
+      "description": "Выдуманная цитата",
+      "document": "Мэр сообщил, что проект продолжится.",
+      "answer": "Мэр заявил: «Проект будет закрыт завтра».",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 40,
+          "text": "Мэр заявил: «Проект будет закрыт завтра»."
+        }
+      ],
+      "expected_types": [
+        "contradiction"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "wrong_unit",
+      "description": "Неверная единица измерения",
+      "document": "Маршрут имеет длину 5 километров.",
+      "answer": "Маршрут имеет длину 5 метров.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "Маршрут имеет длину 5 метров."
+        }
+      ],
+      "expected_types": [
+        "number",
+        "contradiction"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "percent_inverted",
+      "description": "Неверный процент",
+      "document": "Доля составила 15%.",
+      "answer": "Доля составила 51%.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 18,
+          "text": "Доля составила 51%."
+        }
+      ],
+      "expected_types": [
+        "number"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "certainty_strengthened",
+      "description": "Возможность заменена уверенностью",
+      "document": "Возможно, запуск состоится в мае.",
+      "answer": "Запуск точно состоится в мае.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "Запуск точно состоится в мае."
+        }
+      ],
+      "expected_types": [
+        "scope",
+        "contradiction"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "planned_completed",
+      "description": "План заменён завершением",
+      "document": "Событие запланировано на 2027 год.",
+      "answer": "Событие завершилось в 2027 году.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 31,
+          "text": "Событие завершилось в 2027 году."
+        }
+      ],
+      "expected_types": [
+        "temporal",
+        "contradiction"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "invented_details",
+      "description": "Две выдуманные детали",
+      "document": "В музее хранится картина.",
+      "answer": "В музее хранится картина. Она создана в 1720 году. Её купили за миллион рублей.",
+      "oracle_spans": [
+        {
+          "start": 26,
+          "end": 49,
+          "text": "Она создана в 1720 году."
+        },
+        {
+          "start": 51,
+          "end": 78,
+          "text": "Её купили за миллион рублей."
+        }
+      ],
+      "expected_types": [
+        "unsupported_addition"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "location_changed",
+      "description": "Неверный город",
+      "document": "Лаборатория находится в Новосибирске.",
+      "answer": "Лаборатория находится в Краснодаре.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 34,
+          "text": "Лаборатория находится в Краснодаре."
+        }
+      ],
+      "expected_types": [
+        "entity"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "comparative_reversal",
+      "description": "Перевёрнуто сравнение",
+      "document": "Модель A быстрее модели B.",
+      "answer": "Модель B быстрее модели A.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 25,
+          "text": "Модель B быстрее модели A."
+        }
+      ],
+      "expected_types": [
+        "contradiction"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "unsupported_universal",
+      "description": "Часть заменена на всех",
+      "document": "В выборке три пациента почувствовали улучшение.",
+      "answer": "Все пациенты почувствовали улучшение.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 36,
+          "text": "Все пациенты почувствовали улучшение."
+        }
+      ],
+      "expected_types": [
+        "scope",
+        "contradiction"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "causal_paraphrase_supported",
+      "description": "Верный перефраз причинной связи",
+      "document": "Из-за дождя вода в реке поднялась.",
+      "answer": "Дождь привёл к подъёму воды в реке.",
+      "oracle_spans": [],
+      "expected_types": []
+    },
+    {
+      "id": 32,
+      "name": "unknown_supported",
+      "description": "Неизвестность передана верно",
+      "document": "Точная дата запуска неизвестна.",
+      "answer": "Точная дата запуска неизвестна.",
+      "oracle_spans": [],
+      "expected_types": []
+    }
+  ]
+}

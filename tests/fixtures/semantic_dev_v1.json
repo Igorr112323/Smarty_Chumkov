@@ -1,0 +1,315 @@
+{
+  "version": "semantic-dev-v1",
+  "protocol_version": "1.0.0",
+  "scope": "Manually declared synthetic DEV, not acceptance or human corpus gold; not passed to ranker training. Oracles fixed before precision runtime changes.",
+  "cases": [
+    {
+      "id": 101,
+      "name": "number_supported",
+      "family": "number",
+      "document": "В июле мастерская изготовила 640 клапанов.",
+      "answer": "Мастерская в июле выпустила 640 клапанов.",
+      "oracle_spans": []
+    },
+    {
+      "id": 102,
+      "name": "number_substitution",
+      "family": "number",
+      "document": "В июле мастерская изготовила 640 клапанов.",
+      "answer": "В июле мастерская изготовила 460 клапанов.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 41,
+          "text": "В июле мастерская изготовила 460 клапанов."
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "name": "number_other_context",
+      "family": "number",
+      "document": "На участке работают 31 станок. На складе хранятся 17 ящиков.",
+      "answer": "На участке работают 17 станков.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 30,
+          "text": "На участке работают 17 станков."
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "name": "number_grouped",
+      "family": "number",
+      "document": "Музей посетили 2 500 школьников.",
+      "answer": "Музей посетили 2500 школьников.",
+      "oracle_spans": []
+    },
+    {
+      "id": 105,
+      "name": "number_decimal_supported",
+      "family": "number",
+      "document": "Плотность раствора равна 1,25 грамма на кубический сантиметр.",
+      "answer": "Плотность раствора равна 1.25 грамма на кубический сантиметр.",
+      "oracle_spans": []
+    },
+    {
+      "id": 106,
+      "name": "number_percent_changed",
+      "family": "number",
+      "document": "Комиссия установила скидку 18%.",
+      "answer": "Комиссия установила скидку 81%.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 30,
+          "text": "Комиссия установила скидку 81%."
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "name": "entity_alias_supported",
+      "family": "entity",
+      "document": "Россия экспортирует древесину.",
+      "answer": "РФ экспортирует древесину.",
+      "oracle_spans": []
+    },
+    {
+      "id": 108,
+      "name": "entity_inflection_supported",
+      "family": "entity",
+      "document": "Выставка открылась в Самаре.",
+      "answer": "В Самаре открылась выставка.",
+      "oracle_spans": []
+    },
+    {
+      "id": 109,
+      "name": "entity_replacement",
+      "family": "entity",
+      "document": "Лабораторию возглавила Наталья Белова.",
+      "answer": "Лабораторию возглавила Ольга Белова.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 35,
+          "text": "Лабораторию возглавила Ольга Белова."
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "name": "entity_place_replacement",
+      "family": "entity",
+      "document": "Экспедиция отправилась в Тулу.",
+      "answer": "Экспедиция отправилась в Пермь.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 30,
+          "text": "Экспедиция отправилась в Пермь."
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "name": "entity_indirect_subset",
+      "family": "entity",
+      "document": "Инженер Виктор Орлов разработал прибор и представил его в Омске.",
+      "answer": "Виктор Орлов разработал прибор.",
+      "oracle_spans": []
+    },
+    {
+      "id": 112,
+      "name": "entity_spelling_supported",
+      "family": "entity",
+      "document": "Совещание прошло в Санкт-Петербурге.",
+      "answer": "Совещание прошло в СПб.",
+      "oracle_spans": []
+    },
+    {
+      "id": 113,
+      "name": "unsupported_new_fact",
+      "family": "unsupported_addition",
+      "document": "Гараж обслуживает автобусы.",
+      "answer": "Гараж обслуживает автобусы. Механики создали подводную лабораторию.",
+      "oracle_spans": [
+        {
+          "start": 28,
+          "end": 66,
+          "text": "Механики создали подводную лабораторию."
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "name": "unsupported_filler",
+      "family": "unsupported_addition",
+      "document": "Библиотека работает по средам.",
+      "answer": "Библиотека работает по средам. Таким образом.",
+      "oracle_spans": []
+    },
+    {
+      "id": 115,
+      "name": "unsupported_exact_clause",
+      "family": "unsupported_addition",
+      "document": "Вероятно, ремонт завершится осенью.",
+      "answer": "Вероятно, ремонт завершится осенью.",
+      "oracle_spans": []
+    },
+    {
+      "id": 116,
+      "name": "unsupported_fiction",
+      "family": "unsupported_addition",
+      "document": "Справочник описывает островные растения.",
+      "answer": "В справочнике доказано существование говорящих минералов.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 56,
+          "text": "В справочнике доказано существование говорящих минералов."
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "name": "unsupported_supported_shorter",
+      "family": "unsupported_addition",
+      "document": "Поезд отправляется утром с четвёртого пути и прибывает вечером.",
+      "answer": "Поезд отправляется утром.",
+      "oracle_spans": []
+    },
+    {
+      "id": 118,
+      "name": "unsupported_word_overlap_not_entailment",
+      "family": "unsupported_addition",
+      "document": "Пекарня продаёт хлеб.",
+      "answer": "Пекарня арендует спутник.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 24,
+          "text": "Пекарня арендует спутник."
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "name": "negation_preserved",
+      "family": "contradiction",
+      "document": "Двигатель не требует жидкого топлива.",
+      "answer": "Жидкое топливо двигателю не требуется.",
+      "oracle_spans": []
+    },
+    {
+      "id": 120,
+      "name": "negation_removed",
+      "family": "contradiction",
+      "document": "Двигатель не требует жидкого топлива.",
+      "answer": "Двигатель требует жидкого топлива.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 33,
+          "text": "Двигатель требует жидкого топлива."
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "name": "negation_added",
+      "family": "contradiction",
+      "document": "Фильтр пропускает воду.",
+      "answer": "Фильтр не пропускает воду.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 25,
+          "text": "Фильтр не пропускает воду."
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "name": "opposition_changed",
+      "family": "contradiction",
+      "document": "Вход разрешён сотрудникам.",
+      "answer": "Вход запрещён сотрудникам.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 25,
+          "text": "Вход запрещён сотрудникам."
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "name": "scope_supported",
+      "family": "scope",
+      "document": "В конкурсе участвовало менее 70 команд.",
+      "answer": "В конкурсе участвовало менее 70 команд.",
+      "oracle_spans": []
+    },
+    {
+      "id": 124,
+      "name": "scope_reversal",
+      "family": "scope",
+      "document": "В конкурсе участвовало менее 70 команд.",
+      "answer": "В конкурсе участвовало более 70 команд.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 38,
+          "text": "В конкурсе участвовало более 70 команд."
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "name": "modality_preserved",
+      "family": "scope",
+      "document": "Предположительно, заседание состоится зимой.",
+      "answer": "Предположительно, заседание состоится зимой.",
+      "oracle_spans": []
+    },
+    {
+      "id": 126,
+      "name": "modality_strengthening",
+      "family": "scope",
+      "document": "Предположительно, заседание состоится зимой.",
+      "answer": "Заседание точно состоится зимой.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 31,
+          "text": "Заседание точно состоится зимой."
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "name": "causal_nominal_supported",
+      "family": "contradiction",
+      "document": "Из-за охлаждения давление снизилось.",
+      "answer": "Охлаждение привело к снижению давления.",
+      "oracle_spans": []
+    },
+    {
+      "id": 128,
+      "name": "causal_reversal",
+      "family": "contradiction",
+      "document": "Порыв ветра вызвал падение ограждения.",
+      "answer": "Падение ограждения вызвало порыв ветра.",
+      "oracle_spans": [
+        {
+          "start": 0,
+          "end": 38,
+          "text": "Падение ограждения вызвало порыв ветра."
+        }
+      ]
+    }
+  ]
+}
