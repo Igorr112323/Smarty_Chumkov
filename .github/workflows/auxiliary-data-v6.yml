@@ -141,3 +141,67 @@ jobs:
           path: out/v6-auxiliary-qc/
           retention-days: 90
           if-no-files-found: error
+
+  frozen-probe-and-silver:
+    if: inputs.stage == 'experiment'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 110
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-paired.txt}
+      - run: python -m pip install -r requirements-paired.txt
+      - name: Full mechanical suite, no blind semantic candidate inference or corpus reads
+        run: |
+          python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/v6-auxiliary-experiment/unit.xml
+          python tools/summarize_feature_tests.py --junit out/v6-auxiliary-experiment/unit.xml --out out/v6-auxiliary-experiment/feature-semantics.json
+      - name: Assemble exact offline encoder; unchanged original approved TRAIN/VAL
+        run: |
+          python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Require separately committed successful-QC research approval
+        run: |
+          gh api repos/Igorr112323/Smarty_Chumkov/actions/runs/47502932121 > out/auxiliary-source-run.json
+          python - <<'PY'
+          import json
+          a=json.load(open('data/auxiliary_registry_v6_approval.json'))
+          r=json.load(open('out/auxiliary-source-run.json'))
+          assert r['id']==a['run_id']==47502932121
+          assert r['head_sha']==a['head_sha']=='2ff5ed46cbf53374118c49f65cedc9786efcad14'
+          assert r['conclusion']==a['conclusion']=='success' and r['run_attempt']==1
+          assert a['final_campaign_training_authorized'] is False
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47502932121'
+          name: v6-auxiliary-qc
+          path: out/auxiliary-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/feature-source
+      - name: Diagnostic exact off-by-one signatures only, no automatic repair
+        run: python tools/audit_coordinate_signatures_v6.py --qc-report out/auxiliary-source/auxiliary-qc.json
+      - name: Once-only frozen original-human probe, exposure-qualified and no held overlaps
+        run: python tools/probe_mfava_v6.py --auxiliary-registry out/auxiliary-source/registry
+      - name: Authorized isolated research fit, not final V6 retrain; fixed silver .20 and exact independent repeats
+        run: python tools/experiment_silver_v6.py --auxiliary-registry out/auxiliary-source/registry --feature-cache out/feature-source
+      - name: Full environment and aggregate receipts, no dataset JSONL public bridge
+        if: always()
+        run: |
+          mkdir -p out/v6-auxiliary-experiment
+          python -m pip freeze > out/v6-auxiliary-experiment/dependencies.txt
+          python tools/annotate_evidence.py --directory out/v6-auxiliary-experiment --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-auxiliary-experiment
+          path: out/v6-auxiliary-experiment/
+          retention-days: 90
+          if-no-files-found: error

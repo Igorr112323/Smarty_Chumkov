@@ -34,3 +34,12 @@ Grounding — относительно предоставленного доку
 ## Арбитраж и аудит
 
 Сначала оценивается A↔B без изменения обоих sealed файлов. Затем независимый арбитр либо документированный совместный consensus разбирает каждое расхождение и каждую правку старого gold. В журнале: до/после, причина (`boundary`, `type`, `semantic_add`, `semantic_remove`, `mixed`, `retain_after_disagreement`), человеческое объяснение, исходные и финальные SHA. Нельзя удалять неудобные пары/исправлять текст ответа, переносить split или сверять решение с model predictions. Низкое agreement не скрывается, не лечится подгонкой порога или фиктивным вторым проходом.
+
+
+## Prospective auxiliary-source reference (not historical reviewer instructions)
+
+For the newly authorized V6 data supplement, see
+[`mfava-reference-v6.md`](mfava-reference-v6.md): verified primary mFAVA identity,
+original six-type tag boundaries versus our C1 derivatives, strict coordinate
+import and exposure/rights limitations. This addition does **not** redefine any
+original guide/cohort lock or certify absent A/B reviewer provenance.
