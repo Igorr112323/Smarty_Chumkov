@@ -42,7 +42,7 @@ jobs:
         with: {python-version: '3.11'}
       - name: Strict previous SELECT closure plus new pinned QC scope, no corpus
         run: python -c 'from tools.run_qc_ablation_v6 import check_plan; check_plan("fixtures")'
-      - name: Authored positive/refusal/no-fit/no-repeat/forward-only-key regressions
+      - name: Authored positive/refusal/strict-missing-receipt/no-fit/no-repeat/forward-only-key regressions
         run: |
           python -m pip install -r requirements-train-lexical.txt -r requirements-auto-v6.txt pytest==8.3.5 PyYAML==6.0.2
           python -m pytest -q tests/test_qc_ablation_v6.py tests/test_qc_train_transport_v6.py tests/test_label_qc_auto_v6.py tests/test_contract40_completion_v6.py --junitxml=out/v6-qc-fixtures/unit.xml

@@ -109,6 +109,10 @@ def check_plan(stage='fixtures', *, root=ROOT):
                 'stacking_authorized', 'product_promotion_authorized', 'favorable_retry_authorized',
                 'old_SELECT_or_completion_repeat_authorized', 'protected_source_reconstruction_authorized'))):
         raise ValueError('unregistered isolated QC numerical scope')
+    initial = _object(root / 'docs/reports/v6-qc-evidence/initial-preregistration-plan.json')
+    numerical_fields = lambda value: {k: v for k, v in value.items() if k not in {'files_sha256', 'authored_revision'}}
+    if numerical_fields(p) != numerical_fields(initial):
+        raise ValueError('authored-only repair cannot change registered QC numerical rules')
     if not REQUIRED <= set(p.get('files_sha256', {})):
         raise ValueError('complete prospective QC source/test/closure pins required')
     for name, expected in p['files_sha256'].items():

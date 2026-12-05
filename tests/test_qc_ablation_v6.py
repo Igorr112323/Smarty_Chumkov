@@ -215,9 +215,11 @@ def test_dispatch_and_terminal_markers_even_dangling_block_repeat(tmp_path, monk
 
 def test_fixture_success_and_separate_no_fit_preflight_required_before_estimation(tmp_path, monkeypatch):
     root, p = plan_root(tmp_path, monkeypatch)
-    with pytest.raises(FileNotFoundError): r.check_plan('preflight', root=root)
+    with pytest.raises(ValueError, match='regular non-symlink.*v6_qc_ablation_fixtures_receipt'):
+        r.check_plan('preflight', root=root)
     f = fixture_receipt(root); r.check_plan('preflight', root=root)
-    with pytest.raises(FileNotFoundError): r.check_plan('select', root=root)
+    with pytest.raises(ValueError, match='regular non-symlink.*v6_qc_ablation_preflight_receipt'):
+        r.check_plan('select', root=root)
     f['skipped'] = 1; write_json(root / r.FIXTURES, f)
     with pytest.raises(ValueError, match='zero-skip'): r.check_plan('preflight', root=root)
 
