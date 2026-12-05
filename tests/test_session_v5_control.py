@@ -27,7 +27,8 @@ def test_artifact_parent_symlink_is_rejected(tmp_path):
 def test_existing_candidate_control_attempt_blocks_another_blind_read(monkeypatch):
     monkeypatch.setenv('GITHUB_RUN_ID', '2'); monkeypatch.setenv('GITHUB_SHA', 'authored-sha')
     def output(command, **_):
-        if command[1:3] == ['run', 'list']: return json.dumps([{'databaseId': 1}, {'databaseId': 2}])
+        if '/workflows/train.yml/runs?' in command[-1]:
+            return json.dumps({'workflow_runs': [{'id': 1, 'head_sha': 'authored-sha'}, {'id': 2, 'head_sha': 'authored-sha'}]})
         return json.dumps({'jobs': [{'name': 'session-v5-control / control', 'conclusion': 'success'}]})
     monkeypatch.setattr(control.subprocess, 'check_output', output)
     with pytest.raises(ValueError, match='already'): control.refuse_duplicate_control()
@@ -36,7 +37,8 @@ def test_existing_candidate_control_attempt_blocks_another_blind_read(monkeypatc
 def test_only_skipped_control_job_in_an_unrelated_experiment_is_not_a_prior_attempt(monkeypatch):
     monkeypatch.setenv('GITHUB_RUN_ID', '2'); monkeypatch.setenv('GITHUB_SHA', 'authored-sha')
     def output(command, **_):
-        if command[1:3] == ['run', 'list']: return json.dumps([{'databaseId': 1}, {'databaseId': 2}])
+        if '/workflows/train.yml/runs?' in command[-1]:
+            return json.dumps({'workflow_runs': [{'id': 1, 'head_sha': 'authored-sha'}, {'id': 2, 'head_sha': 'authored-sha'}]})
         return json.dumps({'jobs': [{'name': 'session-v5-control / control', 'conclusion': 'skipped'}]})
     monkeypatch.setattr(control.subprocess, 'check_output', output)
     control.refuse_duplicate_control()

@@ -129,13 +129,16 @@ def verify_origin(freeze, directory):
 
 def refuse_duplicate_control():
     current = os.environ.get('GITHUB_RUN_ID')
+    source = os.environ['GITHUB_SHA']
+    # REST filters work with the repository's older gh CLI as well as hosted CI;
+    # do not depend on newer `gh run list --commit/--event` flags.
     runs = json.loads(subprocess.check_output([
-        'gh', 'run', 'list', '--workflow', 'train.yml', '--commit', os.environ['GITHUB_SHA'],
-        '--event', 'workflow_dispatch', '--limit', '100', '--json', 'databaseId'], text=True))
+        'gh', 'api', 'repos/Igorr112323/Smarty_Chumkov/actions/workflows/train.yml/runs'
+        +'?head_sha='+source+'&event=workflow_dispatch&per_page=100'], text=True))['workflow_runs']
     for run in runs:
-        if str(run['databaseId']) == current: continue
+        if run.get('head_sha') != source or str(run['id']) == current: continue
         jobs = json.loads(subprocess.check_output([
-            'gh', 'api', 'repos/Igorr112323/Smarty_Chumkov/actions/runs/'+str(run['databaseId'])+'/jobs?per_page=100'], text=True))['jobs']
+            'gh', 'api', 'repos/Igorr112323/Smarty_Chumkov/actions/runs/'+str(run['id'])+'/jobs?per_page=100'], text=True))['jobs']
         if any('session-v5-control' in job['name'] and job.get('conclusion') != 'skipped' for job in jobs):
             raise ValueError('this frozen source already has a candidate-control attempt; no repeat/blind tuning')
 
