@@ -21,7 +21,7 @@ on:
       auxiliary_stage:
         description: 'V6 parallel data supplement; census is not training or completed review'
         type: choice
-        options: [census]
+        options: [census, publish-census]
         default: census
       review_mode:
         description: 'V6 Part1 only: preflight is NOT completed review; compare/propose require existing sealed inputs'
@@ -307,6 +307,8 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: write
     uses: ./.github/workflows/auxiliary-data-v6.yml
     with:
       stage: ${{ inputs.auxiliary_stage || 'census' }}
+      source_run: ${{ inputs.feature_run }}

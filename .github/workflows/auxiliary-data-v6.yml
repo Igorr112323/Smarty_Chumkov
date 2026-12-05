@@ -5,9 +5,13 @@ on:
       stage:
         type: string
         default: census
+      source_run:
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
+  issues: write
 env:
   SPANVER_SOURCE_SHA: ${{ github.sha }}
   PYTHONHASHSEED: '0'
@@ -53,3 +57,38 @@ jobs:
           path: out/v6-auxiliary-census/
           retention-days: 90
           if-no-files-found: error
+
+  public-evidence:
+    if: inputs.stage == 'publish-census'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: ${{ inputs.source_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Existing completed census only; no corpus read or rerun
+        run: |
+          test "$SOURCE_RUN" = 47501895534
+          gh api "repos/Igorr112323/Smarty_Chumkov/actions/runs/$SOURCE_RUN" > out-census-source.json
+          python - <<'PY'
+          import json
+          r=json.load(open('out-census-source.json'))
+          assert r['head_sha']=='7a04b173b751436d10834ba471d0e437537a1d1c'
+          assert r['conclusion']=='success' and r['run_attempt']==1
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+          name: v6-auxiliary-census
+          path: out/recovered-census
+      - name: Bridge public aggregate/opaque metadata through GitHub API
+        run: |
+          mkdir -p out/census-public
+          cp out/recovered-census/census.json out/census-public/auxiliary-census.json
+          cp out/recovered-census/source-mapping.json out/census-public/auxiliary-mapping.json
+          python tools/annotate_evidence.py --directory out/census-public --source-run out-census-source.json --publish-issue 28
