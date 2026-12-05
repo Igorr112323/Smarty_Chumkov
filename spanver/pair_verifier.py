@@ -5,7 +5,6 @@ pickle fallback. This auxiliary score never replaces the original extractor.
 All text/token/input reuse is bounded to one request, not across users.
 """
 import hashlib
-from functools import lru_cache
 import json
 import math
 from pathlib import Path
@@ -41,21 +40,20 @@ def bound_files(head_path, specification):
         raise model_features.ModelUnavailable('invalid paired verifier: '+str(e))from e
 
 
-@lru_cache(maxsize=4)
-def _verify(identity,pins):
-    for entry in identity:
-        path=Path(entry[0]);h=hashlib.sha256()
-        with path.open('rb')as f:
-            for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
-        if h.hexdigest()!=dict(pins)[path.name]:
-            raise model_features.ModelUnavailable('paired verifier component SHA mismatch')
-    return True
-
-
 def verify_files(head_path,specification):
-    from .model_runtime import signature
+    """Check membership AND bytes even on a warm predictor-cache hit.
+
+    Filesystems can coalesce equal-size writes into identical stat values.
+    The optional verifier therefore does not use stat-only SHA memoization.
+    This integrity cost is included in ordinary cold/warm benchmark timings.
+    """
     paths=bound_files(head_path,specification)
-    _verify(signature(paths),tuple(sorted(specification['files_sha256'].items())))
+    for path in paths:
+        digest=hashlib.sha256()
+        with path.open('rb')as handle:
+            for block in iter(lambda:handle.read(1024*1024),b''):digest.update(block)
+        if digest.hexdigest()!=specification['files_sha256'][path.name]:
+            raise model_features.ModelUnavailable('paired verifier component SHA mismatch')
     return paths
 
 

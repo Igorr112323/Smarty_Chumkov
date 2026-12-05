@@ -1,12 +1,14 @@
 """Bounded reuse of verified immutable model artifacts, NEVER of user text.
 
 Every call rechecks bundle membership, symlinks and regular-file stat identity.
+Small head bytes and optional paired-component bytes are checked every time.
 A changed/new/replaced tokenizer, weight, head or component invalidates reuse
 and triggers the original full content-SHA validation before allocating a
 model. Concurrent hostile file replacement remains outside the artifact trust
 model; deployed artifact directories must be immutable.
 """
 from functools import lru_cache
+import hashlib
 from pathlib import Path
 
 from . import model_features
@@ -41,9 +43,7 @@ def _paired_dependencies(head_path, _identity):
     """Artifact metadata only; parse once per changed head, never cache text."""
     from .model_score import load_head
     payload=load_head(head_path)
-    if 'pair_verifier' not in payload:return ()
-    from .pair_verifier import bound_files
-    return tuple(bound_files(head_path,payload['pair_verifier']))
+    return payload.get('pair_verifier')
 
 
 def ensemble_predictor(weights, head_path):
@@ -60,10 +60,14 @@ def ensemble_predictor(weights, head_path):
     head_identity=signature([Path(head_path)])
     # Small head metadata can be rewritten within a filesystem timestamp
     # quantum. Bind its bytes as well as stat identity on EVERY request.
-    import hashlib
     head_digest=hashlib.sha256(Path(head_path).read_bytes()).hexdigest()
     head_identity=(head_identity,head_digest)
-    files += list(_paired_dependencies(str(Path(head_path).absolute()),head_identity))
+    specification=_paired_dependencies(str(Path(head_path).absolute()),head_identity)
+    if specification is not None:
+        # Validate directory membership and content on EVERY call, including
+        # same-stat rewrites; cached metadata must never bypass auxiliary SHA.
+        from .pair_verifier import verify_files
+        files += verify_files(head_path,specification)
     identity = (signature(files),head_digest)
     return _load(str(Path(weights).absolute()), str(Path(head_path).absolute()), identity)
 

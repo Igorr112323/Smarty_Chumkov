@@ -44,13 +44,16 @@ jobs:
           python -m pytest -q -m 'not semantic' --junitxml=out/paired/unit.xml
           python tools/summarize_feature_tests.py --junit out/paired/unit.xml --out out/paired/feature-semantics.json
       - name: Joint last-block CLS fits twice, free val blends and actual candidate runtime
+        id: fit
         run: python tools/ci_command.py --output out/paired/decoder-runner.json -- python tools/train_pair_verifier.py --feature-cache out/reused-head
       - name: Original feature definitions unchanged on all val and synthetic
         run: python tools/verify_feature_equivalence.py --out out/paired/feature-equivalence.json
-      - name: Same-run baseline and paired verifier using unchanged wall-clock gates
-        run: |
-          python tools/benchmark_protocol.py --backend model --output out/paired/baseline-speed/bench.json
-          python tools/benchmark_protocol.py --backend model --head out/paired/model_head.json --output out/paired/paired-speed/bench.json
+      - name: Same-run baseline using unchanged wall-clock gates
+        if: ${{ !cancelled() && steps.fit.outcome == 'success' }}
+        run: python tools/benchmark_protocol.py --backend model --output out/paired/baseline-speed/bench.json
+      - name: Paired verifier measurement even if baseline measurement failed
+        if: ${{ !cancelled() && steps.fit.outcome == 'success' }}
+        run: python tools/benchmark_protocol.py --backend model --head out/paired/model_head.json --output out/paired/paired-speed/bench.json
       - name: Record complete environment, results positive or negative
         if: always()
         run: |
