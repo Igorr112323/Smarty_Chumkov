@@ -499,8 +499,8 @@ aggregates, не крупные веса или исходные restricted data
 
 Прежние отрицательные точки не означают, что найден архитектурный потолок.
 Phase S:11 отрицательных ΔSpanF1, но после whole-pair bootstrap и **Holm11 —
-0 значимо хуже,0 значимо лучше**; это не эквивалентность. Шум состава малого
-VAL (control.436975,95% CI [.317757;.548394]) уже измерен; собственно annotation
+0 значимо хуже,0 значимо лучше**; это не эквивалентность. Sampling uncertainty малого
+VAL (control.436975,95% CI [.317757;.548394]) оценена; собственно annotation
 noise floor **не идентифицирован** без сопоставимых независимых human checks.
 Ширина sampling CI, A/B κ и доля reference corrections — разные величины.
 
@@ -515,6 +515,57 @@ RuFacts vs matched GBT не сохраняется после Holm; отрица
 Теперь отдельно пререгистрирован [gold551-oof-v1](../v6-oof-plan.md): новые
 recipe/policy решения только на TRAIN OOF, одна sealed финальная VAL confirmation,
 point+CI каждой arm, conservative lineage exclusions и контроль selection bias.
-Результаты/terminal identities будут в [отдельном отчёте](v6-oof-aggregate.md).
+Результаты/terminal identities сохранены в [отдельном отчёте](v6-oof-aggregate.md).
 Эта запись не переоткрывает старые studies, не обещает сужения CI или отсутствия
 label noise и не разрешает product/held promotion.
+
+
+### Численное закрытие gold551-oof-v1: gateFAIL, не архитектурный потолок
+
+[OOF47531723018](v6-oof-evidence/v6-oof-selection.json) и единственная
+[VAL47537915308](v6-oof-evidence/v6-oof-confirmation.json) завершились технически
+SUCCESS, first attempt, с отдельными terminal receipts.32fit bundles +32
+independent exact repeats; каждый supervised component обучен заново, old task
+risks/heads/gates не переиспользовались. Исходные numerical rules сохранены;
+нулевые pre-fit human-proposal инциденты раскрыты, не скрытые model retries.
+
+| Primary scope | Control F1 [document95%CI] | Selected corrected RuFacts×1 F1 [95%CI] | Paired ΔF1 [95%CI] |
+|---|---|---|---|
+| gold551 outer OOF |.359712 [.297482;.421053]|.339207 [.278049;.400000]|−.020505 [−.082006;+.042095]|
+| frozen final VAL150 |.343434 [.204545;.476190]|.315789 [.193548;.431818]|−.027645 [−.146668;+.098928]|
+
+Endpoint quality corrections обязательны независимо от training ablation
+Δ−.000749: scoring reference не менялся ради F1. Optional+800 и gold×4 имели
+marginal F1+.024429/+.016541, но **отклонены** по outer tokenFPR.457940/.474059
+против лимита.35. Все пять outer FPR points выше.35, включая control.385290 и
+selected.453291: inner calibration budget не гарантировал внешний operating point.
+Raw all5arms/7comparisons, pair sensitivity, Bonferroni/20kdraws и model/policy
+SHA сохранены; rejected arm не допущена к VAL вместо заранее выбранной.
+
+В новой primary OOF family **0/7значимых F1 differences после Holm**, а отдельная
+secondary FPR family даёт **одно ухудшение**: +800 vs control ΔFPR+.072650,
+95%CI[+.020983;+.123776], Holmp=.043398 (whole-pairp=.041298). Это conditional
+неблагоприятный signal данного протокола, не универсальная бесполезность synthetic
+и не label-noise floor. Gold×4 nominal FPR contrast не проходит Holm(p=.071096).
+В final VAL F1 pairedp=.656767/FPRp=.544573; CIΔ содержат0 — не доказанный
+устойчивый проигрыш/эквивалентность. Gate тем не менее point-based: OOF gain<+.01,
+VAL ниже нового control и historical.436975 → **research-v2 НЕ получен**.
+
+Новый контроль не воспроизводит исторический2584parent:1638v19rows исключены
+из-за incomplete donor lineage, parent/head946, augmentation fold-local. Поэтому
+разницу с прежним RuFacts+.007470 нельзя приписать одной layer или объявить
+опровержением того старого conditional point. Historical RuFacts остаётся
+**единственным qualified prior practical positive** в закрытой curriculum/type
+стадии, с прежним широким CI/Holm caveat; новый агрегат её не улучшил по gate.
+Contradiction specialist0VAL candidates — **«непроверенный сценарий»**, никаких
+новых специализированных опытов.
+
+OOF/VAL интервалы условны на fitted/frozen models, policies и observed labels;
+они не переобучают модели/selection в bootstrap и не измеряют истинность labels.
+Gold551/213spans — больше наблюдений, не автоматическое сужение CI или очищение
+noise. Для human250 создано только неприменённое100/150 предложение с248whole
+document components;0independent-eval eligible,0labels/κnull. Snapshot coverage
+**125MT-weak и125no-exact-reference,0exact old-human-gold references**, поэтому
+будущий cohort discrepancy нельзя назвать error rate gold551. Настоящий fresh
+independent100 требует новых unexposed документов и отдельного curator approval.
+Held/product без изменений, PR50 draft, никакого rescue/rerun/promotion.

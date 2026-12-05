@@ -121,3 +121,57 @@ def test_OOF_raw_matrices_CIs_point_retention_and_budget_failure_are_not_hidden(
         for name,comp in comps.items():
             a,b=name.split('__vs__')
             assert comp['SpanF1']['delta_vs_control']==d['OOF_arms'][a]['OOF']['span_level']['f1']-d['OOF_arms'][b]['OOF']['span_level']['f1']
+
+
+def test_final_VAL_is_one_frozen_candidate_without_fit_or_retuning():
+    r=obj('data/v6_oof_confirmation_receipt.json'); d=obj(r['report_path'])
+    s=obj('data/v6_oof_selection_receipt.json')
+    assert r['run_id']==47537915308 and r['job_id']==145729416802 and r['run_attempt']==1
+    assert r['conclusion']=='success' and r['event']=='workflow_dispatch' and r['repeat_authorized'] is False
+    assert r['plan_sha256']==d['plan_sha256']==s['plan_sha256']==sha('data/v6_oof_plan.json')
+    assert r['report_sha256']==sha(r['report_path']) and d['provenance']['sha']==r['head_sha']
+    assert int(d['provenance']['run_id'])==r['run_id']
+    assert r['OOF_selection_run_id']==d['OOF_selection_run']==s['run_id']
+    assert d['OOF_selection_report_sha256']==s['report_sha256']
+    assert d['all_pass'] is True
+    assert set(d['arms'])=={'control','selected'}
+    assert d['candidate_arms_evaluated_on_VAL']==d['comparators_evaluated_on_VAL']==1
+    for role,arm in d['arms'].items():
+        for key in ('arm','recipe','model_sha256','policy_sha256'):
+            assert arm[key]==s['frozen_for_single_VAL'][role][key]
+        sp,tok=arm['VAL']['span_level'],arm['VAL']['token_level']
+        assert arm['VAL']['n_pairs']==150 and sp['tp']+sp['fn']==49 and sp['tn'] is None
+        assert sp['f1']==2*sp['tp']/(2*sp['tp']+sp['fp']+sp['fn'])
+        assert tok['fpr']==tok['fp']/(tok['fp']+tok['tn']) and tok['fp']+tok['tn']==3445
+        assert arm['VAL']==r['arms'][role]['VAL']
+        for scope in ('primary_document_source_components','whole_pair_sensitivity'):
+            stats=d['uncertainty'][scope]['arms'][role]
+            assert stats['SpanF1']['point']==sp['f1'] and stats['tokenFPR']['point']==tok['fpr']
+    for key in ('VAL_policy_search_or_fits','VAL_reference_changed','held_opened','runtime_promoted'):
+        assert d[key] is r[key] is False
+    assert d['uncertainty']['resamples']==20000 and d['uncertainty']['component_count']==131
+    assert d['uncertainty']['family_size']==1
+
+
+def test_final_point_gates_fail_without_claiming_statistical_equivalence_or_noisefloor():
+    r=obj('data/v6_oof_confirmation_receipt.json'); d=obj(r['report_path'])
+    selected=d['arms']['selected']['VAL']; control=d['arms']['control']['VAL']
+    assert selected['span_level']['f1']<control['span_level']['f1']<d['historical_VAL_control_F1']
+    for key in ('OOF_gain_at_least_01','VAL_not_worse_than_new_control','VAL_not_worse_than_historical_control','research_candidate_v2'):
+        assert d[key] is r[key] is False
+    assert d['status']=='v2_gate_NOT_met_no_rescue_or_promotion'
+    for scope in ('primary_document_source_components','whole_pair_sensitivity'):
+        comp=d['uncertainty'][scope]['comparisons']['selected__vs__control']
+        assert comp['SpanF1']['delta_vs_control']==selected['span_level']['f1']-control['span_level']['f1']
+        assert comp['SpanF1']['paired_delta_CI95_percentile'][0]<0<comp['SpanF1']['paired_delta_CI95_percentile'][1]
+    assert selected['token_level']['fpr']<.35<d['uncertainty']['primary_document_source_components']['arms']['selected']['tokenFPR']['CI95_percentile'][1]
+    assert r['campaign_ceiling_established'] is r['annotation_noise_floor_identified'] is False
+    assert r['new_human_labels_used']==0 and r['human_AB_agreement'] is None
+
+
+def test_actual_selection_and_confirmation_are_terminal_before_any_source_or_corpus_read(monkeypatch):
+    import pytest
+    from tools import run_oof_v6 as runner
+    monkeypatch.setattr(runner,'_object',lambda *a:pytest.fail('terminal guard must precede even the plan read'))
+    for mode in ('fixtures','prepare-only','select','confirm'):
+        with pytest.raises(ValueError,match='cannot be repeated'): runner.check_plan(mode,ROOT)

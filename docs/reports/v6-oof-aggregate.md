@@ -1,8 +1,9 @@
 # gold551 OOF → единственная VAL confirmation: новый агрегат
 
-## Краткий вывод после OOF, до VAL
+## Краткий итог: OOF и единственная VAL confirmation завершены
 
-**OOF gate v2 НЕ выполнен.** Пререгистрированная цепочка оставила
+**Все point gates v2 НЕ выполнены; нового research-candidate v2 нет.**
+Пререгистрированная цепочка оставила
 `rufacts_endpoints_w1`: RuFacts→gold-only, исправленные endpoints, gold weight1,
 без filtered800 и без gold×4. Это выбор по фиксированным правилам, не лучшая
 сырая F1-точка и не заявление о превосходстве над контролем.
@@ -17,13 +18,18 @@
   components/192с повторами; все совпали точно,32различных model hashes.
 - Только два final full-TRAIN model/policy bundles frozen для одной VAL
   confirmation. На момент этого OOF freeze **VAL inference=false**.
-  Новый VAL результат не сможет спасти уже проваленный OOF gate.
+  Отдельная final VAL confirmation завершена без fit/search: selected
+  **F1.315789 [.193548;.431818]**, новый control **.343434 [.204545;.476190]**.
+  Δ **−.027645**, paired95% CI **[−.146668;+.098928]**. Не пройдены ни VAL≥new
+  control, ни historical floor.4369747899159664. Никакого rescue не выполнено.
 - Human proposal готово, но **labels0, κ=null, curator decision=null,
   applied=false**. Product/runtime/held не менялись, PR50 остаётся draft.
 
 Полная точность, все matrices/refits/traces/policies/intervals:
 [public OOF JSON](v6-oof-evidence/v6-oof-selection.json),
-[terminal receipt](../../data/v6_oof_selection_receipt.json).
+[OOF terminal receipt](../../data/v6_oof_selection_receipt.json),
+[final VAL JSON](v6-oof-evidence/v6-oof-confirmation.json),
+[VAL terminal receipt](../../data/v6_oof_confirmation_receipt.json).
 Raw per-pair predictions/count arrays, draws и weights остаются в запечатанном
 CI artifact, не скачивались локально и не вошли в default runtime.
 
@@ -43,13 +49,17 @@ components по human stratum, не model recipe. Никаких fitted outcomes
 | Original pre-fit incident |47529265599 /145702587261 /f98f34f|human step fail, fit SKIPPED|
 | Joint-component proposal + input-only preflight |47530771426 /145707240073 /1c8df1e|SUCCESS;7source/cache populations; zero fit/inference|
 | Gold551 OOF selection |47531723018 /145710196240 /544bb92|SUCCESS; all5arms;32+32exact bundles; no VAL|
-| Final frozen VAL confirmation |ещё не выполнена|только один final candidate + comparator; no rescue/refit|
+| Final frozen VAL confirmation |47537915308 /145729416802 /fc63321|SUCCESS execution;1final candidate+1comparator, zero fit/search; allv2 gatesFAIL|
 
 OOF artifact **15938969637**, `v6-gold551-oof-selection`,91351620bytes,
 digest `sha256:ae390d27ed284219aa21870d547c32490c750ad78e813a4335338ca493dc43c4`.
 Plan SHA256 `7afb430c34f1eb28cc5c688bafe1fb5d13cb181ffd91690344b45798ace34c13`;
 OOF report SHA256 `ff8ea766e0beff1f67ef83a4213581ef04c80431305268a9c9c99fcc8a4c1b23`.
-Все runs first attempt; успешное model selection закрыто, повтор запрещён.
+VAL artifact **15940486107**, `v6-gold551-once-VAL-confirmation`,2716672bytes,
+digest `sha256:e845c1e23f989ef2413e06d7d8d5b7665d33b9ff16cc7ee4a5cfa2ad60e1bf21`;
+VAL report SHA256 `6495dd152cf5e9f9f6207a0c6ea4f1ce932e21638bb9df79688f36f4a49df8bf`.
+Все runs first attempt; **selection и confirmation закрыты**, повтор запрещён.
+Technical CI SUCCESS означает завершённый честный протокол, не quality gatePASS.
 
 ## Популяция и честная переопора контроля
 
@@ -160,7 +170,43 @@ No alternative candidate/full model и no VAL tuning/checkpoint selection.
 даёт F1.393285/control и.370558/selected, tokenFPR.319838/.349528. Это **не**
 primary outer OOF и не замена.339207/−.020505 в gate. Frozen final full-TRAIN
 модель не имеет собственного нового честного TRAIN test; её один VAL результат
-будет описательной confirmation на исторически многократно использованной VAL.
+ниже — описательная confirmation на исторически многократно использованной VAL.
+
+## Единственная final VAL confirmation — без fit и без спасения результата
+
+[CI47537915308](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47537915308),
+first attempt@fc63321, job145729416802 **SUCCESS**. Проверены source run/artifact
+и exact model/policy SHA из OOF freeze выше; до corpus access требовались
+committed selection receipt и отсутствие terminal confirmation receipt.
+Scoring только selected+control, **zero fits/threshold searches**, неизменный
+VAL150/49spans (46positive pairs/104negative). Other OOF arms не измерялись на VAL.
+
+Primary95% CI:20 000whole known-document-component draws,131components,
+seed20261204; pair sensitivity150whole pairs/seed20261203. В VAL CI условны
+на **frozen full TRAIN models/policies** и labels, не full selection/training variance.
+
+| Роль | SpanTP/FP/FN | F1 [primary95%CI] | TokenTP/FP/FN/TN | tokenFPR [primary95%CI] |
+|---|---|---|---|---|
+| Новый control |17/33/32|.343434 [.204545;.476190]|835/1061/684/2384|.307983 [.209376;.409205]|
+| Selected corrected RuFacts×1 |15/31/34|.315789 [.193548;.431818]|810/969/709/2476|.281277 [.184572;.383103]|
+
+- Paired selected−control **ΔF1−.027645 [−.146668;+.098928]**, p=.656767,
+  family1. ΔtokenFPR **−.026705 [−.117556;+.058049]**, p=.544573. Ни
+  устойчивый проигрыш F1, ни снижение FPR статистически не установлены.
+- Whole-pair sensitivity: selected F1CI[.190476;.439571], control
+  [.217811;.464646], paired ΔCI[−.153416;+.096401]. Полная точность и pair/
+  fragment/legacy matrices сохранены в public JSON; никакого изменения evaluator.
+- Final VAL tokenFPR point≤.35, но selected upper95% bound **.383103>.35**:
+  это **не гарантия бюджета**, и VAL не использована для повторной настройки.
+- Point gates: OOFΔ−.020505<+.01; VAL selected.315789<newcontrol.343434;
+  VAL selected.315789<historical.436975. **Все триFAIL → research_candidate_v2=false**.
+  Ни выбор.363636 OOF arm+800 задним числом, ни старой VAL.444444 RuFacts×4,
+  ни попытка другого threshold/model после этого не разрешены.
+
+Прежняя practical RuFacts точка+.007470 относится к другому историческому
+рецепту/контролю/выбору policy; её не выдаём за новый результат и не объявляем
+логически опровергнутой этим новым исследованием. Смена comparator и protocol
+не позволяет причинно разложить разницу одними слоями или объёмом TRAIN.
 
 ## интерпретация результата с учётом доверительного интервала
 
@@ -206,16 +252,23 @@ post-seal arbitration и before/after/reason audit подготовлены/fixt
 настоящего handback ещё нет, noise rate/irreducible floor не установлены.
 
 
-## Что осталось перед terminal confirmation
+## Граница завершения и дальнейших действий
 
-Зарегистрированный OOF отбор завершён и **не повторяется**. После commit этого
-receipt и успешного CI проверки архива — одна final VAL confirmation только
-frozen selected+control, zero fits/policy searches/rescue. OOF gate уже failed,
-поэтому даже благоприятная VAL точка **не** создаст v2.
+Зарегистрированные OOF selection и единственная VAL confirmation **завершены
+и не повторяются**. Все пять arms/интервалы/матрицы/retention decisions и frozen
+VAL результат сохранены, включая gateFAIL. No research-v2, no product promotion.
+Реальные human arrivals/curator allocation/TRAIN approval ещё не получены;
+автоматический handback path подготовлен и fixture-tested, не является реальным
+независимым human исследованием. Свежий independent100 требует отдельной когорты.
+Необходимость human QC не даёт права переписать этот study или автоматически
+допустить labels/переобучить модели.
 
-Held/product не открывались/не продвигались. Ordinary CI544bb92
-[47531725623](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47531725623)
-прошёл; это не означает всех зелёных deployment gates: при неизменном runtime
+Held/product не открывались/не продвигались. Архив/receipts проверены обычным
+[CI47537701634@fc63321](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47537701634)
+(Python3.10/3.11clean+full, real Chrome annotation fixtures), без corpus quality
+re-evaluation. Финальные consistency/terminal regressions добавлены в
+`tests/test_v6_oof_receipts.py`; статус CI final archive доступен в PR50. Это
+не означает всех зелёных deployment gates: при неизменном runtime
 [model-speed47531725709](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47531725709)
 остаётся FAIL (warm1k max.060248s против.025/.030s лимитов).
 Эти существующие runtime gates не ослаблялись ради research результата.
