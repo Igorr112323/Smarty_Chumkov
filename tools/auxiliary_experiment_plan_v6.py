@@ -10,6 +10,13 @@ SILVER_WEIGHT = .20
 
 def check_plan(*, root=ROOT):
     root = Path(root)
+    receipt = root / "data/auxiliary_experiment_v6_receipt.json"
+    if receipt.exists() or receipt.is_symlink():
+        raise ValueError(
+            "this frozen V6 probe/silver cell already completed in CI47504236560; "
+            "recover its reports, do not repeat or tune it. "
+            "A different study requires a new preregistration"
+        )
     plan = json.loads((root / PLAN).read_text())
     if (plan.get("schema") != "v6-parallel-auxiliary-experiment-plan-v1"
             or plan.get("silver_weight") != SILVER_WEIGHT

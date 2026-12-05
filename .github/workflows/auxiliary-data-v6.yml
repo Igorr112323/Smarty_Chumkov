@@ -153,6 +153,8 @@ jobs:
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-paired.txt}
+      - name: Refuse repeats of the completed fixed study before any corpus read or model assembly
+        run: python -c "from tools.auxiliary_experiment_plan_v6 import check_plan; check_plan()"
       - run: python -m pip install -r requirements-paired.txt
       - name: Full mechanical suite, no blind semantic candidate inference or corpus reads
         run: |

@@ -148,3 +148,20 @@ def test_shared_plan_guard_pins_code_and_research_scope(tmp_path, bad_flag):
         source.write_text('# changed fixture\n')
         with pytest.raises(ValueError, match='source changed'):
             check_plan(root=tmp_path)
+
+
+@pytest.mark.parametrize('kind', ['regular-file', 'dangling-symlink'])
+def test_completed_frozen_cell_fails_before_plan_or_any_model_or_corpus_open(tmp_path, monkeypatch, kind):
+    from pathlib import Path
+    from tools.auxiliary_experiment_plan_v6 import check_plan
+    p = tmp_path / 'data/auxiliary_experiment_v6_receipt.json'
+    p.parent.mkdir()
+    if kind == 'regular-file':
+        p.write_text('{}\n')
+    else:
+        p.symlink_to(tmp_path / 'missing-receipt')
+    def forbidden(*args, **kwargs):
+        raise AssertionError('completed-cell guard must precede every open, even plan reads')
+    monkeypatch.setattr(Path, 'open', forbidden)
+    with pytest.raises(ValueError, match='already completed'):
+        check_plan(root=tmp_path)

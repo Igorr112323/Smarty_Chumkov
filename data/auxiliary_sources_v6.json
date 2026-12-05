@@ -73,9 +73,9 @@
       "path": "Dataset/5_ruscifact/ruscifact_train.parquet",
       "collection": "5_ruscifact",
       "name": "RuSciFact",
-      "source": "RuSciFact local parquet; immutable upstream revision not supplied",
-      "rights": "Unknown in local checkout; do not infer open rights",
-      "annotation": "claim/evidence relation labels; individual annotators not recorded",
+      "source": "Candidate primary https://github.com/mlsa-iai-msu-lab/ruscifact/tree/a2e80002cf50157fea4bc93157835fea1312db52; exact local parquet source/revision identity NOT established",
+      "rights": "No LICENSE in candidate primary root/GitHub license=null; exact local export rights not established, no open-redistribution claim",
+      "annotation": "Claim/abstract relation labels, not boundary gold. Candidate primary describes LLM fact generation plus expert markup and a separate SciFact translation pipeline; exact local method and individual annotators not established.",
       "coordinate_convention": "none_pair_classification",
       "previous_use": "Document/evidence or weak classification pool; v19 clean/donor source. No new admission without rights.",
       "admission": "audit_only_until_CI_QC_isolation_and_pinned_experiment_approval"
@@ -84,9 +84,9 @@
       "path": "Dataset/5_ruscifact/ruscifact_val.parquet",
       "collection": "5_ruscifact",
       "name": "RuSciFact",
-      "source": "RuSciFact local parquet; immutable upstream revision not supplied",
-      "rights": "Unknown in local checkout; do not infer open rights",
-      "annotation": "claim/evidence relation labels; individual annotators not recorded",
+      "source": "Candidate primary https://github.com/mlsa-iai-msu-lab/ruscifact/tree/a2e80002cf50157fea4bc93157835fea1312db52; exact local parquet source/revision identity NOT established",
+      "rights": "No LICENSE in candidate primary root/GitHub license=null; exact local export rights not established, no open-redistribution claim",
+      "annotation": "Claim/abstract relation labels, not boundary gold. Candidate primary describes LLM fact generation plus expert markup and a separate SciFact translation pipeline; exact local method and individual annotators not established.",
       "coordinate_convention": "none_pair_classification",
       "previous_use": "Document/evidence or weak classification pool; v19 clean/donor source. No new admission without rights.",
       "admission": "audit_only_until_CI_QC_isolation_and_pinned_experiment_approval"
@@ -163,8 +163,8 @@
       "name": "RAGTruth English",
       "source": "https://github.com/ParticleMedia/RAGTruth",
       "rights": "MIT upstream LICENSE blob 71ba6fcf69d6c0d3c246115c237d63ab98a5baad; underlying news/QA rights remain",
-      "annotation": "original human annotations; upstream RAGTruth word-level labels",
-      "coordinate_convention": "unicode_character_end_exclusive",
+      "annotation": "Original English source documents and task metadata, no target hallucination annotation spans in this file",
+      "coordinate_convention": "none_source_documents_metadata",
       "previous_use": "English-domain pretraining/initialization only if admitted; human EN does not imply human RU.",
       "admission": "audit_only_until_CI_QC_isolation_and_pinned_experiment_approval"
     },
@@ -285,9 +285,18 @@
       "source": "repository builder and SHA lineage; see inventory report",
       "rights": "inherits source restrictions; generation/conversion does not grant new rights",
       "annotation": "programmatic synthetic; not human gold",
-      "coordinate_convention": "unicode_character_end_inclusive",
-      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
-      "admission": "audit_only_until_CI_QC_isolation_and_pinned_experiment_approval"
+      "coordinate_convention": "unicode_character_end_exclusive",
+      "previous_use": "Historical synthetic experiment; stored artifact512 spans are exclusive despite the older inclusive declaration, confirmed by independent supplied-text slices in CI. Approved parent uses a separately regenerated TRAIN-only version, never these archived bytes.",
+      "admission": "archival_quarantine_no_new_admission; metadata_erratum_does_not_repair_bytes_or_approve_retraining",
+      "historical_declared_coordinate_convention": "unicode_character_end_inclusive",
+      "coordinate_evidence": {
+        "run_id": 47504236560,
+        "head_sha": "9ae42b35c4830615fa1b17c2c2f0d972a3e01846",
+        "report": "docs/reports/v6-auxiliary-evidence/auxiliary-coordinate-signatures.json",
+        "source_sha256": "0bed8f450bc6e272f8082e3ed52f9181d566fc2927fe279d883028edd75c71e7",
+        "independent_supplied_text_matches_exclusive_not_inclusive": 512,
+        "total_source_spans": 512
+      }
     },
     {
       "path": "artifacts/ru_clause_gen_v19.jsonl",
@@ -315,12 +324,17 @@
       "path": "artifacts/ragtruth_ru/original_en.jsonl",
       "collection": "derivatives",
       "name": "original_en",
-      "source": "repository builder and SHA lineage; see inventory report",
-      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
-      "annotation": "machine-transferred silver",
+      "source": "https://github.com/ParticleMedia/RAGTruth/tree/c103204b9ce28d6bbad859304bf30de72b8ed8fe; English originals in completed translation run46279155125",
+      "rights": "MIT primary LICENSE blob71ba6fcf69d6c0d3c246115c237d63ab98a5baad; underlying source-text rights remain",
+      "annotation": "Original human English RAGTruth labels copied as translation originals, NOT Russian-human labels; earlier generic machine-transferred-silver metadata was inaccurate for the EN file.",
       "coordinate_convention": "unicode_character_end_exclusive",
       "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
       "admission": "audit_only_until_CI_QC_isolation_and_pinned_experiment_approval"
     }
-  ]
+  ],
+  "post_measurement_errata": {
+    "original_QC_manifest_snapshot": "2ff5ed46cbf53374118c49f65cedc9786efcad14",
+    "original_measured_plan_snapshot": "9ae42b35c4830615fa1b17c2c2f0d972a3e01846",
+    "changes": "CI-evidenced v26 end-exclusive declaration; English-original/source-document annotation metadata; newly located candidate RuSciFact primary, with unresolved local identity/rights. No source bytes, approved parent/output SHA, probe membership, training parameters, historical receipts or metrics changed. No new source admitted."
+  }
 }
