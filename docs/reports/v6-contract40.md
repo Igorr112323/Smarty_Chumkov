@@ -1,10 +1,13 @@
 # V6 · contract40-v1 / honest historical re-baseline
 
-**Статус:** authored CI1172tests прошёл; input preflight запущен отдельно,
-ещё без результата. Новых OOF/VAL численных результатов пока нет. Текущий source
+**Статус:** authored CI (1172 tests) и отдельный zero-fit input preflight
+**SUCCESS**. Новых OOF/VAL численных результатов пока нет. Проверенный study source
 `1909edbd8bac52d958cfb91d880a1a174342ac28`; machine-plan SHA
 `3ac41dbc479e209244ee86a4371cfb674f00bc071bd1c0f9d8856371af6ad775`.
 Ни один corpus model fit этого исследования ещё не выполнялся.
+Preflight receipt зафиксирован до разрешения первого SELECT; план и все его
+source pins неизменны. Дополнительные test-only CLI fixtures на `2194bec`
+также прошли ordinary CI; они не меняют importer или численные правила.
 
 - [Prospective contract](../v6-contract40-plan.md),
   [machine plan](../../data/v6_contract40_plan.json).
@@ -33,7 +36,7 @@ FPR.457940/.474059выше.40, не могут быть ретроспектив
 | Фаза | Run /attempt /source | Outcome | Разрешённые вычисления |
 |---|---|---|---|
 | Authored fixtures |47542154875/job145742630964, attempt1@1909edb|**SUCCESS**,1172tests/0fail/4skip|только authored mechanics, не corpus evaluation |
-| Input preflight |47542356471, attempt1@1909edb|**in progress**, не PASS|7populations×19recipes,0fits/inference/policy/bootstrap |
+| Input preflight |47542356471/job145743280298, attempt1@1909edb|**SUCCESS**, source mechanics only|7 populations × 19 recipes, 0 fits/inference/policy/bootstrap |
 | OOF selection | ещё не запускалась | pending |114fresh+114independent exact inner/outer bundles,19arms,30contrasts |
 | Frozen VAL winner | ещё не запускалась | locked |только после terminal selection receipt; не при no-feasible winner |
 
@@ -48,6 +51,27 @@ outer labels. Full-data TRAIN-OOF policy-selection maximum отдельно по
 optimistic/development, не primary honest OOF. Point contract F1≥.50/FPR≤.40,
 research-v2 gates и product acceptance не смешиваются. Если все outer points
 выше.40 — winner=null, no full fit/VAL, никакого rescue.
+
+### Что фактически доказал input preflight
+
+[Receipt](../../data/v6_contract40_preflight_receipt.json),
+[неизменённый public JSON](v6-contract40-evidence/v6-contract40-inputs.json).
+Artifact `15942703303`, GitHub digest
+`sha256:36e40bb9cd82028e5606c532a8086146829006507f9b99fcecf2649af2cb4763`.
+Общий gold fold assignment: 184/184/183 pairs, 533 document/source components.
+Во всех семи fit populations сохранены ровно **800 filtered + 750 MT weak +
+1000 RuFacts**; после exclusions нет известного parent/document/donor overlap.
+Это проверка известных lineage keys, не доказательство отсутствия неизвестных
+paraphrase/pretraining overlaps. Все 19 numeric recipes и реальные frozen-input
+head channels проверены; IDF — отдельный fit-local preprocessing, без full-TRAIN
+IDF для fold models. Final sequential stages — gold-only, без checkpoint search.
+**Это не OOF-качество, не CI метрики и не human agreement.**
+
+В gold-only стадиях множитель ×4 применяется ко всем gold row weights, а не
+создаёт новые независимые labels и не задаёт gold:silver ratio в финальной
+смеси (смеси там нет). В некоторых learners общее масштабирование весов может
+сокращаться; independent refits и все результаты будут показаны, даже если
+точки совпадут. Это не точная реплика старого simultaneous gold-heavy опыта.
 
 ### Mechanical validation и раскрытые zero-fit incidents
 
@@ -69,7 +93,11 @@ confirmation receipt и JSONpointer с literal dot. Read-only diagnosis475417409
 
 Новых human labels0, κ=null, curator allocation отсутствует; реального
 `data/reviews/v6-new/transport.json` нет. Fixtures не заменяют handback.
-После arrival import формирует A/Bκ/status/diff и post-arbitration change log/
+Полный CLI import также проверен 6 authored сценариями в ordinary
+[CI47544639831](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47544639831)
+([receipt](../../data/v6_human_entrypoint_validation_receipt.json)), не только
+прямыми вызовами followup helper. После arrival import формирует
+A/Bκ/status/diff и post-arbitration change log/
 human-priority retrain **proposal**, но не admission/training.125MTweak
 comparable references /125«нет эталона»; это не error rate human gold551.
 

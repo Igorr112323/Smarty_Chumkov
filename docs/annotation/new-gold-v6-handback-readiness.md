@@ -70,6 +70,16 @@ invalid arbitration с сохранённой диагностикой; no-curat
 доставку без path traversal/links и inherited corpus-open isolation. Ordinary
 CI3.10/3.11 clean/full и real-Chrome annotation fixtures остаются обязательными.
 
+Полный `new_human_v6.main` (не только helper) дополнительно покрыт
+`tests/test_new_human_v6_entrypoint.py`: 6 invented сценариев. Ordinary
+[CI47544639831@2194bec](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47544639831)
+**SUCCESS** на 3.10/3.11 clean/full и real-Chrome UI;
+[validation receipt](../../data/v6_human_entrypoint_validation_receipt.json).
+Без арбитража `compare` возвращает диагностику, `propose` сохраняет её перед
+отказом; с проверенным арбитражем и без curator allocation все строки остаются
+`unassigned`/quarantined. Same-person, nonblind и incomplete handback отвергнуты.
+Это не genuine A/B, не принятие labels и не TRAIN admission.
+
 Private output labels/IDs/texts не публикуются в issue evidence. Числа в этом
 документе описывают locked cohort coverage, не будущий outcome разметки.
 [Отдельное fresh50–100eval предложение](new-gold-v6-fresh-eval-proposal.md)
