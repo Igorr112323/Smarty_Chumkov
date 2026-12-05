@@ -707,3 +707,30 @@ are not new QC/silver/ensemble confirmations and their outputs are not used for
 new selection, but it would be false to describe VAL as never read by CI. The
 reserved final new-campaign confirmation is once-only **on reused/exposed VAL**,
 not a fresh independent test; no interval removes that adaptive-exposure limit.
+
+
+### Contract4019arm OOF closure — point gain, no confirmed improvement
+
+Первоначальный SELECT47545219874 **FAIL навсегда сохранён**. Разрешённое
+technical completion[47558515498](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47558515498),
+attempt1@e80373c, **SUCCESS**: перед первым новым fit реальный no-fit re-export
+parity4269rows/max|Δ|=0 и modelSHA exact;6missing union bundles+6exact refits,
+108ready bundles не переобучались. Исходный artifact manifest неизменён.
+[Все19points/conditionalCIs/raw matrices](v6-contract40-evidence/completed-selection-results.md),
+[отдельный receipt](../../data/v6_contract40_completion_receipt.json).
+
+Observed max F1 при tokenFPR≤.40: `lexical_fuzzy_entities`, **F1 .372727
+[.309795;.434968]**, tokenFPR **.398785 [.336511;.458989]**. Это не hard.35
+selection: .35только exact-F1tie. ΔF1к common_control **+.020304365238285937**,
+paired95%CI **[−.029353939350131905;+.07006103015303018]**, simultaneous30CI
+[−.057339556175368525;+.09896564745577774], Holm30p=1. Point gain≥.01,
+**не statistically confirmed**. FPRCI пересекает.40; нет population guarantee,
+независимой fresh evaluation или целиF1≥.50. No product promotion.
+Union arm .361386 [.297870;.424390]/FPR.361673 [.299462;.422696] допустима,
+но не winner.14из19arms point-infeasible и остаются в полной таблице.
+
+QC1300/9label-fix effect, silver increment и nested stacking всё ещё **unmeasured**;
+следующая стадия только isolated QC OOF ablation, не исчерпание lever map.
+Historical42/18conservative mappings/24unmeasured остаётся. No full-TRAIN fit,
+no final freeze, no new-campaign VAL, no held. Legacy exposed VAL caveat выше
+сохраняется; speed red/protocol§9.1 не изменены. Это закрытие пункта1, не кампании.

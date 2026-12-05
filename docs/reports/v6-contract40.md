@@ -18,8 +18,9 @@
 завершённые outer OOF points и raw matrices, `common_union_features` не завершён,
 общие CI/bootstrap/выбор не выполнены. [Точный архив/таблица](v6-contract40-evidence/failed-select-status.md),
 [terminal FAIL receipt](../../data/v6_contract40_selection_receipt.json).
-**FAIL ≠ no-feasible-points**; winner ещё не фиксируется. Исходный SELECT не
-повторяется. Read-only CI audit47556127857 **SUCCESS**:108completed fresh bundles
+**FAIL ≠ no-feasible-points**; эта неполная таблица не использовалась для
+выбора. Теперь отдельно разрешённое technical completion закрыто (ниже).
+Исходный SELECT не повторялся. Read-only CI audit47556127857 **SUCCESS**:108completed fresh bundles
 +108exact independent refits сохранены; union-head matrix123features против
 legacy-export78, модели incomplete bundle не сохранены. Audit не разрешает
 fitting, VAL или переход к следующему lever. Для6недостающих union bundles
@@ -27,8 +28,14 @@ fitting, VAL или переход к следующему lever. Для6нед�
 semantic parity одного готового bundle **до первого нового fit**. [Регистрация](../protocol/v6-contract40-technical-completion.md)
 не разрешает108bundle rerun, новые recipes, full-TRAIN fit или VAL/held.
 Authored prerequisite47558381600:57zero-skip tests **SUCCESS**. Разрешённое
-technical completion47558515498@e80373c сейчас **in_progress**; фактические
-parity/counts/19arm CIs ещё не получены. Все493 original pins неизменны. Новая campaign VAL не запускалась; legacy VAL exposure
+technical completion47558515498@e80373c **SUCCESS**: no-fit re-export parity
+4269rows/max|Δ|=0,6missing bundles+6exact refits,108retained без повторного fit.
+[Полная19arm таблица/CIs/raw matrices](v6-contract40-evidence/completed-selection-results.md),
+[собственный receipt](../../data/v6_contract40_completion_receipt.json).
+**Point-winner `lexical_fuzzy_entities`**: F1 .372727 [.309795;.434968],
+tokenFPR .398785 [.336511;.458989]; ΔF1+.020304 [−.029354;+.070061], Holm30p=1.
+Это admissible measured point, не populationFPR guarantee/доказанный прирост,
+не цель.50 и не product promotion. Все493 original pins неизменны. Новая campaign VAL не запускалась; legacy VAL exposure
 раскрыта отдельно в [campaign status](v6-auto-campaign.md#val-exposure-distinction--no-claim-that-legacy-ci-never-reads-val).
 
 Machine-plan SHA:
@@ -70,12 +77,13 @@ FPR.457940/.474059выше.40, не могут быть ретроспектив
 | OOF selection |47545219874/job145752264792, attempt1@64e0530|**FAIL**,18/19 completed arm points, no general CI/valid winner|108fresh+108exact completed bundles verified by later read-only audit;1abandoned unsealed bundle,6missing union bundles; no VAL |
 | Existing artifact audit |47556127857/job145786651983, attempt1@a9bec81|**SUCCESS**,17authored fixtures|1500original artifact files, file/model/refit hashes and projected-head matrix shapes only;0model operations |
 | Technical completion fixtures |47558381600/job145793749864, attempt1@19fa8e3|**SUCCESS**,57tests/0failure/0skip|no corpus; declaration-only/parity/whole-TRAIN-cache/no-repeat regressions |
-| Technical completion of same registered SELECT |47558515498/job145794170119, attempt1@e80373c|**in_progress**, no parity/actual counts/union CIs yet asserted|no-fit existing-bundle parity FIRST; only6missing union bundles+exact refits, original all19/bootstrap30; no full-TRAIN/VAL/held |
+| Technical completion of same registered SELECT |47558515498/job145794170119, attempt1@e80373c|**SUCCESS**,19arms/CIs; selected fuzzy_entities F1.372727/FPR.398785|no-fit parity4269rows exact;6missing+6exact refits,108retained unchanged; original all19/bootstrap30, no full-TRAIN/VAL/held |
 | Final frozen VAL winner | ещё не запускалась | locked |только после SELECT→QC→silver→nested→single-final-retrain/freeze, не intermediate CONFIRM |
 
 Primary results нового исследования заполняются только из публичных CI JSON:
-`v6-contract40-selection.json`, `v6-contract40-historical.json` и (если есть
-feasible winner) `v6-contract40-confirmation.json`. Каждый получает durable
+`v6-contract40-selection.json` и `v6-contract40-historical.json`. Старый
+`v6-contract40-confirmation.json` сейчас **не запрашивается**: промежуточный
+CONFIRM запрещён, single final VAL только после всей новой цепочки. Каждый получает durable
 copy/SHA и terminal receipt. Отсутствие результата — `не измерено`, не0.
 
 Selection: maximum observed honest outer OOF F1 subject to tokenFPR≤.40;

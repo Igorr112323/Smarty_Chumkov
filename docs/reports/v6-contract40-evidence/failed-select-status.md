@@ -1,4 +1,9 @@
-# Contract40: исходный SELECT завершился FAIL, выбор пока не завершён
+# Contract40: исторический исходный FAIL сохранён; отдельное technical completion закрыто
+
+> Текущий результат: разрешённое technical completion47558515498 **SUCCESS**,
+> все19arms/CIs закрыты, point-winner `lexical_fuzzy_entities`.
+> [Полная таблица/raw matrices/parity](completed-selection-results.md).
+> Ниже сохраняется именно исходный FAIL, не переписанный в SUCCESS.
 
 CI[47545219874](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47545219874), attempt1, source `64e0530ee77b4c2e22593f2a497cadd83b3dff64`, job145752264792.
 
@@ -63,13 +68,14 @@ Authored declaration/parity/isolation prerequisite47558381600: **SUCCESS**,
 57tests/0failure/0skip; [receipt](../../../data/v6_contract40_completion_fixtures_receipt.json).
 Разрешённое единственное technical completion
 [47558515498](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47558515498),
-attempt1@`e80373c668ad484415434a102d857cadaaf3c298`, job145794170119: **in_progress**.
-Сначала реальный no-fit re-export parity, затем только6missing bundles+exact
-refits и прежний all19bootstrap. Фактические parity/counts/union point/CIs ещё
-не извлечены; это не PASS. [Execution record](../../../data/v6_contract40_completion_execution.json).
-Original terminal FAIL receipt не переписывается в SUCCESS; technical completion
-получит собственные provenance/receipt. QC-ablation/AI B/stacking стоят после
-полного OOF closure. Full-TRAIN fitting остаётся до финального шага5; VAL/held
+attempt1@`e80373c668ad484415434a102d857cadaaf3c298`, job145794170119: **SUCCESS**.
+Сначала реальный no-fit re-export parity4269rows, max|Δ|=0, identical modelSHA;
+затем6missing bundles+6exact refits и прежний all19bootstrap.108completed
+bundles не переобучались. Union F1 .361386 [.297870;.424390], tokenFPR .361673
+[.299462;.422696]. Все19arms закрыты; [полная таблица](completed-selection-results.md),
+[отдельный terminal receipt](../../../data/v6_contract40_completion_receipt.json).
+Original terminal FAIL receipt не переписан. Теперь только QC-ablation следующая;
+AI A/B/stacking остаются последующими этапами. Full-TRAIN fitting остаётся до финального шага5; VAL/held
 сейчас не открываются, intermediate CONFIRM запрещён.
 
 Первый authored audit prerequisite47555846351 остановился до artifact read:

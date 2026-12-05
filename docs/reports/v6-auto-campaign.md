@@ -2,9 +2,11 @@
 
 ## Краткий статус
 
-**Закрыта только стадия proof-only QC, не вся кампания.** CI47551548343:
-83 authored tests,0failure/0error/0skip. CI47551713243: QC **SUCCESS**, без fits,
-предсказаний, threshold search, quality/bootstrap, VAL или held.
+**Закрыты registered SELECT (через отдельно разрешённое technical completion)
+и proof-only QC, не вся кампания.** Completion47558515498 **SUCCESS**:19arms,
+6missing bundles+6exact refits,108retained bundles без refit; winner ниже.
+Proof-only QC47551713243 **SUCCESS** после83zero-skip fixtures, без model quality
+scoring. **Следующая стадия — только изолированная QC OOF ablation**.
 
 - Подтверждены прежние67+1 raw text/offset mismatch;9доказуемых endpoint-правок
   дали9изменённых TRAIN-пар. Остальные58+1mismatch и32записи overlap/type conflict
@@ -23,9 +25,14 @@
   сохранены108fresh+108exact completed bundles; union-head123features vs legacy78.
   Куратор отдельно разрешил technical completion только6missing union bundles
   и общий bootstrap, после no-refit re-export parity одного готового bundle.
-  Authored CI47558381600 **SUCCESS**,57zero-skip tests. Разрешённый technical
-  completion47558515498@e80373c **in_progress**; real parity/actual counts/CIs
-  ещё не извлечены. QC-ablation/AI A/B/stacking заблокированы до полного пункта1.
+  Authored CI47558381600 **SUCCESS**,57zero-skip tests. Technical completion
+  **47558515498@e80373c SUCCESS**: no-fit retained-bundle parity4269rows/max|Δ|=0,
+  6missing bundles+6exact refits,108retained без refit; all19points/CIs закрыты.
+  Winner `lexical_fuzzy_entities`: **F1 .372727 [.309795;.434968]**,
+  tokenFPR **.398785 [.336511;.458989]**. ΔF1+.020304
+  [−.029354;+.070061], Holm30p=1; это point-winner, не подтверждённый прирост
+  или цель.50. [Все19arms/raw matrices](v6-contract40-evidence/completed-selection-results.md).
+  **Только QC-ablation следующая**; AI A/B/stacking пока не продолжаются.
   Промежуточный CONFIRM не запускать; финальная VAL только после общего freeze.
 - Held закрыт, speed red/frozen, PR50 draft. Историческая coverage42/18/24
   остаётся неполной; ни успех целиF1≥.50, ни исчерпание ресурсов не заявлены.
@@ -73,8 +80,8 @@ terminal18:39:39Z in the source GitHub record). It remains the only dispatch of
 that TRAIN-only study. [Terminal failed receipt](../../data/v6_contract40_selection_receipt.json)
 and [exact public reports/partial table](v6-contract40-evidence/failed-select-status.md)
 retain18 completed OOF arms and `ValueError: exact forest feature index out of bounds`.
-The missing `common_union_features` arm and bootstrap were not completed; there
-is no valid complete-table winner. Failure must **not** be interpreted as no
+In that original run the missing `common_union_features` arm and bootstrap were
+not completed; that partial artifact alone has no valid complete-table winner. Failure must **not** be interpreted as no
 feasible points or as resource exhaustion. The separate read-only CI artifact audit47556127857 is now **SUCCESS**:
 [receipt](../../data/v6_contract40_failure_audit_receipt.json),108completed fresh
 and108exact independent refit bundles retained. The missing union head's123wide
@@ -87,14 +94,19 @@ required before the first new fit. [Prospective technical-completion protocol](.
 registers only that prerequisite, six missing bundles and original all19bootstrap,
 not a new experiment or a full-study repeat. Same-plan authored CI47558381600
 passed57tests/0failure/0skip and was sealed before the **single authorized
-completion47558515498**, attempt1@e80373c, job145794170119. It is now in progress;
-actual no-fit re-export parity, completed fit counts, union point and general CIs
-have not yet been retrieved. [Execution record](../../data/v6_contract40_completion_execution.json).
-No full-TRAIN/VAL/held is authorized. Later levers remain blocked. Original FAIL
-is permanent and separately reported; a watcher snapshot is not terminal proof.
-Do not rerun the original SELECT, silently omit the missing arm, or dispatch its
-CONFIRM. Technical completion, if possible, must preserve completed fits and
-use a separate explicit completion-only registration, not a whole-study retry.
+completion47558515498**, attempt1@e80373c, job145794170119: **SUCCESS**.
+Actual retained-bundle no-fit parity passed on4269rows, max|Δ|=0 and identical
+modelSHA. Six missing bundles and six independent exact refits completed;108
+finished bundles were not fitted again, original artifact manifest unchanged.
+The formerly missing union arm is now F1 .361386 [.297870;.424390], tokenFPR
+.361673 [.299462;.422696]. All19points/CIs and raw matrices are available in
+[results](v6-contract40-evidence/completed-selection-results.md),
+[terminal receipt](../../data/v6_contract40_completion_receipt.json).
+Current point-winner is `lexical_fuzzy_entities`, not a statistically confirmed
+increment or product promotion. Stage1 valid OOF closure is complete; **QC
+OOF ablation only is next**, before silver or stacking. No full-TRAIN/VAL/held
+was performed. Original FAIL remains permanent and separately reported.
+Do not rerun the original SELECT or this completion, or dispatch its CONFIRM.
 
 The curator's latest **strict order** is SELECT closure → isolated QC OOF ablation
 (in particular1300synthetic fixes) → guide-v1 AI250 → nested ensembles → single
