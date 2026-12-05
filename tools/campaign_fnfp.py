@@ -73,19 +73,20 @@ class Evaluator:
             for group in ('old', 'multi')}}
 
     def feasible(self, result):
+        """Final numerical budget only; NEVER an inherited F1/dev barrier."""
+        return result['val']['token_level']['fpr'] <= .35
+
+    def legacy_regressions(self, result):
+        """Visible deployment diagnostics, explicitly outside search ranking."""
         raw, dev = result['val'], result['dev']
         floor, control = self.floor['val'], self.floor['dev']
-        return (raw['token_level']['fpr'] <= .35
-                and raw['span_level']['f1'] >= floor['span_level']['f1']
-                and dev['old']['passed'] == dev['old']['total']
-                and dev['multi']['passed'] >= control['multi']['passed']
-                and dev['multi']['raw']['span_level']['tp'] >= control['multi']['raw']['span_level']['tp'])
+        return {'old_val_f1_preserved': raw['span_level']['f1'] >= floor['span_level']['f1'],
+                'old_dev_complete': dev['old']['passed'] == dev['old']['total'],
+                'multi_dev_preserved': dev['multi']['passed'] >= control['multi']['passed']}
 
     def key(self, result):
-        span, token = result['val']['span_level'], result['val']['token_level']
-        dev = result['dev']['multi']
-        return (int(self.feasible(result)), span['f1'], span['recall'], span['precision'],
-                token['f1'], -token['fpr'], -span['fp'], dev['passed'], -dev['raw']['span_level']['fp'])
+        from tools.operating_point import objective
+        return objective(result)
 
 
 def breakpoints(pairs, tables, family, policy, cap=None):
@@ -156,9 +157,8 @@ def class_search(val, dev, tables, base, *, floor=None, exact=True, explore_infe
             measured = evaluator.measure(policy)
             if evaluator.key(measured) > evaluator.key(best_result):
                 best_policy, best_result = policy, measured
-        # Never let the boolean feasible rank hide a worse fallback.
-        if ((explore_infeasible or evaluator.feasible(best_result))
-                and evaluator.key(best_result) > evaluator.key(result)):
+        # Search and deployment are separate: no inherited feasibility gate.
+        if evaluator.key(best_result) > evaluator.key(result):
             current, result = best_policy, best_result
 
     for iteration in range(threshold_passes):
@@ -191,7 +191,7 @@ def class_search(val, dev, tables, base, *, floor=None, exact=True, explore_infe
                     measured = evaluator.measure(p)
                     if evaluator.key(measured) > evaluator.key(best_result):
                         best_result, best_policy = measured, p
-        if evaluator.feasible(best_result) and evaluator.key(best_result) > evaluator.key(result):
+        if evaluator.key(best_result) > evaluator.key(result):
             result, current = best_result, best_policy
         stages.append({'stage': 'FP:unsupported_addition-support-content-cut', 'accepted': current != before,
                        'policy': copy.deepcopy(current), **result})
@@ -205,7 +205,7 @@ def class_search(val, dev, tables, base, *, floor=None, exact=True, explore_infe
                              'search': ('ordered class-wise '+('all observed'if exact else 'capped32')+
                                         ' val cut sweeps; per-type localization; '+
                                         ('bounded joint addition grid; 'if exact else '')+'not a global optimum'),
-                             'explore_infeasible':explore_infeasible,'threshold_passes':threshold_passes,
+                             'explore_infeasible':True,'inherited_floor_used':False,'threshold_passes':threshold_passes,
                              'accepted_scope':'candidate search path only, NOT runtime promotion',
                              'feasible': evaluator.feasible(result)}
 

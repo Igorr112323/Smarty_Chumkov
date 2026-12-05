@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector]
         default: lexical
       feature_run:
         description: 'Optional earlier model-head CI feature artifact; SHA/encoder/registry/extractor verified'
@@ -223,3 +223,11 @@ jobs:
     uses: ./.github/workflows/augmentation.yml
     with:
       feature_run: ${{ inputs.feature_run || '47240687476' }}
+
+  free-selector:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'free-selector'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/free-selector.yml

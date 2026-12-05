@@ -139,7 +139,7 @@ def run(a):
             evaluator=Evaluator(val,dev,scored,base,floor=baseline)
             feasible=evaluator.feasible(selected)
             row['feasible']=feasible
-            key=(int(feasible),int(session_goals(selected['val'])))+evaluator.key(selected)[1:]
+            key=(int(feasible),)+evaluator.key(selected)
             if best is None or key>best[0]:best=key,copy.deepcopy(forest),row
             write_json(out/'augmentation-training.json',report)
             print('augmented val',index,alpha,selected['val']['span_level'],

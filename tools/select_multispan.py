@@ -35,92 +35,12 @@ def development():
 
 
 def search(val, dev, tables, base):
-    grids = {}
-    for family in ensemble.FAMILIES:
-        values = sorted({r['risk'] for p in val for r in tables[p['pair_id']]['rows'] if r['precision_type'] == family})
-        observed = values if len(values) <= 40 else [values[round(i * (len(values)-1) / 39)] for i in range(40)]
-        grids[family] = sorted({0., 1., base['thresholds'][family]} | {max(0., math.nextafter(v - .01, -math.inf)) for v in observed})
-    caches = {p['pair_id']: {} for p in val + dev}
-    evaluated = 0
-    def evaluate(policy):
-        nonlocal evaluated
-        evaluated += 1
-        summed = [0] * 16
-        dev_passed = 0
-        for is_dev, pairs in ((False, val), (True, dev)):
-            for p in pairs:
-                pid = p['pair_id']
-                predicted = multispan.decode(tables[pid], policy)
-                key = tuple((s['start'], s['end']) for s in predicted)
-                cached = caches[pid].get(key)
-                if cached is None:
-                    raw = metrics([p], lambda _: predicted)
-                    exact = raw['span_level']['fp'] == raw['span_level']['fn'] == 0
-                    cached = (counts(raw), exact)
-                    caches[pid][key] = cached
-                if is_dev:
-                    dev_passed += int(cached[1])
-                else:
-                    summed = [x + y for x, y in zip(summed, cached[0])]
-        raw = raw_from_counts(summed)
-        # Development is a regression control, never the blind suite.
-        feasible = raw['token_level']['fpr'] <= .35 and dev_passed == len(dev)
-        return ((int(feasible), dev_passed if not feasible else 0) + objective(raw)), raw, dev_passed
-    best = None
-    summaries = []
-    rule_grids = {
-        'primary_length_power': (0., .025, .05, .1, .25, .5),
-        'addition_support_cutoff': (1., .9, .8, .7, .6),
-        'minimum_content_words': (2, 3, 4),
-        'gate': tuple(sorted({base['gate'], 0., .001, .003, .01, .03, .1, .3, .5})),
-        'split_min_alignment': (0., .25, .5, .75, 1.),
-        'minimum_novel_words': (1., 2., 3.),
-        'split_risk_drop': (0., .05, .15, .3, 1.),
-        'split_coverage': (.5, .8, 1.),
-        'secondary_strength': (0., .5, .75, .9, 1.),
-    }
-    for start in (None, .4, .7):
-        current = dict(base, decoder=multispan.EVIDENCE3, max_spans=0, secondary_threshold=0.,
-                       primary_length_power=0., split_coverage=.8, secondary_strength=1., split_min_alignment=.5,
-                       minimum_novel_words=2., split_risk_drop=.15,
-                       addition_support_cutoff=1., minimum_content_words=2)
-        current['thresholds'] = copy.deepcopy(base['thresholds']) if start is None else {f: start for f in ensemble.FAMILIES}
-        key, raw, dev_passed = evaluate(current)
-        for _ in range(3):
-            changed = False
-            for name, values in list(rule_grids.items()) + [('type:' + family, grids[family]) for family in ensemble.FAMILIES]:
-                fb = key, current, raw, dev_passed
-                for value in values:
-                    if name.startswith('type:'):
-                        p = dict(current, thresholds=dict(current['thresholds'], **{name[5:]: value}))
-                    else:
-                        p = dict(current, **{name: value})
-                    pk, pr, pd = evaluate(p)
-                    if pk > fb[0]:
-                        fb = pk, p, pr, pd
-                if fb[0] > key:
-                    changed = True
-                    key, current, raw, dev_passed = fb
-            if not changed:
-                break
-        summaries.append({'policy': current, 'val': compact(raw), 'dev_passed': dev_passed})
-        if best is None or key > best[0]:
-            best = key, current, raw, dev_passed
-    # Coupled support/cut/gate effects can be invisible to a coordinate walk.
-    # Evaluate this declared joint grid, preserving all frozen dev constraints.
-    seed = best[1]
-    for support in rule_grids['addition_support_cutoff']:
-        for minimum in rule_grids['minimum_content_words']:
-            for gate in rule_grids['gate']:
-                for cut in grids['unsupported_addition']:
-                    policy = dict(seed, addition_support_cutoff=support, minimum_content_words=minimum, gate=gate,
-                                  thresholds=dict(seed['thresholds'], unsupported_addition=cut))
-                    key, raw, dev_passed = evaluate(policy)
-                    if key > best[0]:
-                        best = key, policy, raw, dev_passed
-    summaries.append({'policy': best[1], 'val': compact(best[2]), 'dev_passed': best[3], 'stage': 'joint-addition-gate'})
-    return best, {'cells_evaluated': evaluated, 'starts': summaries,
-                  'search': 'three-round coordinate search including primary length prior; then joint addition support/content/cut/gate grid; not exhaustive over all parameters'}
+    """Val-only selection; declared dev is measured, never a search barrier."""
+    from tools.operating_point import search as free_search, objective
+    grouped=[dict(p,dev_group=p.get('dev_group','old')) for p in dev]
+    policy,result,receipt=free_search(val,grouped,tables,base)
+    passed=sum(g['passed']for g in result['dev'].values())
+    return (objective(result),policy,result['val'],passed),receipt
 
 
 def observe(pairs, tables, policy):

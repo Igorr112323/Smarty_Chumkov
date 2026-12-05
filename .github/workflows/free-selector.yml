@@ -1,0 +1,134 @@
+name: free-operating-point-reassessment
+on:
+  workflow_call:
+permissions:
+  contents: read
+  actions: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  retained-runtime-regressions:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/model-verify.yml
+  head:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {group: lexical, index: 2}
+          - {group: original, index: 0}
+          - {group: original, index: 1}
+          - {group: original, index: 2}
+          - {group: augmented, index: 0}
+          - {group: augmented, index: 1}
+          - {group: augmented, index: 2}
+          - {group: base177, index: 0}
+          - {group: base177, index: 1}
+          - {group: base177, index: 2}
+          - {group: adapter-original, index: 0}
+          - {group: adapter-anchored, index: 0}
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-train-head.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/reused-head
+      - uses: actions/download-artifact@v4
+        if: matrix.group == 'augmented'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47477945796'
+          name: augmented-model-head-candidate
+          path: out/archive
+      - uses: actions/download-artifact@v4
+        if: matrix.group == 'base177'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47352197219'
+          name: encoder-swap-comparison
+          path: out/archive
+      - uses: actions/download-artifact@v4
+        if: matrix.group == 'adapter-original'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47249792458'
+          name: encoder-adapter-experiment
+          path: out/archive
+      - uses: actions/download-artifact@v4
+        if: matrix.group == 'adapter-anchored'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47251252079'
+          name: encoder-adapter-experiment
+          path: out/archive
+      - name: Reproduce archived model, freely search cuts, full evaluator recheck
+        run: >-
+          python tools/reassess_heads.py --group '${{ matrix.group }}' --index '${{ matrix.index }}'
+          --feature-cache out/reused-head --archive out/archive
+      - name: Publish measured negative or positive table, never task data
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/reassessment --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: free-head-${{ matrix.group }}-${{ matrix.index }}
+          path: out/reassessment/
+          retention-days: 90
+          if-no-files-found: error
+  summary:
+    needs: [head, retained-runtime-regressions]
+    if: always()
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: free-head-*
+          path: out/head-receipts
+      - run: python tools/summarize_reassessment.py --input out/head-receipts --out out/free-summary
+      - name: Publish complete head inventory and best-at-budget table
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/free-summary --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: free-selector-summary
+          path: out/free-summary/
+          retention-days: 90
+          if-no-files-found: error

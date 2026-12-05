@@ -92,7 +92,7 @@ def test_cached_confusions_equal_full_evaluator_despite_fragment_metadata():
     assert campaign_fnfp.matrices(raw)==rebuilt
 
 
-def test_new_head_can_explore_a_two_axis_bridge_without_lowering_final_floor(monkeypatch):
+def test_every_head_can_explore_two_axis_bridge_even_without_legacy_opt_in(monkeypatch):
     # Synthetic policy-state machine, not model/data quality. A new head starts
     # below the old floor and needs TWO different class cuts to restore it.
     class ToyEvaluator:
@@ -108,7 +108,8 @@ def test_new_head_can_explore_a_two_axis_bridge_without_lowering_final_floor(mon
     monkeypatch.setattr(campaign_fnfp,'breakpoints',lambda *a,**k:[0.,1.])
     base={'thresholds':dict.fromkeys(ensemble.FAMILIES,1.),'primary_length_power':.1}
     strict,result,receipt=campaign_fnfp.class_search([],[],{},base,exact=False)
-    assert strict==base and not receipt['feasible']
+    assert strict['thresholds']['number']==strict['thresholds']['entity']==0
+    assert receipt['inherited_floor_used'] is False
     searched,result,receipt=campaign_fnfp.class_search([],[],{},base,exact=False,
         explore_infeasible=True,threshold_passes=2)
     assert searched['thresholds']['number']==searched['thresholds']['entity']==0

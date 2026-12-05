@@ -57,77 +57,13 @@ def fit(matrix, parameters):
 
 
 def policy_search(pairs, tables, alpha):
-    """Deterministic coordinate breakpoint search; NOT claimed exhaustive joint.
-
-    Cache only pair predictions' exact frozen-evaluator matrices. Selection
-    criteria include tokenFPR <= .35; semantic fixtures are not read here.
-    """
-    families = ensemble.FAMILIES
-    pair_cache = {p['pair_id']: {} for p in pairs}
-    ordered = {p['pair_id']: sorted(tables[p['pair_id']]['rows'], key=lambda r:(-r['risk'],r['start'],r['end'])) for p in pairs}
-    def evaluate(policy):
-        summed = [0]*16
-        for pair in pairs:
-            pid = pair['pair_id']
-            spans = ensemble.decode(dict(tables[pid], rows=ordered[pid]), policy)
-            key = tuple((s['start'],s['end']) for s in spans)
-            result = pair_cache[pid].get(key)
-            if result is None:
-                result = counts(metrics([pair], lambda _: spans))
-                pair_cache[pid][key] = result
-            for i,x in enumerate(result):
-                summed[i] += x
-        raw = raw_from_counts(summed)
-        if raw['token_level']['fpr'] > .35:
-            return (-1.,), raw
-        return objective(raw), raw
-    # Quantile breakpoint cap bounds search time; full selected-point metrics
-    # are independently recomputed below. No promise of global optimality.
-    grids = {}
-    for family in families:
-        values = sorted({r['risk'] for t in tables.values() for r in t['rows'] if r['precision_type'] == family})
-        observed = values if len(values) <= 32 else [values[round(i*(len(values)-1)/31)] for i in range(32)]
-        grids[family] = sorted({0., 1., .3, .5, .7, .9} | {max(0., math.nextafter(v,-math.inf)) for v in observed})
-    all_scores = sorted({r['risk'] for t in tables.values() for r in t['rows']})
-    global_grid = sorted({0., 1., .3, .5, .7, .9} | set(all_scores[::max(1,len(all_scores)//60)]))
-    # Exact joint max1 control retains every eligible type's score breakpoint;
-    # a coarse coordinate search must not underperform the committed lexical
-    # operating point merely because a quantile missed its narrow interval.
-    from tools.tune_type_thresholds import select as exact_max1
-    selected, exact_raw, _, _ = exact_max1(pairs, tables, margins=(.01,))
-    exact_policy = {'alpha':alpha,'margin':selected['margin'],'thresholds':selected['thresholds'],
-                    'gate':.0029193536361599454,'nms_iou':.1,'max_spans':1,'secondary_threshold':1.0}
-    best = (objective(exact_raw), exact_policy, exact_raw)
-    summaries = [{'policy':exact_policy,'raw':compact(exact_raw),'search':'exact joint max1'}]
-    for max_spans, secondary in ((1, 1.0), (2, .7), (2, .85), (2, .95), (3, .85)):
-        current = {'alpha': alpha, 'margin': .01, 'thresholds': {f:.29 for f in families},
-                   'gate': .0029193536361599454, 'nms_iou': .1, 'max_spans': max_spans, 'secondary_threshold': secondary}
-        candidate_best = None
-        for cut in global_grid:
-            policy = dict(current, thresholds={f:cut-.01 for f in families})
-            key,raw = evaluate(policy)
-            if candidate_best is None or key > candidate_best[0]:
-                candidate_best = key,copy.deepcopy(policy),raw
-        key,current,raw = candidate_best
-        for _ in range(3):
-            changed = False
-            for family in families:
-                family_best = key,current,raw
-                for cut in grids[family]:
-                    policy = copy.deepcopy(current)
-                    policy['thresholds'][family] = cut-.01
-                    pk,pr = evaluate(policy)
-                    if pk > family_best[0]:
-                        family_best = pk,policy,pr
-                if family_best[0] > key:
-                    changed = True
-                    key,current,raw = family_best
-            if not changed:
-                break
-        summaries.append({'policy':current,'raw':compact(raw)})
-        if best is None or key > best[0]:
-            best = key,current,raw
-    return best, summaries
+    """Same val-only free selector used by every candidate family (v5)."""
+    from tools.operating_point import search, objective
+    from spanver import multispan
+    base=copy.deepcopy(ensemble.load_head()['policy']);base['alpha']=alpha
+    scored={p['pair_id']:multispan.with_units(tables[p['pair_id']],p['model_output'])for p in pairs}
+    policy,result,receipt=search(pairs,[],scored,base)
+    return (objective(result),policy,result['val']),[receipt]
 
 
 def observe(pairs, tables, policy):
