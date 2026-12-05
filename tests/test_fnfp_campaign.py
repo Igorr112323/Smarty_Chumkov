@@ -90,3 +90,29 @@ def test_cached_confusions_equal_full_evaluator_despite_fragment_metadata():
     assert 'universe_version' in raw['fragment_candidate_level']
     rebuilt=raw_from_counts(counts(raw))
     assert campaign_fnfp.matrices(raw)==rebuilt
+
+
+def test_new_head_can_explore_a_two_axis_bridge_without_lowering_final_floor(monkeypatch):
+    # Synthetic policy-state machine, not model/data quality. A new head starts
+    # below the old floor and needs TWO different class cuts to restore it.
+    class ToyEvaluator:
+        def __init__(self,val,dev,tables,base,floor=None):
+            self.calls=0;self.control=self.measure(base)
+        def measure(self,policy):
+            self.calls+=1
+            score=.41+.02*(policy['thresholds']['number']==0)+.06*(policy['thresholds']['entity']==0)
+            return {'val':{'span_level':{'f1':score}},'dev':{'old':{'passed':28},'multi':{'passed':18}}}
+        def feasible(self,result):return result['val']['span_level']['f1']>=.48
+        def key(self,result):return int(self.feasible(result)),result['val']['span_level']['f1']
+    monkeypatch.setattr(campaign_fnfp,'Evaluator',ToyEvaluator)
+    monkeypatch.setattr(campaign_fnfp,'breakpoints',lambda *a,**k:[0.,1.])
+    base={'thresholds':dict.fromkeys(ensemble.FAMILIES,1.),'primary_length_power':.1}
+    strict,result,receipt=campaign_fnfp.class_search([],[],{},base,exact=False)
+    assert strict==base and not receipt['feasible']
+    searched,result,receipt=campaign_fnfp.class_search([],[],{},base,exact=False,
+        explore_infeasible=True,threshold_passes=2)
+    assert searched['thresholds']['number']==searched['thresholds']['entity']==0
+    assert receipt['feasible'] is True
+    assert receipt['stages'][1]['accepted'] and receipt['stages'][1]['feasible'] is False
+    assert receipt['stages'][2]['accepted'] and receipt['stages'][2]['feasible'] is True
+    assert receipt['accepted_scope'].startswith('candidate search path only')

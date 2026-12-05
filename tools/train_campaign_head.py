@@ -120,7 +120,17 @@ def run(a):
         for alpha in ALPHAS:
             base=copy.deepcopy(seed['policy']);base['alpha']=alpha
             scored=table_for(val+dev,raw,model,alpha)
-            policy,selected,selection=class_search(val,dev,scored,base,floor=baseline,exact=False)
+            policy,selected,selection=class_search(val,dev,scored,base,floor=baseline,exact=False,
+                explore_infeasible=True,threshold_passes=2)
+            # Complete per-class diagnostics, not just a final winner table.
+            # Interval/text detail remains in the final full diagnostic; stages
+            # keep ALL type counts and loss reasons without multiplying texts.
+            for stage in selection['stages']:
+                stage['type_tables']={}
+                for group,pairs in (('val',val),('dev',dev)):
+                    detail=diagnostics(pairs,raw,scored,stage['policy'])
+                    stage['type_tables'][group]={k:detail[k]for k in
+                        ('by_gold_type','stages','fp_by_candidate_type')}
             row={'parameters':parameters,'alpha':alpha,'policy':policy,**selected,
                  'selection':selection,'parity_max_abs':parity,'session_quality_goals':session_goals(selected['val'])}
             report['cells'].append(row)

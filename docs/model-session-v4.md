@@ -38,3 +38,10 @@ Padding-warning instance guard, `inference_mode`, точная Unicode normaliza
 После выбора фиксируются точные head/config/compiled bundle/pin и provenance. Затем ОДИН renewed aggregate-only semantic control, без последующего tuning по его исходам; при отрицательном результате остановиться и сообщить. Пока поиск идёт, acceptance32 не открывается ни selector, ни trainer. Held остаётся финальным независимым судьёй за пределами этой сессии.
 
 Stage1 dossier в `docs/reports/stage1-materials.md` отделяет исторические v15–v17 неуправляемые результаты от новых clean-CI измерений; не выдумывает held experiments или гарантированный процент оригинальности. #25 publication/retries на паузе; #26 структурно не переоткрывается; PR50 draft, main merge не выполняется. README/STATUS вручную не редактируются.
+
+
+## Дополнение до повторного TRAIN-policy поиска
+
+[Опубликовано в #28/7431729938](https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7431729938) после отрицательного CI47477213404 и **до следующей правки**. Все9 augmented head/blend cells сохранены; best .410256410 не проходит floor .436974790/newdev18. Исходный same-data fresh fit и новый independent repeat точны. Обнаруженное ограничение selector: он отвергал любое промежуточное улучшение новой head, пока одна ось сразу не восстановит все baseline floors; поэтому thresholds всех новых heads остались исходными. Это не доказательство глобального отсутствия gain.
+
+Только для новой isolated augmented head lab: `explore_infeasible=True`, **два** прохода number→entity→contradiction→scope→addition по прежним≤32val breakpoints, затем прежняя localization grid. Улучшение внутри search path может быть ниже floor; каждый такой class stage получает raw span/token/pair/candidate + val/dev type-stage tables и пометку feasible. Это НЕ promotion и не ослабление финальной feasibility. Старый frozen-score campaign сохраняет strict default/один проход. Данные, generator, три head grids, alpha .1/.25/.5, независимый повтор, evaluator и final promotion floors не меняются; blind/held остаются вне поиска. После renewed blind нового отбора не будет.

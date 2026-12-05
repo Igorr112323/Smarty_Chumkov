@@ -140,7 +140,9 @@ def probe_cut(evaluator, base, family):
             'best': best, 'cuts_tested': cuts_tested, 'distinct_metric_cells': len(cells), 'cells': cells}
 
 
-def class_search(val, dev, tables, base, *, floor=None, exact=True):
+def class_search(val, dev, tables, base, *, floor=None, exact=True, explore_infeasible=False, threshold_passes=1):
+    if type(threshold_passes)is not int or not 1<=threshold_passes<=2:
+        raise ValueError('only the declared one/two class passes are supported')
     evaluator = Evaluator(val, dev, tables, base, floor=floor)
     current, result = copy.deepcopy(base), evaluator.control
     stages = [{'stage': 'control', 'accepted': False, 'policy': copy.deepcopy(current), **result}]
@@ -155,16 +157,20 @@ def class_search(val, dev, tables, base, *, floor=None, exact=True):
             if evaluator.key(measured) > evaluator.key(best_result):
                 best_policy, best_result = policy, measured
         # Never let the boolean feasible rank hide a worse fallback.
-        if evaluator.feasible(best_result) and evaluator.key(best_result) > evaluator.key(result):
+        if ((explore_infeasible or evaluator.feasible(best_result))
+                and evaluator.key(best_result) > evaluator.key(result)):
             current, result = best_policy, best_result
 
-    for family in FAMILY_ORDER:
-        before = copy.deepcopy(current)
-        axis('cut:'+family, breakpoints(val, tables, family, current, cap=None if exact else 32))
-        stages.append({'stage': 'type-cut:'+family, 'accepted': current != before,
-                       'policy': copy.deepcopy(current), **result})
-        print('class cut', family, result['val']['span_level'], 'dev',
-              {k:v['passed'] for k,v in result['dev'].items()}, flush=True)
+    for iteration in range(threshold_passes):
+        for family in FAMILY_ORDER:
+            before = copy.deepcopy(current)
+            axis('cut:'+family, breakpoints(val, tables, family, current, cap=None if exact else 32))
+            name='type-cut:'+family+(':pass2'if iteration else '')
+            stages.append({'stage': name, 'accepted': current != before,
+                           'feasible':evaluator.feasible(result),
+                           'policy': copy.deepcopy(current), **result})
+            print('class cut', name, result['val']['span_level'], 'dev',
+                  {k:v['passed'] for k,v in result['dev'].items()}, flush=True)
     # Localization losses: optional family priors preserve the v4 behavior when absent.
     for family in ('unsupported_addition', 'number', 'entity'):
         before = copy.deepcopy(current)
@@ -196,7 +202,11 @@ def class_search(val, dev, tables, base, *, floor=None, exact=True):
                            'policy': copy.deepcopy(current), **result})
     return current, result, {'stages': stages, 'residual_cut_probes': probes,
                              'cells_evaluated': evaluator.calls,
-                             'search': 'ordered class-wise exact cut sweeps; per-type localization; bounded joint addition grid; not a global optimum',
+                             'search': ('ordered class-wise '+('all observed'if exact else 'capped32')+
+                                        ' val cut sweeps; per-type localization; '+
+                                        ('bounded joint addition grid; 'if exact else '')+'not a global optimum'),
+                             'explore_infeasible':explore_infeasible,'threshold_passes':threshold_passes,
+                             'accepted_scope':'candidate search path only, NOT runtime promotion',
                              'feasible': evaluator.feasible(result)}
 
 
