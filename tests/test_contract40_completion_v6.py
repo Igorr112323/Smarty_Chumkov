@@ -324,3 +324,14 @@ def test_source_verification_binds_original_failure_and_rejects_second_completio
     runs['AUTHORED-source-0']['conclusion'] = 'success'
     with pytest.raises(ValueError, match='run identity differs'):
         r.verify_source_metadata(tmp_path)
+
+
+def test_preserve_entire_original_TRAIN_cache_not_only_parent_ID_subset(tmp_path):
+    cache = tmp_path / 'features.jsonl'
+    rows = [dict(pair_id='AUTHORED-PARENT', split='train', table={'input': 1}),
+            dict(pair_id='AUTHORED-OLD-AUGMENTATION', split='train', table={'input': 2}),
+            dict(pair_id='VAL-NOT-ADMITTED', split='val', table={'input': 3})]
+    cache.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+    result = inputs.read_train_cache(cache, {'AUTHORED-PARENT'})
+    assert set(result) == {'AUTHORED-PARENT', 'AUTHORED-OLD-AUGMENTATION'}
+    assert result['AUTHORED-OLD-AUGMENTATION'] == {'input': 2}

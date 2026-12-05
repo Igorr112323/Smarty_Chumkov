@@ -146,13 +146,16 @@ def read_train_cache(cache, required_pair_ids):
             if not line.strip():
                 continue
             header = cached_record_header(line)
-            if header['split'] != 'train' or header['pair_id'] not in required_pair_ids:
+            if header['split'] != 'train':
                 continue  # VAL cache payloads are not even deserialized.
+            # Preserve the original sanitizer's ENTIRE TRAIN cache (including
+            # original input-only augmentation entries). Subsetting to parent
+            # IDs here would not be the same source object as original SELECT.
             row = json.loads(line, object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
             if row['pair_id'] in tables:
                 raise ValueError('duplicate approved TRAIN input-cache row')
             tables[row['pair_id']] = row['table']
-    if set(tables) != required_pair_ids:
+    if not required_pair_ids <= set(tables):
         raise ValueError('all original approved TRAIN input-only channels required')
     return tables
 

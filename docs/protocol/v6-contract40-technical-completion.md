@@ -59,9 +59,12 @@ keep QC sidecars, new endpoint corrections and AI labels out of this step.
 
 Only original TRAIN records are consumed. Mixed frozen **numeric input cache**
 is SHA-verified opaquely; its bounded `(pair_id,split)` header is inspected before
-parsing a table. VAL cache payloads are skipped before deserialization, never
-scored or used. No VAL reference file is opened; held is neither opened nor
-hashed. Cached old task risks/heads/gates/configs are discarded by the original
+parsing a table. Preserve the entire original TRAIN input cache, including its
+old TRAIN-augmentation entries, rather than inadvertently changing source-cache
+membership by filtering to parent IDs. These are input-only records, not newly
+admitted training rows. VAL cache payloads are skipped before deserialization,
+never scored or used. No VAL reference file is opened; held is neither opened
+nor hashed. Cached old task risks/heads/gates/configs are discarded by the original
 sanitizer; only frozen input features/five genuine channels remain.
 
 The missing union recipe consumes only corrected parent/control and control-head
