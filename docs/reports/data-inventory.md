@@ -2,9 +2,13 @@
 
 ## 1. Область отчёта и проверяемые receipts
 
-Это разрешённое параллельное дополнение **A–F**, а не завершение исходной
+Этот исторический receipt описывает параллельное дополнение **A–F**, а не завершение исходной
 кампании V6 1→2→3→4→5→6. Финальный campaign retrain, изменение gold, promotion
-и blind control **не разрешены этим отчётом**. Реальных независимых проходов
+и blind control **не разрешены самим этим отчётом**. Новое разрешение пользователя
+на Parts1–5 и combined VAL-only retrain, не ожидающий A/B, зарегистрировано
+отдельно в [parallel-front plan](../v6-parallel-levers-plan.md); старые measured
+pins и завершённый MT/probe остаются закрыты. Held по-прежнему не открывается.
+Реальных независимых проходов
 A/B, исторического guide/cohort lock и арбитража пока нет; human agreement —
 **null / не измерено**, не 0 и не model–human F1.
 
@@ -134,13 +138,13 @@ provenance, не дополнительные датасеты. Других к�
 | `gold.jsonl` | 1000 RusHallu пар / 423 spans по публичному report. `spanver/build.py`: human strings→exact/normalized locate→I; `classify` программно преобразует шесть source classes в локальные семь | Наследует RusHallu/underlying rights. Исторические train/val/test; protected, не opened/QC заново. Не вся преобразованная type-разметка human |
 | `gold1200.jsonl` (v1) | 1000 RusHallu +200 mFAVA; 501 historical held pairs всего. mFAVA conversion принимал только часть тегов, ≥3 chars, NBSP replacement, first `find`; ещё 48 шли отдельно в train | Не human re-review. Historical audit only, не admission; SHA `7a27f08b…ff9b1c` из прежнего manifest |
 | `gold1200_v2.jsonl` | 1200 пар; selected mFAVA 150 TRAIN/50 held, held total351. Конвертированы 248 Russian positives /674 spans во всей converted pool, не все267. Код всё ещё `answer.find(text)`, несмотря на название «positional tag walk» в старом отчёте | Нельзя ретроактивно считать positional/human correction. Historical held-v1/train contamination воспроизводится ниже. Protected metadata-only; SHA `28e21f0e…400af4e` |
-| `gold1200_v3.jsonl` | 1200 пар; C1 minimal-containing-clause + whitespace trimming/dedup, I; archived held351/271 spans по manifest. Это изменённые относительно original human boundaries | Protected metadata-only; C1 не отдельная human annotation. SHA `91039851…951a9e5`; current frozen held labels имеют другие structural counts после C1U/P1, не quality comparison |
-| `gold_v3.jsonl` | 699 RusHallu TRAIN+VAL /289 spans по старому manifest; C1. В новом audit 150 VAL rows skipped; 493/549 остальных прошли strict raw QC, 56 имеют stale span text | Исходный компонент approved parent, где уже применены C1U/P1. Новый auxiliary audit **не переписывает** ни его, ни parent; не independent data |
-| `mfava_train_extra.jsonl` | 48 v1 converted TRAIN pairs; I, частичный набор типов/short-span drop. Из них только 2 не пересекаются с historical-held documents | Наследует нерешённые mFAVA права; старое обучение, donor/fold exposure; не добавляется заново |
-| `mfava_train_v2.jsonl` | 150 TRAIN /398 spans по historical report. I, `find`/normalization/type collapse | 148 document overlaps с held union, в т.ч. **102 pair-ID**; historical contaminated training input, новый loader не принимает |
-| `mfava_train_v3.jsonl` | 148 /391 spans после C1; исключались `mfava000947`/`mfava000949` по document overlap | 146 document overlaps/102 historical-held IDs. Только две безопасные parent строки остаются после старого freeze; одна имеет stale raw text, уже mechanically repaired в parent. Нельзя называть все148 held-only или неиспользованными |
+| `gold1200_v3.jsonl` | 1200 пар; C1 minimal-containing-clause + whitespace trimming/dedup, **declared I, фактические protected slices здесь не проверялись**; archived held351/271 spans по manifest. Это изменённые относительно original human boundaries | Protected metadata-only; C1 не отдельная human annotation. SHA `91039851…951a9e5`; current frozen held labels имеют другие structural counts после C1U/P1, не quality comparison |
+| `gold_v3.jsonl` | 699 RusHallu TRAIN+VAL /289 spans по старому manifest; C1, **raw mixed/stale, не uniformly I**: среди safe TRAIN235 spans172 exact I/9 exact E/54 neither. В прошлом audit 150 VAL rows skipped; 493/549 остальных прошли strict raw QC, 56 имеют stale span text | Исходный компонент approved parent, где уже применены C1U/P1. Новый auxiliary audit **не переписывает** ни его, ни parent; не independent data |
+| `mfava_train_extra.jsonl` | 48 v1 converted TRAIN pairs; **declared I** (5/5 safe spans exact I, protected rows не проверялись), частичный набор типов/short-span drop. Из них только 2 не пересекаются с historical-held documents | Наследует нерешённые mFAVA права; старое обучение, donor/fold exposure; не добавляется заново |
+| `mfava_train_v2.jsonl` | 150 TRAIN /398 spans по historical report. **Declared I**, 5/5 safe spans exact I; protected148 rows не проверялись. `find`/normalization/type collapse | 148 document overlaps с held union, в т.ч. **102 pair-ID**; historical contaminated training input, новый loader не принимает |
+| `mfava_train_v3.jsonl` | 148 /391 spans после C1; **declared I**, safe5 spans4 exact I/1 neither; protected spans не проверялись. Исключались `mfava000947`/`mfava000949` по document overlap | 146 document overlaps/102 historical-held IDs. Только две безопасные parent строки остаются после старого freeze; одна имеет stale raw text, уже mechanically repaired в parent. Нельзя называть все148 held-only или неиспользованными |
 | `rushallu_style_v26.jsonl` | 512 programmatic synthetic pairs: whole/clause/short вставка TRAIN donor clause; фактически **E**, исторически ошибочно declared I, не human gold | Все512 не проходят QC по прежней inclusive декларации (423 bounds +89 mismatches). Дополнительный CI подтвердил exclusive exact slice у512/512, metadata исправлена, но bytes/карантин/admission не изменены. Approved parent использует отдельную TRAIN-only regenerated версию, не эти bytes; это не новая V6 5–10k augmentation |
-| `ru_clause_gen_v19.jsonl` | 1659 programmatic pairs /1354 inserted spans: one/two-clause, short/whole, clean negatives; I. v19 generator seed42, no manual annotation | Donors/clean bases из mFAVA, MT RAGTruth, RuFacts, RuSciFact, SberQuAD; наследует все ограничения. 21 held-union document quarantined; 1638 остаются в неизменённом parent. Donor lineage не полностью восстанавливается |
+| `ru_clause_gen_v19.jsonl` | 1659 programmatic pairs /1354 inserted spans: one/two-clause, short/whole, clean negatives; **1332/1332 safe supplied spans exact I**, protected22 spans не проверялись. v19 generator seed42, no manual annotation | Donors/clean bases из mFAVA, MT RAGTruth, RuFacts, RuSciFact, SberQuAD; наследует все ограничения. 21 held-union document quarantined; 1638 остаются в неизменённом parent. Donor lineage не полностью восстанавливается |
 | `ragtruth_ru/data_ru.jsonl` | 7664 положительных whole-field Actions translations, 14 289 transferred spans; I, fuzzy/exact/unverified alignment | NLLB MT weak TRAIN only, **не human RU**. Использовался в legacy v27/v27b/v28 pipeline; новый эксперимент его не подменяет вместо Dataset Google-MT |
 | `ragtruth_ru/original_en.jsonl` | 7664 EN positive originals, 14 289 labels с ключом **`end_exclusive`**, E | Оригинальные human **EN** labels / источник переводов, не human RU. Generic `machine-transferred silver` в старом QC metadata для EN — неточность, исправленная в текущем source manifest; оригинальный CI receipt не переписывается |
 
@@ -161,6 +165,13 @@ TRAIN **2584/1940 spans**, VAL **150/49 spans**. TRAIN SHA
 `9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a`,
 VAL SHA `d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6`.
 C1U/P1 — общие механические reconciliation rules, не новая semantic verification.
+`span.text` после C1U переписан по offsets: его equality не подтверждает
+независимо исходную разметку или отсутствие off-by-one. Текущий generator v26
+конструирует `start+len(clause)-1`, а не читает end из архивных512 E; требуется
+новый audit всей цепочки до и после C1U, а не предположение о двойном `−1`.
+Held частично содержит **original-human mFAVA-derived** аннотацию; это факт
+provenance и ценности контроля, не новая оценка качества и не сертификат
+сохранности исходных human boundaries после C1/C1U.
 Held351/248 — **старые structural counts**, не открытие/оценка качества held.
 Старые contaminated weights не «разобучаются» фильтрацией данных.
 
@@ -523,7 +534,7 @@ type accuracy — null, не ошибочно усреднённая сопос�
 
 Обе outside-gold пары имеют подтверждённую v19/TRAIN exposure; **independent
 pairs=0**. На n=2 и при prior exposure это диагностическое наблюдение низкой
-полноты на original-human boundaries, **не independent generalization score**,
+полноты на original-human boundaries — tiny exposure-qualified **directional recall signal**, **не independent generalization score**,
 не human A↔B agreement, не причина подогнать human labels к C1/model output.
 Human **A/B agreement=null /не измерено**.
 

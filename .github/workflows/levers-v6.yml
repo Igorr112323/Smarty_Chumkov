@@ -1,0 +1,53 @@
+name: v6-parallel-levers
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        default: prepare
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  coordinate-preparation:
+    if: inputs.stage == 'prepare'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Refuse repeats of the completed preparation before any corpus access
+        run: python -c "from tools.prepare_levers_v6 import pinned_plan; pinned_plan()"
+      - run: python -m pip install -r requirements-ci.txt -r requirements-train-lexical.txt
+      - name: Mechanical regressions on authored fixtures, never corpus quality tests
+        run: python -m pytest -q tests/test_span_coordinates.py tests/test_auxiliary_census_v6.py tests/test_auxiliary_adapters_v6.py tests/test_levers_preparation_v6.py --junitxml=out/v6-front-prepare/unit.xml
+      - name: Rebuild the unchanged approved parent, no held file opened
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Coordinates and lineage FIRST; exact endpoint proposal then synthetic and weak TRAIN preparation, never fitting
+        run: python tools/prepare_levers_v6.py
+      - name: Publish aggregate coordinate/registry receipts only, never dataset texts
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/v6-front-prepare --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-front-preparation
+          path: out/v6-front-prepare/
+          retention-days: 90
+          if-no-files-found: error
