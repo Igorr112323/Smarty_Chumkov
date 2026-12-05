@@ -13,8 +13,16 @@ matrices](v6-contract40-evidence/completed-selection-results.md).
 run47564584704 failed one exception-class assertion before corpus access;
 [before/after/reason](../../data/v6_qc_ablation_authored_incident.json), strict
 file guard and numerical plan unchanged. The single no-fit preflight **47564905803**, attempt1@6262b27,
-is now dispatched; [pending record](../../data/v6_qc_ablation_preflight_execution.json).
-Its outcome is not yet asserted. Numerical OOF waits for its successful receipt. No new QC fit/quality/bootstrap has started; silver A/B and stacking
+job145814341359, is **FAIL** before any authenticated TRAIN-key challenge:
+`FileNotFoundError`. [Terminal receipt](../../data/v6_qc_ablation_preflight_receipt.json),
+[exact public failure](v6-qc-evidence/preflight-failure.json). No source AES keys
+were forwarded, no QC dataset was decrypted, and no model/inference/OOF metric/
+bootstrap ran. The private trace is retained encrypted in CI; not yet retrieved.
+A common-prefix wrapper from the original two-directory artifact upload is the
+suspected path cause, **not yet claimed as the verified exact traceback**.
+Do not silently retry. CI read-only artifact-layout/trace diagnosis and any
+path-only technical preflight completion need a narrow authorization. Numerical
+OOF remains blocked; stage1 complete19arm result is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and stacking
 remain paused. No full-TRAIN fit, new-campaign VAL or held.
 
 [Source-pinned numerical registration](../../data/v6_qc_ablation_plan.json),

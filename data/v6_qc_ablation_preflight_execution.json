@@ -6,8 +6,8 @@
   "event": "workflow_dispatch",
   "run_attempt": 1,
   "job_id": 145814341359,
-  "status_at_recording": "in_progress",
-  "conclusion_at_recording": null,
+  "status_at_recording": "completed",
+  "conclusion_at_recording": "failure",
   "plan_sha256": "976e7f74259b1983d218d5e9de8518df18e24ceacfc7deff146b24630e9cc276",
   "fixtures_receipt": "data/v6_qc_ablation_fixtures_receipt.json",
   "model_fits_authorized": false,
@@ -26,7 +26,9 @@
   "source_private_key_transmitted": false,
   "source_plaintext_opened_in_workspace": false,
   "repeat_authorized": false,
-  "terminal_receipt": null,
+  "terminal_receipt": "data/v6_qc_ablation_preflight_receipt.json",
   "numerical_QC_OOF_selection_dispatched": false,
-  "warning": "Single no-fit preflight dispatch only; actual source/pool/matched-weight outcome not yet retrieved. Watch same run, do not redispatch or start silver/stack."
+  "warning": "Terminal preflight FAIL before any TRAIN-key challenge; no QC source plaintext/model/quality operations. Original marker/FAIL retained, no implicit preflight or selection retry.",
+  "TRAIN_key_challenge_emitted": false,
+  "TRAIN_keys_forwarded": false
 }

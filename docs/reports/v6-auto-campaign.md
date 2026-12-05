@@ -66,7 +66,7 @@ unresolved natural labels.
 | Full generator consistency audit and residual mismatch remeasurement | CI47551713243 SUCCESS; proof-only counts below; no model-quality effects measured |
 | Exact locked250 prediction-free input transfer | Encrypted export SUCCESS; opened only under ignored private workspace, no labels/predictions/lineage in input |
 | AI-assisted A/B strategy passes and arbitration | A private draft started; no complete A/B seal or arbitration, final0/250; not human |
-| Mandatory isolated1300synthetic-fix QC OOF ablation | [Registered](v6-qc-ablation.md); CI47564754764 SUCCESS140zero-skip tests; no-fit preflight next, quality unmeasured |
+| Mandatory isolated1300synthetic-fix QC OOF ablation | [Registered](v6-qc-ablation.md); authored140zero-skip PASS; preflight47564905803 FAIL/FileNotFound before key challenge, no QC fits/quality; narrow diagnosis/completion authorization needed |
 | Separate downweighted silver TRAIN arm, OOF increment+CI | Not registered/run |
 | Honest nested bagging/logistic/GBM stacking points+CI | Not registered/run |
 | All historical candidate/cut-layer rebaseline | Incomplete:42 rows,18 mappings,24 unmeasured |

@@ -734,3 +734,19 @@ QC1300/9label-fix effect, silver increment и nested stacking всё ещё **un
 Historical42/18conservative mappings/24unmeasured остаётся. No full-TRAIN fit,
 no final freeze, no new-campaign VAL, no held. Legacy exposed VAL caveat выше
 сохраняется; speed red/protocol§9.1 не изменены. Это закрытие пункта1, не кампании.
+
+
+### QC OOF preflight failure — no quality measurement or numerical retry
+
+Authored CI47564754764 SUCCESS140tests/0failure/0skip; the initial authored
+missing-receipt exception assertion incident is archived, runtime guard not
+relaxed. The separate no-fit preflight47564905803/job145814341359 attempt1@6262b27
+**FAIL**, `FileNotFoundError`, **before any authenticated TRAIN-key challenge**.
+[Terminal receipt](../../data/v6_qc_ablation_preflight_receipt.json),
+[public failure](v6-qc-evidence/preflight-failure.json). Source guards, authored
+recheck and5artifact downloads passed. No source AES keys forwarded, no QC TRAIN
+plaintext opened, no model fits/inference/OOF metrics/bootstrap/full-TRAIN/VAL/held.
+The exact trace remains ciphertext; common-prefix artifact packaging is only a
+suspected cause until a read-only CI manifest/trace diagnosis proves it.
+No hidden preflight retry or numerical QC dispatch is permitted.1300fix ΔF1
+remains unmeasured, not zero/negative; original SELECT closure is unaffected.
