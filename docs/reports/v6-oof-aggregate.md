@@ -1,37 +1,183 @@
 # gold551 OOF → единственная VAL confirmation: новый агрегат
 
-**Текущий статус: входы проверены в CI, модельные измерения ещё не выполнены.**
-Нет новых OOF/VAL points/CIs или v2. PR50 draft, product/held без изменений.
+## Краткий вывод после OOF, до VAL
 
-Метод: [protocol §10](../protocol.md#10-новый-исследовательский-отбор-gold551-oof-v1-пререгистрация),
+**OOF gate v2 НЕ выполнен.** Пререгистрированная цепочка оставила
+`rufacts_endpoints_w1`: RuFacts→gold-only, исправленные endpoints, gold weight1,
+без filtered800 и без gold×4. Это выбор по фиксированным правилам, не лучшая
+сырая F1-точка и не заявление о превосходстве над контролем.
+
+- Selected outer OOF **F1.339207 [.278049;.400000]**; новый control
+  **.359712 [.297482;.421053]**. Δ **−.020505**, paired95% document-component
+  CI **[−.082006;+.042095]**, Holm7p=1. Порог **+.01 absoluteF1** не достигнут.
+- Обе optional layers имеют положительную marginal F1, но **отклонены по
+  tokenFPR>.35**. У всех пяти arms outer OOF tokenFPR>.35, включая контроль.
+  Бюджет на inner calibration не стал гарантией на внешнем фолде.
+- **32fresh fit bundles +32independent-process exact repeats**,96supervised
+  components/192с повторами; все совпали точно,32различных model hashes.
+- Только два final full-TRAIN model/policy bundles frozen для одной VAL
+  confirmation. На момент этого OOF freeze **VAL inference=false**.
+  Новый VAL результат не сможет спасти уже проваленный OOF gate.
+- Human proposal готово, но **labels0, κ=null, curator decision=null,
+  applied=false**. Product/runtime/held не менялись, PR50 остаётся draft.
+
+Полная точность, все matrices/refits/traces/policies/intervals:
+[public OOF JSON](v6-oof-evidence/v6-oof-selection.json),
+[terminal receipt](../../data/v6_oof_selection_receipt.json).
+Raw per-pair predictions/count arrays, draws и weights остаются в запечатанном
+CI artifact, не скачивались локально и не вошли в default runtime.
+
+## Регистрация, инциденты и фактический CI
+
+Нормативная [методика §10](../protocol.md#10-новый-исследовательский-отбор-gold551-oof-v1-пререгистрация),
 [план](../v6-oof-plan.md), [initial plan](v6-oof-evidence/initial-preregistration-plan.json).
-Все исходные численные правила сохранены; технические pre-fit инциденты и
-amendments открыто зафиксированы в [ledger](../../data/v6_oof_pre_fit_incidents.json).
-Первый SELECT47529265599 остановился на human proposal, fit **SKIPPED**.
-Последующие diagnostics/prepare-only не выполняли fit или inference. Никакой
-неудавшийся/частично обученный кандидат не заменён удобным повтором.
+Исходные численные поля/fit/selection functions не менялись после регистрации;
+[pre-fit incident ledger](../../data/v6_oof_pre_fit_incidents.json) сохраняет
+первоначальный SELECT47529265599 (human preparation failure, fit **SKIPPED**) и
+все diagnostics. Исправлено ошибочное предположение об однородности document
+components по human stratum, не model recipe. Никаких fitted outcomes до repair.
 
-## Успешная подготовка перед первым fit
+| Этап | Run / job / source | Фактический результат |
+|---|---|---|
+| Authored preregistration preflight |47528999248 /145701787370 /f98f34f|PASS, без corpora/fit|
+| Original pre-fit incident |47529265599 /145702587261 /f98f34f|human step fail, fit SKIPPED|
+| Joint-component proposal + input-only preflight |47530771426 /145707240073 /1c8df1e|SUCCESS;7source/cache populations; zero fit/inference|
+| Gold551 OOF selection |47531723018 /145710196240 /544bb92|SUCCESS; all5arms;32+32exact bundles; no VAL|
+| Final frozen VAL confirmation |ещё не выполнена|только один final candidate + comparator; no rescue/refit|
 
-[CI47530771426](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47530771426),
-first attempt@1c8df1e, job145707240073 **SUCCESS**. Authored mechanics, including
-mixed-stratum/exhaustive-solver/quarantine/import/κ/arbitration fixtures, прошли
-**до corpus access**. [Receipt](../../data/v6_human_proposal_receipt.json),
-[полный source/pool report](v6-oof-evidence/v6-oof-inputs.json).
+OOF artifact **15938969637**, `v6-gold551-oof-selection`,91351620bytes,
+digest `sha256:ae390d27ed284219aa21870d547c32490c750ad78e813a4335338ca493dc43c4`.
+Plan SHA256 `7afb430c34f1eb28cc5c688bafe1fb5d13cb181ffd91690344b45798ace34c13`;
+OOF report SHA256 `ff8ea766e0beff1f67ef83a4213581ef04c80431305268a9c9c99fcc8a4c1b23`.
+Все runs first attempt; успешное model selection закрыто, повтор запрещён.
 
-- Gold551/213spans;3label-blind grouped folds **184/184/183**,533known document/
-  source components, largest2. Проверены все7full/outer/inner input populations.
-- Frozen input-only channels/coordinates проверены; old task risks/heads/gates/
-  configs отброшены. Zero model fits, scoring, policy search, bootstrap или VAL
-  inference. Успешная подготовка **не** результат качества/reproducibility fit.
-- Из common comparator исключены **1638v19** rows с неполной donor lineage.
-  Full parent946 (а не исторические2584), parent-only head946; lexical control
-  7639=946+6693 freshly generated microclaims. Это существенно иной comparator,
-  не «воспроизведённый старый контроль». Historical VAL floor.4369747899159664
-  остаётся дополнительной защитой; влияние exclusions ещё не измерено.
-- Источники RuFacts1000/fixed filtered800 прошли isolation во всех7популяциях.
-  Это механическая доступная lineage-проверка, не доказательство отсутствия
-  неизвестной внешней/pretrained экспозиции.
+## Популяция и честная переопора контроля
+
+551existing gold-only TRAIN pairs/213spans (195positive pairs,356negative), не
+новая human разметка.3label-blind grouped folds184/184/183,533known document/
+source components, largest2. Для каждой arm3inner fits без evaluation+calibration
+folds и3outer fits без evaluation fold; собственные inner TRAIN policies.
+Полные7source pools проверены в [input-only CI](v6-oof-evidence/v6-oof-inputs.json).
+
+Из parent исключены **1638historical v19** rows с неполной donor lineage.
+Full parent/control head **946**, не исторические2584; lexical control
+**7639=946+6693**fresh fit-only microclaims. No globally generated head augmentation,
+old task risks/heads/gates/configs discarded, IDF не используется. Frozen encoder
+channels — input-only, но неизвестная внешняя/pretrained экспозиция не доказана
+отсутствующей. Доступная transitive source/donor isolation проверена; это не
+полная история всех внешних источников. Новый comparator существенно отличается
+от старого, поэтому historical VAL **.4369747899159664** — дополнительный guard,
+не подмена новым более удобным контролем. Разницу с прежним VAL нельзя причинно
+приписать одной новой layer, одному OOF или объёму данных.
+
+## Все пять outer OOF arms: point + primary95% CI
+
+Primary CI:20 000whole document/source-component draws,seed20261204.
+Whole-pair sensitivity:20 000shared draws,seed20261203; интервалы условны на
+observed labels и уже fitted inner/outer models/policies, без повторного обучения
+или recipe selection внутри bootstrap. Это не independent human evaluation.
+
+| Arm | SpanTP/FP/FN | F1 [95%CI] | tokenFPR [95%CI] | ΔF1 vs control |
+|---|---|---|---|---:|
+|Новый common control|75/129/138|0.359712 [0.297482; 0.421053]|0.385290 [0.324184; 0.446004]|+0.000000|
+|RuFacts→gold, before endpoints, ×1|77/163/136|0.339956 [0.278761; 0.400844]|0.456140 [0.395251; 0.516606]|-0.019756|
+|RuFacts→gold, corrected, ×1 — **selected**|77/164/136|0.339207 [0.278049; 0.400000]|0.453291 [0.392152; 0.513705]|-0.020505|
+|+fixed filtered800 — rejected|80/147/133|0.363636 [0.301703; 0.425056]|0.457940 [0.396411; 0.518923]|+0.003924|
+|+gold×4 без800 — rejected|82/166/131|0.355748 [0.295652; 0.416486]|0.474059 [0.412963; 0.533729]|-0.003964|
+
+### Raw token matrices и whole-pair F1 sensitivity
+
+Token columns TP/FP/FN/TN; denominator FP+TN=13338 у всех arms. Span TN
+не определён и не превращается в ноль; остальные pair/fragment matrices и
+точный frozen evaluator1.0.0 также сохранены в полном JSON.
+
+| Arm | TokenTP/FP/FN/TN | Whole-pair95% F1CI | Whole-pair95% tokenFPRCI |
+|---|---|---|---|
+|common_control|4080/5139/3418/8199|[0.297767; 0.420561]|[0.322427; 0.446153]|
+|rufacts_before_endpoints_w1|4368/6084/3130/7254|[0.281319; 0.400000]|[0.396193; 0.515947]|
+|rufacts_endpoints_w1|4352/6046/3146/7292|[0.280869; 0.399113]|[0.393099; 0.513461]|
+|plus_filtered800|4524/6108/2974/7230|[0.302752; 0.424116]|[0.394500; 0.517942]|
+|plus_gold_weight4|4502/6323/2996/7015|[0.296629; 0.414940]|[0.412706; 0.532725]|
+
+## Решения по слоям — без выбора удобной arm после факта
+
+1. Endpoint corrections **retained mandatory**, как independently evidenced
+   data quality, не оптимизация эталона под F1.14raw fixes меняли7TRAIN/5VALpairs;
+   OOF ablation меняет только training labels, scoring reference fixed corrected.
+   Marginal ΔF1−.000749, CI[−.003434;+.001647]; это не повод вернуть известные
+   coordinate errors ради удобной метрики и не оценка семантического noise rate.
+2. +fixed800: F1+.024429 к corrected RuFacts, CI[−.022861;+.072967], но
+   tokenFPR **.457940>.35** → **rejected**. Это максимальная сырая F1-точка,
+   но к control лишь+.003924 (<+.01) и бюджет нарушен. Не подменять ею выбор.
+3. +gold×4 строился поверх **предыдущего retained без800**, а не rejected слоя:
+   F1+.016541, CI[−.022741;+.056963], tokenFPR **.474059>.35** → **rejected**.
+   Каждый вариант имеет собственные refits; simultaneous mixing не использовалось.
+
+Таким образом, все три слоя не были механически объединены вопреки retention
+rule: финальный допустимый цепочкой рецепт содержит mandatory corrections,
+но **ни один рецепт не получил статус budget-qualified/v2 по outer OOF**.
+
+## Все7paired comparisons и multiplicity
+
+Nominal paired95% CIs; F1 Holm7 и tokenFPR separate Holm7. Bonferroni simultaneous
+CIs, centered bootstrap p, MDE и whole-pair sensitivity — в полном JSON.
+
+| Сравнение A vs B | ΔF1 [95%CI] | Holm7p F1 | ΔtokenFPR [95%CI] | Separate Holm7p FPR |
+|---|---|---:|---|---:|
+|rufacts_before_endpoints_w1 vs common_control|-0.019756 [-0.081379; 0.042941]|1.000000|+0.070850 [-0.014768; 0.155679]|0.510724|
+|rufacts_endpoints_w1 vs common_control|-0.020505 [-0.082006; 0.042095]|1.000000|+0.068001 [-0.017401; 0.152542]|0.510724|
+|plus_filtered800 vs common_control|+0.003924 [-0.051807; 0.059878]|1.000000|+0.072650 [0.020983; 0.123776]|0.043398|
+|plus_gold_weight4 vs common_control|-0.003964 [-0.060078; 0.054157]|1.000000|+0.088769 [0.019773; 0.157221]|0.071096|
+|rufacts_endpoints_w1 vs rufacts_before_endpoints_w1|-0.000749 [-0.003434; 0.001647]|1.000000|-0.002849 [-0.015449; 0.005799]|1.000000|
+|plus_filtered800 vs rufacts_endpoints_w1|+0.024429 [-0.022861; 0.072967]|1.000000|+0.004648 [-0.065352; 0.075341]|1.000000|
+|plus_gold_weight4 vs rufacts_endpoints_w1|+0.016541 [-0.022741; 0.056963]|1.000000|+0.020768 [-0.042109; 0.084332]|1.000000|
+
+**0/7Holm-significant F1 differences**, не эквивалентность и не доказанный
+ceiling/бесполезность RuFacts. Selected vs control CI допускает оба знака;
+paired approximate MDE80=.088444 для наблюдаемой covariance, не universal power
+и не гарантированная различимость+.01. Endpoint-ablation MDE гораздо меньше
+из-за почти совпадающих predictions; его нельзя переносить на общий выигрыш.
+
+Есть **один unfavorable secondary signal**: +800 vs control tokenFPR
+Δ+.072650, nominal CI[+.020983;+.123776], Holm7p=.043398;
+simultaneous CI[+.000909;+.143646]. Whole-pair sensitivity сохраняет знак/
+Holm p=.041298. Это conditional evidence о росте tokenFPR в данном протоколе,
+не irreducible noise floor/универсальное свойство synthetic данных. Номинальная
+FPR-разница gold×4 не проходит Holm(p=.071096). Ни одна arm не прошла outer
+point budget. Threshold budget на inner calibration не является внешней гарантией.
+
+## Freeze перед единственным VAL
+
+Только два full TRAIN fits и их TRAIN-OOF-selected policies сохраняются для VAL.
+No alternative candidate/full model и no VAL tuning/checkpoint selection.
+
+| Роль | Arm | Model SHA256 | Policy SHA256 |
+|---|---|---|---|
+|control|common_control|`731adf81e6bcaa78bc7bb323ba64a2ff72e65d8f9f879de23ae66b7c77b2c534`|`fa2338a0c88bf1ca0d99a46cad6e0af94037d545e179728736f29d2ea23c9fa9`|
+|selected|rufacts_endpoints_w1|`7bb83ae203b2e5f0cb35e98c6c3b2cba154dd5a345068f69f8dac200e62993e4`|`88e940e32d7db29933d826bce246ea76acc147d7d817cc8b276f1bec26277e70`|
+
+Отдельный **оптимистичный development policy-selection** на pooled TRAIN OOF
+даёт F1.393285/control и.370558/selected, tokenFPR.319838/.349528. Это **не**
+primary outer OOF и не замена.339207/−.020505 в gate. Frozen final full-TRAIN
+модель не имеет собственного нового честного TRAIN test; её один VAL результат
+будет описательной confirmation на исторически многократно использованной VAL.
+
+## интерпретация результата с учётом доверительного интервала
+
+Точка.48 при95% CI[.42;.55] — **не гарантированное качество.48**, не нижняя
+граница и не обещание на каждом новом запуске/домене. Это оценка и условная
+sampling uncertainty при допущениях метода; нельзя читать CI как95% вероятность
+именно.48 или гарантию будущего production F1. В текущем selected OOF точка
+.339207 и CI[.278049;.400000] также допускают существенно разное качество.
+CIΔ[−.082006;+.042095] не доказывает ни устойчивый проигрыш, ни выигрыш, ни
+эквивалентность. При этом заранее заданный **point gate** всё равно не выполнен.
+
+551TRAIN pairs/213spans против150VAL/49spans — мотивация получить больше OOF
+наблюдений, не доказательство чистых labels или заранее более узкого CI. Здесь
+bootstrap не переобучает модели, не повторяет adaptive selection и не включает
+annotation/domain/pretrained-history uncertainty; fold training пересекается.
+Публикуем эту ограниченную неопределённость, не выдаём её за полную coverage.
+Historical controls/studies и новые OOF результаты — разные сравнения.
 
 ## Human100/150 — готовое предложение, не активация
 
@@ -59,16 +205,19 @@ Observed discrepancy/Wilson denominators, A/B Cohen κ, independent sealed passe
 post-seal arbitration и before/after/reason audit подготовлены/fixture-tested;
 настоящего handback ещё нет, noise rate/irreducible floor не установлены.
 
-## Следующий измерительный этап
 
-SELECT заблокирован без committed same-plan успешного preparation receipt.
-После его проверки допускается **первый model-fit** по зарегистрированной
-пятиarm цепочке,32fresh bundles+32independent exact repeats. Не новый seed/recipe
-и не повтор измеренного результата. Публично будут сохранены все OOF points/CIs,
-raw matrices и retention decisions, независимо от исхода. Только после terminal
-selection/freeze — одна отдельная final VAL confirmation, никаких rescue arms.
+## Что осталось перед terminal confirmation
 
-Gate v2: primary OOFΔ≥+.01 absoluteF1, final VAL≥new control и historical floor;
-CI рядом, no product promotion. Исторический RuFacts+.00746965 — не новый OOF
-результат. Contradiction specialist0VAL candidates — **«непроверенный сценарий»**,
-без новых экспериментов этой ветки.
+Зарегистрированный OOF отбор завершён и **не повторяется**. После commit этого
+receipt и успешного CI проверки архива — одна final VAL confirmation только
+frozen selected+control, zero fits/policy searches/rescue. OOF gate уже failed,
+поэтому даже благоприятная VAL точка **не** создаст v2.
+
+Held/product не открывались/не продвигались. Ordinary CI544bb92
+[47531725623](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47531725623)
+прошёл; это не означает всех зелёных deployment gates: при неизменном runtime
+[model-speed47531725709](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47531725709)
+остаётся FAIL (warm1k max.060248s против.025/.030s лимитов).
+Эти существующие runtime gates не ослаблялись ради research результата.
+Contradiction specialist0VAL candidates — **«непроверенный сценарий»**,
+без новых специализированных экспериментов. PR50 draft, no merge/promotion.

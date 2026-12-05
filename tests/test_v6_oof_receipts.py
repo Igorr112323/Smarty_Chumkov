@@ -67,3 +67,57 @@ def test_all_seven_source_populations_checked_without_quality_measurements():
             assert own['isolation'][name]['known_parent_document_donor_overlap_after_exclusion']==0
         assert own['isolation']['head_generated_microclaims_used']==0
     assert 'OOF_arms' not in report and 'uncertainty' not in report
+
+
+def test_actual_OOF_receipt_freezes_all_five_arms_and_exact32_plus32_refits():
+    r=obj('data/v6_oof_selection_receipt.json'); d=obj(r['report_path'])
+    assert r['run_id']==47531723018 and r['job_id']==145710196240 and r['run_attempt']==1
+    assert r['conclusion']=='success' and r['event']=='workflow_dispatch' and r['repeat_authorized'] is False
+    assert r['plan_sha256']==d['plan_sha256']==sha('data/v6_oof_plan.json')
+    assert r['report_sha256']==sha(r['report_path']) and d['provenance']['sha']==r['head_sha']
+    assert int(d['provenance']['run_id'])==r['run_id']
+    assert d['all_pass'] is d['all_refits_exact'] is True
+    assert len(d['OOF_arms'])==5 and d['gold_pairs']==551 and d['gold_spans']==213
+    fits=[fit for arm in d['OOF_arms'].values() for fold in arm['fits'] for fit in (fold['inner_fit'],fold['outer_fit'])]
+    fits += [f['fit'] for f in d['frozen_for_single_VAL'].values()]
+    assert len(fits)==r['independent_fit_bundles']==r['independent_refit_bundles']==32
+    assert sum(len(f['refit']['components']) for f in fits)==r['fitted_components_first_process']==96
+    assert r['fitted_components_including_independent_repeat']==192
+    assert len({f['model_sha256'] for f in fits})==32
+    assert all(f['refit']['independent_process_exact_match'] is True for f in fits)
+    for flag in ('VAL_inference_performed','VAL_used_for_selection','held_opened','runtime_promoted'):
+        assert r[flag] is d[flag] is False
+    for role,frozen in r['frozen_for_single_VAL'].items():
+        for key in ('arm','recipe','model_sha256','policy_sha256'):
+            assert frozen[key]==d['frozen_for_single_VAL'][role][key]
+
+
+def test_OOF_raw_matrices_CIs_point_retention_and_budget_failure_are_not_hidden():
+    r=obj('data/v6_oof_selection_receipt.json'); d=obj(r['report_path']); u=d['uncertainty']
+    assert u['resamples']==20000 and u['seed']==20261203 and u['family_size']==7 and u['component_count']==533
+    for name,arm in d['OOF_arms'].items():
+        raw=arm['OOF'];sp,tok=raw['span_level'],raw['token_level']
+        assert sp['tp']+sp['fn']==213 and sp['tn'] is None and raw['n_pairs']==551
+        assert sp['f1']==2*sp['tp']/(2*sp['tp']+sp['fp']+sp['fn'])
+        assert tok['fpr']==tok['fp']/(tok['fp']+tok['tn']) and tok['fp']+tok['tn']==13338
+        assert tok['fpr']>.35
+        for scope in ('primary_document_source_components','whole_pair_sensitivity'):
+            q=u[scope]['arms'][name]
+            assert q['SpanF1']['point']==sp['f1'] and q['tokenFPR']['point']==tok['fpr']
+            for level in ('SpanF1','tokenFPR'):
+                lo,hi=q[level]['CI95_percentile']; assert 0<=lo<=hi<=1
+    selected='rufacts_endpoints_w1'
+    assert d['selected_arm']==selected and [l['retained'] for l in d['layer_decisions']]==[True,False,False]
+    assert d['selected_recipe']['filtered800_in_pretraining'] is False and d['selected_recipe']['gold_finetune_weight']==1.
+    delta=d['OOF_arms'][selected]['OOF']['span_level']['f1']-d['OOF_arms']['common_control']['OOF']['span_level']['f1']
+    assert delta==r['selected_OOF_delta_vs_control']==d['selected_OOF_delta_vs_control']
+    assert delta<.01 and r['OOF_gain_at_least_01'] is d['OOF_gain_at_least_01'] is False
+    for scope in ('primary_document_source_components','whole_pair_sensitivity'):
+        comps=u[scope]['comparisons']; assert len(comps)==7
+        assert sum(c['SpanF1']['Holm_p']<.05 for c in comps.values())==0
+        assert sum(c['tokenFPR']['Holm_p']<.05 for c in comps.values())==1
+        c=comps['plus_filtered800__vs__common_control']['tokenFPR']
+        assert c['delta_vs_control']>0 and c['paired_delta_Bonferroni_simultaneous_CI95'][0]>0
+        for name,comp in comps.items():
+            a,b=name.split('__vs__')
+            assert comp['SpanF1']['delta_vs_control']==d['OOF_arms'][a]['OOF']['span_level']['f1']-d['OOF_arms'][b]['OOF']['span_level']['f1']
