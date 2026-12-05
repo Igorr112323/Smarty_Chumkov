@@ -80,6 +80,15 @@ CI3.10/3.11 clean/full и real-Chrome annotation fixtures остаются об�
 `unassigned`/quarantined. Same-person, nonblind и incomplete handback отвергнуты.
 Это не genuine A/B, не принятие labels и не TRAIN admission.
 
+**Известное ограничение browser harness:** CI47545206803 имел 1/4 failure,
+хотя все четыре Python jobs прошли. Read-only diagnosis47546249257 по original
+JUnit локализовала Playwright string polling/CSP `unsafe-eval` при resume.
+Следующий CI47545709085 зелёный без изменения UI/test, поэтому причина **не
+считается исправленной**. [Incident/trace](../../data/v6_authored_browser_incident.json).
+Нужен test-only переход на locator assertions, не ослабление sealed UI CSP.
+Текущие pins и согласованные UI/guide/packets сохранены; numerical SELECT не
+повторялся. Это не реальные handback labels и не TRAIN admission.
+
 Private output labels/IDs/texts не публикуются в issue evidence. Числа в этом
 документе описывают locked cohort coverage, не будущий outcome разметки.
 [Отдельное fresh50–100eval предложение](new-gold-v6-fresh-eval-proposal.md)

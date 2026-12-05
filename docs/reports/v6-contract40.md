@@ -96,6 +96,24 @@ confirmation receipt и JSONpointer с literal dot. Read-only diagnosis475417409
 сохранены. Numerical recipes/folds/budget/seed/checkpoints/comparisons неизменны;
 никаких favorable numerical retries.
 
+### Отдельный Chrome harness incident (не study retry)
+
+Ordinary CI47545206803@64e0530: все четыре Python job **SUCCESS**, но browser
+job145752213264 — **FAIL** (1/4 authored tests). Read-only
+[diagnosis47546249257](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47546249257)
+проверила точный существующий artifact15942833179 и опубликовала original JUnit
+без повторного запуска tests/browser/models:
+[trace](v6-contract40-evidence/browser-failure-diagnostic.json),
+[incident receipt](../../data/v6_authored_browser_incident.json).
+
+Причина в trace: `Page.wait_for_function` при ожидании resume status пытается
+вычислить JS string, что запрещено sealed UI CSP (`unsafe-eval`). Следующий
+ordinary CI47545709085@e24763e прошёл, но при неизменных UI/test bytes это **не
+исправление причины**. Harness repair (locator assertions без string eval)
+пока не применён: текущие prospective source pins не переписываются во время
+SELECT. CSP/guide/packets не ослаблены; нет доказанного runtime UI regression.
+Исходный FAIL не скрыт; никаких дополнительных numerical study attempts.
+
 ## Human / независимый контроль / продукт
 
 Новых human labels0, κ=null, curator allocation отсутствует; реального
