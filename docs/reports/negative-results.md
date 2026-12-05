@@ -662,3 +662,27 @@ OOF measurements exist. No automatic extension currently has a silver increment,
 stacking CI, final VAL point or exhausted-resources outcome. Held remains closed;
 VAL≥.45 would allow preparation only, never actual held without another curator
 command. Target.50, known speed failures/red gates and protocol§9.1 stay unchanged.
+
+### Automatic QC terminal evidence — not an F1 result
+
+The new proof-only stage is now closed successfully, not pending:
+[CI47551713243](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47551713243),
+source22f7669, attempt1, preceded by83zero-skip authored fixtures in47551548343.
+[Exact QC aggregate](v6-auto-evidence/qc.json) and
+[receipt](../../data/v6_auto_label_qc_receipt.json) retain actual counts:
+67raw-gold+1mFAVA residual mismatches were reproduced;9anchored text endpoint
+corrections changed9TRAIN pairs, leaving58+1unmatched and32overlap/type-conflict
+records unchanged. These records are not a measured human-error rate.
+
+All6000authored closed-world pairs were audited;1300pairs (including200of the
+unchanged filtered800 cohort) received the proof-bound entity first-conjunct
+correction.395active donor pairs and400/1400microclaim rules passed implementation/
+geometry checks, not semantic truth certification. No old source/reference was
+overwritten. The private before/after/reason ledger and candidate registries are
+ciphertext, not publicly exposed source or annotations.
+
+Only the exact prediction-free250 tasks were opened privately for the assistant.
+Document-first A annotation work has started but is unsealed; B/arbitration,
+final250labels and TRAIN admission are **not completed**. QC F1 effects, a silver
+increment, honest nested-stacking points+CI and final VAL remain unmeasured.
+No additional numerical SELECT/CONFIRM, held evaluation or promotion occurred.

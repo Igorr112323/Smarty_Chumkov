@@ -1,10 +1,33 @@
 # V6: automatic QC → AI silver → nested ensemble → one final VAL
 
+## Краткий статус
+
+**Закрыта только стадия proof-only QC, не вся кампания.** CI47551548343:
+83 authored tests,0failure/0error/0skip. CI47551713243: QC **SUCCESS**, без fits,
+предсказаний, threshold search, quality/bootstrap, VAL или held.
+
+- Подтверждены прежние67+1 raw text/offset mismatch;9доказуемых endpoint-правок
+  дали9изменённых TRAIN-пар. Остальные58+1mismatch и32записи overlap/type conflict
+  оставлены без голосования моделей и без объявления C1U равенства proof семантики.
+- Аудированы все6000controlled-world pairs;1300пар получили границы только ложной
+  первойentity-клаузы. Среди ранее выбранных800таких200; membership не менялся.
+- Encrypted prediction-free250 доставлены только в приватную рабочую папку.
+  **Проход A (document-first) начат как private unsealed draft.** B, сравнение,
+  арбитраж и complete250seal ещё не выполнены; финально принятых AI labels0,
+  human labels0. Draft-строки не идут в TRAIN и не выдаются за готовые250.
+- OOF/VAL effect QC, silver increment и nested stacking point+CI **не измерены**.
+  Старый SELECT47545219874 ещё `in_progress` по последнему REST; не повторялся.
+  Промежуточный CONFIRM не запускать; финальная VAL только после общего freeze.
+- Held закрыт, speed red/frozen, PR50 draft. Историческая coverage42/18/24
+  остаётся неполной; ни успех целиF1≥.50, ни исчерпание ресурсов не заявлены.
+
 ## Current state — not a results claim
 
 The curator has explicitly removed external human A/B annotation from the
 critical path. The original manual infrastructure remains groundwork. Genuine
-new human labels: **0**. New AI-assisted labels: **0**. No new-stage silver fit,
+new human labels: **0**. Final sealed/arbitrated AI-assisted labels: **0**;
+document-first A work has started privately but remains an unsealed draft.
+No new-stage silver fit,
 ensemble fit, QC quality effect, final freeze, final VAL or held evaluation has
 been completed by this extension.
 
@@ -17,15 +40,16 @@ AI-specific provenance and two-strategy annotation instructions:
 
 The controlled-world `entity` generator's original full target includes an
 unchanged supported second conjunct. R4b isolates the complete false first
-conjunct **only in that formally reconstructed template**. The CI counts are now archived below. This does not establish a detector F1
-uplift or certify the unresolved natural labels.
+conjunct **only in that formally reconstructed template**. The CI counts are now
+archived below. This does not establish a detector F1 uplift or certify the
+unresolved natural labels.
 
 | Deliverable | Evidence status |
 |---|---|
 | Rule / before-after-reason ledger / positive+refusal regressions | CI47551548343 SUCCESS:83tests/0failure/0error/0skip; corpus not opened |
 | Full generator consistency audit and residual mismatch remeasurement | CI47551713243 SUCCESS; proof-only counts below; no model-quality effects measured |
 | Exact locked250 prediction-free input transfer | Encrypted export SUCCESS; opened only under ignored private workspace, no labels/predictions/lineage in input |
-| AI-assisted A/B strategy passes and arbitration | 0/250; not human |
+| AI-assisted A/B strategy passes and arbitration | A private draft started; no complete A/B seal or arbitration, final0/250; not human |
 | Separate downweighted silver TRAIN arm, OOF increment+CI | Not registered/run |
 | Honest nested bagging/logistic/GBM stacking points+CI | Not registered/run |
 | All historical candidate/cut-layer rebaseline | Incomplete:42 rows,18 mappings,24 unmeasured |
@@ -55,7 +79,8 @@ contractual F1≥.50, speed PASS or exhausted resources.
 source `6429f0e90d9c03b9c6cd1e988a652940f9cf0b7e`: **83 authored tests, 0 failure,
 0 error, 0 skip**, prepare job skipped. [Receipt](../../data/v6_auto_label_qc_fixtures_receipt.json),
 [exact aggregate](v6-auto-evidence/fixtures.json). This closes the proof/AEAD/source-gate
-prerequisite only. Corpus QC, annotations and numerical model quality remain pending.
+prerequisite only. Corpus was still unopened at that prerequisite; subsequent
+terminal QC is below. Completed annotations and numerical model quality remain pending.
 
 ## Terminal QC evidence — candidate sidecars, not quality PASS
 
