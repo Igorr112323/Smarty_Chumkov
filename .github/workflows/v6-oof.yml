@@ -201,3 +201,26 @@ jobs:
           name: v6-oof-confirm-authored-tests
           path: out/v6-oof-confirm-fixtures/
           if-no-files-found: error
+
+  diagnose-ALREADY-failed-pre-fit-log-only:
+    if: inputs.stage == 'diagnose-pre-fit'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Existing failed log only; require skipped model-fit step; never download a corpus
+        run: python tools/diagnose_oof_pre_fit_v6.py
+      - name: Publish only sanitized public exception/frame metadata
+        run: python tools/annotate_evidence.py --directory out/v6-oof-diagnostic --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-oof-pre-fit-log-diagnostic
+          path: out/v6-oof-diagnostic/
+          retention-days: 90
+          if-no-files-found: error
