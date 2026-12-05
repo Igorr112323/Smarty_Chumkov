@@ -62,9 +62,39 @@ Current-code paired overhead тоже не скрыт: [Part3](model-session-v5-
 
 Перед единственным aggregate-only semantic32 CI обязан проверить завершённый source run/receipt,все component SHA,полный actual val,пакет и clean-extraction offline CLI с запрещённой сетью. Используется **реальный `verify_model` entry point**,включая обычные guards. Held не открывается. Механический suite исключает semantic inference и collection этого модуля,но сохраняет прежние тесты структуры/reachability authored fixture:они не вызывают нового candidate. Исторический `pytest -m 'not semantic'` сам по себе также импортировал authored fixture при collection без candidate semantic inference;поэтому утверждение «ни одного byte-read fixture» не делается. Новый freeze pin взят из прежнего CI aggregate,не из local candidate evaluation.
 
-**На момент этого документа новый candidate semantic32 ещё не измерен.** После freeze — один aggregate-only control,без case IDs/texts/outcomes в публикации и без последующей настройки/выбора другого head. Результат будет только добавлен в заключительный раздел. Даже32/32 не закрывает val quality/speed и не означает held/full-product proof. PR50 остаётся **OPEN/DRAFT**,merge не разрешён,#25publication paused без retry,#15/#26scoped closures не переоткрывались. Generated README/STATUS вручную не изменены.
+**На момент исходной заморозки новый candidate semantic32 ещё не был измерен.** Был разрешён один aggregate-only control,без case IDs/texts/outcomes в публикации и без последующей настройки/выбора другого head. Его результат добавлен ниже;предшествующее решение не пересматривалось. Даже32/32 не закрывает val quality/speed и не означает held/full-product proof. PR50 остаётся **OPEN/DRAFT**,merge не разрешён,#25publication paused без retry,#15/#26scoped closures не переоткрывались. Generated README/STATUS вручную не изменены.
 
 
 ### До dispatch: поправка совместимости CLI,не новое измерение
 
 Первичный freeze0986dce не был отправлен в candidate CI:локальный pre-dispatch listing отверг не поддерживаемые gh2.23 flags `run list --commit/--event` **до записи dispatch-intent и до workflow dispatch**. REST lookup подтвердил0manual runs на том source. Guard переведён на эквивалентный GitHub REST filter и снова проверен authored tests;runtime/head/bundle/policy/evaluator/protocol/package не менялись. Обновлён только control-source pin в окончательном freeze. Это исправление delivery plumbing до единственного контроля,не повтор контроля или tuning на его исходах.
+
+
+## Единственный post-freeze control — functional PASS,не promotion
+
+[CI47491083237](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47491083237) **SUCCESS**,attempt1,source **`9aee30fda40bc24be952c9da685ab78b516767a2`**. Окончательный freeze был опубликован **до dispatch**: [#28/7433680492](https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7433680492),manifest SHA `a29a362e8e5a9bbe221f3178157463efb1cad007e7aca8c33622d1587c294eae`. Первичный0986dce не запускался;единственный candidate-control run —47491083237,не rerun. После контроля изменяются только отчёты,не runtime/head/policy/labels/protocol/manifest.
+
+- **811CI mechanical regressions passed,0failed,0errors,0skipped**;все4feature-meaning tests PASS. Прежние tests сохранены,новые authored guards не выдаются за product-quality данные.
+- До candidate semantic inference проверены completed repair run/receipt и все SHA/источники;public `verify_model` воспроизвёл **полный** frozen val report (26TP/44FP/23FN,F1 .4369747899159664;tokenFPR .2984034833091437),не только округлённый F1. Это контроль поставки,не повторный выбор policy.
+- **32/32 authored semantic controls**:clean8/8,error24/24. Inclusive coordinates,risk/confidence,допустимые type и ai_share schema прошли. Опубликованы только агрегаты,без case IDs/texts/predictions/outcomes. Matcher по-прежнему не оценивает согласие типа с gold:32/32 **не** означает100% type accuracy,held quality или обобщение на реальные данные.
+- Deterministic source ZIP **358551B**,SHA `b5a44736f7796f6fd6517811033305fcf9ece55476180fe0cfb6c95e4be3d866`. CLI из чистой распаковки **вне checkout** с explicit frozen head+compiled bundle и **запрещённой сетью** завершился0;spans и ai_share точно совпали с public runtime. Head/encoder остаются внешними SHA-bound artifacts,не маскируются маленьким ZIP. Control artifact **15920343047**,`session-v5-frozen-control`,374065B;runtime artifact **15920052171** остаётся отдельным434013178B repair archive с4вариантами,не runtime RAM/ZIP размера.
+-202pair full-feature/scored/input exactness и все timing samples уже получены в Part4;runtime bytes с40cf448 не менялись. После blind не запускались fit/search/benchmark/альтернативный кандидат и не использовались индивидуальные результаты для настройки.
+
+### Окончательный статус требований
+
+| Требование | Результат |
+|---|---|
+| Selector barrier/all eligible rejected heads | Исправлено/переоценено,полные таблицы и ограничения опубликованы |
+| Genuine paired training и independent repeat | Реально выполнено;качество/стоимость отрицательные,**не принято** |
+| Conditional recall/localization accounting |106unique cells на2backends;**0FN восстановлено**,правила/границы не приняты |
+| ValF1≥.46,target.48 | **FAIL**:best observed .440677966,retained learned .436974790 |
+| Recall≥.58 | **FAIL**:.530612245 |
+| TokenFPR≤.35 | PASS:.285050798native lexical / .298403483retained learned |
+| Warm1k≤30мс и исходный25мс | **FAIL**:combined48.671961мс |
+| Cold50k<1с | **FAIL**:combined1.822888524с |
+| Initialization/processing объяснены после genuine repair | Оба измерены/документированы в protocol§9.1;это **не** performance PASS |
+| Feature/runtime integrity и offline delivery | PASS:202pairs byte-exact,source/head/bundle/val/package guards,network-denied CLI |
+| Один frozen candidate semantic control | PASS:32/32,только functional M7 authored control |
+| Held / promotion / merge | Held **не открыт**,default не продвинут,PR50 OPEN/DRAFT,no merge;#25paused |
+
+Итог:кампания закончена **без продвижения**. **«точечные рычаги исчерпаны, рекомендуется кампания по данным»**. План выше/в Part3 — предмет следующего отдельного согласования;он не разрешает переписать gold или продолжить настройку по этому blind-контролю. [Полный aggregate-only CI receipt](model-session-v5-control-ci.json).
