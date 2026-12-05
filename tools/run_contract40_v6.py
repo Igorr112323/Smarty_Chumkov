@@ -59,6 +59,10 @@ def check_plan(mode='fixtures', root=ROOT):
             or any(p.get(k) is not False for k in ('held_authorized', 'product_promotion_authorized', 'favorable_retry_authorized',
                 'historical_study_repeat_authorized', 'human_TRAIN_admission_authorized', 'specialist_experiments_authorized'))):
         raise ValueError('unregistered contract40 scope, grid, selection or uncertainty')
+    initial = _object(root/'docs/reports/v6-contract40-evidence/initial-preregistration-plan.json')
+    numerical = lambda q: {k:v for k,v in q.items() if k != 'files_sha256'}
+    if numerical(p) != numerical(initial):
+        raise ValueError('authored/pre-fit repair cannot change registered numerical contract40 rules')
     required = {PLAN.replace('v6_contract40_plan.json','v6_historical_rebaseline_inventory.json'),
         'tools/run_contract40_v6.py','tools/contract40_v6.py','tools/operating_point_contract40_v6.py',
         'tools/historical_rebaseline_v6.py','tools/run_oof_v6.py','tools/oof_v6.py',

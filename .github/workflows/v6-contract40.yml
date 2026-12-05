@@ -35,6 +35,11 @@ jobs:
       - run: python -m pip install -r requirements-train-head.txt
       - name: Authored-only numerical, fail-closed selection and A/B handback fixtures; no corpus fits
         run: python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/contract40-fixtures/unit.xml
+      - name: Public authored-only JUnit diagnostics even on test failure; no corpus
+        if: always()
+        run: |
+          python tools/authored_failure_v6.py --junit out/contract40-fixtures/unit.xml
+          python tools/annotate_evidence.py --directory out/contract40-fixtures --publish-issue 28
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -205,4 +210,44 @@ jobs:
         with:
           name: v6-contract40-confirm-authored-tests
           path: out/contract40-confirm-fixtures/
+          if-no-files-found: error
+
+  diagnose-existing-authored-JUnit-only:
+    if: inputs.stage == 'diagnose-fixtures'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Verify exact failed AUTHORED run/artifact; corpus stages were skipped
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          r=json.loads(subprocess.check_output(['gh','api','repos/Igorr112323/Smarty_Chumkov/actions/runs/47541443634']))
+          assert r['conclusion']=='failure' and r['run_attempt']==1 and r['head_sha']=='860dd3c0d3464aa7fc4e121a7bf545c90078d410'
+          a=json.loads(subprocess.check_output(['gh','api','repos/Igorr112323/Smarty_Chumkov/actions/artifacts/15941801039']))
+          assert not a['expired'] and a['name']=='v6-contract40-authored-preflight' and a['workflow_run']['id']==47541443634
+          assert a['digest']=='sha256:6646bcd4a6f99bba319c81620a1d769bb867138c489d82a6a35b82f62056db67'
+          jobs=json.loads(subprocess.check_output(['gh','api','repos/Igorr112323/Smarty_Chumkov/actions/runs/47541443634/jobs?per_page=100']))['jobs']
+          assert all(j['conclusion']=='skipped' for j in jobs if 'TRAIN-preflight-or-selection' in j['name'] or 'once-only-frozen-VAL' in j['name'])
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47541443634'
+          name: v6-contract40-authored-preflight
+          path: out/contract40-existing-authored
+      - name: Parse EXISTING authored JUnit only; zero test execution/data reconstruction/fits/evaluation
+        run: python tools/authored_failure_v6.py --junit out/contract40-existing-authored/unit.xml --source-run 47541443634 --out out/contract40-junit-diagnostic/v6-contract40-fixtures.json
+      - name: Public authored failure traces only
+        run: python tools/annotate_evidence.py --directory out/contract40-junit-diagnostic --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-contract40-authored-failure-diagnostic
+          path: out/contract40-junit-diagnostic/
           if-no-files-found: error
