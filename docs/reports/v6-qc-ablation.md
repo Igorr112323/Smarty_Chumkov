@@ -32,8 +32,10 @@ is now registered: exact reader root `out/qc-source/v6-auto-public`, own
 workflow/plan/fixtures/receipt, no recursive fallback. Original numerical plan,
 source pins, failed receipt and execution markers remain byte-identical; numeric
 functions are frozen aliases/verbatim AST-guarded copies. Completion authored
-CI and the single no-fit completion are **not yet run**. Numerical OOF remains
-blocked until their successful source-bound receipts. Stage1 complete19arm result
+CI **47568125174/job145824478976@05a4af6 SUCCESS**,182tests/0failures/errors/skips;
+[separate fixture receipt](../../data/v6_qc_ablation_path_completion_fixtures_receipt.json).
+The single no-fit completion is **not yet dispatched**. Numerical OOF remains
+blocked until its successful source-bound receipt. Stage1 complete19arm result
 is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and
 stacking remain paused. No full-TRAIN fit, new-campaign VAL or held.
 
