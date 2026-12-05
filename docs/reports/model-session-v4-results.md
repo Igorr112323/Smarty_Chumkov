@@ -1,6 +1,6 @@
 # PR50: class-wise плато, TRAIN refit и same-weight runtime — CI v4
 
-**Кампания завершена отрицательным результатом; новый контроль после freeze ещё ожидается.** Контроль — `03fa9ec`; GATE31.01 (.40/.40 и semantic32) остаётся выполненным, но новые F1≥.47 / recall≥.60 / precision≥.45 и model1k ещё не закрыты. Ни head, ни lexical config, ни compiled bundle не продвинуты. PR50 draft; held не открывался.
+**Кампания завершена: плато не пробито, новые quality/speed цели не приняты. Post-freeze контроль выполнен — semantic32/32 обоих backend и704CI regressions.** Контроль — `03fa9ec`; GATE31.01 (.40/.40 и semantic32) остаётся выполненным, но новые F1≥.47 / recall≥.60 / precision≥.45 и model1k ещё не закрыты. Ни head, ни lexical config, ни compiled bundle не продвинуты. PR50 draft; held не открывался.
 
 [Предварительная декларация](../model-session-v4.md) · [точные raw matrices/пороги/samples/hash receipts](model-session-v4-ci.json) · [статусы #8–#27](gate-31-01-status.md). В JSON сохранена точность CI; округления в таблицах — только для чтения.
 
@@ -103,7 +103,7 @@ FN23 =18below-cut +4selection +1precision-filter; **missing raw=0, все49 gold
 | Итоговая train matrix | 5699pairs,99333candidates/10826positive; исходный cache reused после SHA/data/encoder/AST checks |
 | Offset/provenance | Все inclusive slices exact, список каждого TRAIN donor, deterministic SHA `1718ebbe2a620dc2df5765c9d2c3f6064c6d230812ef46d851a79a7a8d202733` |
 
-Это сконструированные labels, не human gold и не расширение candidate generator. Более осторожная negation mutation ставится у явно перечисленного предиката, entity donors фиксируются отдельно; старую supervision не переписываем задним числом. Каждая новая synthetic row получает прежний вес .35/√(числа кандидатов), positive×4. Новые данные не включают val/dev/blind/held или RAGTruth.
+Это сконструированные labels, не human gold и не расширение candidate generator.1114 — число добавленных generated rows, **не1114независимо размеченных/ранее не встречавшихся inputs**: взаимная input-дедупликация со старым генератором не выполнялась, добавление может также повысить вес повторных clean/mutation inputs. Отрицательный результат относится к проверенной смеси/весам, а не ко всем возможным стратегиям синтетики. Более осторожная negation mutation ставится у явно перечисленного предиката, entity donors фиксируются отдельно; старую supervision не переписываем задним числом. Каждая новая synthetic row получает прежний вес .35/√(числа кандидатов), positive×4. Новые данные не включают val/dev/blind/held или RAGTruth.
 
 ### Исправление ограничения threshold search — тоже с отрицательным итогом
 
@@ -125,7 +125,7 @@ FN23 =18below-cut +4selection +1precision-filter; **missing raw=0, все49 gold
 
 **Не продвигать:** best .423728813559322 <.4369747899159664; newdev16/20 (38TP/0FP/4FN) хуже18/20 (40/0/2). Old28/28 сохранены. Recall .510204082 и precision .362318841 также не достигают .60/.45. Эта проверка сняла ограничение маршрута поиска, но не пробила плато. Ограниченные grids не доказывают глобальную невозможность; генерация остаётся полной на текущем val.
 
-У best augmented candidate FN24 =19below-cut+4selection+1filtered,0missing raw. По типам TP/below-cut/selection/filter: number8/0/1/0,entity3/2/0/0,contradiction3/5/1/0,addition9/9/2/1,scope0/1/0/0,temporal1/2/0/0,omission1/0/0/0. FP44 имеют те же type counts32addition/11number/1entity, как у контроля. Значит эта supervision не дала нужного val FP suppression, а добавление reachability не было причиной выигрыша. Все126 stages не смешиваются с accepted product: точное количество и каждый stage/raw/type table заданы массивами JSON.
+У best augmented candidate FN24 =19below-cut+4selection+1filtered,0missing raw. По типам TP/below-cut/selection/filter: number8/0/1/0,entity3/2/0/0,contradiction3/5/1/0,addition9/9/2/1,scope0/1/0/0,temporal1/2/0/0,omission1/0/0/0. FP44 имеют те же type counts32addition/11number/1entity, как у контроля. Значит эта supervision не дала нужного val FP suppression, а добавление reachability не было причиной выигрыша. Все126записей stages (включая controls) не смешиваются с accepted product: точное количество и каждый stage/raw/type table заданы массивами JSON.
 
 ## 5. Реальная попытка speed repair, без переноса таймера
 
@@ -152,13 +152,52 @@ Baseline уже содержал mask-present padding/Dynamo guard, inference_mo
 
 - `tests/fixtures/multierror_dev_v3.json` остаётся тем же preselection freeze:20пар/42gold; отдельный SHA regression запрещает незаметную замену. Старые28dev сохраняются. Новые synthetic unit tests проверяют donors/negation/independent spans и отказ trainer до IO, но локально не измеряют качество.
 - Полный CI nonsemantic suite: class run668passed; runtime run667passed (точные counts — feature-semantics receipts). `all_pass` кампании означает завершённый поиск/non-regression, не F1.47; у speed report — завершённый эксперимент, не прохождение всех gates.
-- Нового blind semantic контроля в поиске не было; прежние32/32 относятся к frozen03fa9ec. Held inference не запускался. После решения по refit — точный freeze и только затем один aggregate-only контроль без обратной подгонки.
+- Селекторы и TRAIN tools blind/held не открывали. Автоматические PR semantic jobs могут выполняться при push, но их case outcomes не разбирались и не использовались при выборе. Контрольной квитанцией является первый post-freeze PR run; благоприятного redispatch не было. После freeze только публикация агрегатов, без обратной подгонки.
 - #25 paused403: retries/publication не запускались; #15/#26 не переоткрывались. README/STATUS не редактировались.
 
 ## 7. Решение и freeze до renewed control
 
 Обучение и поиск закончены. **Ни один augmented head или compiled bundle не проходит требования продвижения**, поэтому остаются исходные head `8a57d1a10d3ffc7449f7a96cd8864f099d0494d099e45825cfb46afc7c5b99fe`, lexical config `f5389afb3728a3074f59b12ce45054d0772ecb880abf0c405b0ce90ecf8fee24`, encoder `0c9bc782f0395f436c3de02adf16e91db3d2ae4240831b1bcf59af3f62862cf0`, alpha.1. Экспериментальные loader/selector опции не активируются для исходных artifacts; причины opt-in runtime edits — зарегистрированный speed experiment. В compiled reader дополнительно fail-closed проверяется наличие точной Torch version; это validation guard, не ещё одна измеренная оптимизация.
 
-Нынешний package **347825bytes**, SHA `22030e4cd7a23c96815063b5998f4eca2176cbc3445949aae649b9a09bb58390`; сборка механическая, не quality/performance evidence.20dev/42gold bytes сохранены;22дополнительных unit guards проверяют fixture integrity и обязательность Torch version, без подгонки labels. Локально661passed/20skipped/32deselected; это не CI приёмка. Один ошибочный local test command с `--basetemp` внутри guarded repository out закономерно получил corpus-access отказ; guard не ослаблялся, корректный прогон использовал внешний временный каталог.
+Нынешний package **347825bytes**, SHA `22030e4cd7a23c96815063b5998f4eca2176cbc3445949aae649b9a09bb58390`; сборка механическая, не quality/performance evidence.20dev/42gold bytes сохранены;22дополнительных unit guards проверяют fixture integrity и обязательность Torch version, без подгонки labels. Локальные661passed/20skipped/32deselected — только mechanics, не CI приёмка. Ошибочный test command с временным каталогом внутри guarded repository out был исправлен без ослабления corpus-access guard; финальный CI исполнил704tests без skips.
 
-После commit этих bytes запускается ОДИН post-freeze model delivery + lexical semantic aggregate-only control и исходный benchmark. Ни blind case details, ни held не будут входами дальнейшего поиска; после контроля допускается только публикация квитанций/документация. Непрохождение нового quality/speed target не прячется за зелёным mechanical workflow. [Материалы этапа1](stage1-materials.md) уже подготовлены; процента оригинальности/неизмеренного held качества они не удостоверяют.
+Freeze source — **`4777b5c0aadac894cbb2cdcc22bf637705bd0c35`**; [опубликован в #28 до контроля](https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7431845616). Взяты первые post-freeze PR semantic/benchmark runs, без ручного повтора; отдельно выполнен один actual model-delivery. После контроля меняется только эта документация/публикация, не runtime/head/config/gates. Blind case details не разбирались, held не открывался. Непрохождение нового quality/speed target не прячется за зелёным mechanical workflow. [Материалы этапа1](stage1-materials.md) уже подготовлены; процента оригинальности/неизмеренного held качества они не удостоверяют.
+
+## 8. Полученные post-freeze CI receipts — не новый поиск
+
+| Проверка | Квитанция | Итог |
+|---|---|---|
+| Actual model + package/offline CLI + meaning/reference equality + M8 | [47478725241](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47478725241) | **SUCCESS**,704passed/0failed/errors/skipped; semantic32/32,actual val без изменений |
+| Первый PR lexical semantic | [47478628397](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47478628397) | **SUCCESS**,8clean+24complete errors=32/32,olddev28/28; опубликованы только aggregates |
+| Первый PR benchmarks, без redispatch | [47478628248](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47478628248) | **FAIL**,model1k; lexical все gates PASS,model50k/2M warm PASS; cold50k отдельно FAIL |
+| Package pin/CRC/stdlib smoke | [47478628147](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47478628147) | **SUCCESS**,347825B/SHA22030e4c… |
+
+Настоящий ensemble alpha.1 сохранён. Зелёный delivery проверяет regression floor и совместимость, **не** targetF1.47: `session_targets.span_f1_ge_047=false`, `multierror_dev20=false`. Нельзя назвать весь PR/новую сессию зелёными: benchmark красный и val/recall/precision цели по-прежнему ниже требований.
+
+### Actual runtime raw matrices
+
+| Набор / backend | Span TP/FP/FN/TN | SpanF1 | Token TP/FP/FN/TN | TokenFPR | Pair TP/FP/FN/TN |
+|---|---|---:|---|---:|---|
+| val / ensemble | 26/44/23/null | 0.436974790 | 1085/1028/434/2417 | 0.298403483 | 38/32/8/72 |
+| val / lexical | 26/43/23/null | 0.440677966 | 1085/982/434/2463 | 0.285050798 | 38/31/8/73 |
+| blind semantic / ensemble | 26/0/0/null | 1.000000000 | 122/0/0/67 | 0.000000000 | 24/0/0/8 |
+| newdev20 / ensemble | 40/0/2/null | 0.975609756 | 172/7/4/15 | 0.318181818 | 20/0/0/0 |
+
+Val precision .371428571 /recall .530612245 у ensemble: не .45/.60. Span TN/FPR остаются null; candidate-level confusion matrices и все знаменатели — в JSON, не подменены pair-FPR. Старыеdev28/28 и новые18/20 повторены actual model runtime; никакого «класс полностью закрыт» при2FN нет.
+
+Default runtime/reference equality на ВСЕХ150val+4synthetic:154pairs/8900tokens/3525candidates, отдельные reference/runtime instances, оба streams SHA `eb242f7cb0033f57a0d6c5733458a1db4e4127773a7cce57f4d0d97a5ead4031` **в этом CI**. Между разными runner environments одинаковый hash не предполагается. Все4meaning tests и empty-answer intercept PASS. Offline CLI из извлечённого ZIP вне checkout при запрещённой сети совпал с runtime. M8:17/17checks, все30withheld synthetic mixtures, maxerror .050000000000000044, mixture/source-group LOO0; это lexical source-mixture contract, не AI authorship и не принятый model estimator.
+
+### Замороженный default, cold / worst warm (секунды)
+
+| Scenario | Lexical cold / warm | Model cold / warm | Frozen/session warm gates |
+|---|---|---|---|
+| answer-1000 | 0.042680548 / 0.012455073 | 2.097728033 / 0.051736018 | FAIL / FAIL (model) |
+| answer-10000 | 0.092972442 / 0.082661918 | 1.700671076 / 0.227772885 | diagnostic (model) |
+| answer-50000 | 0.058367069 / 0.042373249 | 1.767607933 / 0.314745577 | PASS / PASS (model) |
+| answer-2000000 | 1.587705169 / 1.566524792 | 8.302298748 / 6.727659792 | PASS / PASS (model) |
+| document-2000000-short-answer | 1.799619859 / 1.800759723 | 4.761424286 / 3.201309461 | PASS / PASS (model) |
+| document-2000000-answer-2000000 | 3.386024744 / 3.295790496 | 11.397876005 / 9.874351792 | PASS / PASS (model) |
+
+**Доставленный model warm1k .051736018s и cold50k1.767607933s — FAIL.** Экспериментальный compiled cold≤1s из§5 не объявляется свойством доставленного default: bundle не продвинут из-за warm1k. Полные5warm samples/one2M, отдельные backend receipts и оба набора неизменённых gates сохранены в JSON. Причина остановки — измеренная неготовность кандидатов, не изменение таймера, отказ от model path или доказанная аппаратная нижняя граница.
+
+Model delivery artifact: **15915538146**,110362015B,expires2027-03-05T04:27:16Z; это package/head/external weights delivery, **не** Windows publication. #25 остаётся paused403, retained EXE/SHA/passport не заменены и публикация не повторялась. [Статусы #8–#27 по GATE31.01 и исходным требованиям](gate-31-01-status.md) сохранены; #15/#26 не переоткрыты. **PR50 draft, main merge нет; held quality не измерена.**
