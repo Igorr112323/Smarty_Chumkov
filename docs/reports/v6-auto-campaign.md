@@ -16,7 +16,11 @@
   арбитраж и complete250seal ещё не выполнены; финально принятых AI labels0,
   human labels0. Draft-строки не идут в TRAIN и не выдаются за готовые250.
 - OOF/VAL effect QC, silver increment и nested stacking point+CI **не измерены**.
-  Старый SELECT47545219874 ещё `in_progress` по последнему REST; не повторялся.
+  Исходный SELECT47545219874 завершился **FAIL**, не «нет допустимых точек»:
+  сохранены18/19 outer OOF points/raw matrices, но отсутствуют union-arm и общий
+  bootstrap. [Точный error/partial report и статус](v6-contract40-evidence/failed-select-status.md).
+  Исходный SELECT не повторяется. Сначала read-only CI audit сохранённых fits;
+  QC-ablation/продолжение AI A/B/stacking заблокированы до завершения пункта1.
   Промежуточный CONFIRM не запускать; финальная VAL только после общего freeze.
 - Held закрыт, speed red/frozen, PR50 draft. Историческая coverage42/18/24
   остаётся неполной; ни успех целиF1≥.50, ни исчерпание ресурсов не заявлены.
@@ -59,12 +63,25 @@ unresolved natural labels.
 ## Existing preliminary calculation is not repeated
 
 Contract40 SELECT **47545219874**, attempt1, source
-`64e0530ee77b4c2e22593f2a497cadd83b3dff64`, was still `in_progress` at the latest
-GitHub REST observation. It remains the only dispatch of that TRAIN-only study.
-No terminal fit counts, selection receipt or results are asserted here. Preserve
-its source/plan and archive its actual outcome when available. Its preliminary
-VAL confirmation is deferred in favor of QC→silver→ensemble→final-freeze route;
-no extra VAL is spent on the intermediate winner.
+`64e0530ee77b4c2e22593f2a497cadd83b3dff64`, is **completed/failure** (job145752264792,
+terminal18:39:39Z in the source GitHub record). It remains the only dispatch of
+that TRAIN-only study. [Terminal failed receipt](../../data/v6_contract40_selection_receipt.json)
+and [exact public reports/partial table](v6-contract40-evidence/failed-select-status.md)
+retain18 completed OOF arms and `ValueError: exact forest feature index out of bounds`.
+The missing `common_union_features` arm and bootstrap were not completed; there
+is no valid complete-table winner. Failure must **not** be interpreted as no
+feasible points or as resource exhaustion. A read-only CI artifact audit is
+registered separately; it authorizes no model operation or reconstruction.
+Do not rerun the original SELECT, silently omit the missing arm, or dispatch its
+CONFIRM. Technical completion, if possible, must preserve completed fits and
+use a separate explicit completion-only registration, not a whole-study retry.
+
+The curator's latest **strict order** is SELECT closure → isolated QC OOF ablation
+(in particular1300synthetic fixes) → guide-v1 AI250 → nested ensembles → single
+final retrain/freeze/VAL → mandatory curator report. No annotation or later
+numerical lever proceeds in parallel with unresolved SELECT. Only genuinely
+established no-admissible points permits the requested direct-to-final route;
+a technical failure does not. No new-campaign intermediate VAL is spent.
 
 The historical negative/closed results and speed failures remain in
 [`negative-results.md`](negative-results.md) and the existing evidence dossiers.

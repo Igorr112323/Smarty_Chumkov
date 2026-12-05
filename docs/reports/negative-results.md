@@ -632,9 +632,14 @@ warm1k/cold50k остаётся **red/frozen**, product не меняется;0V
 сохранены после известных lineage exclusions; fold-local IDF и реальные frozen
 input channels проверены без study fits/inference/metrics/bootstrap. Receipt
 зафиксирован **до** первого [SELECT47545219874](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47545219874).
-SELECT выполняется по неизменённому плану; новых OOF points/CI пока нет, VAL не
-запускалась. [Живой status report](v6-contract40.md) отделяет механику от quality
-и сохраняет 24 unmeasured historical rows, не объявляя весь re-baseline готовым.
+SELECT теперь **completed/failure**: ошибка export feature index,18/19 arm points
+с raw matrices сохранены, union-arm/общий bootstrap/valid winner не завершены.
+[Terminal error и partial table](v6-contract40-evidence/failed-select-status.md).
+Это технический сбой, **не no-feasible-points и не отрицательный F1-эффект**.
+Исходный SELECT закрыт без rerun; сначала read-only audit сохранённого artifact.
+[Status report](v6-contract40.md) отделяет механику от quality и сохраняет24
+unmeasured historical rows, не объявляя весь re-baseline готовым. Новая campaign
+VAL не запускалась; legacy exposed-VAL reproducibility описана ниже.
 Полный human import entrypoint прошёл 6 authored fixtures в ordinary CI47544639831;
 это не реальные human labels/κ/admission и не новый independent eval.
 
@@ -655,9 +660,12 @@ counts/effects have not yet been measured. Keep ambiguous natural labels and
 generator non-support heuristics honestly unresolved; model consensus is a
 triage queue, not relabeling authority. No observed QC F1 gain is asserted.
 
-The already running contract40 SELECT47545219874 is not repeated. Its intermediate
-CONFIRM is deferred: final QC→silver→nested ensemble→freeze precedes a single new
-VAL check. All-candidate coverage still42/18mapped/24unmeasured until admissible
+The now terminal-failed contract40 SELECT47545219874 is not repeated. The curator
+requires strict sequential work: its complete valid19-arm OOF closure first,
+then the isolated1300synthetic-fix QC ablation, AI250, nested ensembles and
+single-final-retrain/freeze before a single new-campaign VAL check. Intermediate
+CONFIRM is forbidden; no further annotation or later lever starts while SELECT
+is unresolved. A technical failure is not permission for the no-feasible exception. All-candidate coverage still42/18mapped/24unmeasured until admissible
 OOF measurements exist. No automatic extension currently has a silver increment,
 stacking CI, final VAL point or exhausted-resources outcome. Held remains closed;
 VAL≥.45 would allow preparation only, never actual held without another curator

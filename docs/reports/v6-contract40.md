@@ -6,17 +6,23 @@
 > freeze. [New campaign status](v6-auto-campaign.md),
 > [stage boundaries](../protocol/v6-auto-final-campaign.md). Do **not** repeat the
 > existing SELECT or dispatch its intermediate CONFIRM: reserve a single final
-> VAL for the QC→silver→ensemble winner. This update neither changes the running
-> study's source/plan nor invents its terminal result. Original human proposals
+> VAL for the QC→silver→ensemble winner. This update does not change the original
+> study's source/plan. Its actual failed terminal outcome is archived below. Original human proposals
 > below remain groundwork, not blockers or completed annotations.
 
 **Статус:** authored CI (1172 tests) и отдельный zero-fit input preflight
 **SUCCESS**. Первый OOF SELECT
 [47545219874](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47545219874)
-на `64e0530ee77b4c2e22593f2a497cadd83b3dff64` **запущен, итог ещё не получен**.
-Его pre-fit guard, authored tests и source/artifact checks пройдены; выполняется
-TRAIN-only study. Численные OOF-результаты и terminal selection receipt пока
-отсутствуют. VAL не запускалась и не авторизована одним лишь запуском SELECT.
+на `64e0530ee77b4c2e22593f2a497cadd83b3dff64` **completed/failure**.
+Ошибка: `ValueError: exact forest feature index out of bounds`;18/19 arms имеют
+завершённые outer OOF points и raw matrices, `common_union_features` не завершён,
+общие CI/bootstrap/выбор не выполнены. [Точный архив/таблица](v6-contract40-evidence/failed-select-status.md),
+[terminal FAIL receipt](../../data/v6_contract40_selection_receipt.json).
+**FAIL ≠ no-feasible-points**; winner ещё не фиксируется. Исходный SELECT не
+повторяется. Read-only CI audit проверяет сохранённые fits и abandoned matrix
+shapes; он не разрешает fitting, VAL или переход к следующему lever. Все493
+original pins неизменны. Новая campaign VAL не запускалась; legacy VAL exposure
+раскрыта отдельно в [campaign status](v6-auto-campaign.md#val-exposure-distinction--no-claim-that-legacy-ci-never-reads-val).
 
 Machine-plan SHA:
 `3ac41dbc479e209244ee86a4371cfb674f00bc071bd1c0f9d8856371af6ad775`.
@@ -54,8 +60,9 @@ FPR.457940/.474059выше.40, не могут быть ретроспектив
 |---|---|---|---|
 | Authored fixtures |47542154875/job145742630964, attempt1@1909edb|**SUCCESS**,1172tests/0fail/4skip|только authored mechanics, не corpus evaluation |
 | Input preflight |47542356471/job145743280298, attempt1@1909edb|**SUCCESS**, source mechanics only|7 populations × 19 recipes, 0 fits/inference/policy/bootstrap |
-| OOF selection |47545219874/job145752264792, attempt1@64e0530|**in progress**, не PASS|114 fresh + 114 independent exact inner/outer bundles, 19 arms, 30 contrasts; no VAL |
-| Frozen VAL winner | ещё не запускалась | locked |только после terminal selection receipt; не при no-feasible winner |
+| OOF selection |47545219874/job145752264792, attempt1@64e0530|**FAIL**,18/19 completed arm points, no general CI/valid winner|planned114 fresh+114 exact bundles; actual completed fit counts await retained-artifact audit; no VAL |
+| Existing artifact audit | read-only registration, not SELECT repeat | not yet terminal | original file/model/refit hashes and matrix shapes only, no fits/evaluation |
+| Final frozen VAL winner | ещё не запускалась | locked |только после SELECT→QC→silver→nested→single-final-retrain/freeze, не intermediate CONFIRM |
 
 Primary results нового исследования заполняются только из публичных CI JSON:
 `v6-contract40-selection.json`, `v6-contract40-historical.json` и (если есть

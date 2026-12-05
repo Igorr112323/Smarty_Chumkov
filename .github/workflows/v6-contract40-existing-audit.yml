@@ -1,0 +1,73 @@
+name: v6-contract40-existing-artifact-read-only-audit
+run-name: Audit original SELECT47545219874 / no training or evaluation
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-contract40-existing-audit.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+concurrency:
+  group: contract40-existing-artifact-audit
+  cancel-in-progress: false
+jobs:
+  read-existing-artifact-without-model-operations:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Verify unchanged493 pins, terminal FAIL and new read-only registration before artifact access
+        run: python -c 'from tools.audit_contract40_failure_v6 import check_pins; check_pins()'
+      - name: Exact public artifact metadata; no new study dispatch or reconstruction
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          from tools.audit_contract40_failure_v6 import check_pins
+          receipt,_=check_pins()
+          def api(p): return json.loads(subprocess.check_output(['gh','api','repos/Igorr112323/Smarty_Chumkov/'+p]))
+          r=api('actions/runs/47545219874')
+          assert r['status']=='completed' and r['conclusion']=='failure' and r['run_attempt']==1
+          assert r['head_sha']==receipt['head_sha'] and r['event']=='workflow_dispatch'
+          a=api('actions/artifacts/15946694085')
+          assert not a['expired'] and a['workflow_run']['id']==47545219874 and a['name']==receipt['artifact_name']
+          assert a['digest']==receipt['artifact_digest_from_GitHub'] and a['size_in_bytes']==receipt['artifact_bytes']
+          jobs=api('actions/runs/47545219874/jobs?per_page=100')['jobs']
+          j=next(j for j in jobs if j['id']==145752264792)
+          assert j['conclusion']=='failure'
+          assert next(s for s in j['steps'] if s['number']==14)['conclusion']=='failure'
+          assert next(s for s in j['steps'] if s['number']==15)['conclusion']=='success'
+          print('Exact terminal failed original run and artifact provenance verified; no model operation')
+          PY
+      - name: Authored numeric-file audit fixtures, not corpus/model tests
+        run: |
+          python -m pip install pytest==8.3.5 numpy==1.26.4
+          python -m pytest -q tests/test_contract40_existing_audit_v6.py --junitxml=out/contract40-failure-audit/unit.xml
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47545219874'
+          artifact-ids: '15946694085'
+          merge-multiple: true
+          path: out/existing-failed-select
+      - name: Read-only existing fit/refit/file hashes and abandoned projected-head shapes
+        run: python tools/audit_contract40_failure_v6.py --source out/existing-failed-select --junit out/contract40-failure-audit/unit.xml
+      - name: Publish aggregates only; never matrices, corpus, models, row IDs or source snippets
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/contract40-failure-audit --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-contract40-existing-selection-audit
+          path: out/contract40-failure-audit/
+          retention-days: 90
+          if-no-files-found: error

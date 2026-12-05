@@ -10,15 +10,16 @@
     "run_attempt": 1,
     "event": "workflow_dispatch",
     "registration_comment": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7441770089",
-    "status_at_recording": "in_progress",
-    "terminal_outcome_recorded": false,
-    "conclusion": null,
-    "terminal_receipt": null,
+    "status_at_recording": "completed",
+    "terminal_outcome_recorded": true,
+    "conclusion": "failure",
+    "terminal_receipt": "data/v6_contract40_selection_receipt.json",
     "pre_fit_plan_guard_authored_tests_and_source_checks_passed": true,
     "completed_fit_counts_not_yet_known": true,
-    "quality_results_not_yet_available": true,
+    "quality_results_not_yet_available": false,
     "VAL_inference_authorized_in_this_stage": false,
-    "repeat_authorized": false
+    "repeat_authorized": false,
+    "quality_results_status": "18 completed arm points only; missing common_union_features; no bootstrap or valid all-arm selection"
   },
   "confirmation_dispatched": false,
   "new_human_labels_received": 0,
@@ -28,12 +29,14 @@
   "runtime_promoted": false,
   "PR50_must_remain_draft": true,
   "speed_gates_status": "red and frozen",
-  "warning": "Run may progress after this snapshot. Retrieve terminal status and public reports from this SAME run before making claims or freezing a winner. Do not dispatch another SELECT or a confirmation without the successful selection receipt. An interrupted watcher is not a terminal GitHub result.",
+  "warning": "Original SELECT failed; do not rerun it, treat missing arm as zero, label failure no-feasible, or dispatch CONFIRM. Preserve partial predictions/models; read-only CI audit and separately registered completion-only recovery must precede the next numbered campaign step.",
   "ordinary_CI_browser_incident": "data/v6_authored_browser_incident.json",
   "latest_completed_ordinary_CI_recorded": {
     "run_id": 47545709085,
     "head_sha": "e24763e17d0c6b0df7c32d96eac88ea4e7110d79",
     "conclusion": "success",
     "browser_harness_issue_fixed": false
-  }
+  },
+  "latest_curator_sequence": "SELECT terminal + all-arm CI winner -> QC ablation -> AI silver -> strict nested ensemble -> final single retrain/freeze/VAL -> curator report -> harness only after freeze",
+  "new_automatic_stages_authorized_before_SELECT_completion": false
 }
