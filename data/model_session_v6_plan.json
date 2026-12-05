@@ -1,0 +1,56 @@
+{
+  "schema": "v6-data-campaign-plan-v1",
+  "campaign": "V6 data-first",
+  "base_commit": "1d2b82a3f9941e3e11db5f0b08ffd3dbc0fe8142",
+  "state": "awaiting_external_review_bundle",
+  "user_review_source_choice": "existing_independent_annotations",
+  "review_bundle_manifest_sha256": null,
+  "registration_reference": null,
+  "before_registry": {
+    "approved_data_manifest_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+    "training_data_sha256": {
+      "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+      "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+    }
+  },
+  "protocol_files_sha256": {
+    "docs/model-session-v6.md": "3db9ac494e3495aa08d8c8d43cf3658a79e38d88e6adf4e0da76bc2dccb4bcdd",
+    "docs/annotation-guide-v6.md": "2dbe0090af97d9758bc8fe5922ae8fdc786e356a742ddd9077880b734edeaac3",
+    "docs/v6-review-inputs.md": "cd5725a6b80c79ce4f35c863a4b16feeae2faa7bb1e1365dab49e7f9701dd852",
+    "tools/review_gold_v6.py": "b19bf81fa970c01435a6235d7e61e513106dd8c7ad18fb0604f220cc3edce446",
+    "tools/training_registry.py": "a90bbf2386b75bfbc7c142502bfda1fb2a8608c5ecbedd94ba7159f342714853",
+    "tools/protocol_common.py": "fb2602caef09bfe72e4826c34d8463a5d613c940f4864ec94d73df78be4a0628",
+    ".github/workflows/train.yml": "19b97ec16d679f7c794f0069f05cd2435a284ad34d9d5411ce4e2ae3336bd06b",
+    ".github/workflows/gold-review-v6.yml": "c32186e8c0190295ba3db88e78f7fad1b326b71bd67a089324b9e9a0b49b9de6"
+  },
+  "reviewer_and_cohort_status": "not supplied; no substitute reviewers, retroactive guide lock or invented agreement",
+  "prior_exposure": {
+    "coordinator_saw_v5_val_error_diagnostics": true,
+    "coordinator_can_claim_two_blind_independent_passes": false,
+    "external_reviewers_history": "must be provided and checked, not known yet"
+  },
+  "ordered_parts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "next_parts_blocked": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "training_authorized": false,
+  "approved_registry_changed": false,
+  "model_predictions_used_for_review": false,
+  "held_access_authorized": false,
+  "blind_candidate_control_started": false,
+  "review_gate": "original guide+cohort and sealed A/B registered before labels import; agreement + complete arbitration + explicit CI data approval + review-only fresh refit/independent repeat before Part2",
+  "old_new_gold_comparison": "retained baseline and new candidate each evaluated on old VAL and revised VAL; do not attribute relabel-only gain to model",
+  "dev20_plus28_if_mined": "then training-contaminated diagnostics, never independent validation",
+  "part5_part6_control_schedule": "explicit clarification required before Part5; do not attribute one frozen control to subsequently changed int8 runtime"
+}

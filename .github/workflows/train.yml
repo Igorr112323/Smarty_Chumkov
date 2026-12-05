@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair, session-v5-control]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair, session-v5-control, gold-review-v6]
         default: lexical
       selector_scope:
         description: 'Free-selector scope: all heads or isolated lexical control correction'
@@ -18,6 +18,15 @@ on:
         description: 'Optional earlier model-head CI feature artifact; SHA/encoder/registry/extractor verified'
         type: string
         default: ''
+      review_mode:
+        description: 'V6 Part1 only: preflight is NOT completed review; compare/propose require existing sealed inputs'
+        type: choice
+        options: [preflight, compare, propose]
+        default: preflight
+      review_bundle_manifest:
+        description: 'V6 existing review metadata; never model predictions or held'
+        type: string
+        default: data/reviews/v6/manifest.json
       reason:
         description: 'Train/val-only experiment purpose (candidate, not product acceptance)'
         type: string
@@ -276,3 +285,14 @@ jobs:
     uses: ./.github/workflows/session-v5-control.yml
     with:
       source_run: ${{ inputs.feature_run }}
+
+  gold-review-v6:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'gold-review-v6'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/gold-review-v6.yml
+    with:
+      mode: ${{ inputs.review_mode || 'preflight' }}
+      bundle_manifest: ${{ inputs.review_bundle_manifest || 'data/reviews/v6/manifest.json' }}
