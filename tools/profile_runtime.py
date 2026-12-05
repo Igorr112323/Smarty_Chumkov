@@ -20,10 +20,10 @@ def worker(a):
     if a.backend=='model':
         def predict():
             from spanver.model_score import verify_model
-            return verify_model(answer,document,a.weights)
+            return verify_model(answer,document,a.weights,a.head)
     else:predict=lambda:verify(answer,document)
     profile=cProfile.Profile()
-    result={'backend':a.backend,'size':a.size,'phase':a.phase}
+    result={'backend':a.backend,'size':a.size,'phase':a.phase,'weights':str(a.weights),'head':str(a.head)}
     if a.phase=='warm':
         t=time.perf_counter();predict();result['cold_seconds']=time.perf_counter()-t
     # Cold attribution is a DIFFERENT fresh worker; never pollute/replace the
@@ -42,7 +42,7 @@ def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--worker',action='store_true')
     p.add_argument('--backend',choices=('lexical','model'));p.add_argument('--size',type=int)
     p.add_argument('--phase',choices=('cold','warm'),default='warm')
-    p.add_argument('--weights',default='models/rubert-tiny2');p.add_argument('--out',default='out/decoder/runtime-profile.json');a=p.parse_args(argv)
+    p.add_argument('--weights',default='models/rubert-tiny2');p.add_argument('--head',default=str(ROOT/'spanver/model_head.json'));p.add_argument('--out',default='out/decoder/runtime-profile.json');a=p.parse_args(argv)
     if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('SPANVER_ACCEPTANCE'):p.error('CI only, never held')
     if a.worker:return worker(a)
     rows=[]
@@ -50,7 +50,7 @@ def main(argv=None):
         for size in (1000,50000):
             row={}
             for phase in ('warm','cold'):
-                result=subprocess.run([sys.executable,__file__,'--worker','--phase',phase,'--backend',backend,'--size',str(size),'--weights',a.weights],
+                result=subprocess.run([sys.executable,__file__,'--worker','--phase',phase,'--backend',backend,'--size',str(size),'--weights',a.weights,'--head',a.head],
                                       capture_output=True,text=True,check=True,timeout=120)
                 row.update(json.loads(result.stdout.splitlines()[-1]))
             row.pop('phase');rows.append(row)

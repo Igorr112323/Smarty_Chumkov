@@ -36,7 +36,7 @@ def tensor_digest(state):
     return digest.hexdigest()
 
 
-def export(weights,out):
+def export(weights,out,strategies=('traced','frozen')):
     import torch
     reference=model_runtime.load_bundle(weights)
     if reference['kind']!='hf' or reference['model'].config.model_type!='bert':
@@ -63,7 +63,8 @@ def export(weights,out):
     if source_tensors!=tensor_digest(model.state_dict()):
         raise ValueError('export changed source encoder tensors')
     variants={}
-    for strategy in ('traced','frozen'):
+    for strategy in strategies:
+        if strategy not in ('traced','frozen'): raise ValueError('unknown compiled export strategy')
         target=out/strategy/'bundle';target.mkdir(parents=True,exist_ok=True)
         for path in model_features.weights_files(weights):
             if path.suffix not in ('.bin','.safetensors') and path.name!='config.json':

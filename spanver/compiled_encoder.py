@@ -14,6 +14,7 @@ from . import model_features
 MARKER = 'spanver_compiled_runtime'
 SCHEMA = 'spanver-torchscript-token-five-v1'
 WEIGHTS = 'pytorch_model.bin'
+ACCELERATORS = {'specialized-forests', 'equal-length-batches'}
 
 
 def marked(directory):
@@ -37,6 +38,9 @@ def metadata(directory):
                 or marker['weight_file'] != WEIGHTS or marker['tokenizer_file'] != 'tokenizer.json'
                 or marker['strategy'] not in ('traced','frozen') or marker['optimized_execution'] is not False):
             raise ValueError('unknown compiled encoder format or execution semantics')
+        accelerators=marker.get('exact_accelerators', [])
+        if not isinstance(accelerators,list) or any(not isinstance(a,str) for a in accelerators) or len(set(accelerators))!=len(accelerators) or set(accelerators)-ACCELERATORS:
+            raise ValueError('unknown/duplicate compiled exact accelerator')
         for key in ('weight_sha256','tokenizer_sha256','source_encoder_sha256'):
             value=marker[key]
             if not isinstance(value,str) or len(value)!=64 or any(c not in '0123456789abcdef' for c in value):
@@ -106,7 +110,16 @@ def load(directory):
             hidden,attentions,_pooler=model(tensor)
         return attentions,hidden[0]
 
+    def forward_batch(items):
+        if not items or len(items)>8 or len({len(ids) for ids in items})!=1:
+            raise model_features.ModelUnavailable('exact batch requires1to8same-length unpadded joint inputs')
+        tensor=torch.tensor([list(ids) for ids in items],dtype=torch.long)
+        with torch.inference_mode(),torch.jit.optimized_execution(False):
+            hidden,attentions,_pooler=model(tensor)
+        return [([layer[i:i+1] for layer in attentions],hidden[i]) for i in range(len(items))]
+
     return {'kind':'compiled','model':model,'torch':torch,'tokenizer':tokenizer,
+            **({'forward_batch':forward_batch} if 'equal-length-batches' in marker.get('exact_accelerators',[]) else {}),
             'forward':forward,'sha':model_features.weights_sha(directory),
             'encoder_id_version':model_features.ENCODER_ID_VERSION,
             'source_encoder_sha256':marker['source_encoder_sha256'],

@@ -31,6 +31,9 @@ def answer_token_features(bundle, answer, document):
     IDs AND document boundary. It does not reuse user responses globally,
     substitute approximate attention, skip windows or cap answer length.
     """
+    if 'forward_batch' in bundle:
+        from .batched_features import answer_token_features as batched
+        return batched(bundle,answer,document)
     if getattr(bundle.get('model'), 'training', False):
         raise reference.ModelUnavailable('exact token inference requires the frozen encoder in eval mode')
     tokenizer = bundle['tokenizer']
@@ -103,7 +106,11 @@ def answer_token_features(bundle, answer, document):
 
 def feature_table(bundle, answer, document):
     from . import ensemble, ranker
-    table = ranker.score_candidates(answer, document)
+    if bundle.get('exact_lexical_predictor') is not None:
+        from .exact_forests import score_candidates
+        table = score_candidates(answer, document, ranker._model(), bundle['exact_lexical_predictor'])
+    else:
+        table = ranker.score_candidates(answer, document)
     token_rows = answer_token_features(bundle, answer, document)
     index = TokenRanges(token_rows)
     # Preserve the reference arithmetic and original token order exactly, not

@@ -59,7 +59,7 @@ def model_risk(vector, head):
     return min(1.0, max(0.0, total))
 
 
-def score_table(table, head, alpha):
+def score_table(table, head, alpha, model_predictor=None):
     # Deterministic tree output depends only on this exact vector and head.
     # Reuse is bounded to THIS call, never by text, position or across requests.
     # Every original row and its original arithmetic/order are preserved.
@@ -68,7 +68,7 @@ def score_table(table, head, alpha):
         key = tuple(row['head_vector'])
         m = cache.get(key)
         if m is None:
-            m = model_risk(row['head_vector'], head)
+            m = model_predictor(row['head_vector']) if model_predictor is not None else model_risk(row['head_vector'], head)
             if len(cache) < SCORE_CACHE_LIMIT:
                 cache[key] = m
         rows.append(dict(row, lexical_risk=row['risk'], model_risk=m,
@@ -146,6 +146,7 @@ def load_head(path=DEFAULT_HEAD, weights=None):
 
 class Predictor:
     paired = None
+    model_predictor = None
 
     def __init__(self, weights, head_path=DEFAULT_HEAD):
         self.head = load_head(head_path, weights)
@@ -165,6 +166,11 @@ class Predictor:
             from .model_score import HeadInvalid
             raise HeadInvalid('encoder changed during model loading')
 
+        self.model_predictor = None
+        if 'specialized-forests' in self.bundle.get('compiled_marker', {}).get('exact_accelerators', []):
+            from .exact_forests import compile_forest
+            self.model_predictor = compile_forest(self.head['model'])
+            self.bundle['exact_lexical_predictor'] = compile_forest(ranker._model()['candidate'])
         self.paired = None
         if 'pair_verifier' in self.head:
             from .pair_verifier import Verifier
@@ -176,7 +182,7 @@ class Predictor:
         start = time.perf_counter()
         from .fast_features import feature_table as runtime_feature_table
         table, tokens = runtime_feature_table(self.bundle, answer or '', document or '')
-        scored = precision.apply(score_table(table, self.head, self.head['policy']['alpha']), answer or '', document or '')
+        scored = precision.apply(score_table(table, self.head, self.head['policy']['alpha'], self.model_predictor), answer or '', document or '')
         paired_stats={}
         if self.paired is not None:
             scored,paired_stats=self.paired.apply(scored,answer or '',document or '')

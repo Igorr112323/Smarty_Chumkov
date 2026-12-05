@@ -86,3 +86,20 @@ def test_compiled_experiment_refuses_before_export_or_registry(monkeypatch,prote
     monkeypatch.setattr(compare_compiled_runtime,'load_registry',lambda *a,**k:pytest.fail('forbidden IO'))
     with pytest.raises(SystemExit) as error:compare_compiled_runtime.main([])
     assert error.value.code==2
+
+
+@pytest.mark.parametrize('flags', [['unknown'], ['specialized-forests', 'specialized-forests'], 'equal-length-batches', [1]])
+def test_compiled_accelerators_require_known_unique_explicit_flags(tmp_path, flags):
+    folder, marker = bundle(tmp_path)
+    marker['exact_accelerators'] = flags
+    (folder/'config.json').write_text(json.dumps({'model_type':'bert', compiled_encoder.MARKER:marker}))
+    with pytest.raises(model_features.ModelUnavailable, match='accelerator'):
+        compiled_encoder.metadata(folder)
+
+
+def test_known_accelerators_are_explicitly_bound_by_config_and_bundle_sha(tmp_path):
+    folder, marker = bundle(tmp_path); before = model_features.weights_sha(folder)
+    marker['exact_accelerators'] = ['specialized-forests', 'equal-length-batches']
+    (folder/'config.json').write_text(json.dumps({'model_type':'bert', compiled_encoder.MARKER:marker}))
+    assert compiled_encoder.metadata(folder) == marker
+    assert model_features.weights_sha(folder) != before
