@@ -1,13 +1,20 @@
 # V6 · contract40-v1 / honest historical re-baseline
 
 **Статус:** authored CI (1172 tests) и отдельный zero-fit input preflight
-**SUCCESS**. Новых OOF/VAL численных результатов пока нет. Проверенный study source
-`1909edbd8bac52d958cfb91d880a1a174342ac28`; machine-plan SHA
+**SUCCESS**. Первый OOF SELECT
+[47545219874](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47545219874)
+на `64e0530ee77b4c2e22593f2a497cadd83b3dff64` **запущен, итог ещё не получен**.
+Его pre-fit guard, authored tests и source/artifact checks пройдены; выполняется
+TRAIN-only study. Численные OOF-результаты и terminal selection receipt пока
+отсутствуют. VAL не запускалась и не авторизована одним лишь запуском SELECT.
+
+Machine-plan SHA:
 `3ac41dbc479e209244ee86a4371cfb674f00bc071bd1c0f9d8856371af6ad775`.
-Ни один corpus model fit этого исследования ещё не выполнялся.
-Preflight receipt зафиксирован до разрешения первого SELECT; план и все его
-source pins неизменны. Дополнительные test-only CLI fixtures на `2194bec`
-также прошли ordinary CI; они не меняют importer или численные правила.
+Preflight receipt зафиксирован commit `64e0530` **до первого SELECT**; численные
+правила и все зарегистрированные source pins неизменны. Дополнительные test-only
+CLI fixtures на `2194bec` также прошли ordinary CI; они не меняют importer или
+численные правила. [Execution log](../../data/v6_contract40_execution_log.json)
+хранит dispatch identity, а не разрешение повторить запущенную стадию.
 
 - [Prospective contract](../v6-contract40-plan.md),
   [machine plan](../../data/v6_contract40_plan.json).
@@ -37,7 +44,7 @@ FPR.457940/.474059выше.40, не могут быть ретроспектив
 |---|---|---|---|
 | Authored fixtures |47542154875/job145742630964, attempt1@1909edb|**SUCCESS**,1172tests/0fail/4skip|только authored mechanics, не corpus evaluation |
 | Input preflight |47542356471/job145743280298, attempt1@1909edb|**SUCCESS**, source mechanics only|7 populations × 19 recipes, 0 fits/inference/policy/bootstrap |
-| OOF selection | ещё не запускалась | pending |114fresh+114independent exact inner/outer bundles,19arms,30contrasts |
+| OOF selection |47545219874/job145752264792, attempt1@64e0530|**in progress**, не PASS|114 fresh + 114 independent exact inner/outer bundles, 19 arms, 30 contrasts; no VAL |
 | Frozen VAL winner | ещё не запускалась | locked |только после terminal selection receipt; не при no-feasible winner |
 
 Primary results нового исследования заполняются только из публичных CI JSON:

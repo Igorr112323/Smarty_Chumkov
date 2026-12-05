@@ -623,3 +623,17 @@ preference, неhardgate. Архивные800/weight4FPR.457940/.474059не пр
 до результатов, final curriculum только silver/synthetic→gold-only. Speed
 warm1k/cold50k остаётся **red/frozen**, product не меняется;0VALcontradiction —
 **«непроверенный сценарий»**, без новых specialist experiments.
+
+
+### Текущее исполнение contract40 — ещё не новый результат качества
+
+[Zero-fit preflight47542356471](v6-contract40-evidence/v6-contract40-inputs.json)
+**SUCCESS**: семь fit populations × 19 recipes; точные 800 synthetic / 750 MT weak
+сохранены после известных lineage exclusions; fold-local IDF и реальные frozen
+input channels проверены без study fits/inference/metrics/bootstrap. Receipt
+зафиксирован **до** первого [SELECT47545219874](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47545219874).
+SELECT выполняется по неизменённому плану; новых OOF points/CI пока нет, VAL не
+запускалась. [Живой status report](v6-contract40.md) отделяет механику от quality
+и сохраняет 24 unmeasured historical rows, не объявляя весь re-baseline готовым.
+Полный human import entrypoint прошёл 6 authored fixtures в ordinary CI47544639831;
+это не реальные human labels/κ/admission и не новый independent eval.
