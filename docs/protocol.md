@@ -158,3 +158,141 @@ Warm processing включает повторные artifact guards и всю р
 Отдельный cProfile после repair (overhead,не gate) показывает warm1k cumulative neural forward23.546мс,precision16.381мс,lexical scorer13.977мс. Эти вложенные времена не складываются как независимые затраты и не доказывают нижнюю границу,но опровергают объяснение прогретого48.672мс только startup/imports. В1k profile один forward: batching не может объединить то,чего нет. Реальная ограниченная repair-попытка закончилась без PASS,не доказана невозможность любых будущих оптимизаций. Требование скорости остаётся **незакрытым**,а initialization/processing различаются лишь для прозрачной эксплуатации,не для смягчения приёмки.
 
 [Полные4×6сценариев/все5или1warm samples/профили/SHA](reports/model-session-v5-part4-ci.json). Ни длины/окна/retrieval/признаки,ни исходные .025/.8/45 и дополнительные .03/1/60+cold1 gates не сокращались. Held/новый blind-контроль не использовались для repair.
+
+## 10. Новый исследовательский отбор: `gold551-oof-v1` (пререгистрация)
+
+Этот **отдельный selection protocol** фиксируется до первого нового corpus-fit.
+Evaluator, формулы и его `protocol_version=1.0.0` (§2–8) **не меняются**;
+в новых отчётах дополнительно обязателен
+`selection_protocol_version=gold551-oof-v1`. Закрытые Phase S/P,
+MT/probe, noise и curriculum/type studies остаются терминальными: их планы,
+числа, правила +.005 на VAL и receipts не переопределяются этим разделом.
+Новая методика и новые baseline-fit зарегистрированы отдельно в
+[data/v6_oof_plan.json](../data/v6_oof_plan.json) и
+[плане исполнения](v6-oof-plan.md), в текущем исследовательском draft PR50.
+Этот раздел сужает разрешённый в §1 train/val development: **в данной стадии
+выбор рецепта/порогов только на TRAIN, VAL — один финальный confirmation**.
+
+### 10.1. Эталон, популяция и утечки
+
+- Scoring population OOF: **ровно существующие gold-only551 пары /213 spans**
+  (`549 gold_v3 +2 safe mfava_train_v3`), не новые human A/B labels.
+  Все варианты оцениваются по одному уже исправленному C1/C1U/P1 + exact
+  endpoint эталону. Старая метка используется только как training ablation,
+  не как альтернативный scoring reference. Ни VAL, ни held не переобозначаются.
+- Три внешних фолда: label-blind connected full raw/normalized/component
+  documents, document IDs и доступные source links; largest-first, SHA tie
+  break, наименее заполненный fold. Все551 получают ровно одно внешнее OOF
+  предсказание. Публикуются размеры, компоненты, SHA allocation и exclusions.
+- Из **каждого** fit удаляются и проверяемые gold, и любые TRAIN/weak/synthetic
+  строки с их документами, известными source parents или donor hashes.
+  `derived_from_pair_id`/`source_pair` разрешаются транзитивно: короткий
+  fragment не становится независимым от большого родительского документа.
+  Неизвестная явная связь/цикл — fail closed. Aux-bridge удаляется из fit,
+  а не используется для искусственного слияния всех gold в один компонент.
+- В контроле этой новой стадии консервативно исключён **весь historical
+  ru_clause_gen_v19**: corpus name не устанавливает donor-document lineage.
+  Поэтому новый leakage-adapted common control **не объявляется точным
+  повторением** старого2584-parent control. Новые точки сравниваются с новым
+  OOF control, плюс отдельный жёсткий исторический VAL guard ниже.
+- Microclaims и весь replacement vocabulary заново строятся **только из
+  fit-подмножества**. Не генерировать на full TRAIN с последующей фильтрацией.
+  Никаких all-TRAIN fitted scores, IDF, cached heads/gates или calibration.
+  IDF и новые lexical families в данном common-base исследовании **не нужны и
+  не используются**. Все supervised lexical/gate/head компоненты fresh.
+- Разрешены только exact SHA-pinned **input-only** признаки старого cache:
+  pure lexical vectors и20 статистик пяти каналов неизменного pretrained
+  encoder. Все old risks/configs/head/gate outputs удаляются; lexical-score
+  column создаётся новым fit. В новом control head **нет generated microclaims**:
+  даже отбор по availability старого cache не должен зависеть от глобального
+  vocabulary/unit selection. Head использует только safe parent rows, candidate
+  lexical scorer — fit-only regenerated microclaims с fresh pure extraction.
+  Отсутствующие нейроканалы не выдумываются; gold/parent имеют настоящие каналы.
+  Это не доказательство отсутствия upstream pretraining/парафразной экспозиции.
+
+### 10.2. Пороги тоже вне внешнего фолда
+
+Для внешнего fold `f` внутренний calibration fold — `(f+1)%3`; inner-model
+обучается без **обоих** этих фолдов и их lineage. Только inner-model scores
+и gold внутреннего calibration fold выбирают его operating point. Затем
+новый outer-model fit на остальных двух фолдах получает **уже frozen** policy
+и предсказывает fold `f`. Внешняя gold не участвует ни в fit, ни в выборе его
+порогов. Это трёхфолдовый nested calibration с одним фиксированным внутренним
+holdout, не полный inner3-CV и не подбор удачного разбиения.
+
+Начальные type cuts=.5, pair gate=0 — новые label-independent constants.
+Декодер `structured-independent-v4` и blend90/10 остаются исторически fixed
+для всех; их прошлый VAL selection честно оговаривается. Selector:
+прежний bounded multistart type-cut search (cap32/global96/passes2), собственный
+pair-gate frontier, ещё один type search/frontier; objective SpanF1, затем
+recall/precision/−tokenFPR/−FP, бюджет tokenFPR≤.35. Ни old-F1/dev floor, ни
+выбор checkpoint, ни VAL rescue. Legacy helper JSON field `val` в внутренних
+search traces означает переданную TRAIN calibration population, не доступ к VAL.
+
+### 10.3. Заранее заданная цепочка агрегата
+
+Предыдущий RuFacts→gold-only уже содержал endpoints и gold×4. Поэтому их нельзя
+«прибавить снова». Новая цепочка явно **декомпозирует** этот рецепт:
+
+1. Fresh leakage-adapted common HGB control; одинаковая схема five-channel head.
+2. RuFacts(.2 weak classification, UNKNOWN weights0)120 raw Newton trees →
+   три **gold-only** passes (bias/all old leaves update +40 новых trees каждый),
+   training gold **до** endpoint proposal, multiplier1.
+3. Тот же рецепт с independently evidenced endpoint corrections. Из14raw
+   corrections7TRAIN и5VAL пар изменились после rebuild; в OOF меняется только
+   TRAIN-часть, evaluation reference уже fixed. Исправления **обязательны по
+   качеству данных**, даже если marginal OOF point не улучшится: не возвращать
+   доказанную ошибку метки ради F1. Отдельный refit/Δ показывает эффект обучения,
+   не переписывание эталона. Это не добавляет14новых gold pairs.
+4. К последнему retained рецепту добавить **ровно fixed filtered800**, не6000:
+   только в pretraining вместе с RuFacts, с20% effective pretraining mass
+   (synthetic weight sum=.25×RuFacts sum); tree budget прежний120.
+   **Все три финальные passes остаются исключительно gold551 subset**,
+   head/gate — только gold. Никакой одновременной gold+silver финальной смеси.
+5. К retained после шага4 добавить gold×4 во всех финальных candidate/gate/head
+   weights при неизменном L2. Это ослабляет относительное regularization,
+   а не добавляет gold или меняет positive×4 внутри существующего target rule.
+
+Шаги4/5 сохраняются только при **строго большем primary outer OOF SpanF1**
+против предыдущего retained рецепта и OOF tokenFPR≤.35; tie сохраняет простой
+вариант. Не принятый слой не попадает в следующий. Каждая из пяти arms имеет
+собственные3inner+3outer fits, каждый с independent-process exact refit.
+Ещё2full-data fits (control/selected) также refit exact: **32 fit bundles,
+64 с повторениями, по3 supervised components**. Независимый exact refit —
+проверка воспроизводимости, не независимая выборка и не новая human truth.
+
+Contradiction specialist из прошлой стадии:0VAL candidates —
+**«непроверенный сценарий»**. Новых specialist/route экспериментов здесь нет.
+
+### 10.4. Точки, интервалы, freeze и единственный VAL
+
+- Для **каждой** arm: полные raw matrices и primary outer OOF point+95% CI.
+  20 000 whole-document/source-component bootstrap draws, seed20261204;
+  whole-pair sensitivity20 000/seed20261203 сохраняет всю пару целиком.
+  В sensitivity нельзя пересобирать отдельные spans/tokens как независимые.
+- Заранее family7:4candidate-vs-control +endpoint-vs-before +synthetic-vs-previous
+  +weight-vs-previous. Paired ΔCI, Bonferroni simultaneous CI и Holm для SpanF1;
+  tokenFPR — отдельная family7. Point retention/gate не подменяется p-value.
+- Эти CI условны на fitted inner/outer models, их policies и observed labels.
+  Bootstrap не повторяет обучение, overlapping fold training и adaptive recipe
+  selection; winner interval не является полностью selection-corrected.
+  OOF551 **не устраняет annotation noise** и не гарантирует более узкий CI,
+  чем VAL150: важны число error spans, document dependence и домен.
+- После OOF freeze выбирается одна final recipe. Её и control final policies
+  **однократно** подбираются на их TRAIN OOF raw score tables; это отдельная
+  development selection, не primary honest outer OOF. Два full TRAIN fits,
+  policies и SHA сохраняются **до любого VAL inference**. Другим кандидатам
+  full model для VAL не создаётся. Selection CI заканчивается без VAL inference.
+- Только после terminal successful selection receipt и committed choice
+  отдельный `confirm` CI загружает эти bytes и измеряет **одного** финального
+  кандидата плюс control на неизменной исправленной VAL150. Ни fit, ни поиск
+  порога, ни выбор другой arm после этого. VAL многократно использована раньше:
+  confirmation описательный, не новый независимый контроль.
+- `research-candidate v2` только при primary **OOF ΔF1≥+.01 absolute** и VAL F1
+  не хуже нового control. Дополнительная защита от ослабления нового control:
+  final VAL≥**.4369747899159664**, прежний fresh-common point. Все points/CI
+  публикуются независимо от PASS. Это **не product promotion**, не лицензия на
+  held, не доказательство значимости/эквивалентности/достигнутого ceiling.
+- Никаких favorable repeats. Infrastructure/fixture failure до corpus-fit
+  регистрируется отдельно; любой corpus-stage failure/partial fit требует
+  явного нового решения, а не молчаливого перезапуска. Старые studies закрыты.

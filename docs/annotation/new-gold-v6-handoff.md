@@ -65,7 +65,7 @@ independence, labels, agreement или arbitration ради заполнения
 
 Все реальные import/compare/propose — **через отдельный manual CI**, с pinned
 реальными supplied files. Отсутствующий вход не подменяется пустым/машинным.
-Importer создаёт candidate TRAIN sidecar+agreement+audit, не выполняет
+Importer создаёт quarantine/data proposal+agreement+audit, не выполняет
 автоматического corpus admission. [План приоритетной ассимиляции](new-gold-v6-assimilation.md)
 и [strict schema](new-gold-v6.schema.json) готовы. Старый review200 остаётся
 отдельным процессом; его точный external cohort не предоставлен. Здесь
@@ -130,3 +130,17 @@ results/audit. Ни validation PASS, ни candidate file **не меняют app
 и filtered800synthetic/600spans (200clean+600single errors). Они находятся в
 `registry/` и имеют отдельные SHA в approval; не входят в reviewer A/B inputs
 как ответы/подсказки. Preparation не измерял модель, не открывал held.
+
+
+## Обязательное followup для proposal rebuild
+
+К mode=`propose` добавлен [sealed reference/allocation followup contract](new-gold-v6-allocation-proposal.md).
+В bundle нужны pinned original `reference_snapshot` и `allocation_proposal` из
+отдельного successful-CI proposal artifact; optional реальный pre-label curator
+decision. Без решения куратора **все250 остаются unassigned**, не TRAIN250.
+После arbitration автоматически считаются exact-reference diff и observed
+annotation discrepancy с отдельными human/weak/new/no-reference denominators;
+полный private before_A/before_B/after/reason log сохраняется. При решении —
+только150TRAIN candidates и100reserved exposed audit, всё ещё **не admitted**.
+Проект100independent-eval научно желателен, но на этой exposed когорте недостижим;
+ни cohort/guide/source locks, ни approved TRAIN/VAL от подготовки не меняются.

@@ -35,7 +35,7 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r requirements-ci.txt
       - name: Authored import and transport safety fixtures only; no corpus reconstruction or model
-        run: python -m pytest -q tests/test_new_human_v6.py tests/test_new_human_transport_v6.py --junitxml=out/v6-new-human-import/unit.xml
+        run: python -m pytest -q tests/test_new_human_v6.py tests/test_new_human_transport_v6.py tests/test_new_human_v6_followup.py --junitxml=out/v6-new-human-import/unit.xml
       - name: Require an actually supplied pinned handback, not blank templates or invented reviewers
         run: |
           test -f "$HUMAN_TRANSPORT"

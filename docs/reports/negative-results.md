@@ -494,3 +494,27 @@ aggregates, не крупные веса или исходные restricted data
 
 Формулировка предназначена для адаптации под шаблон НТО с сохранением ссылок,
 не является проверкой оригинальности/антиплагиата или утверждением о held quality.
+
+## Новая OOF-стадия: граница вывода до human labels
+
+Прежние отрицательные точки не означают, что найден архитектурный потолок.
+Phase S:11 отрицательных ΔSpanF1, но после whole-pair bootstrap и **Holm11 —
+0 значимо хуже,0 значимо лучше**; это не эквивалентность. Шум состава малого
+VAL (control.436975,95% CI [.317757;.548394]) уже измерен; собственно annotation
+noise floor **не идентифицирован** без сопоставимых независимых human checks.
+Ширина sampling CI, A/B κ и доля reference corrections — разные величины.
+
+В закрытой следующей curriculum/type стадии **единственный прежний положительный
+практический кандидат — RuFacts→gold-only**: Δ+.00746965, парный95% CI
+[−.10523167;.12280340], Holm15=1. Он проходит старое point+.005 inclusion,
+но не доказан как population gain/product improvement. Номинальная разница
+RuFacts vs matched GBT не сохраняется после Holm; отрицательные arms не
+скрываются. Contradiction route0VAL candidates — **«непроверенный сценарий»**,
+без новых специализированных экспериментов.
+
+Теперь отдельно пререгистрирован [gold551-oof-v1](../v6-oof-plan.md): новые
+recipe/policy решения только на TRAIN OOF, одна sealed финальная VAL confirmation,
+point+CI каждой arm, conservative lineage exclusions и контроль selection bias.
+Результаты/terminal identities будут в [отдельном отчёте](v6-oof-aggregate.md).
+Эта запись не переоткрывает старые studies, не обещает сужения CI или отсутствия
+label noise и не разрешает product/held promotion.

@@ -260,12 +260,11 @@ def main(argv=None):
             path = pinned_file(mpath.parent, arb['decisions']); arbmeta = obj(pinned_file(mpath.parent, arb['metadata']))
             if arbmeta.get('decisions_sha256') != sha256(path): raise ValueError('arbitration metadata SHA differs')
             decisions = jsonl(path)
-        rows, audit = propose(items, *passes, decisions, metadata, arbmeta)
-        write_jsonl(out / 'candidate_new_human_train.jsonl', rows)
-        write_json(out / 'before-after-reason-SHA.json', {'records': audit})
-        write_json(out / 'candidate-manifest.json', {'pairs': len(rows), 'sha256': sha256(out / 'candidate_new_human_train.jsonl'),
-            'cohort_sha256': packet['cohort_sha256'], 'guide_sha256': packet['guide_sha256'],
-            'status': 'REQUIRES_SEPARATE_RIGHTS_ISOLATION_AND_COMMITTED_TRAIN_APPROVAL', 'admitted': False, 'VAL_changed': False, 'held_opened': False})
+        # Followup is mandatory for a real rebuild: distinguish exact old human
+        # gold, weak references and genuinely new inputs. No curator decision
+        # means ALL250 remain unassigned, not a default250-row TRAIN proposal.
+        from tools.new_human_v6_followup import process_handback
+        process_handback(out, m, mpath.parent, items, packet, passes, metadata, decisions, arbmeta)
     return 0
 
 

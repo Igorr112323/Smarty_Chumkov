@@ -46,8 +46,10 @@ metadata template,offline HTML. Разные порядки A/B не меняю�
    новый model–human или held quality. Неопределённые величины остаются null.
 4. Арбитраж только после sealed A/B, все disagreements с pinned A/B/final SHA,
    reason и реальным arbiter_id. Согласованные labels сохраняются. Import
-   создаёт `candidate_new_human_train.jsonl`, manifest и audit log, но не даёт
-   автоматического допуска по одному пути/флагу.
+   создаёт quarantine/proposal, manifest и полный before/after/reason audit, но
+   не даёт автоматического допуска по одному пути/флагу. Новое обязательное
+   [followup-дополнение](new-gold-v6-allocation-proposal.md) различает exact old
+   human/weak/new-input reference; без решения куратора все250 unassigned.
 5. Новый CI QC повторяет source/rights/coordinate/input/protected isolation;
    отдельное committed approval разрешает research TRAIN. Полный guide/source/
    reviewer/pass/arbitration/exposure ledger сохраняется. Модель не правит gold.
@@ -61,13 +63,15 @@ metadata template,offline HTML. Разные порядки A/B не меняю�
 Document/donor components сохраняются в одном TRAIN OOF fold. Валидные reviewed
 кейсы не отбираются по model confidence, сложности или удобному типу.
 
-Предварительно зарегистрировать fresh same-data control, +human250 и отдельную
+После решения куратора/допуска предварительно зарегистрировать fresh same-data
+control, +разрешённые human TRAIN (предложено150, не reserved100) и отдельную
 learning-curve ablation с фиксированными proportions/seed/refit. Новые humans
 не используются для подбора VAL/held состава или ручных исключений. Publish
 all raw matrices, exact refits, matched per-pair bootstrap CIs, FN recovered /
 TP lost /FP added /removed. Human TRAIN прирост не измеряется на том же TRAIN.
 
-**Текущий VAL150/49 остаётся тем же**: новые250 — TRAIN, не дополнительные
+**Текущий VAL150/49 остаётся тем же**: новые250 сейчас TRAIN-source tasks без
+нового допуска; предложено100exposed audit/150TRAIN-candidate, не дополнительные
 «бесплатные» validation spans. Сравнение до/после — на одной reference и тех
 же inputs. Если отдельное старое review200 докажет label correction VAL,
 сначала label-only rescoring старых predictions, затем отдельный fresh refit;
@@ -77,3 +81,14 @@ TP lost /FP added /removed. Human TRAIN прирост не измеряется
 Point+CI reporting использовать из `docs/templates/stage2-quality-with-ci.md`.
 Held по-прежнему не читать. Product promotion только после доказанного прироста,
 полного frozen runtime parity и отдельной приёмки; PR50 остаётся draft.
+
+
+## Новое предложение100/150 не меняет старые source locks
+
+См. [обоснование и расширенный handback](new-gold-v6-allocation-proposal.md).
+100exposed items нельзя превратить в independent evaluation резервированием;
+для настоящего independent100 нужны другие unexposed документы и prospective
+quarantine. Allocation **не применена**. Даже после genuine A/B+arbitration
+pipeline строит лишь data/refit proposal: никакого automatic TRAIN admission
+или model refit. Новый reviewed human TRAIN после отдельного допуска имеет
+наивысший data priority; reserved100 никогда не входит в TRAIN proposal.
