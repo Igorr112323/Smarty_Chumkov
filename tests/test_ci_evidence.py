@@ -216,7 +216,8 @@ def test_empirical_span_confidence_is_visible_without_claiming_model_or_ai_share
     assert row['status'].startswith('PARTIAL') and not row['closed']
 
 
-def test_large_decoder_candidate_recovered_from_bot_comments_without_native_duplicates(tmp_path, monkeypatch):
+@pytest.mark.parametrize('job_name', ['decoder / select','fnfp-campaign / policy','runtime-lab / compare','augmentation / refit'])
+def test_large_decoder_candidate_recovered_from_bot_comments_without_native_duplicates(tmp_path, monkeypatch, job_name):
     from tools import fetch_ci_evidence as fetcher
     from tools.annotate_evidence import frames, TITLE
     source = {'sha': SHA, 'run_id': '123', 'run_url': RUN}
@@ -234,7 +235,7 @@ def test_large_decoder_candidate_recovered_from_bot_comments_without_native_dupl
         endpoint = args[-1]
         if '/issues/28/comments' in endpoint: return comments
         if '/annotations' in endpoint: return [{'title': TITLE, 'message': json.dumps(f)} for f in native]
-        if '/jobs?' in endpoint: return {'jobs':[{'id':321,'name':'decoder / select','conclusion':'success'}]}
+        if '/jobs?' in endpoint: return {'jobs':[{'id':321,'name':job_name,'conclusion':'success'}]}
         return {'id':123,'head_sha':SHA,'html_url':RUN,'run_attempt':1,'name':'clean-training','event':'workflow_dispatch','conclusion':'success'}
     monkeypatch.setattr(fetcher,'gh_json',api)
     assert fetcher.fetch(123,tmp_path/'evidence') == 2
