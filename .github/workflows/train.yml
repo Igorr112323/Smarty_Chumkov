@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair, session-v5-control]
         default: lexical
       selector_scope:
         description: 'Free-selector scope: all heads or isolated lexical control correction'
@@ -266,3 +266,13 @@ jobs:
     uses: ./.github/workflows/runtime-repair.yml
     with:
       selective_run: ${{ inputs.feature_run }}
+
+  session-v5-control:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'session-v5-control'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/session-v5-control.yml
+    with:
+      source_run: ${{ inputs.feature_run }}

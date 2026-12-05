@@ -47,3 +47,26 @@ def test_selector_refuses_local_or_protected_before_prerequisite_or_data_io(monk
         selective_recall.main(['--feature-cache', 'unopened', '--paired-receipt', 'unopened',
                                '--paired-head', 'unopened', '--paired-run', 'authored'])
     assert error.value.code == 2
+
+
+def test_full_authored_rule_grid_reproduces_raw_frozen_counts_and_transition_accounting(tmp_path):
+    from spanver import fresh_ranker, selective_refinement
+    text = 'Учебная партия 87 готова.'
+    candidate = {'start': 0, 'end': len(text)-1, 'text': text, 'risk': .45, 'lexical_risk': .65,
+                 'precision_type': 'number', 'vector': [0.]*len(fresh_ranker.FEATURE_NAMES),
+                 'precision_evidence': {'content_words': 3, 'aligned_content_recall': .5,
+                                        'supported_numbers': False, 'supported_entities': False}}
+    for name in ('has_number', 'aligned_number_changed'):
+        candidate['vector'][selective_refinement.EVIDENCE_INDEX[name]] = 1.
+    pair = {'pair_id': 'authored-grid', 'model_output': text, 'document_text': 'Учебная партия 42 готова.',
+            'spans': [{'start': 0, 'end': len(text)-1, 'type': 'number'}]}
+    table = {'rows': [candidate], 'gate_probability': 1.}
+    base = {'thresholds': dict.fromkeys(('number', 'entity', 'unsupported_addition', 'contradiction', 'scope'), .5),
+            'margin': .01, 'gate': 0., 'max_spans': 1, 'secondary_threshold': 1., 'nms_iou': .1}
+    result = selective_recall.experiment([pair], [], {'authored-grid': table}, {'authored-grid': table},
+                                       base, 'authored', tmp_path)
+    assert result['control']['val']['span_level']['fn'] == 1
+    assert result['selected']['val']['span_level']['tp'] == 1
+    assert result['selected']['val_transition_vs_control']['FN_recovered'] == 1
+    assert result['selected']['val_transition_vs_control']['FP_added'] == 0
+    assert all('val_transition_vs_control' in cell for cell in result['cells'])
