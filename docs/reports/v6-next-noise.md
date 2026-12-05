@@ -1,5 +1,11 @@
 # V6-N — шумовой порог VAL150, не архитектурный потолок
 
+> Редакционное уточнение нового стандарта (не изменение закрытого опыта):
+> исторические VAL-selected значения этого отчёта — **selection-inflated**;
+> их CI условны, не selection-corrected. Primary для новых studies — inner
+> TRAIN CV → honest outer OOF → frozen final VAL. Старые runs/rules/results
+> неизменны; [новая таблица и ограничения re-baseline](v6-contract40.md).
+
 **11/11 новых вмешательств Phase S имеют отрицательный точечный ΔSpanF1;
 после preregistered Holm correction значимо хуже — 0/11, неотличимы от нуля —
 11/11. Это не доказанная эквивалентность.** Phase S содержит13arms, но два из

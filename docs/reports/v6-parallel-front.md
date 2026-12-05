@@ -1,5 +1,11 @@
 # V6 — параллельный фронт 1→6, пока human A/B снаружи
 
+> Редакционное уточнение нового стандарта (не изменение закрытого опыта):
+> исторические VAL-selected значения этого отчёта — **selection-inflated**;
+> их CI условны, не selection-corrected. Primary для новых studies — inner
+> TRAIN CV → honest outer OOF → frozen final VAL. Старые runs/rules/results
+> неизменны; [новая таблица и ограничения re-baseline](v6-contract40.md).
+
 ## Scope и receipts
 
 Новый пользовательский scope: координаты → 5–10k synthesis → TRAIN OOF mining

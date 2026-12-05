@@ -1,8 +1,10 @@
 # V6 · contract40-v1 / honest historical re-baseline
 
-**Статус до первых запусков: код и отдельная регистрация подготовлены; новых
-численных результатов ещё нет.** Все утверждения об исполнении ниже должны
-получить actual CI run/attempt/head/artifact/report SHA, не placeholder-result.
+**Статус:** authored CI1172tests прошёл; input preflight запущен отдельно,
+ещё без результата. Новых OOF/VAL численных результатов пока нет. Текущий source
+`1909edbd8bac52d958cfb91d880a1a174342ac28`; machine-plan SHA
+`3ac41dbc479e209244ee86a4371cfb674f00bc071bd1c0f9d8856371af6ad775`.
+Ни один corpus model fit этого исследования ещё не выполнялся.
 
 - [Prospective contract](../v6-contract40-plan.md),
   [machine plan](../../data/v6_contract40_plan.json).
@@ -30,8 +32,8 @@ FPR.457940/.474059выше.40, не могут быть ретроспектив
 
 | Фаза | Run /attempt /source | Outcome | Разрешённые вычисления |
 |---|---|---|---|
-| Authored fixtures | ещё не запускалась | pending, не PASS | только authored mechanics, не corpus evaluation |
-| Input preflight | ещё не запускалась | pending |7populations×19recipes,0fits/inference/policy/bootstrap |
+| Authored fixtures |47542154875/job145742630964, attempt1@1909edb|**SUCCESS**,1172tests/0fail/4skip|только authored mechanics, не corpus evaluation |
+| Input preflight |47542356471, attempt1@1909edb|**in progress**, не PASS|7populations×19recipes,0fits/inference/policy/bootstrap |
 | OOF selection | ещё не запускалась | pending |114fresh+114independent exact inner/outer bundles,19arms,30contrasts |
 | Frozen VAL winner | ещё не запускалась | locked |только после terminal selection receipt; не при no-feasible winner |
 
@@ -46,6 +48,22 @@ outer labels. Full-data TRAIN-OOF policy-selection maximum отдельно по
 optimistic/development, не primary honest OOF. Point contract F1≥.50/FPR≤.40,
 research-v2 gates и product acceptance не смешиваются. Если все outer points
 выше.40 — winner=null, no full fit/VAL, никакого rescue.
+
+### Mechanical validation и раскрытые zero-fit incidents
+
+[Authored receipt](../../data/v6_contract40_authored_receipt.json),
+[public JSON](v6-contract40-evidence/authored-success.json).
+Ordinary CI47542160643@1909edb **SUCCESS**:3.10/3.11clean/full и real-Chrome
+annotation fixtures. Это механика/изолированные authored примеры, не quality PASS.
+
+Первая authored попытка47541443634имела2fixture errors: неполный synthetic
+confirmation receipt и JSONpointer с literal dot. Read-only diagnosis47541740949
+сохранила original JUnit; ни данных, ни моделей не пересчитывала.47541897770уже
+прошёл tests, но упал evidence publisher: отсутствовал job-level GH_TOKENдля
+`github.token`. Исправлено до corpus preflight; user credentials не запрашивались.
+[Incident record](../../data/v6_contract40_pre_fit_incidents.json) и initial plan
+сохранены. Numerical recipes/folds/budget/seed/checkpoints/comparisons неизменны;
+никаких favorable numerical retries.
 
 ## Human / независимый контроль / продукт
 

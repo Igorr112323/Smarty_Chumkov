@@ -1,5 +1,11 @@
 # V6-C/T · Численные curriculum и per-type эксперименты после noise-first
 
+> Редакционное уточнение нового стандарта (не изменение закрытого опыта):
+> исторические VAL-selected значения этого отчёта — **selection-inflated**;
+> их CI условны, не selection-corrected. Primary для новых studies — inner
+> TRAIN CV → honest outer OOF → frozen final VAL. Старые runs/rules/results
+> неизменны; [новая таблица и ограничения re-baseline](v6-contract40.md).
+
 ## Решение и границы вывода
 
 **Study завершён. Один manual CI, attempt1; повторов ради лучшего результата нет.**
