@@ -17,13 +17,25 @@ job145814341359, is **FAIL** before any authenticated TRAIN-key challenge:
 `FileNotFoundError`. [Terminal receipt](../../data/v6_qc_ablation_preflight_receipt.json),
 [exact public failure](v6-qc-evidence/preflight-failure.json). No source AES keys
 were forwarded, no QC dataset was decrypted, and no model/inference/OOF metric/
-bootstrap ran. The private trace is retained encrypted in CI; not yet retrieved.
-A common-prefix wrapper from the original two-directory artifact upload is the
-suspected path cause, **not yet claimed as the verified exact traceback**.
-Do not silently retry. CI read-only artifact-layout/trace diagnosis and any
-path-only technical preflight completion need a narrow authorization. Numerical
-OOF remains blocked; stage1 complete19arm result is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and stacking
-remain paused. No full-TRAIN fit, new-campaign VAL or held.
+bootstrap ran. The curator explicitly authorized read-only diagnosis and,
+**only for a confirmed path cause**, a separately registered no-fit completion.
+Read-only CI **47567374088/job145822098463@7fbe627 SUCCESS**, seven authored
+zero-skip regressions, confirmed all four exact TRAIN ciphertexts below
+`v6-auto-public/`; the authenticated original encrypted traceback was privately
+recovered and proves the missing unprefixed path in `checked_headers → stat`.
+[Diagnosis receipt](../../data/v6_qc_preflight_diagnosis_receipt.json),
+[unchanged ciphertext/layout evidence](v6-qc-evidence/preflight-readonly-diagnosis.json).
+Only the trace, not any TRAIN/VAL source packet, was decrypted locally.
+
+[Separate path-only technical completion](../protocol/v6-qc-preflight-path-completion.md)
+is now registered: exact reader root `out/qc-source/v6-auto-public`, own
+workflow/plan/fixtures/receipt, no recursive fallback. Original numerical plan,
+source pins, failed receipt and execution markers remain byte-identical; numeric
+functions are frozen aliases/verbatim AST-guarded copies. Completion authored
+CI and the single no-fit completion are **not yet run**. Numerical OOF remains
+blocked until their successful source-bound receipts. Stage1 complete19arm result
+is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and
+stacking remain paused. No full-TRAIN fit, new-campaign VAL or held.
 
 [Source-pinned numerical registration](../../data/v6_qc_ablation_plan.json),
 [complete prospective protocol](../protocol/v6-qc-ablation.md).

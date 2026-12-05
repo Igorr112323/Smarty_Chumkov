@@ -746,7 +746,14 @@ relaxed. The separate no-fit preflight47564905803/job145814341359 attempt1@6262b
 [public failure](v6-qc-evidence/preflight-failure.json). Source guards, authored
 recheck and5artifact downloads passed. No source AES keys forwarded, no QC TRAIN
 plaintext opened, no model fits/inference/OOF metrics/bootstrap/full-TRAIN/VAL/held.
-The exact trace remains ciphertext; common-prefix artifact packaging is only a
-suspected cause until a read-only CI manifest/trace diagnosis proves it.
-No hidden preflight retry or numerical QC dispatch is permitted.1300fix ΔF1
-remains unmeasured, not zero/negative; original SELECT closure is unaffected.
+Curator-authorized read-only diagnosis47567374088/job145822098463@7fbe627
+**SUCCESS**, seven authored zero-skip tests: actual QC artifact prefix
+`v6-auto-public/`, all four unchanged TRAIN ciphertexts verified. Only the original
+encrypted failure trace was privately opened; it proves the missing unprefixed
+`registry/train-qc.encrypted.json` in `checked_headers → stat`, before challenge.
+[Diagnosis receipt](../../data/v6_qc_preflight_diagnosis_receipt.json).
+A [separate path-only no-fit technical completion](../protocol/v6-qc-preflight-path-completion.md)
+is registered, not yet run; original failure/markers/plan/source pins remain
+unchanged. No hidden preflight retry is permitted; registered QC OOF stays blocked
+until successful completion receipts.1300fix ΔF1 remains unmeasured, not
+zero/negative; original SELECT closure is unaffected.
