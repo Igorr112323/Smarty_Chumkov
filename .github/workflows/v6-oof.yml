@@ -216,6 +216,7 @@ jobs:
       - name: Existing failed log only; require skipped model-fit step; never download a corpus
         run: python tools/diagnose_oof_pre_fit_v6.py
       - name: Publish only sanitized public exception/frame metadata
+        if: always()
         run: python tools/annotate_evidence.py --directory out/v6-oof-diagnostic --publish-issue 28
       - uses: actions/upload-artifact@v4
         if: always()

@@ -58,4 +58,16 @@ def main():
         'corpus_reconstruction_or_download_in_this_diagnostic':False,'diagnostic_only':True,'all_pass':False})
 
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    try:
+        main()
+    except Exception as error:
+        if os.environ.get('GITHUB_ACTIONS')=='true':
+            import traceback,hashlib
+            message=re.sub(r'https?://[^\s]+','[URL redacted]',str(error))
+            out=ROOT/'out/v6-oof-diagnostic';out.mkdir(parents=True,exist_ok=True)
+            write_json(out/'v6-oof-failure.json',{'schema':'v6-oof-log-transport-failure-v1','provenance':provenance(),
+                'source_run':RUN,'source_job':JOB,'error_type':type(error).__name__,'error':message[:1000],
+                'frames':[{'file':Path(f.filename).name,'line':f.lineno,'function':f.name} for f in traceback.extract_tb(error.__traceback__)],
+                'model_fit_or_corpus_processing_in_this_diagnostic':False,'diagnostic_only':True,'all_pass':False})
+        raise
