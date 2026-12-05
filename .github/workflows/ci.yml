@@ -83,6 +83,39 @@ jobs:
           path: out/
           if-no-files-found: error
 
+  annotation-ui-fixtures:
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      SPANVER_ANNOTATION_UI_BROWSER_TEST: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-annotation-ui.txt
+      - run: python -m pip install -r requirements-annotation-ui.txt
+      - name: Use the runner's real Chrome, never download a corpus or model
+        run: |
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -x "$CHROME"
+          echo "SPANVER_UI_CHROME=$CHROME" >> "$GITHUB_ENV"
+          "$CHROME" --version
+      - name: Offline import, Unicode offsets, clean and uncertain, download and resume on authored inputs only
+        run: python -m pytest -q tests/test_new_human_v6_browser.py --junitxml=out/annotation-ui/unit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: annotation-ui-authored
+          path: out/annotation-ui/
+          if-no-files-found: error
+
   public-evidence:
     if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != ''
     runs-on: ubuntu-22.04

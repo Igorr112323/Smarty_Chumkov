@@ -1,0 +1,452 @@
+# НТО · Отрицательные результаты архитектурных, признаковых и датасетных абляций
+
+**Статус:** воспроизводимый материал главы этапа1; измеренные CI-результаты,
+не отчёт о прохождении всех продуктовых требований. Held не открыт, product
+model не заменён, PR50 остаётся draft. «Отрицательный» здесь означает
+**не получен требуемый измеренный прирост / не принят candidate**, а не
+статистически доказанную бесполезность архитектуры или качество≤некоторого потолка.
+
+## Краткое резюме
+
+1. Старые pooled-MLP adapter и замена на177Mencoder не улучшили соответствующие
+   контроли. Они **не дообучали базовый encoder**; их нельзя выдавать за
+   исчерпывающую проверку cross-encoder fine-tuning.
+2. Отдельный настоящий joint document–candidate verifier **реально дообучил**
+   последний BERT block+CLS,767 497параметров. Loss снизился, independent refit
+   побитово воспроизвёл tensors, но лучший активный blend получил F1.420168
+   против.436975. Дешёвым или автоматически полезным он не оказался.
+3. Устранён реальный selector-floor bug; переоценены все12recoverable clean-lineage
+   head rows/45blend cells. Выигрыша над retained learned ensemble не получено.
+  106unique selective policies также не восстановили ни одного наблюдаемого FN.
+4. Phase S проверила13arms, **из них2controls и11новых вмешательств**:6000synthetic,
+   TRAIN-only OOF mining,4lexical families+union,3RuFacts weights,combined.
+   Все11F1точек ниже контроля, но **0/11потерь значимы после Holm11**. Старую
+   формулу «13/13методов доказанно ухудшают» использовать нельзя.
+5. Noise-first CI: контроль SpanF1 **.436975 [95%CI .317757;.548394]**, tokenFPR
+   **.298403 [.220394;.384908]**. Выборка150пар/49gold spans не даёт автоматически
+   мощности на+.005. Неотвержение нуля — не эквивалентность и не «шум доказал,
+   что вреда нет». Продукт не меняется по неулучшившемуся point.
+6. Sequential curriculum/gold-heavy filter и **настоящие раздельные scorer-модели**
+   зарегистрированы отдельно после uncertainty и source freeze. Их итог не
+   подменяется прежней смесью/пятью thresholds одного ranker. Численная сводка
+   новой кампании добавляется только по её terminal CI evidence (раздел8).
+
+## 1. Общий протокол и границы сопоставимости
+
+### Что именно измеряется
+
+Общая development reference — approved VAL150,46пар с49gold spans и104clean
+pairs; repeatedly reused, **не независимая held-out выборка**. Protocol1.0.0:
+inclusive Unicode code-point coordinates, IoU≥.5, predicted-order greedy
+one-to-one match к max-IoU gold с прежним tie-break. Общий SpanF1 не требует
+совпадения type. Семиклассовые FN/FP tables и новые typed diagnostics не меняют
+этого evaluator. При span-level отсутствует конечный universe отрицательных
+интервалов: **TN/FPR=null**, не0. Token universe — прежний `\S+` и неизменённое
+endpoint-coverage rule; его ограничения не исправлялись ради метрик.
+
+Публикуются span/token/pair-existence/fixed-fragment-candidate matrices,
+не только выбранный F1. Candidate-level TN нельзя переносить в span-level.
+Full raw counts и denominators — [каталог evidence](#9-raw-evidence-и-воспроизводимость).
+Исторические разные decoder/label/policy версии сохраняют свою CI identity:
+сравниваются matched controls, а не случайные лучшие строки разных протоколов.
+
+Fit только на approved TRAIN, selection на VAL и явно объявленных dev-контролях
+в соответствующем историческом протоколе. Новая free-selector методика исключает
+старый F1/dev floor. Участие dev в старом критерии не скрывается задним числом.
+Same-run экспорт/stdlib parity и fresh independent-process refit проверяют
+воспроизводимость, **не** переносимость/обобщение. CI `all_pass=true` может
+значить «эксперимент исполнен», хотя quality/speed/integration PASS=false.
+
+### Признаки и компоненты не смешиваются в одно слово «нейросеть»
+
+Основная pipeline: input-only candidate generation →57lexical features →fresh
+lexical ranker иpair-existence gate →true-five-channel quality head →document
+precision evidence →structured decoder с VAL cuts. В retained blend90%веса
+имеет lexical score и10%head, поэтому отсутствие downstream gain у head не
+равно отсутствию любых полезных transformer representations.
+
+Пять token channels=`doc_attention_share`,`attention_entropy`,`cos_proximity`,
+`doc_overlap`,`uncertainty`. **Первые три — transformer-derived, последние два
+— lexical per-token**, не ещё два нейронных слоя. Overlap — поддержка своего
+слова, не substring/number-missing proxy; uncertainty — маркеры неопределённости
+на конкретных cue tokens, не константа всего candidate. Attention share/entropy
+и cosine — evidence proxies, не вероятности истинности/доказательства entailment.
+Все answer windows сохраняются; learned head получает mean/max/min/std каждого
+канала плюс lexical features/risk, а не один признак «ответ целиком».
+
+Четыре feature-meaning CI tests и reference/optimized equality проверяют эти
+определения на authored fixtures/полном VAL без смены labels. Их PASS —
+инженерная проверка, **не** независимая точность детектора. В новых per-type
+models части feature vectors расходятся по своему schema, а5cached channels
+остаются теми же3neural+2lexical — не fabrication для auxiliary данных.
+
+### Данные не называют более сильными, чем позволяет provenance
+
+Approved parent:2584TRAIN, включая human-origin RusHallu/C1-derivatives,
+2safe historical mFAVA rows и явные programmatic источники. C1/C1U/P1 —
+механические clause/union/positive-reconciliation rules, не новая human
+semantic annotation. Phase P отдельно исправила14доказанных source-exclusive
+endpoints; это изменило7TRAIN+5VAL inputs' labels, **не тексты/membership**.
+Post-C1U equality `span.text==slice` сама не удостоверяет исходную human boundary.
+67+1unresolved supplied strings раскрыты, не «исправлены» угадыванием.
+
+[Data inventory](data-inventory.md), [coordinate audit](v6-parallel-front.md#1-координаты-сначала-ci-audit-затем-подготовка-без-fitinference)
+различают historical artifacts и CURRENT training sources. В частности,
+archived512v26 spans были exclusive; **current regenerated395** — независимо
+подтверждённые inclusive, двойной`−1` для них не найден. Некоторые старые
+mFAVA/v19 derivatives пересекались с historical-held; они не стали допустимыми
+потому, что файл содержит слово gold. Нынешние loaders проверяют opaque raw/
+normalized/component/document-ID/pair-ID/known-donor fingerprints без held texts.
+Отсутствующий historical donor lineage не называется paraphrase independence.
+
+## 2. Архитектурные отрицательные результаты
+
+### 2.1. Pooled-hidden MLP adapter: encoder оставался frozen
+
+[Anchored fit47251252079](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47251252079)
+и предыдущий interval experiment47249792458 обучали новую MLP по pooled hidden
+representations frozen tiny2.8393sampled TRAIN candidates,3265positive,
+positive replication3×;16hidden/ReLU/Adam,120iterations,seed0. Два fresh fits
+экспортировали одинаковые learned weights; sklearn/stdlib error≤4.56e−15.
+Это обучение отдельного adapter, **не** изменение BERT tensors.
+
+| Matched decoder | β=0control F1 | Лучший β>0, F1 | Лучший общий β | Решение |
+|---|---:|---:|---:|---|
+| interval-evidence | .363636 | .352941 (β.1) | 0 | Не принят |
+| anchored-claims | .365079 | .346154 (β.25) | 0 | Не принят |
+| V5free shared decoder,original MLP | .436975 | .410256 | 0 | Не принят |
+| V5free shared decoder,anchored MLP | .436975 | .400000 | 0 | Не принят |
+
+Первые два controls ниже delivered max1.416667 **из-за смены decoder**; всю
+разность нельзя приписать adapter. В V5 обе MLP сохранены как **разные** модели,
+архивные score tables переоценены без нового base fit или runtime promotion.
+[Raw training/cells](negative-results-evidence/adapter-training.json),
+[все head/blend matrices](model-session-v5-part1-ci.json).
+
+**Интерпретация:** корректное обучение/паритет не гарантируют релевантного
+семантического сигнала. Pooled representations+overlap-derived targets могли
+терять локальный контекст, но данный эксперимент не изолирует это причинно.
+Из него не следует, что task fine-tuning всего encoder бесполезен.
+
+### 2.2.177Mencoder: matched control, размер и скорость отдельно от семантики
+
+[CI47352197219](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47352197219):
+DeepPavlov/rubert-base-cased@`4036cab694767a299f2b9e6492909664d9414229`,
+177 853 440parameters,12layers/12heads/768hidden. Frozen pretrained tensors,
+dynamic-int8 Linear, float embeddings; fresh three HGB heads×three alphas,
+original five channels, all answer windows. Bundle460 203 349bytes, не runtime RAM.
+
+| Вариант | Span TP/FP/FN | F1 | tokenFPR | Что менялось |
+|---|---|---:|---:|---|
+| tiny2 delivered v3 |26/44/23|.436975|.280987| Исходная policy |
+| tiny2 matched v4 |26/45/23|.433333|.280987| Тот же decoder/search, что replacement |
+|177M matched v4 |26/45/23|.433333|.280987| Новый frozen encoder+fresh head |
+
+Gain vs matched encoder control **0**, vs delivered−.003641; требовалось+.02.
+Semantic32/32 у replacement не доказательство encoder gain: тот же результат
+дал **tiny2 с matched decoder**. Поздняя V5free переоценка его quality-head
+достигла.436975, не превзошла tiny2 и не сняла runtime/rights blockers.
+
+Warm1k max.228178s против.069859s tiny2,50k1.031827s против.414775s,
+cold50k6.370031s; исходные .025/.8gates и новые.03/1gates не закрыты.
+License metadata upstream null/unresolved. Ни больший parameter count,
+ни head refit, ни semantic control не разрешают promotion при этих ограничениях.
+[Полный отчёт/9cells](encoder-swap-v3.md),
+[raw matrices+all integration checks](negative-results-evidence/encoder-comparison.json).
+
+### 2.3. Настоящий joint cross-encoder verifier: дообучение действительно было
+
+[CI47485728162](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47485728162):
+joint `[CLS] document [SEP] candidate [SEP]`, trainable last block+CLS,
+**767 497parameters**, embeddings/первые2blocks frozen. AdamW2epochs,seed0,
+blockLR2e−5/classifierLR.001,dropoutoff; не frozen-pooled MLP.
+
+18 428selected TRAIN rows/18 496windows,14 678unambiguous encoded inputs,
+6049positive;126identical-encoded-input label conflicts quarantined. Labels
+из inclusive TRAIN IoU≥.5, **не независимо размеченный NLI entailment**.
+TRAIN loss.520861→.468592; actual last-block hashes изменились, frozen tensors
+не изменились. Второй process повторил learned tensors exactly
+`5fd4fa82ac37f34881a91809228c7b7c82cb8a719ee931c541c7a6f247e5b47e`.
+
+| Результат15blend cells | Span TP/FP/FN | F1 | tokenFPR |
+|---|---|---:|---:|
+| Лучший overall, α.1/β0 |26/44/23|.436975|.298403|
+| Лучший **активный** verifier,α.1/β.05 |25/45/24|.420168|.316401|
+
+Gain−.016807 вместо≥+.015. Отключённый β0 не считается удачным новым verifier.
+Candidate AUC.749718/logloss.429022 не заменяют SpanF1. Current integrity code
+дал warm1k.260385s/cold50k2.499701s; более ранние stat-cache timings отдельно
+сохранены и не выдаются за цену every-call SHA checking.
+
+**Интерпретация:** ни «обучение не состоялось», ни «transformer доказанно
+не способен» не соответствуют evidence. Реально уменьшился TRAIN loss, но
+не выполнен downstream adoption criterion. Weak overlap targets/conflicting
+encoded windows/domain mismatch — правдоподобные ограничения, не доказанная
+единственная причина. [Протокол/15строк](model-session-v5-part2.md),
+[сырые все15matrices/curves/refit hashes](negative-results-evidence/paired-training.json).
+
+## 3. Head registry и исправленный selector
+
+[CI47484044178](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47484044178)
+переоценил12recoverable rows:3original,3expanded-TRAIN,3replacement177M,
+2разные MLP,1native lexical reference.11distinct learned models;45blend cells.
+Все9forests refit с нуля и independent-process exact; MLP score archives с
+раскрытой lineage. Pre-clean v15–v29 fits с неподходящими source lineage не
+легитимизируются переоценкой и явно исключены, не названы «провалившими тест».
+
+| Семейство | Лучший наблюдавшийся F1 | Span TP/FP/FN | Уточнение |
+|---|---:|---|---|
+| original three heads |.436975|26/44/23| Actual runtime rechecked |
+| expanded-TRAIN three heads |.426230|26/47/23| Прежде.423729; selector улучшил процедуру, не превзошёл retained |
+| replacement three heads |.436975|26/44/23| Archived score recheck, не новый licensed runtime |
+| original/anchored MLP |.436975|26/44/23| Только β0; активные blends хуже point |
+| native lexical own-cuts |**.440678**|26/43/23| Старый результат воспроизведён, не новый выигрыш |
+
+Real floor bug исправлен: old-F1/dev-feasible bit больше не блокирует search,
+несколько starts/soft penalties/full-range two-sided type cuts/coupled moves;
+только конечный winner обязан tokenFPR≤.35. Bounded search, не глобальный
+многомерный optimum. Removal floor не объяснил retained плато в проверенной сетке.
+
+Отдельная correction **[47484708744](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47484708744)**
+исправила lexical reference: первоначально alpha0 ошибочно использовал ensemble
+cuts и дал.416667. Исправлена **только** native lexical строка;11learned workers
+не повторялись. [Original summary](negative-results-evidence/head-registry-original.json)
+сохранён byte-for-byte с этой исторической ошибкой; актуальная строка —
+[separate correction receipt](negative-results-evidence/native-lexical-correction.json)
+и [reconciled45cells/12rows](model-session-v5-part1-ci.json). Не выбирать удобную
+из двух несовместимых reference policies и не скрывать method correction.
+
+## 4.106selective policies: point accounting, а не только winners
+
+[CI47488751524](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47488751524),
+53unique policies на retained и53на active paired. Четыре documented conditions
+(number+context/entity+lexical/operator+alignment/novel-clause),2strictness,
+δ.025/.05/.1/.2,16subsets лучших изолированных условий,9boundary mode/slack
+settings. Дедупликация identical policy не отбрасывала проигравшие исходы.
+
+| Baseline moderate δ=.2 | Затронуто candidates | FN recovered /TP lost | FP added /removed | F1 |
+|---|---:|---|---|---:|
+| number_context |11|0/0|3/0|.426230|
+| entity_lexical |5|0/0|3/0|.426230|
+| operator_context |1|0/0|1/0|.433333|
+| novel_clause |0|0/0|0/0|.436975|
+
+**В каждой из106измеренных cells FN recovered=0.** Лучшие rules — no-op;
+novel-clause не решил addition misses, потому что0below-cut rows прошли его
+corroboration. Clause snapping увеличил exact-IoU17→18, но не SpanF1/recall:
+3/7/10FP coordinates moved при столько же removed, net FP не улучшился.
+Typed numeric/entity atom snapping также не восстановил FN.
+
+Stage accounting retained:26matched /18below-type-cut /4joint-selection /
+1filtered;49/49gold raw-reachable. Это направляет анализ на scores/selection,
+не доказывает полноту candidate generation на будущих ошибках. Нельзя объявить
+cosmetic exact-IoU прирост улучшением frozen IoU≥.5 metric. [Все106raw matrices,
+transition ledgers,IoU](negative-results-evidence/selective-recall-all106.json),
+[таблицы по обоим backend](model-session-v5-part3.md).
+
+## 5. Данные и признаки Phase S: отрицательные points с новой оценкой шума
+
+[CI47513062018](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47513062018),
+13arms с независимыми fresh lexical/gate/head triplets;3extra independent
+OOF fits. Alpha.1, свои free type operating points; same corrected VAL,
+raw all-four matrices/FN-FP ledgers опубликованы. Новые sources обучали lexical
+90%+pair scorer; true-five-channel head refit на оригинальном cached TRAIN,
+не на выдуманных auxiliary channel values. Это ограничение scope, не whole-
+transformer fine-tuning всех data arms.
+
+| Arm | Span TP/FP/FN | F1 | tokenFPR |
+|---|---|---:|---:|
+| coordinate control |26/44/23|.436975|.298403|
+| +6000synthetic |21/45/28|.365217|.256894|
+| +TRAIN OOF mining |22/44/27|.382609|.343977|
+| context compatibility |18/29/31|.375000|.205515|
+| fuzzy entities |17/17/32|.409639|.155298|
+| phrase coverage |25/48/24|.409836|.283309|
+| IDF overlap |17/31/32|.350515|.242380|
+| allfour lexical families |20/37/29|.377358|.215675|
+| RuFacts weak.1 |25/53/24|.393701|.330044|
+| RuFacts weak.2 |25/55/24|.387597|.338752|
+| RuFacts weak.3 |21/40/28|.381818|.300145|
+| combined without RuFacts |22/44/27|.382609|.308273|
+
+Вторая original-reference control arm совпадает по выбранным counts; она не
+двенадцатое вмешательство. Все model/policy points и4matrices —
+[durable Phase-S JSON](v6-parallel-evidence/v6-front-study.json),
+[полный report](v6-parallel-front.md). No inclusion≥+.005, product unchanged.
+
+### 5.1.6000synthetic и прежняя expanded-TRAIN augmentation
+
+Новые6000pairs/6500spans — explicit authored controlled worlds,4domains,
+5styles, balanced clean/easy/near-boundary/multi-error regimes. Это не6000human
+answers и не доказанная реальная domain diversity. Прежняя отдельная expanded-
+TRAIN попытка дала1114extra constructed pairs/711spans, F1.423729; после free
+selector лучший тот же head-family.426230. Она не то же, что V6-6000.
+
+Naive mixing могло усилить template/weak-label priors и не перенести качество
+на реальные ошибки, но это **гипотеза**, а не доказанный causal failure mode.
+Отрицательная смесь не проверяла silver→gold-only curriculum. Поэтому новая
+последовательная проверка и очищенный800subset поставлены отдельно (раздел8).
+
+### 5.2. TRAIN-only OOF mining
+
+2584TRAIN,1775known document/donor components,3folds862/861/861. Каждый fold
+заново генерировал microclaims только из своей training part. Никакого all-TRAIN
+fitted risk или VAL mining.1714hard candidates=1524**FP-like** negatives+
+190missed-existing-gold positives, multiplier2. Existing labels не менялись,
+новые границы/семантические gold не создавались. F1.382609 против.436975.
+
+Mining воспроизводим и изолирован, но отбирает трудность относительно текущей
+модели и **существующих** labels. FP-like не обязательно semantic false positive
+при спорном gold; OOF не создаёт независимую ручную истину и не устраняет
+неизвестный historical donor exposure. [Все fold/refit/raw ledgers](v6-parallel-evidence/v6-front-mining.json).
+
+### 5.3. Четыре lexical families
+
+Context compatibility различает «число/имя есть глобально» и контекст его связи;
+fuzzy entities — exact/stem/orthographic/abbreviation proximity; phrase coverage
+— clause/ngram support; TRAIN-only IDF — редкость/совместное покрытие content.
+Все32features имеют фиксированный schema; они **не дополнительные transformer
+channels**. Ни isolated, ни allfour не получили+.005. Fuzzy снижает FP44→17,
+но TP26→17: низкий FPR сам не компенсирует потерю recall. Общий ranker с такими
+features — не четыре отдельных per-type scorer-модели; это новая архитектурная
+гипотеза следующего исследования, не уже отвергнутая схема.
+
+### 5.4. RuFacts — weak classification, не короткие boundary-gold spans
+
+Claim/evidence fact units не являются hallucination boundaries. В V6 positive
+супервизируют только содержащие anchors содержательные clauses/whole answer;
+прочие candidates unknown/weight0, а не clean. Label0 поддерживает explicit
+negatives. Проверены веса.1/.2/.3; ни один не улучшил control. RuFacts не вошёл
+в combined по prospective rule, а не по послерезультатной лицензионной отговорке.
+
+Гипотеза task/label mismatch правдоподобна, но небольшой reuseVAL и weak labels
+не позволяют объявить весь RuFacts источник бесполезным. Conditions/rights
+организаторов сохраняются; source scope не равен unrestricted redistribution.
+
+## 6. Отдельный MT silver supplement: не human gold и не curriculum
+
+[CI47504236560](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47504236560):
+approved750MTpairs=600positive+150negative, weak weight.20. Same encoder/
+fivechannels/model params/**fixed policy**, fresh control+candidate и оба
+independent refits. Контроль F1.436975, silver.423729, Δ−.013246; rejected.
+Это fixed-policy simultaneous augmentation, **не** free-policy lexical
+pretraining→gold-only continuation, и не проверка всех7500available MTpairs.
+
+Bounds QC не доказывает русский semantic alignment. Это перенесённые EN labels,
+не «12kпроверенных русских human spans»; естественность MT/RU boundary correctness
+не подтверждена людьми. English originals — human EN, не RU gold. Прежний
+полный translation workflow завершён, не перезапускался ради этого досье.
+[Raw control/silver matrices](v6-auxiliary-evidence/auxiliary-experiment.json),
+[rights/lineage/MT audit](data-inventory.md).
+
+Original-human mFAVA diagnostic n=2/F1.285714 имел **prior TRAIN exposure у обоих**,
+independent examples0. Это не оценка на новом human gold и не A/B agreement.
+Отсутствующие external review200passes/guide нельзя ретроактивно изготовить.
+
+## 7. Noise-first переинтерпретация: что можно утверждать статистически
+
+[Пререгистрированный CI47518532150](v6-next-noise.md) переиспользовал **только
+сохранённые Phase-S predictions**.20 000whole-pair shared draws,seed20261203;
+все frozen full matrices воспроизведены точно **до** bootstrap. No refit,
+inference или новый threshold search. Document sensitivity:131components,
+largest2pairs, те же20 000draws.
+
+| Контроль | Point |95%pair CI |95%component CI |
+|---|---:|---|---|
+| SpanF1 |.436975|**[.317757;.548394]**|[.311927;.554622]|
+| tokenFPR |.298403|**[.220394;.384908]**|[.219103;.382455]|
+
+Primary11paired F1 tests, separate secondary11FPR tests; each Holm-FWER.05.
+All11F1points negative; only synthetic6000unadjusted95%ΔCI excludes0:
+Δ−.071757,CI[−.140619;−.010695],Holmp=.343733. **0/11significantly worse,
+0/11better,11indistinguishable under this conditional procedure.** FPR fuzzy/
+allfour nominal reductions также не проходят separate Holm11. Component
+sensitivity сохраняет этот вывод. Bonferroni simultaneous CIs/raw p в JSON.
+
+Approximate paired F1 MDE80 зависит от observed covariance: **.052322–.167346**.
+Distinct two-independent-equal-precision approximation даёт F1.234234/FPR.166212;
+это не paired MDE и не универсальная гарантия мощности. Порог+.005 — практическая
+полезность, не доказательство возможности обнаружить столь малую разность.
+
+CI условны на trained models, VAL-selected policies и нынешнем gold. Они **не**
+учитывают selection optimism, training randomness, annotation errors или domain
+shift. Нельзя использовать нахождение.50в CI как достижение target, а FPR point
+≤.35при верхнем CI>.35как population bound. Старым adapter/encoder/MT experiments
+задним числом не присваиваются Phase-S paired intervals: для них здесь не
+проводился предзарегистрированный bootstrap своих frozen predictions.
+
+**Обоснованный вывод:** в изученных протоколах не получен требуемый point gain;
+Phase-S losses не доказаны как11отдельных устойчивых ухудшений. Широкая
+неопределённость — основание для лучшей разметки/проспективной оценки, не для
+объявления победы, безвредности или архитектурного потолка.
+
+## 8. Новые antidote-рецепты и человеческий TRAIN: отдельные фазы
+
+[Проспективный V6-C/T protocol](../v6-next-experiment-plan.md) фиксирует10arms:
+fresh common control,matched gold-only HGB/GBT,4real sequential curricula,
+gold-heavy purified800,common-union features и four separate scorer+head models.
+Each independent refit/free cuts+pair gate,+.005inclusion; conditional paired
+CIs/Holm15 и document sensitivity. Его **собственный** terminal aggregate/
+receipt, а не повтор старых MT/Phase-S, определяет итог этой части. До terminal
+closure не делать вывод, что curriculum или per-type architecture «не сработали».
+
+Human expansion **готова к передаче, не размечена**: new250/250unique normalized
+documents,125controlled new answers+125natural upstream RAG-generated MT answers,
+locked cohort/input/guide SHA. Нет model predictions, weak/prior spans или
+intended stratum в A/B пакетах; prior TRAIN exposure раскрыт. [Готовые пакеты и
+handoff](../annotation/new-gold-v6-handoff.md), [strict guide/schema/import/
+agreement](../annotation/new-gold-v6-guide.md), [TRAIN-priority assimilation](../annotation/new-gold-v6-assimilation.md).
+Human labels0,agreementnull; старые200review не переименованы новыми250.
+
+Highest priority после реальных независимых A/B+арбитража — новые human TRAIN
+labels, не ещё большая доля weak supervision. Человеческий source label
+заменяет lower-priority target через versioned audited sidecar, не silent merge.
+Новые250TRAIN не становятся дополнительными VAL spans. На одинаковом VAL
+сравнивать fresh control/+human с point+CI и документными группами; independent
+prospective evaluation планировать отдельно. [Финальный stage2point+CI template](../templates/stage2-quality-with-ci.md)
+уже содержит **future held placeholders**, не измерения/разрешение held opening.
+
+## 9. Raw evidence и воспроизводимость
+
+**Всё численное — CI, локально только чтение/архивация опубликованных aggregates
+и редактура.** Original reports ниже сохранены byte-for-byte, не вычислены
+заново. SHA/run/head/attempt в [public archive index](negative-results-evidence/index.json).
+Ни private corpus artifact, ни held texts ради досье не скачивались.
+
+| Объект | Все измеренные cells /матрицы | Полный разбор |
+|---|---|---|
+| Anchored pooled MLP |[4cells+refit+params](negative-results-evidence/adapter-training.json)|[v2historical protocol](model-session-v2-results.md)|
+|177Mencoder |[9cells+matched controls+all timers/integration checks](negative-results-evidence/encoder-comparison.json)|[encoder-swap](encoder-swap-v3.md)|
+| Head registry |[original45cells](negative-results-evidence/head-registry-original.json),[native correction](negative-results-evidence/native-lexical-correction.json),[reconciled source-specific snapshot](model-session-v5-part1-ci.json)|[V5Part1](model-session-v5-part1.md)|
+| Genuine joint verifier |[all15cells/raw four matrices/curves/refit](negative-results-evidence/paired-training.json)|[V5Part2](model-session-v5-part2.md)|
+| Selective policies |[all106cells/transitions/IoU](negative-results-evidence/selective-recall-all106.json)|[V5Part3](model-session-v5-part3.md)|
+| Expanded-TRAIN legacy synthesis |[V4raw receipt](model-session-v4-ci.json),[free3heads](model-session-v5-part1-ci.json)|[V4study](model-session-v4-results.md)|
+| Phase Ssynthetic/OOF/lexical/RuFacts |[13arms raw matrices](v6-parallel-evidence/v6-front-study.json),[mining](v6-parallel-evidence/v6-front-mining.json)|[V6front](v6-parallel-front.md)|
+| MT.20 |[raw candidate/control](v6-auxiliary-evidence/auxiliary-experiment.json)|[data inventory](data-inventory.md)|
+| Noise |[all points/paired CIs/MDE/p/Holm](v6-next-evidence/v6-next-noise.json)|[noise report](v6-next-noise.md)|
+| New250/filter preparation |[input hashes/quotas/outputSHA](v6-next-evidence/v6-next-prepare.json)|[handoff](../annotation/new-gold-v6-handoff.md)|
+
+Raw numerical training matrices/row orders/predictions/weights/compiled bundles
+остаются в respective CI artifacts с receipts/digests/retention. В Git — public
+aggregates, не крупные веса или исходные restricted datasets. Exact reproduction
+старой закрытой фазы требует отдельного разрешения, не обхода её no-repeat guard.
+
+### Готовый самостоятельный абзац для главы этапа1
+
+> В работе раздельно исследованы преобразование представлений, candidate scoring,
+> пороговая селекция и качество обучающих targets. Ни увеличение frozen encoder
+> до177Mпараметров, ни отдельный pooled adapter, ни дообученный joint verifier
+> не дали требуемого прироста в сопоставимых development-протоколах. Снятие
+> искусственного selector-floor и106ограниченных policy checks также не
+> улучшили сохранённый результат. Расширение слабой/синтетической супервизии
+> и дополнительные lexical features дали отрицательные точечные абляции,
+> однако парная оценка неопределённости не подтвердила отдельное значимое
+> ухудшение11новых Phase-S вмешательств после multiplicity correction.
+> Поэтому результат трактуется как отсутствие принятого улучшения в заданных
+> экспериментах, а не как установленный предел архитектуры. Следующий шаг —
+> отдельно зарегистрированные data-adaptation/type-model проверки и новая
+> независимая человеческая TRAIN-разметка с неизменяемыми входами, сохранением
+> прав источников и prospectively locked оценкой point+CI.
+
+Формулировка предназначена для адаптации под шаблон НТО с сохранением ссылок,
+не является проверкой оригинальности/антиплагиата или утверждением о held quality.
