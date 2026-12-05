@@ -686,3 +686,11 @@ Document-first A annotation work has started but is unsealed; B/arbitration,
 final250labels and TRAIN admission are **not completed**. QC F1 effects, a silver
 increment, honest nested-stacking points+CI and final VAL remain unmeasured.
 No additional numerical SELECT/CONFIRM, held evaluation or promotion occurred.
+
+
+Exposure qualification: ordinary PR `metrics.yml` still performs unchanged
+canonical-runtime refit/VAL-config reproduction. Those automatic legacy checks
+are not new QC/silver/ensemble confirmations and their outputs are not used for
+new selection, but it would be false to describe VAL as never read by CI. The
+reserved final new-campaign confirmation is once-only **on reused/exposed VAL**,
+not a fresh independent test; no interval removes that adaptive-exposure limit.

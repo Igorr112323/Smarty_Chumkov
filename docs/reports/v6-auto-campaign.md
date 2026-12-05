@@ -117,3 +117,20 @@ corpus/annotation ZIP or private QC ledger was downloaded/decrypted locally.
 Completed AI labels remain **0** until actual two-pass work and seals exist.
 QC success is not TRAIN admission; OOF/VAL effects, silver and ensemble results
 remain **not measured**. No additional VAL confirmation or held access occurred.
+
+## VAL exposure distinction — no claim that legacy CI never reads VAL
+
+The existing automatic PR workflow `.github/workflows/metrics.yml` independently
+rebuilds/refits the unchanged canonical runtime and rechecks its old VAL threshold/
+precision/type/confidence configurations (`--verify-config`/`--verify-bundled`).
+For example, ordinary metrics47552079982@f7547f5 was observed in progress; its
+numerical outputs were not used to select or tune this campaign. These legacy
+reproducibility jobs are **not** a QC/silver/ensemble candidate confirmation and
+are not counted as fresh independent validation. They also mean one must not
+claim that no CI job has read VAL during development. The new QC job itself did
+no VAL inference/quality evaluation; no new-campaign winner has been confirmed.
+
+The final single **new-campaign** confirmation is still reserved until freeze,
+but it will use an already repeatedly exposed/reused VAL, not an untouched test.
+Conditional CIs and frozen thresholds do not erase that historical exposure or
+selection optimism. Held remains a separate later-curator-command gate.
