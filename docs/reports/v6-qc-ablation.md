@@ -35,16 +35,23 @@ functions are frozen aliases/verbatim AST-guarded copies. Completion authored
 CI **47568125174/job145824478976@05a4af6 SUCCESS**,182tests/0failures/errors/skips;
 [separate fixture receipt](../../data/v6_qc_ablation_path_completion_fixtures_receipt.json).
 The single separate no-fit completion **47568258964/job145824907367@4172098**
-is in progress; [execution marker](../../data/v6_qc_ablation_preflight_completion_execution.json).
+terminated **FAIL/ValueError** at21:07:53Z in its CI record;
+[separate terminal receipt](../../data/v6_qc_ablation_preflight_completion_receipt.json),
+[exact public failure](v6-qc-evidence/preflight-path-completion-failure.json).
+Both original FAIL and completion FAIL/execution markers are permanent.
 A local-only forwarding HTTP-path error (`/repos/…/user` instead of global
-`/user`) was caught before private-key read/response; a [route-only adapter and
-before/after/reason](../../data/v6_qc_forward_global_actor_plan.json) passed
+`/user`) had been caught before private-key read/response; a [route-only adapter
+and before/after/reason](../../data/v6_qc_forward_global_actor_plan.json) passed
 [CI47568571537:6zero-skip tests](../../data/v6_qc_forward_global_actor_fixtures_receipt.json).
-The **same** live CI recipient continued, not a retry: authenticated bot
-challenge7445246519 → dispatch-actor response7445285852, four random TRAIN AES
-keys only, no source RSA key or local dataset decryption. Completion integration
-is **not yet a success**; numerical OOF remains blocked until a successful
-source-bound no-fit receipt. Stage1 complete19arm result
+The **same** CI recipient continued, not a retry: bot challenge7445246519 →
+dispatch-actor response7445285852, four random TRAIN AES keys only, no source RSA
+key or local dataset decryption. The exact new `ValueError` is still encrypted;
+CI source-plaintext-opening status is not inferred from elapsed time. A separate
+read-only existing-error-ciphertext export is registered, with **no TRAIN packet
+access or preflight/model execution**. No further completion is authorized.
+Numerical OOF remains blocked; no fits/inference/metrics/bootstrap/full-TRAIN/
+VAL/held occurred in either no-fit preflight. Any execution beyond the original
+path-only scope needs a separately justified curator decision. Stage1 complete19arm result
 is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and
 stacking remain paused. No full-TRAIN fit, new-campaign VAL or held.
 

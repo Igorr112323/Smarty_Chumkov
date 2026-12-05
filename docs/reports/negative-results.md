@@ -752,8 +752,16 @@ Curator-authorized read-only diagnosis47567374088/job145822098463@7fbe627
 encrypted failure trace was privately opened; it proves the missing unprefixed
 `registry/train-qc.encrypted.json` in `checked_headers → stat`, before challenge.
 [Diagnosis receipt](../../data/v6_qc_preflight_diagnosis_receipt.json).
-A [separate path-only no-fit technical completion](../protocol/v6-qc-preflight-path-completion.md)
-is registered, not yet run; original failure/markers/plan/source pins remain
-unchanged. No hidden preflight retry is permitted; registered QC OOF stays blocked
-until successful completion receipts.1300fix ΔF1 remains unmeasured, not
-zero/negative; original SELECT closure is unaffected.
+The [separate path-only no-fit technical completion](../protocol/v6-qc-preflight-path-completion.md)
+passed182zero-skip authored regressions, but its sole actual preflight
+**47568258964/job145824907367@4172098 also FAIL/ValueError**;
+[separate receipt](../../data/v6_qc_ablation_preflight_completion_receipt.json).
+A local `/user` identity-route404 was corrected only through a separate six-test
+corpus/key-free CI adapter, preserving dispatch-actor equality; the same run's
+four-TRAIN-key response was posted, no CI retry. The new exact error remains
+saved ciphertext pending read-only recovery; source-plaintext status is not
+guessed. Zero fits/inference/OOF metrics/bootstrap/full-TRAIN/VAL/held in these
+no-fit stages. Original failure/markers/plan/source pins and the new completion
+FAIL are preserved. No further completion is authorized, numerical QC OOF stays
+blocked.1300fix ΔF1 remains unmeasured, not zero/negative; original SELECT closure
+is unaffected.
