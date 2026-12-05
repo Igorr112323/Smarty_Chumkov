@@ -26,3 +26,24 @@ Clarification: the old pooled adapter already encoded document+candidate jointly
 - Input: top1lexically retrieved1000-char document chunk,up to160document tokens; candidate split into **all** contiguous96-token windows. Each joint sequence includes CLS/SEP and token-type IDs. Window risks combine by max. The original five-feature pipeline still processes all its original tokens/windows/retrievals unchanged; these are separate auxiliary budgets,not a shortcut for the baseline.
 - Fixed optimizer:AdamW,2epochs,batch16,seed0,last-block lr2e-5,classifier lr1e-3,weight_decay.01,clip_norm1.0. Independently repeat in a fresh Python process; compare learned tensor contents exactly. Persist train inputs/coordinates/loss curve/learned delta/compiled artifact in CI artifacts,not Git.
 - Evaluate alpha(.05,.1,.25)×beta(0,.05,.1,.25,.5) on approved val under the free selector. Beta0 is a visible control,not a successful paired intervention. Publish every cell,paired-label metrics,all type matrices and actual-runtime parity. No blind candidate control until the final combined selection freeze after Parts1–4. Paired adoption requires beta>0,gain≥.015,tokenFPR≤.35,and later unchanged semantic/speed gates.
+
+## Part 3 fixed execution design — prerequisite-locked, before its val measurements
+
+The implementation can be mechanically tested while the fixed Part2 fit is running, but **no Part3 corpus experiment/selection may execute before a completed Part2 training/repeat/runtime receipt**. The runner enforces that prerequisite. This is not a result or a promoted runtime. No blind/held access. Compare the retained learned ensemble and the best nonzero-beta paired candidate separately, including a negative paired result; comparing it is not adopting it.
+
+## Conditional recall (fixed cohorts, never a blanket cut)
+
+Existing type cuts and precision removals stay unchanged. For a surviving row *below its own cut*, add one conditional risk delta from {.025,.05,.10,.20}; for overlapping rules use max, never sum. Above-cut rows remain bit-identical. Evaluate every rule separately in moderate/strict evidence levels; record candidates affected, gold FN recovered, previously matched gold lost, FP added, FP removed, and full frozen matrices, including bad cells.
+
+- Numeric: aligned-number change from the existing lexical evidence vector, an actual number in the candidate, unsupported-number proof false, at least2 meaningful words, nonnumeric context partially aligned but discrepant (or explicit operator/role difference). Lexical floor .15/.25, alignment .25/.50 for moderate/strict.
+- Entity: locally and globally missing name evidence plus precision missing-entity evidence, no supported-entity proof, lexical risk at least .40/.60 and context alignment at least .20/.40. Requires2 meaningful words; isolated capitalized sentence starts are not sufficient.
+- Operators: explicit logical/role change, or independently aligned negation/quantifier/temporal change combined with precision operator difference. At least2/3 common content words, alignment .40/.60 and lexical floor .15/.25. Do not relabel rows to match gold types.
+- Novel clause: existing single-sentence candidate, unsupported-addition type, at least4/6 meaningful words, lexical risk .20/.30, global missing-content fraction .40/.60, aligned meaningful content between .20 and .75/.60, at least2/3 missing meaningful words. This is deliberately risky and must retain its FP cost even if rejected.
+
+Select max observed val SpanF1 within tokenFPR<=.35, not inherited F1/dev floors. Ties prefer fewer rules/lower delta then lower tokenFPR. Evaluate the16subsets of the independently best settings, plus regularization/stability views; this bounded design is not a global joint optimum. Dev is diagnostic only. Preserve frozen source/features/evaluator and TRAIN/val isolation.
+
+## Type-aware localization
+
+Use only already-scored, surviving candidates, existing raw sentence/clause/number/name boundaries. No new gold-derived span. Modes: same-type clause snapping, numeric/entity atom snapping, combined. Slack {0,.05,.10} versus selected row risk. Targets must pass the unchanged type cut/evidence filter. Clause targets overlap source with inclusiveIoU>=.5 and prefer the smallest qualifying clause; atom targets are contained same-type numeric/name candidates. Reject a proposed snap if it overlaps a different original prediction. Keep risk, confidence, type and prediction order. Report isolated localization cells and combination with conditional-recall winner; FN/FP transitions and IoU buckets before/after. These are engineering heuristics, not new evaluator rules.
+
+No result from this design is a promotion before final combined freeze and the one aggregate-only blind control.

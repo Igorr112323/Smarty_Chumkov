@@ -77,6 +77,14 @@ def score_table(table, head, alpha):
 
 
 def decode(table, policy):
+    if policy.get('conditional_recall') or policy.get('type_localization'):
+        from . import selective_refinement
+        adjusted = selective_refinement.apply(table, policy)
+        return selective_refinement.localize(_decode(adjusted, policy), adjusted, policy)
+    return _decode(table, policy)
+
+
+def _decode(table, policy):
     """Same inclusive spans, greedy risk NMS and positive-margin per-type cuts.
 
     Secondary threshold is a val-selected conservative extra-span cutoff, not
@@ -126,6 +134,9 @@ def load_head(path=DEFAULT_HEAD, weights=None):
         if 'pair_verifier' in head:
             from .pair_verifier import verify_files
             verify_files(path, head['pair_verifier'])
+        if 'conditional_recall' in head['policy'] or 'type_localization' in head['policy']:
+            from .selective_refinement import validate
+            validate(head['policy'])
         if set(head['policy']['thresholds']) != set(FAMILIES) or head['policy']['margin'] <= 0.0:
             raise ValueError('missing per-type thresholds or positive margin')
     except (OSError, ValueError, KeyError, TypeError) as error:
