@@ -50,6 +50,25 @@ Source-text JSONL и protected-held artifact для разработки не с
 хешировались и те тексты, которые совпадают с protected fingerprints: это
 **не** утверждение «ни один дубликат held-текста не был прочитан».
 
+## Новый coordinate-first parallel front (отдельный scope, не повтор supplement)
+
+[CI47511311367](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47511311367)
+@`8d33ca1`, attempt1, SUCCESS, **без fit/inference**: полный raw gold TRAIN+VAL
+имеет **208 I /14 E-only /67 neither** spans; safe raw mFAVA4 I/1 neither.
+Uniform exact supplied-text E→I исправление14 endpoints изменило **7 TRAIN
++5 VAL пар**, ещё2 source изменения поглотил union. Это отдельный sidecar,
+не перезапись approved parent и не завершённая semantic relabeling.
+**CURRENT** v26 до C1U: **395/395 I**, `start+len−1` создаёт endpoint один раз;
+**ARCHIVED** v26:512/512 E, не читается текущим generator. Двойного `−1` в
+current lineage не обнаружено. **67+1 unresolved strings не исправлялись
+догадкой**. Post-C1U equality не independent annotation confirmation.
+
+Подготовлены6000 explicit synthetic pairs/6500 spans и1000 RuFacts weak pairs;
+никакой новой quality gain этим не заявлено. Подробная таблица
+`dataset→convention→−1→off-by-one`, correction log, SHA и ограничения — в
+[parallel-front report](v6-parallel-front.md). Старые таблицы/метрики ниже
+относятся к завершённому supplement; новые fit receipts будут отдельными.
+
 ## 2. Источники и права: все коллекции `Dataset/`
 
 Имена файлов с `val` ниже относятся к **upstream** split, не к нашему VAL.
@@ -139,7 +158,7 @@ provenance, не дополнительные датасеты. Других к�
 | `gold1200.jsonl` (v1) | 1000 RusHallu +200 mFAVA; 501 historical held pairs всего. mFAVA conversion принимал только часть тегов, ≥3 chars, NBSP replacement, first `find`; ещё 48 шли отдельно в train | Не human re-review. Historical audit only, не admission; SHA `7a27f08b…ff9b1c` из прежнего manifest |
 | `gold1200_v2.jsonl` | 1200 пар; selected mFAVA 150 TRAIN/50 held, held total351. Конвертированы 248 Russian positives /674 spans во всей converted pool, не все267. Код всё ещё `answer.find(text)`, несмотря на название «positional tag walk» в старом отчёте | Нельзя ретроактивно считать positional/human correction. Historical held-v1/train contamination воспроизводится ниже. Protected metadata-only; SHA `28e21f0e…400af4e` |
 | `gold1200_v3.jsonl` | 1200 пар; C1 minimal-containing-clause + whitespace trimming/dedup, **declared I, фактические protected slices здесь не проверялись**; archived held351/271 spans по manifest. Это изменённые относительно original human boundaries | Protected metadata-only; C1 не отдельная human annotation. SHA `91039851…951a9e5`; current frozen held labels имеют другие structural counts после C1U/P1, не quality comparison |
-| `gold_v3.jsonl` | 699 RusHallu TRAIN+VAL /289 spans по старому manifest; C1, **raw mixed/stale, не uniformly I**: среди safe TRAIN235 spans172 exact I/9 exact E/54 neither. В прошлом audit 150 VAL rows skipped; 493/549 остальных прошли strict raw QC, 56 имеют stale span text | Исходный компонент approved parent, где уже применены C1U/P1. Новый auxiliary audit **не переписывает** ни его, ни parent; не independent data |
+| `gold_v3.jsonl` | 699 RusHallu TRAIN+VAL /289 spans по старому manifest; C1, **raw mixed/stale, не uniformly I**: среди safe TRAIN235 spans172 exact I/9 exact E/54 neither; новый полный TRAIN+VAL audit208 I/14 E/67 neither. В прошлом audit 150 VAL rows skipped; 493/549 остальных прошли strict raw QC, 56 имеют stale span text | Исходный компонент approved parent, где уже применены C1U/P1. Новый auxiliary audit **не переписывает** ни его, ни parent; не independent data |
 | `mfava_train_extra.jsonl` | 48 v1 converted TRAIN pairs; **declared I** (5/5 safe spans exact I, protected rows не проверялись), частичный набор типов/short-span drop. Из них только 2 не пересекаются с historical-held documents | Наследует нерешённые mFAVA права; старое обучение, donor/fold exposure; не добавляется заново |
 | `mfava_train_v2.jsonl` | 150 TRAIN /398 spans по historical report. **Declared I**, 5/5 safe spans exact I; protected148 rows не проверялись. `find`/normalization/type collapse | 148 document overlaps с held union, в т.ч. **102 pair-ID**; historical contaminated training input, новый loader не принимает |
 | `mfava_train_v3.jsonl` | 148 /391 spans после C1; **declared I**, safe5 spans4 exact I/1 neither; protected spans не проверялись. Исключались `mfava000947`/`mfava000949` по document overlap | 146 document overlaps/102 historical-held IDs. Только две безопасные parent строки остаются после старого freeze; одна имеет stale raw text, уже mechanically repaired в parent. Нельзя называть все148 held-only или неиспользованными |
