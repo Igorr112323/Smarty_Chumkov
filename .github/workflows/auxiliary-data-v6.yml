@@ -1,0 +1,55 @@
+name: v6-auxiliary-data
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        default: census
+permissions:
+  contents: read
+  actions: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  census:
+    if: inputs.stage == 'census'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Mechanical census/coordinate tests on authored fixtures only
+        run: |
+          python -m pip install -r requirements-ci.txt pyarrow==18.1.0
+          python -m pytest -q tests/test_span_coordinates.py tests/test_auxiliary_census_v6.py --junitxml=out/v6-auxiliary-census/unit.xml
+      - name: Rebuild unchanged approved TRAIN/VAL, protected filenames not opened
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Census only; no annotation import, admission, inference or fit
+        run: python tools/auxiliary_census_v6.py
+      - name: Copy aggregate historical translation status, not corpus texts
+        if: always()
+        run: |
+          mkdir -p out/v6-auxiliary-census/provenance
+          gh api 'repos/Igorr112323/Smarty_Chumkov/actions/workflows/433985148/runs?per_page=100' > out/v6-auxiliary-census/provenance/translation-runs.json
+          gh api 'repos/Igorr112323/Smarty_Chumkov/actions/runs/46279155125/jobs?per_page=100' > out/v6-auxiliary-census/provenance/translation-last-jobs.json
+          gh api 'repos/Igorr112323/Smarty_Chumkov/actions/runs/46279155125/artifacts?per_page=100' > out/v6-auxiliary-census/provenance/translation-last-artifacts.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-auxiliary-census
+          path: out/v6-auxiliary-census/
+          retention-days: 90
+          if-no-files-found: error

@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair, session-v5-control, gold-review-v6]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair, session-v5-control, gold-review-v6, auxiliary-data-v6]
         default: lexical
       selector_scope:
         description: 'Free-selector scope: all heads or isolated lexical control correction'
@@ -18,6 +18,11 @@ on:
         description: 'Optional earlier model-head CI feature artifact; SHA/encoder/registry/extractor verified'
         type: string
         default: ''
+      auxiliary_stage:
+        description: 'V6 parallel data supplement; census is not training or completed review'
+        type: choice
+        options: [census]
+        default: census
       review_mode:
         description: 'V6 Part1 only: preflight is NOT completed review; compare/propose require existing sealed inputs'
         type: choice
@@ -296,3 +301,12 @@ jobs:
     with:
       mode: ${{ inputs.review_mode || 'preflight' }}
       bundle_manifest: ${{ inputs.review_bundle_manifest || 'data/reviews/v6/manifest.json' }}
+
+  auxiliary-data-v6:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'auxiliary-data-v6'
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/auxiliary-data-v6.yml
+    with:
+      stage: ${{ inputs.auxiliary_stage || 'census' }}
