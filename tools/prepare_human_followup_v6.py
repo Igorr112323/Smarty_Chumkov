@@ -77,4 +77,17 @@ def main(argv=None):
     return 0
 
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    try:
+        main()
+    except Exception as error:
+        import os,traceback,re
+        if os.environ.get('GITHUB_ACTIONS')=='true':
+            message=re.sub(r'https?://[^\s]+','[URL redacted]',str(error))
+            write_json(ROOT/'out/v6-human-proposal/v6-oof-failure.json',{
+                'schema':'v6-human-pre-fit-input-failure-v1','provenance':provenance(),
+                'error_type':type(error).__name__,'error':message[:600],
+                'frames':[{'file':Path(f.filename).name,'line':f.lineno,'function':f.name} for f in traceback.extract_tb(error.__traceback__)],
+                'model_fit_or_inference_performed':False,'human_labels_received':0,
+                'proposal_applied':False,'all_pass':False})
+        raise

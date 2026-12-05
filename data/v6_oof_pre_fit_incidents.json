@@ -1,0 +1,33 @@
+{
+  "schema": "v6-oof-pre-fit-incidents-v1",
+  "initial_plan_sha256": "aec7c2b8f9e8aeafe917a674b45af800f6f614af929f5b5f25ae0ce1742beafb",
+  "initial_head_sha": "f98f34faea0c4827c0fa82acb0c785a38016c9f8",
+  "model_fits_started": false,
+  "OOF_metrics_or_bootstrap_observed": false,
+  "VAL_inference_performed": false,
+  "failed_selection_dispatch": {
+    "run_id": 47529265599,
+    "job_id": 145702587261,
+    "conclusion": "failure",
+    "failed_step": 13,
+    "failed_step_name": "Exposure-aware100/150 PROPOSAL and exact-input baseline snapshot; original packets untouched",
+    "model_fit_step": 14,
+    "model_fit_step_conclusion": "skipped",
+    "emitted_selection_or_human_proposal_artifacts": false
+  },
+  "log_only_diagnostics": [
+    {
+      "run_id": 47529633216,
+      "job_id": 145703709428,
+      "conclusion": "failure"
+    },
+    {
+      "run_id": 47529789308,
+      "job_id": 145704185477,
+      "conclusion": "failure",
+      "public_report": "docs/reports/v6-oof-evidence/pre-fit-log-transport-failure.json"
+    }
+  ],
+  "amendment": "Add always-published preparation failure metadata and an explicit prepare-only CI stage; raw source-log redirect unavailable even from diagnostic CI. No model recipe, scoring, grouping, retention, bootstrap or numeric parameters changed. No retry of a measured/fitted candidate.",
+  "next_action": "prepare-only CI to validate original immutable inputs and surface the mechanical failure; model-fit step explicitly skipped. First model fit still requires successful prepared proposal and registered source pins."
+}

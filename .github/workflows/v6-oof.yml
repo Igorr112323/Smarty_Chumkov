@@ -43,7 +43,7 @@ jobs:
           if-no-files-found: error
 
   TRAIN-selection-and-human-proposal:
-    if: inputs.stage == 'select'
+    if: inputs.stage == 'select' || inputs.stage == 'prepare-only'
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
@@ -99,6 +99,7 @@ jobs:
       - name: Exposure-aware100/150 PROPOSAL and exact-input baseline snapshot; original packets untouched
         run: python tools/prepare_human_followup_v6.py
       - name: Gold551 outer OOF with disjoint inner TRAIN calibration;32 independent exact fit bundles; NO VAL inference
+        if: inputs.stage == 'select'
         run: python tools/run_oof_v6.py --mode select --out out/v6-oof-selection
       - name: Public opaque proposal and full aggregate OOF matrices/intervals only
         if: always()

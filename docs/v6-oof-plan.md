@@ -73,3 +73,21 @@ exposure-aware100/150 proposal и exact-input reference snapshot. Cohort/guide/
 source locks старых250 не меняются; reviews0, κ=null до настоящих passes.
 [Научное обоснование/handback contract](annotation/new-gold-v6-allocation-proposal.md).
 Результат не даёт новым250 независимости задним числом и не допускает TRAIN.
+
+
+## Инцидент до первого fit: прозрачная техническая диагностика
+
+Initial preregistration@f98f34f /planSHA aec7c2b8… сохраняется
+[без изменений](reports/v6-oof-evidence/initial-preregistration-plan.json).
+Dispatch47529265599/job145702587261 остановлен на human proposal step13;
+OOF fit step14 **SKIPPED**, selection/proposal artifacts отсутствуют.0новых
+fit/OOF points/bootstrap/VAL inference. Log-only diagnostics47529633216 и
+47529789308 не получили redirect job-log; второй опубликовал redacted transport
+failure. Это не повтор обученной arm и не отрицательный model result.
+
+[Incident ledger](../data/v6_oof_pre_fit_incidents.json) фиксирует все IDs и
+нулевой доступ к новым model outcomes. До первого fit добавлены always-published
+preparation exception metadata и **prepare-only** CI: только проверка исходных
+immutable inputs/proposal, model step явно skipped. Это техническая диагностика
+source/preparation, не изменение численных recipes/selection/bootstrap gates.
+Никакой favorable retry не разрешён; измеренных кандидатов здесь ещё нет.
