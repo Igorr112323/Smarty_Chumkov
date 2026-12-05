@@ -1,5 +1,15 @@
 # V6 · contract40-v1 / honest historical re-baseline
 
+> **Prospective strategy update:** external human A/B handback is no longer on
+> the critical path. The curator authorized proof-only automatic QC, explicitly
+> `ai_assisted` TRAIN-only silver250 and honest nested ensembles before the final
+> freeze. [New campaign status](v6-auto-campaign.md),
+> [stage boundaries](../protocol/v6-auto-final-campaign.md). Do **not** repeat the
+> existing SELECT or dispatch its intermediate CONFIRM: reserve a single final
+> VAL for the QC→silver→ensemble winner. This update neither changes the running
+> study's source/plan nor invents its terminal result. Original human proposals
+> below remain groundwork, not blockers or completed annotations.
+
 **Статус:** authored CI (1172 tests) и отдельный zero-fit input preflight
 **SUCCESS**. Первый OOF SELECT
 [47545219874](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47545219874)

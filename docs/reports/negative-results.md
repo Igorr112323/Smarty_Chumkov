@@ -637,3 +637,28 @@ SELECT выполняется по неизменённому плану; нов
 и сохраняет 24 unmeasured historical rows, не объявляя весь re-baseline готовым.
 Полный human import entrypoint прошёл 6 authored fixtures в ordinary CI47544639831;
 это не реальные human labels/κ/admission и не новый independent eval.
+
+
+## Prospective automatic final route — not yet a numerical result
+
+External human A/B reviewers are explicitly no longer expected. The original
+manual packets/importer remain groundwork, not a blocker for separately
+registered `ai_assisted` silver250 TRAIN research. Genuine human labels0,
+AI-assisted completed labels0. Two strategies by the same assistant will not be
+presented as independent human review or human κ.
+
+[New campaign status](v6-auto-campaign.md) and
+[proof/annotation/nested-exclusion protocol](../protocol/v6-auto-final-campaign.md)
+register QC/transport first: source-independent endpoint evidence, outer-whitespace
+only, exact typed duplicates, and a closed-world entity-clause correction whose
+counts/effects have not yet been measured. Keep ambiguous natural labels and
+generator non-support heuristics honestly unresolved; model consensus is a
+triage queue, not relabeling authority. No observed QC F1 gain is asserted.
+
+The already running contract40 SELECT47545219874 is not repeated. Its intermediate
+CONFIRM is deferred: final QC→silver→nested ensemble→freeze precedes a single new
+VAL check. All-candidate coverage still42/18mapped/24unmeasured until admissible
+OOF measurements exist. No automatic extension currently has a silver increment,
+stacking CI, final VAL point or exhausted-resources outcome. Held remains closed;
+VAL≥.45 would allow preparation only, never actual held without another curator
+command. Target.50, known speed failures/red gates and protocol§9.1 stay unchanged.
