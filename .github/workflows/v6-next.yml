@@ -1,0 +1,79 @@
+name: v6-noise-curriculum-human-gold
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        default: noise
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  frozen-Phase-S-noise:
+    if: inputs.stage == 'noise'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Source and terminal no-repeat guard before any corpus access
+        run: python -c 'from tools.noise_v6 import check_plan; check_plan()'
+      - run: python -m pip install -r requirements-ci.txt -r requirements-train-lexical.txt
+      - name: Authored numerical, pair-block, denominator and registry regressions
+        run: python -m pytest -q tests/test_bootstrap_v6.py tests/test_levers_registry_v6.py tests/test_levers_receipt_v6.py --junitxml=out/v6-next-noise/unit.xml
+      - name: Verify already successful Phase S, no rerun
+        run: |
+          gh api repos/Igorr112323/Smarty_Chumkov/actions/runs/47513062018 > out/v6-next-noise/source-run.json
+          gh api repos/Igorr112323/Smarty_Chumkov/actions/runs/47513062018/artifacts > out/v6-next-noise/source-artifacts.json
+          python - <<'PY'
+          import json
+          r=json.load(open('out/v6-next-noise/source-run.json'))
+          assert r['conclusion']=='success' and r['run_attempt']==1 and r['head_sha']=='6291d025bf4965187bb300bbef4372c37b6bfc1a'
+          a=next(a for a in json.load(open('out/v6-next-noise/source-artifacts.json'))['artifacts'] if a['id']==15930378851)
+          assert a['name']=='v6-front-contribution-study' and not a['expired'] and a['digest']=='sha256:53ed6b893b454f81710847564aeb01c7d0a566525202d0b20fed8bc2f9d4a82c'
+          PY
+      - name: Reconstruct unchanged approved parent, never held
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          name: v6-front-preparation
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47513062018'
+          name: v6-front-contribution-study
+          path: out/phase-S
+      - name: Pair-block bootstrap of frozen predictions only, no fits/inference/selector
+        run: python tools/noise_v6.py
+      - name: Publish aggregate uncertainty only
+        if: always()
+        run: |
+          mkdir -p out/v6-next-noise
+          python -m pip freeze > out/v6-next-noise/dependencies.txt
+          python tools/annotate_evidence.py --directory out/v6-next-noise --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-next-noise
+          path: out/v6-next-noise/
+          retention-days: 90
+          if-no-files-found: error

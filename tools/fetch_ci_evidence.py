@@ -78,7 +78,7 @@ def fetch(run_id, out):
         name = job.get('name', '')
         if 'held-acceptance' in name or 'public-evidence' in name:
             public_issues.add(26)
-        for label, issue in (('levers-v6', 28), ('auxiliary-data-v6', 28), ('gold-review-v6', 28), ('session-v5-control', 28), ('runtime-repair', 28), ('selective-recall', 28), ('free-selector', 28), ('paired-verifier', 28), ('fnfp-campaign', 28), ('runtime-lab', 28), ('augmentation', 28), ('decoder', 28), ('multierror', 28), ('encoder-adapter', 24), ('encoder-provision', 24), ('encoder-swap', 24), ('contract-share', 15)):
+        for label, issue in (('v6-next', 28), ('levers-v6', 28), ('auxiliary-data-v6', 28), ('gold-review-v6', 28), ('session-v5-control', 28), ('runtime-repair', 28), ('selective-recall', 28), ('free-selector', 28), ('paired-verifier', 28), ('fnfp-campaign', 28), ('runtime-lab', 28), ('augmentation', 28), ('decoder', 28), ('multierror', 28), ('encoder-adapter', 24), ('encoder-provision', 24), ('encoder-swap', 24), ('contract-share', 15)):
             if label in name:
                 public_issues.add(issue)
     native_names = {(source_id, name) for source_id, _, name, _, _ in collected}

@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair, session-v5-control, gold-review-v6, auxiliary-data-v6, levers-v6]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair, session-v5-control, gold-review-v6, auxiliary-data-v6, levers-v6, v6-next]
         default: lexical
       selector_scope:
         description: 'Free-selector scope: all heads or isolated lexical control correction'
@@ -28,6 +28,11 @@ on:
         type: choice
         options: [prepare, study]
         default: prepare
+      next_stage:
+        description: 'V6 uncertainty first, then prepared cohort and separately pinned curriculum/per-type experiments'
+        type: choice
+        options: [noise, prepare, experiment]
+        default: noise
       review_mode:
         description: 'V6 Part1 only: preflight is NOT completed review; compare/propose require existing sealed inputs'
         type: choice
@@ -327,3 +332,13 @@ jobs:
     uses: ./.github/workflows/levers-v6.yml
     with:
       stage: ${{ inputs.levers_stage || 'prepare' }}
+
+  v6-next:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'v6-next'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/v6-next.yml
+    with:
+      stage: ${{ inputs.next_stage || 'noise' }}
