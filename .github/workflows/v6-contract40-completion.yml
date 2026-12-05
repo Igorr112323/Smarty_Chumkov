@@ -42,7 +42,7 @@ jobs:
         with: {python-version: '3.11'}
       - name: Original493 and new declaration-only scope/source guards; no corpus access
         run: python -c 'from tools.complete_contract40_select_v6 import check_plan; check_plan("fixtures")'
-      - name: Authored-only exact header/parity/TRAIN-only/no-repeat tests, no actual models or source corpora
+      - name: Authored exact header/parity/TRAIN-only/clean-flag/no-repeat tests, no actual models or source corpora
         run: |
           python -m pip install -r requirements-train-lexical.txt pytest==8.3.5 PyYAML==6.0.2
           python -m pytest -q tests/test_contract40_completion_v6.py tests/test_contract40_existing_audit_v6.py --junitxml=out/contract40-completion-fixtures/unit.xml

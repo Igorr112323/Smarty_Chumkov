@@ -63,6 +63,10 @@ def check_plan(mode='fixtures', root=ROOT):
                 'VAL_reference_read_authorized', 'VAL_inference_authorized', 'held_authorized',
                 'product_promotion_authorized', 'favorable_retry_authorized'))):
         raise ValueError('unregistered completion-only scope or numerical change')
+    initial = _object(root / 'docs/reports/v6-contract40-evidence/completion-initial-preregistration-plan.json')
+    numerical = lambda value: {k: v for k, v in value.items() if k not in {'files_sha256', 'authored_revision'}}
+    if numerical(initial) != numerical(p):
+        raise ValueError('authored-only repair changed registered completion numerical rules')
     for name, expected in p['files_sha256'].items():
         if Path(name).is_absolute() or '..' in Path(name).parts or sha256(_regular_file(root / name)) != expected:
             raise ValueError('prospective technical-completion source pin differs: ' + name)

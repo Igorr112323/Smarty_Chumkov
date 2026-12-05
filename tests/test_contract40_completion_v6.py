@@ -257,13 +257,19 @@ def test_bounded_unique_routing_header_required(line):
 def test_train_rows_bound_to_same_CI_bytes_and_train_role(tmp_path):
     answer = 'Это авторский учебный пример.'
     row = {'pair_id': 'AUTHORED-only', 'split': 'train', 'document_text': 'Авторский учебный источник.',
-           'model_output': answer, 'spans': [], 'source_dataset': 'gold_v3'}
+           'model_output': answer, 'spans': [], 'clean': True, 'source_dataset': 'gold_v3'}
     path = tmp_path / 'train.jsonl'
     path.write_text(json.dumps(row, ensure_ascii=False) + '\n')
     entry = {'sha256': sha256(path), 'bytes': path.stat().st_size, 'pairs': 1}
     assert inputs.train_jsonl(path, entry, entry['sha256']) == [row]
     with pytest.raises(ValueError, match='byte identity'):
         inputs.train_jsonl(path, entry, '0' * 64)
+    row['clean'] = False
+    path.write_text(json.dumps(row, ensure_ascii=False) + '\n')
+    entry.update(sha256=sha256(path), bytes=path.stat().st_size)
+    with pytest.raises(ValueError, match='geometry/QC failed'):
+        inputs.train_jsonl(path, entry, entry['sha256'])
+    row['clean'] = True
     row['split'] = 'val'
     path.write_text(json.dumps(row, ensure_ascii=False) + '\n')
     entry.update(sha256=sha256(path), bytes=path.stat().st_size)
