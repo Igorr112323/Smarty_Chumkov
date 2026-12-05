@@ -185,7 +185,7 @@ def test_common_score_is_same_pure_architecture_and_native_alpha_is_really_zero(
 def test_once_only_confirmation_cannot_fit_select_or_use_non_frozen_IDF(monkeypatch,tmp_path):
     from tools import run_contract40_v6 as r
     from tools.protocol_common import write_json,sha256
-    root=tmp_path/'root';write_json(root/r.PLAN,{'fixture':True});write_json(root/r.SELECTION,{'fixture':True})
+    root=tmp_path/'root';write_json(root/r.PLAN,{'fixture':True});write_json(root/r.SELECTION,{'run_id':123,'report_sha256':'authored-fixture-NOT-real-CI'})
     source=tmp_path/'source';frozen={}
     for name in ('common_control','gold_gbt_w1'):
         folder=source/'full'/name
@@ -245,3 +245,29 @@ def test_historical_inventory_rows_match_pinned_public_evidence_and_old_studies_
         assert row['historical_selection_label'].startswith('selection-inflated')
     for name in ('v6_oof_selection_receipt.json','v6_oof_confirmation_receipt.json','v6_next_experiment_receipt.json'):
         assert json.loads((root/'data'/name).read_text())['repeat_authorized'] is False
+
+
+def test_source_preflight_cannot_fit_infer_tune_or_bootstrap(monkeypatch,tmp_path):
+    np=pytest.importorskip('numpy')
+    from tools import run_contract40_v6 as r
+    gold=[row(i) for i in range(9)];calls=[]
+    pool=SimpleNamespace(pairs=[row(50),row(51,spans=[])])
+    matrix={'vectors':np.zeros((2,57)),'labels':np.asarray([0,1]),'weights':np.ones(2),'quality':np.asarray([0.,1.])}
+    class AuthoredPopulation:
+        def __init__(self): self.gold=gold
+        def fit_pools(self,excluded,extended):
+            assert extended is True;calls.append(set(excluded))
+            return {},{'fixture':True},{'fixture_IDF':True}
+    monkeypatch.setattr(r,'inputs',lambda *a:(AuthoredPopulation(),{}, {'train':{}},{'fixture':True}))
+    monkeypatch.setattr(r,'training_matrices',lambda *a:(pool,pool,{},matrix,[],{}))
+    monkeypatch.setattr(r.shared,'token_channels',lambda *a:None)
+    def forbidden(*a,**k): pytest.fail('no-fit preflight cannot fit, infer, select or bootstrap')
+    for name in ('fit_bundle','execute','score','predictions'):
+        monkeypatch.setattr(r,name,forbidden)
+    monkeypatch.setattr(c,'select_policy',forbidden);monkeypatch.setattr(r.old,'summarize_comparisons',forbidden)
+    r.preflight(SimpleNamespace(out=str(tmp_path/'preflight')),{'recipes':c.recipes()})
+    report=json.loads((tmp_path/'preflight'/r.REPORTS['preflight']).read_text())
+    assert len(calls)==7 and len(report['populations'])==7
+    assert all(len(v['arms'])==19 for v in report['populations'].values())
+    for key in ('model_fits_performed','model_inference_performed','OOF_metrics_or_bootstrap_performed','VAL_inference_performed','held_opened'):
+        assert report[key] is False
