@@ -296,3 +296,34 @@ Contradiction specialist из прошлой стадии:0VAL candidates —
 - Никаких favorable repeats. Infrastructure/fixture failure до corpus-fit
   регистрируется отдельно; любой corpus-stage failure/partial fit требует
   явного нового решения, а не молчаливого перезапуска. Старые studies закрыты.
+
+
+## 11. Новые prospective studies: honest primary / contract40-v1
+
+Исторические версии§10/gold551-oof-v1 и их receipts immutable/closed. Для новых
+исследований primary metric — **honest outer TRAIN OOF** с thresholds из inner
+TRAIN CV; никакого threshold fitting по outer labels. После recipe selection
+frozen full-TRAIN model/policy проверяются на VAL единожды, только winner и
+заранее объявленный comparator. Pooled OOF policy-selection maximum — отдельная
+optimistic development metric, не primary honest outer OOF.
+
+Contract: **F1≥.50, tokenFPR≤.40**. Selection: максимум измеренного honest OOF F1
+среди points FPR≤.40; .35—soft preference только при exactF1tie, не veto для
+более высокогоF1в(.35;.40]. Point feasibility не гарантирует population budget;
+CI обеих метрик и paired differences обязательны. Research-v2/продукт не
+переименовываются по одному relaxed budget; старые receipts/gates неизменны.
+
+Исторические VAL-selected показатели всегда рядом с ярлыком
+**`selection-inflated`**. Historical.437vsnew.343не causal threshold-only ablation:
+менялись control TRAIN population/augmentation/head mechanics. Нельзя выводить
+будущий held.38–.42или architecture ceiling из этих точек. Состав и ограничения
+rebaseline42rows явные; missing honest architecture results не подменяются
+полным supervised model на собственном TRAIN.
+
+[Contract40 preregistration](v6-contract40-plan.md),
+[human readiness](annotation/new-gold-v6-handback-readiness.md),
+[fresh50–100eval proposal](annotation/new-gold-v6-fresh-eval-proposal.md).
+Future held требует отдельного разрешения и policy/model freeze **до** доступа;
+ни tuning, ни выбор model/checkpoint на held. Speed warm1k/cold50k red/frozen,
+PR50 draft, no automatic promotion/TRAIN admission. Отчёт использует
+[honest-primary template](templates/stage2-quality-with-ci.md).

@@ -253,7 +253,7 @@ def main(argv=None):
         rows, meta = sealed_pass(path, mp, items, packet); passes.append(rows); metadata.append(meta)
     if metadata[0]['reviewer_id'] == metadata[1]['reviewer_id']: raise ValueError('same person is not two independent passes')
     write_json(out / 'agreement.json', {'provenance': provenance(), 'agreement': compare(items, *passes), 'admitted': False})
-    if args.mode == 'propose':
+    if args.mode in {'compare', 'propose'}:
         arb = m.get('arbitration')
         decisions, arbmeta = [], None
         if arb is not None:
@@ -264,7 +264,8 @@ def main(argv=None):
         # gold, weak references and genuinely new inputs. No curator decision
         # means ALL250 remain unassigned, not a default250-row TRAIN proposal.
         from tools.new_human_v6_followup import process_handback
-        process_handback(out, m, mpath.parent, items, packet, passes, metadata, decisions, arbmeta)
+        process_handback(out, m, mpath.parent, items, packet, passes, metadata, decisions, arbmeta,
+                         propose_candidates=args.mode == 'propose')
     return 0
 
 

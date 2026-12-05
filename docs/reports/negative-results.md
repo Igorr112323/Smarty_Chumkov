@@ -6,6 +6,16 @@ model не заменён, PR50 остаётся draft. «Отрицательн
 **не получен требуемый измеренный прирост / не принят candidate**, а не
 статистически доказанную бесполезность архитектуры или качество≤некоторого потолка.
 
+## Основной стандарт метрик: TRAIN-only selection, не максимум на VAL
+
+Для новых исследований primary evidence — honest outer TRAIN OOF, пороги из
+внутреннего TRAIN CV, затем только заранее frozen финальная VAL confirmation.
+**Все исторические VAL-selected points ниже — `selection-inflated`**, включая
+контроль.436975и старый RuFacts.444444. Старые CI условны и не корректируют
+adaptive selection; этот ярлык не означает, что величина inflation измерена.
+[Новая отдельная регистрация contract40](../v6-contract40-plan.md) и
+[историческая таблица/статус](v6-contract40.md) не переоткрывают closed studies.
+
 ## Краткое резюме
 
 1. Старые pooled-MLP adapter и замена на177Mencoder не улучшили соответствующие
@@ -569,3 +579,47 @@ document components;0independent-eval eligible,0labels/κnull. Snapshot coverage
 будущий cohort discrepancy нельзя назвать error rate gold551. Настоящий fresh
 independent100 требует новых unexposed документов и отдельного curator approval.
 Held/product без изменений, PR50 draft, никакого rescue/rerun/promotion.
+
+
+## selection bias val150: чему учат .437 и .343, а чему — нет
+
+**Основной новый стандарт:** threshold selection только на TRAIN internal CV;
+recipe selection по честному outer OOF; model/policy freeze до финальной VAL.
+При future held все thresholds фиксируются **до** доступа; held нельзя
+использовать для tuning, повторного выбора winner или изменения labels.
+
+| Evidence /роль | SpanF1 [доступный95%CI] | tokenFPR [95%CI] | Статус selection |
+|---|---|---|---|
+| Historical control VAL150, CI47521087736 |.436975 [.317757;.548394]|.298403 [.220394;.384908]|**selection-inflated**; historical whole-pair conditional CI|
+| New v1 honest outer OOF551control, CI47531723018 |.359712 [.297482;.421053]|.385290 [.324184;.446004]|primary honest outer predictions; document/source CI|
+| New v1 TRAIN-calibrated frozen final VAL150control, CI47537915308 |.343434 [.204545;.476190]|.307983 [.209376;.409205]|no new VAL threshold search; reused/exposed VAL, document CI|
+
+**Нельзя приписать всю разницу≈.094 исключительно selection bias.** Старый и
+новый control не matched:2584vs946parent/head,1638v19rows исключены за неполную
+source/donor lineage, lexical augmentation fit-local, generated head
+augmentation0; decoder history/labels/политика также требуют своей identity.
+По этим двум точкам не оценены causal inflation, population F1≈.34или величина
+будущего held. Ожидание held.38–.42 — **не измерение и не установленный диапазон**.
+
+При этом val150многократно использовался для thresholds/blends/decoder/recipe:
+максимум на нём должен быть помечен selection-inflated, а не сохранён главным
+показателем. Новый frozen confirmation честнее по текущему threshold selection,
+но не делает старый VAL независимым. CI conditional fixed model/labels не
+удаляет adaptive-selection optimism или annotation noise. Разность CIpoints
+из разных популяций не является paired threshold-only experiment.
+
+[Historical inventory42rows](../../data/v6_historical_rebaseline_inventory.json)
+различает conservative OOF reconstructions и unavailable honest rows; joint,
+MLP,177M нельзя «пересчитать честно» на frozen full-TRAIN supervised scores.
+Отсутствующие результаты/CI остаются missing, не0; **весь historical rebaseline
+не объявляется завершённым** по одному новому контролю. Таблица нового CI будет
+содержать old selection-inflated рядом с honest OOF, объясняя смену population/
+recipe, а не обещая изоляцию bias. Новые numerical результаты — только CI,
+без локального corpus fit/eval/bootstrap.
+
+Новый contract40: max measured outer OOF F1 при tokenFPR≤.40; .35только soft
+preference, неhardgate. Архивные800/weight4FPR.457940/.474059не проходят и.40,
+не переименовываются в accepted. Все8factorial combinations зарегистрированы
+до результатов, final curriculum только silver/synthetic→gold-only. Speed
+warm1k/cold50k остаётся **red/frozen**, product не меняется;0VALcontradiction —
+**«непроверенный сценарий»**, без новых specialist experiments.

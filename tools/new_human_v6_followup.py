@@ -13,7 +13,7 @@ from pathlib import Path
 from tools import new_human_v6 as h
 from tools.data_quality import document_keys
 from tools.review_gold_v6 import digest, old_spans
-from tools.protocol_common import write_json, sha256
+from tools.protocol_common import write_json, sha256, provenance
 
 KINDS = ('existing_human_origin_gold', 'MT_weak_NOT_human_gold', 'programmatic_NOT_human_gold')
 
@@ -292,7 +292,7 @@ def rebuild(items, left, right, metadata, decisions, arbmeta, snapshot, proposal
             'next_action':'separate curator allocation, rights/isolation/TRAIN authorization and prospectively registered OOF refit; NEVER automatic admission or training'}}
 
 
-def process_handback(out, manifest, base, items, packet, passes, metadata, decisions, arbmeta):
+def process_handback(out, manifest, base, items, packet, passes, metadata, decisions, arbmeta, *, propose_candidates=True):
     """Strict import continuation; approved snapshots, not arbitrary old labels."""
     from tools.review_gold_v6 import pinned_file, obj
     config = manifest.get('followup')
@@ -310,8 +310,21 @@ def process_handback(out, manifest, base, items, packet, passes, metadata, decis
     if snapshot['source_lock'] != receipt['reference_source_lock'] or proposal['source_lock'] != packet['source_lock']:
         raise ValueError('source locks must not be rewritten by a handback')
     decision = obj(pinned_file(base,config['curator_decision'])) if 'curator_decision' in config else None
-    result = rebuild(items,*passes,metadata,decisions,arbmeta,snapshot,proposal,decision)
+    from tools.human_handback_observability_v6 import audit, retrain_proposal
+    observed = audit(items,passes,metadata,snapshot,decisions)
     out = Path(out)
+    # Always retain agreement/diffs/pending-arbitration status, including an
+    # incomplete or invalid arbitration. These are NOT adjudicated labels.
+    write_json(out/'agreement.json',dict(observed['agreement'],provenance=provenance()))
+    write_json(out/'arbitration-status.json',observed['arbitration_status'])
+    write_json(out/'reference-diff-A-B.json',observed['reference_diff'])
+    if not propose_candidates:
+        return observed
+    result = rebuild(items,*passes,metadata,decisions,arbmeta,snapshot,proposal,decision)
+    write_json(out/'arbitration-status.json',dict(observed['arbitration_status'],
+        status='validated_all_disagreements_resolved',post_seal_arbitration_validated=True))
+    write_json(out/'human-retrain-proposal.json',dict(retrain_proposal(result['manifest'],observed['agreement'],result['discrepancy']),
+        cohort_sha256=packet['cohort_sha256'],guide_sha256=packet['guide_sha256'],reference_snapshot_sha256=sha256(rp)))
     for name,key in (('all_new_human_quarantined.jsonl','all_quarantined'),('candidate_TRAIN150_NOT_admitted.jsonl','TRAIN_candidate'),
                      ('candidate_reserved100_audit_NEVER_TRAIN.jsonl','reserved_audit_candidate')):
         h.write_jsonl(out/name,result[key])
@@ -320,5 +333,6 @@ def process_handback(out, manifest, base, items, packet, passes, metadata, decis
     write_json(out/'candidate-manifest.json',dict(result['manifest'],cohort_sha256=packet['cohort_sha256'],guide_sha256=packet['guide_sha256'],
         reference_snapshot_sha256=sha256(rp),allocation_proposal_sha256=sha256(ap),
         files_sha256={n:sha256(out/n) for n in ('all_new_human_quarantined.jsonl','candidate_TRAIN150_NOT_admitted.jsonl',
-            'candidate_reserved100_audit_NEVER_TRAIN.jsonl','before-after-reason.json','observed-annotation-discrepancy.json')}))
+            'candidate_reserved100_audit_NEVER_TRAIN.jsonl','before-after-reason.json','observed-annotation-discrepancy.json',
+            'agreement.json','arbitration-status.json','reference-diff-A-B.json','human-retrain-proposal.json')}))
     return result
