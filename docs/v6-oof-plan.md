@@ -10,18 +10,24 @@ PR50 остаётся draft, held/default runtime не меняются.
 1. Commit/push плана и исходников. `train.yml component=v6-oof,oof_stage=fixtures`:
    только authored tests, без corpora/качества/fit. Обычный PR CI включает real
    Chrome UI fixtures; UI/guide старых пакетов не редактируются.
-2. Ровно один `oof_stage=select`, attempt1: immutable source approvals → fixture
-   tests → approved development rebuild → exposure-aware human allocation/snapshot
-   proposal → five arms gold551 OOF,32 fresh fit bundles,32 independent exact
+2. После зарегистрированного zero-fit инцидента сначала `oof_stage=prepare-only`,
+   attempt1: immutable sources → authored tests → original human proposal/snapshot
+   + all full/outer/inner input/cache checks; **zero fit, policy search, OOF metrics,
+   bootstrap, VAL inference**. Проверить terminal report/artifact и commit
+   `data/v6_human_proposal_receipt.json`, bound to exact plan SHA. До этого SELECT
+   fail-closed. Human proposal больше не пересоздаётся в SELECT.
+3. Первый model-fit `oof_stage=select`, attempt1, только после этого receipt:
+   immutable source approvals/preparation run → fixture tests → approved development
+   rebuild → five arms gold551 OOF,32 fresh fit bundles,32 independent exact
    numerical repeats → selected recipe/full TRAIN models/policies frozen.
    **Никакого VAL inference/selection.** Original loaders читают VAL только для
    проверки immutable byte/membership/isolation locks; из неё не строится pool.
-3. Проверить terminal Actions metadata, public report SHA, private artifact ID/
+4. Проверить terminal Actions metadata, public report SHA, private artifact ID/
    digest, исходный commit, all refits и cohort coverage. Commit отдельного
    `data/v6_oof_selection_receipt.json` и human proposal receipt. Не скачивать
    private corpus/matrix artifacts локально. Никакого ручного выбора победителя
    вместо решения пререгистрированного retention rule.
-4. Только затем один `oof_stage=confirm`, attempt1: загрузить exact sealed
+5. Только затем один `oof_stage=confirm`, attempt1: загрузить exact sealed
    artifact, проверить выбранный model/policy SHA, один final candidate + control
    на unchanged VAL150; zero fits/threshold searches/rescue. Commit terminal
    `data/v6_oof_confirmation_receipt.json` и все публичные points/CIs, в том числе
@@ -91,3 +97,19 @@ preparation exception metadata и **prepare-only** CI: только провер
 immutable inputs/proposal, model step явно skipped. Это техническая диагностика
 source/preparation, не изменение численных recipes/selection/bootstrap gates.
 Никакой favorable retry не разрешён; измеренных кандидатов здесь ещё нет.
+
+
+Prepare-only47530028098/job145704913059 воспроизвёл исходный pre-fit отказ:
+`cross-stratum document component requires curator allocation; no arbitrary split`.
+OOF fit снова явно **SKIPPED**. [Санитизированное исключение](reports/v6-oof-evidence/mixed-stratum-preparation-failure.json)
+сохранено; original allocation function/input locks в диагностике не менялись.
+
+До первого fit исправлено **только построение human proposal**, не numerical
+study: joint whole-document quota feasibility вместо предположения, что каждый
+компонент однороден по stratum. Квоты и grouping неизменны; infeasible/unknown →
+все250unassigned, решение куратору, не approximate allocation. Дополнительно
+введён input-only integration preflight всех7популяций и обязательный успешный
+same-plan receipt до первого fit. Изменения прозрачно пререгистрированы;
+**ни одного нового model outcome до них не наблюдалось**. История всех dispatches
+сохраняется, failure после fit не даёт права на подобный перезапуск. Первоначальные
+численные поля автоматически сверяются с archived initial plan и не изменяются.

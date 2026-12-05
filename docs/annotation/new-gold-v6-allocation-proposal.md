@@ -38,6 +38,19 @@ Strata — происхождение/намерение генератора, *
 Шесть stratum quotas не подбираются по моделям, разногласиям или будущим labels.
 Сохраняются целые известные document components, SHA tie break фиксирован.
 
+**Техническое уточнение до первого fit (инцидент47530028098):** разные полные
+документы могут иметь общую component/source identity и оказаться в разных
+механических strata. Прежний код отдельных subset sums остановился, не разрезав
+компонент. Теперь квоты решаются **совместно** по целым компонентам: same-stratum
+subset sums + label-blind SHA-ordered mixed-component search. Исходные квоты,
+SHA salt, `document_keys`, cohort/guide/source locks не изменены. Никаких labels,
+моделей, disagreement или качества в выборе нет. Search budget200000 состояний;
+исчерпание даёт **unknown feasibility**, а не «невозможно» и не approximate split.
+Если exact quotas невыполнимы/не разрешены в budget, ID lists обеих ролей пусты,
+все250 явно unassigned, публикуются component IDs/strata и запрос куратору.
+Только человек может отдельно предложить другой whole-component100/150 вариант
+или новые данные/approval; автоматического ослабления квот/locks нет.
+
 Для простой независимой Bernoulli-доли worst-case normal95% half-width при
 n=100 примерно9.8п.п.; при150 —8.0п.п. Это лишь масштаб для pair proportions,
 **не F1 power calculation**: F1 зависит от количества positive spans, FP/FN,
@@ -54,8 +67,10 @@ precision расчёт после доступного независимого 
 Он проверяет original A/B inputs, guide/cohort SHA, source-lineage relationships,
 и создаёт новые файлы, не редактируя original archive/guide/templates:
 
-- `human-allocation-proposal.json`: exact100/150 opaque IDs, grouped selection,
-  source lock, exposed status, `applied=false`, independent-eligible0;
+- `human-allocation-proposal.json`: exact100/150 opaque IDs **только если**
+  fixed quotas feasible; иначе structured unresolved proposal и250unassigned.
+  Whole-component ledger, feasibility/search status, source lock, exposed status,
+  `applied=false`, independent-eligible0; это не curator decision;
 - `reference-snapshot.PRIVATE.json`: exact input labels **только для куратора**,
   никогда в reviewer packet. Current human-origin gold, MT weak и programmatic
   references различены. Новый ответ не наследует spans старого parent answer;
@@ -132,7 +147,9 @@ coverage даёт rate=null/denominator0. Irreducible annotation-noise floor и
 current-gold error rate остаются неидентифицированными без репрезентативного
 сопоставимого blind audit; sampling uncertainty модели — отдельный источник.
 
-Весь путь проверяется authored fixtures в CI: exposed split, missing/changed
+Весь путь проверяется authored fixtures в CI: exposed split, mixed-stratum whole
+components, exact/infeasible/search-limit quota cases, exhaustive small-solver
+comparison, missing/changed
 locks, exact/no/ambiguous references, κ и degenerate κ, Unicode intersection,
 all250 quarantine, explicit curator partition, full arbitration audit, отказ
 от wrong snapshot SHA. Fixtures не являются поступившими human labels.

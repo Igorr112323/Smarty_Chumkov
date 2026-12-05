@@ -38,6 +38,7 @@ from tools.training_registry import _object, _regular_file, load_registry
 PLAN = 'data/v6_oof_plan.json'
 SELECTION = 'data/v6_oof_selection_receipt.json'
 CONFIRMATION = 'data/v6_oof_confirmation_receipt.json'
+PREPARATION = 'data/v6_human_proposal_receipt.json'
 
 
 def context():
@@ -47,7 +48,9 @@ def context():
     deny_protected_opens()
 
 
-def check_plan(mode='select', root=ROOT):
+def check_plan(mode='fixtures', root=ROOT):
+    if mode not in {'fixtures','prepare-only','select','confirm'}:
+        raise ValueError('explicit registered OOF stage required')
     root = Path(root)
     terminal = root / (CONFIRMATION if mode == 'confirm' else SELECTION)
     if terminal.exists() or terminal.is_symlink(): raise ValueError('closed OOF phase cannot be repeated')
@@ -61,6 +64,24 @@ def check_plan(mode='select', root=ROOT):
         raise ValueError('unregistered OOF protocol/scope')
     for name, expected in p['files_sha256'].items():
         if sha256(_regular_file(root / name)) != expected: raise ValueError('prospective OOF source pin changed: ' + name)
+    initial = _object(root / 'docs/reports/v6-oof-evidence/initial-preregistration-plan.json')
+    numerical = lambda plan: {k:v for k,v in plan.items() if k not in {'files_sha256','pre_fit_incidents'}}
+    if numerical(p) != numerical(initial): raise ValueError('pre-fit repair cannot change registered numerical OOF rules')
+    if mode in {'select','confirm'}:
+        if not (root / PREPARATION).is_file() or (root / PREPARATION).is_symlink():
+            raise ValueError('successful prepare-only input/proposal receipt required before first model fit')
+        prep = _object(root / PREPARATION)
+        if (prep.get('schema') != 'v6-human-proposal-input-preflight-receipt-v1'
+                or prep.get('conclusion') != 'success' or prep.get('run_attempt') != 1
+                or prep.get('event') != 'workflow_dispatch' or prep.get('stage') != 'prepare-only'
+                or prep.get('plan_sha256') != sha256(root / PLAN)
+                or prep.get('all_input_pools_validated') is not True
+                or any(prep.get(k) is not False for k in ('model_fits_performed','model_inference_performed',
+                    'OOF_metrics_or_bootstrap_performed','VAL_inference_performed','held_opened','applied','TRAIN_admission_authorized'))):
+            raise ValueError('same-plan successful no-fit preparation receipt required')
+        for field in ('inputs_report','human_proposal_report'):
+            if sha256(_regular_file(root / prep[field+'_path'])) != prep[field+'_sha256']:
+                raise ValueError('archived no-fit preparation report bytes changed')
     if mode == 'confirm':
         r = _object(root / SELECTION)
         if (r.get('conclusion') != 'success' or r.get('run_attempt') != 1 or r.get('event') != 'workflow_dispatch'
@@ -256,6 +277,49 @@ def load_inputs(args, plan):
         'cache_limit': 'frozen input-only pretrained encoder summaries; upstream pretraining exposure is not proven absent'}
 
 
+def validate_inputs(args, plan):
+    """Read-only integration preflight. Never fit, score or select a policy.
+
+    Exercise every distinct full/outer/inner input population and frozen cache
+    coordinate check BEFORE permission for the first model fit. These are source
+    mechanics, not OOF metrics or evidence that the eventual models will work.
+    """
+    import numpy as np
+    parent, front, prepared, cache, sources = load_inputs(args,plan)
+    pop = Population(parent,front,prepared,cache['train'])
+    folds, groups, summary = oof.fold_assignment(pop.gold)
+    exclusions = [('full',set())]
+    for f in range(3):
+        outer = {pid for pid,j in folds.items() if j == f}
+        inner = {pid for pid,j in folds.items() if j == (f+1)%3}
+        exclusions.extend(((f'outer-{f}',outer),(f'outer-{f}-inner',outer|inner)))
+    populations = {}
+    for name,excluded in exclusions:
+        pools,ledger = pop.fit_pools(excluded)
+        own = {}
+        for kind,pool in pools.items():
+            active = pool.weights > 0
+            if (not len(pool.pairs) or any(p.get('split') != 'train' for p in pool.pairs)
+                    or set(np.unique(pool.labels[active])) != {0,1}
+                    or not all(np.isfinite(a).all() for a in (pool.base,pool.weights,pool.quality))):
+                raise ValueError('invalid pre-fit TRAIN population: '+name+'/'+kind)
+            if kind in {'control_head','gold_corrected','gold_before'}:
+                shared.token_channels(pool,cache['train'])
+            own[kind] = {'pairs':len(pool.pairs),'candidate_rows':len(pool.labels),
+                'active_rows':int(active.sum()),'input_order_sha256':digest([oof.identity(p) for p in pool.pairs])}
+        populations[name] = {'pools':own,'isolation':ledger}
+        print('INPUTS ONLY, NO FIT OR MODEL INFERENCE',name,own,flush=True)
+    out = Path(args.out); out.mkdir(parents=True,exist_ok=False)
+    write_json(out/'v6-oof-inputs.json',{'schema':'v6-gold551-oof-input-preflight-v1',
+        'provenance':provenance(),'plan_sha256':sha256(ROOT/PLAN),'sources':sources,'folds':summary,
+        'gold_pairs':len(pop.gold),'gold_spans':sum(len(p['spans']) for p in pop.gold),
+        'parent_sources_excluded_for_incomplete_lineage':pop.excluded,'populations':populations,
+        'all_input_pools_validated':True,'model_fits_performed':False,'model_inference_performed':False,
+        'OOF_metrics_or_bootstrap_performed':False,'VAL_inference_performed':False,
+        'human_labels_received':0,'human_AB_agreement':None,'held_opened':False,'runtime_promoted':False,
+        'all_pass':True,'warning':'Source/pool/cache mechanics ONLY; no model result, OOF estimate, CI or allocation approval.'})
+
+
 def summarize_comparisons(gold, all_pred, groups, comparisons, plan, out):
     import numpy as np
     matrices = {n: pair_counts(gold, p) for n, p in all_pred.items()}
@@ -430,13 +494,16 @@ def confirm(args, plan):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--mode', choices=('select','confirm','repeat'), required=True); p.add_argument('--proof')
+    p.add_argument('--mode', choices=('inputs-only','select','confirm','repeat'), required=True); p.add_argument('--proof')
     p.add_argument('--registry', default='out/data'); p.add_argument('--front-registry', default='out/front-source')
     p.add_argument('--prepared-registry', default='out/next-source'); p.add_argument('--feature-cache', default='out/feature-source')
     p.add_argument('--oof-source', default='out/oof-source'); p.add_argument('--out', default='out/v6-oof')
-    args = p.parse_args(argv); context(); plan = check_plan('select' if args.mode == 'repeat' else args.mode)
+    args = p.parse_args(argv); context()
+    stage = {'repeat':'select','inputs-only':'prepare-only'}.get(args.mode,args.mode)
+    plan = check_plan(stage)
     try:
         if args.mode == 'repeat': replay(args.proof, args.out, plan)
+        elif args.mode == 'inputs-only': validate_inputs(args,plan)
         elif args.mode == 'select': select(args, plan)
         else: confirm(args, plan)
     except Exception as e:

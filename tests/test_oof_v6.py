@@ -189,3 +189,61 @@ def test_new_protocol_preserves_evaluator_and_historical_no_repeat_receipts():
     assert old['run_id']==47521087736 and old['repeat_authorized'] is False
     assert 'gold551-oof-v1' in (root/'docs/protocol.md').read_text()
     assert o.ARMS==('common_control','rufacts_before_endpoints_w1','rufacts_endpoints_w1','plus_filtered800','plus_gold_weight4')
+
+
+def test_source_input_preflight_never_calls_a_fit_policy_score_or_bootstrap(monkeypatch,tmp_path):
+    np=pytest.importorskip('numpy')
+    from tools import run_oof_v6 as r
+    gold=[row(i) for i in range(9)]
+    calls=[]
+    class AuthoredPopulation:
+        def __init__(self,*args):
+            self.gold=gold; self.excluded={'authored fixture':1}
+        def fit_pools(self,excluded):
+            calls.append(set(excluded))
+            pool=SimpleNamespace(pairs=[row(50),row(51,spans=[])],
+                base=np.zeros((2,57)),weights=np.ones(2),quality=np.array([1.,0.]),labels=np.array([1,0]))
+            return {k:pool for k in ('control','control_head','gold_corrected','gold_before','weak','filtered')},{'fixture':True}
+    def forbidden(*a,**k): pytest.fail('read-only preflight cannot fit, infer, select or bootstrap')
+    monkeypatch.setattr(r,'Population',AuthoredPopulation)
+    monkeypatch.setattr(r,'load_inputs',lambda *a:([],{}, {},{'train':{}}, {'fixture':True}))
+    monkeypatch.setattr(r.shared,'token_channels',lambda *a:None)
+    for name in ('fit_bundle','execute_spec','summarize_comparisons','predictions'):
+        monkeypatch.setattr(r,name,forbidden)
+    monkeypatch.setattr(r.shared,'score',forbidden); monkeypatch.setattr(r.oof,'select_policy',forbidden)
+    monkeypatch.setattr(r,'ROOT',Path(__file__).resolve().parent.parent)
+    r.validate_inputs(SimpleNamespace(out=str(tmp_path/'inputs')), {})
+    report=json.loads((tmp_path/'inputs/v6-oof-inputs.json').read_text())
+    assert len(calls)==7 and calls[0]==set()
+    assert report['all_pass'] is report['all_input_pools_validated'] is True
+    for name in ('model_fits_performed','model_inference_performed','OOF_metrics_or_bootstrap_performed','VAL_inference_performed'):
+        assert report[name] is False
+    assert 'OOF_arms' not in report and len(report['populations'])==7
+
+
+def test_first_fit_requires_same_plan_successful_preparation_before_any_corpus(tmp_path):
+    from tools import run_oof_v6 as r
+    from tools.protocol_common import sha256,write_json
+    root=Path(__file__).resolve().parent.parent
+    initial=json.loads((root/'docs/reports/v6-oof-evidence/initial-preregistration-plan.json').read_text())
+    plan=dict(initial,files_sha256={})
+    write_json(tmp_path/r.PLAN,plan)
+    write_json(tmp_path/'docs/reports/v6-oof-evidence/initial-preregistration-plan.json',initial)
+    assert r.check_plan('fixtures',tmp_path)==plan
+    assert r.check_plan('prepare-only',tmp_path)==plan
+    with pytest.raises(ValueError,match='before first model fit'): r.check_plan('select',tmp_path)
+    receipt={'schema':'v6-human-proposal-input-preflight-receipt-v1','conclusion':'success','run_attempt':1,
+        'event':'workflow_dispatch','stage':'prepare-only','plan_sha256':sha256(tmp_path/r.PLAN),
+        'all_input_pools_validated':True,**{k:False for k in ('model_fits_performed','model_inference_performed',
+            'OOF_metrics_or_bootstrap_performed','VAL_inference_performed','held_opened','applied','TRAIN_admission_authorized')}}
+    for field in ('inputs_report','human_proposal_report'):
+        path='docs/'+field+'.json'; write_json(tmp_path/path,{'authored_fixture_NOT_real_CI':True})
+        receipt[field+'_path']=path; receipt[field+'_sha256']=sha256(tmp_path/path)
+    write_json(tmp_path/r.PREPARATION,receipt)
+    assert r.check_plan('select',tmp_path)==plan
+    for key,value in (('conclusion','failure'),('run_attempt',2),('stage','select'),('plan_sha256','0'*64),
+                      ('model_fits_performed',True),('all_input_pools_validated',False)):
+        write_json(tmp_path/r.PREPARATION,dict(receipt,**{key:value}))
+        with pytest.raises(ValueError,match='same-plan'): r.check_plan('select',tmp_path)
+    write_json(tmp_path/r.PREPARATION,dict(receipt,inputs_report_sha256='0'*64))
+    with pytest.raises(ValueError,match='report bytes'): r.check_plan('select',tmp_path)

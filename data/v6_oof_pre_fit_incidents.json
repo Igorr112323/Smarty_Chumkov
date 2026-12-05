@@ -29,5 +29,31 @@
     }
   ],
   "amendment": "Add always-published preparation failure metadata and an explicit prepare-only CI stage; raw source-log redirect unavailable even from diagnostic CI. No model recipe, scoring, grouping, retention, bootstrap or numeric parameters changed. No retry of a measured/fitted candidate.",
-  "next_action": "prepare-only CI to validate original immutable inputs and surface the mechanical failure; model-fit step explicitly skipped. First model fit still requires successful prepared proposal and registered source pins."
+  "next_action": "One explicit prepare-only dispatch after source pin refresh; all authored mechanics must pass before approved development inputs. Inspect all terminal reports/artifacts before any first-fit decision.",
+  "prepare_only_diagnostics": [
+    {
+      "run_id": 47530028098,
+      "job_id": 145704913059,
+      "head_sha": "0b2a91529de0a53234b93f2b0ec8edfa11d6d903",
+      "conclusion": "failure",
+      "failed_step": "human allocation proposal",
+      "model_fit_step_conclusion": "skipped",
+      "error_type": "ValueError",
+      "error": "cross-stratum document component requires curator allocation; no arbitrary split",
+      "public_report": "docs/reports/v6-oof-evidence/mixed-stratum-preparation-failure.json",
+      "failure_artifact_id": 15936897970,
+      "failure_artifact_digest": "sha256:dbe83d33cbae159a9c6034bacf951ce4b788ee1ef7cf5dc836fec61376bbe9e6",
+      "authored_tests_artifact_id": 15936778227,
+      "model_fits_performed": false,
+      "model_inference_performed": false
+    }
+  ],
+  "root_cause_reproduction": "Original unchanged allocation function and immutable source packets reproduce mixed-stratum document component failure. Prior separate-stratum subset sums incorrectly assumed components homogeneous. No component has been split and no allocation applied.",
+  "reviewed_pre_fit_repair": {
+    "human_only": "Joint whole-component quota subset sum preserves original 10/10/10/10/10/50 reserve counts, SHA salt, document keys and locks. If exact allocation is infeasible or search budget exhausted, publish unresolved curator proposal with all250 unassigned; never relax quotas or split components automatically.",
+    "OOF_input_only": "Validate every full/outer/inner pool and frozen channel coordinates before the first model fit, with no fits, policy search, OOF/bootstrap or VAL inference.",
+    "first_fit_gate": "SELECT requires committed successful same-plan prepare-only receipt and archived reports, plus exact successful source run/artifact checks. Reuse sealed human proposal, never prepare it again during SELECT.",
+    "unchanged": "All originally registered numerical model/fold/calibration/retention/bootstrap/v2 rules, immutable cohort/guide/source locks and product/held files.",
+    "authorization_boundary": "This repairs an audited zero-fit failure; does not permit retry after any new model outcome. Do not dispatch SELECT until successful input-only CI has been inspected and receipted."
+  }
 }

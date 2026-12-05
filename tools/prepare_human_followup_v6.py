@@ -21,7 +21,7 @@ def main(argv=None):
     p.add_argument('--registry',default='out/data'); p.add_argument('--front-registry',default='out/front-source')
     p.add_argument('--prepared-registry',default='out/next-source'); p.add_argument('--auxiliary-registry',default='out/auxiliary-source')
     p.add_argument('--out',default='out/v6-human-proposal'); args=p.parse_args(argv)
-    context(); check_plan()
+    context(); check_plan('prepare-only')
     receipt=ROOT/'data/v6_human_proposal_receipt.json'
     if receipt.exists() or receipt.is_symlink(): raise ValueError('completed human allocation/snapshot proposal cannot be repeated')
     parent,val,_=load_registry(args.registry,with_provenance=True)

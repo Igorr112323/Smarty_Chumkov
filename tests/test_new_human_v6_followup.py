@@ -68,6 +68,70 @@ def test_allocation_is_only_a_reproducible_label_blind100_150_proposal():
     assert (items,lineage,packet)==original
 
 
+def group_fixture_documents(items, groups, packet):
+    """Shared source IDs/components but distinct full documents, like the incident."""
+    for i,group in enumerate(groups):
+        for pid in group:
+            item=items[pid]
+            item['document_text']=f'## authored-shared-component-{i}\nРазный полный документ {pid}. Только authored fixture.'
+            item['input_sha256']=h.input_sha(item)
+    packet['cohort_sha256']=h.digest(sorted(
+        [{'annotation_id':pid,'input_sha256':item['input_sha256']} for pid,item in items.items()],key=lambda r:r['annotation_id']))
+
+
+def test_joint_strata_allocation_preserves_mixed_components_and_all_original_quotas():
+    items,lineage,packet=fixture()
+    # Each controlled component spans all five mechanical strata. None can be
+    # solved by the old separate-per-stratum algorithm, yet exact quotas exist.
+    groups=[[f'fixture-new-{i+25*j:03d}' for j in range(5)] for i in range(25)]
+    group_fixture_documents(items,groups,packet)
+    before=copy.deepcopy((items,lineage,packet))
+    p=f.allocation_proposal(items,lineage,packet)
+    assert p['allocation_status']=='feasible_exact_quota'
+    assert len(p['mixed_stratum_document_components'])==25 and p['document_components']==150
+    assert p['proposed_reserved_strata']==f.ALLOCATION_QUOTA
+    assert p['reserved_pairs']==100 and p['TRAIN_candidate_pairs']==150 and not p['unassigned_ids']
+    reserved=set(p['reserved_never_TRAIN_ids'])
+    assert all(not set(g)&reserved or set(g)<=reserved for g in groups)
+    assert p==f.allocation_proposal(dict(reversed(list(items.items()))),list(reversed(lineage)),packet)
+    assert f.curator_allocation(None,p,items) is None
+    assert len(f.curator_allocation(decision(p),p,items)['reserved'])==100
+    assert (items,lineage,packet)==before and p['applied'] is False
+
+
+def test_infeasible_quota_is_a_curator_issue_not_a_silent_split_or_quota_relaxation():
+    items,lineage,packet=fixture()
+    group_fixture_documents(items,[[f'fixture-new-{i:03d}' for i in range(125)]],packet)
+    p=f.allocation_proposal(items,lineage,packet)
+    assert p['allocation_status']=='exact_quota_infeasible'
+    assert p['reserved_never_TRAIN_ids']==p['TRAIN_after_QC_candidate_ids']==[]
+    assert p['unassigned_ids']==sorted(items) and p['currently_independent_eval_eligible_pairs']==0
+    assert p['allocation_search']['quota_relaxation_authorized'] is False
+    assert p['allocation_search']['component_split_authorized'] is False
+    a,b,meta=passes(items)
+    result=f.rebuild(items,a,b,meta,[],None,f.reference_snapshot(items,[],{}),p)
+    assert len(result['all_quarantined'])==250 and result['TRAIN_candidate']==[]
+    assert result['manifest']['curator_allocation_received'] is False
+
+
+def test_joint_search_matches_small_exhaustive_authored_cases_and_budget_is_unknown():
+    from itertools import product
+    groups=[['a'],['b','c'],['d'],['e','f'],['g']]
+    strata={'a':'x','b':'x','c':'y','d':'y','e':'x','f':'y','g':'x'}
+    for x,y in product(range(5),range(4)):
+        quota={'x':x,'y':y}
+        solutions=[]
+        for mask in product((False,True),repeat=len(groups)):
+            ids=[pid for g,keep in zip(groups,mask) if keep for pid in g]
+            if {k:sum(strata[pid]==k for pid in ids) for k in quota}==quota: solutions.append(ids)
+        r=f.whole_component_quota(groups,strata,quota)
+        assert (r['status']=='feasible_exact_quota')==bool(solutions)
+        if solutions: assert r['reserved_ids'] in [sorted(ids) for ids in solutions]
+        assert r==f.whole_component_quota(list(reversed(groups)),strata,quota)
+    limited=f.whole_component_quota(groups,strata,{'x':2,'y':2},max_states=0)
+    assert limited['status']=='search_limit_UNKNOWN_feasibility' and limited['reserved_ids']==[]
+
+
 def test_allocation_cannot_rewrite_exposure_or_cohort_guide_locks():
     items,lineage,packet=fixture()
     for changed in (dict(packet,TRAIN_only_NOT_independent_evaluation=False),):

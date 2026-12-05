@@ -73,6 +73,74 @@ def input_groups(items):
     return sorted(groups.values(),key=lambda g:g[0])
 
 
+ALLOCATION_QUOTA = {'exact_clean':10,'number':10,'entity':10,'negation':10,'scope':10,'natural_MT':50}
+ALLOCATION_SEARCH_LIMIT = 200000
+ALLOCATION_SALT = 'v6-human100-150-proposal-v1'
+
+
+def whole_component_quota(groups, strata, quota, *, max_states=ALLOCATION_SEARCH_LIMIT):
+    """Exact label-blind quota feasibility, without splitting mixed components.
+
+    Homogeneous components use the original one-dimensional subset sums and
+    SHA order. Mixed components are searched jointly against those reachable
+    sums; suffix bitsets prune only impossible marginal counts. A finite search
+    budget is explicit: exhaustion is UNKNOWN, never an infeasibility claim or
+    permission to relax a quota/component. No dependency on a numerical solver.
+    """
+    kinds = tuple(quota)
+    pure = {kind:{0:[]} for kind in kinds}
+    mixed = []
+    ordered = sorted((sorted(g) for g in groups), key=lambda g:digest({'salt':ALLOCATION_SALT,'ids':g}))
+    for group in ordered:
+        counts = Counter(strata[pid] for pid in group)
+        if set(counts)-set(kinds): raise ValueError('unregistered allocation stratum')
+        vector = tuple(counts[k] for k in kinds)
+        # A component exceeding any quota can only remain outside the reserve.
+        if any(n > quota[k] for k,n in zip(kinds,vector)): continue
+        if len(counts) == 1:
+            kind = next(iter(counts)); dp = pure[kind]
+            for count,chosen in sorted(list(dp.items()),reverse=True):
+                new = count+len(group)
+                if new <= quota[kind] and new not in dp: dp[new] = chosen+group
+        else: mixed.append((group,vector))
+    reachable = [[sum(1 << count for count in pure[k]) for k in kinds] for _ in range(len(mixed)+1)]
+    for i in range(len(mixed)-1,-1,-1):
+        for j,k in enumerate(kinds):
+            bits = reachable[i+1][j]
+            reachable[i][j] = (bits | (bits << mixed[i][1][j])) & ((1 << (quota[k]+1))-1)
+    failed, visited = set(), 0
+    class SearchLimit(Exception): pass
+    def search(i, remaining):
+        nonlocal visited
+        state = (i,remaining)
+        if state in failed: return None
+        if visited >= max_states: raise SearchLimit()
+        visited += 1
+        if any(not ((reachable[i][j] >> n) & 1) for j,n in enumerate(remaining)):
+            failed.add(state); return None
+        # Prefer a completion by homogeneous groups when one already exists.
+        if all(n in pure[k] for k,n in zip(kinds,remaining)):
+            return [pid for k,n in zip(kinds,remaining) for pid in pure[k][n]]
+        if i == len(mixed):
+            failed.add(state); return None
+        group,vector = mixed[i]
+        if all(n >= v for n,v in zip(remaining,vector)):
+            own = search(i+1,tuple(n-v for n,v in zip(remaining,vector)))
+            if own is not None: return group+own
+        own = search(i+1,remaining)
+        if own is None: failed.add(state)
+        return own
+    try:
+        chosen = search(0,tuple(quota.values()))
+        status = 'feasible_exact_quota' if chosen is not None else 'exact_quota_infeasible'
+    except SearchLimit:
+        chosen, status = None, 'search_limit_UNKNOWN_feasibility'
+    return {'status':status,'reserved_ids':sorted(chosen) if chosen is not None else [],
+        'visited_states':visited,'max_states':max_states,
+        'method':'joint_whole_component_subset_sum_v2','salt':ALLOCATION_SALT,
+        'quota_relaxation_authorized':False,'component_split_authorized':False}
+
+
 def allocation_proposal(items, lineage, packet):
     if packet.get('TRAIN_only_NOT_independent_evaluation') is not True:
         raise ValueError('preserve the sealed exposed TRAIN-only cohort lock')
@@ -88,31 +156,31 @@ def allocation_proposal(items, lineage, packet):
         elif r.get('origin') == 'natural_upstream_generated_RAG_answer_after_MT' and r.get('known_prior_weak_TRAIN_exposure') is True:
             strata[pid] = 'natural_MT'
         else: raise ValueError('explicit known source exposure required')
-    quota = {'exact_clean':10,'number':10,'entity':10,'negation':10,'scope':10,'natural_MT':50}
+    quota = ALLOCATION_QUOTA
     if Counter(strata.values()) != Counter({k:(125 if k == 'natural_MT' else 25) for k in quota}):
         raise ValueError('sealed125controlled+125natural strata differ')
-    grouped = defaultdict(list)
-    for group in input_groups(items):
-        kinds = {strata[pid] for pid in group}
-        if len(kinds) != 1: raise ValueError('cross-stratum document component requires curator allocation; no arbitrary split')
-        grouped[next(iter(kinds))].append(group)
-    reserved = []
-    for kind,n in quota.items():
-        # Deterministic exact-size subset of whole components. No labels,
-        # disagreement, model confidence or observed metrics enter allocation.
-        candidates = sorted(grouped[kind],key=lambda g:digest({'salt':'v6-human100-150-proposal-v1','ids':g}))
-        dp = {0:[]}
-        for group in candidates:
-            for count,chosen in sorted(list(dp.items()),reverse=True):
-                new = count+len(group)
-                if new <= n and new not in dp: dp[new] = chosen+group
-        if n not in dp: raise ValueError('exact100/150 whole-document proposal infeasible; curator must decide')
-        reserved.extend(dp[n])
-    reserved = sorted(reserved); train = sorted(set(items)-set(reserved))
+    groups = input_groups(items)
+    search = whole_component_quota(groups,strata,quota)
+    feasible = search['status'] == 'feasible_exact_quota'
+    reserved = search.pop('reserved_ids')
+    train = sorted(set(items)-set(reserved)) if feasible else []
+    mixed = [{'component_sha256':digest(g),'annotation_ids':g,
+              'strata':dict(sorted(Counter(strata[pid] for pid in g).items()))}
+             for g in groups if len({strata[pid] for pid in g}) > 1]
+    if feasible and (len(reserved) != 100 or len(train) != 150
+            or Counter(strata[pid] for pid in reserved) != Counter(quota)
+            or any(set(g)&set(reserved) and set(g)&set(train) for g in groups)):
+        raise AssertionError('allocation violated fixed quotas or whole document components')
     return {'schema':'v6-human100-150-allocation-PROPOSAL-v1', 'cohort_sha256':packet['cohort_sha256'],
         'guide_sha256':packet['guide_sha256'], 'source_lock':packet['source_lock'],
+        'allocation_status':search['status'],'allocation_search':search,
+        'requested_reserved_strata':dict(quota),'proposed_reserved_strata':dict(Counter(strata[pid] for pid in reserved)),
+        'mixed_stratum_document_components':mixed,
+        'unassigned_ids':[] if feasible else sorted(items),
+        'curator_action_required':'approve or replace this unapplied proposal before labels; preserve whole document components and exposed scope' if feasible else
+            'no partition proposed; curator must resolve infeasible/unknown fixed quotas before labels, without splitting components or rewriting locks',
         'reserved_never_TRAIN_ids':reserved, 'TRAIN_after_QC_candidate_ids':train,
-        'reserved_pairs':len(reserved), 'TRAIN_candidate_pairs':len(train), 'document_components':len(input_groups(items)),
+        'reserved_pairs':len(reserved), 'TRAIN_candidate_pairs':len(train), 'document_components':len(groups),
         'requested_independent_human_eval_pairs':100, 'currently_independent_eval_eligible_pairs':0,
         'reserved_role':'EXPOSED_reannotation_audit_NOT_independent_evaluation',
         'true_independent_target_requires_new_unexposed_documents_and_prior_quarantine':True,
