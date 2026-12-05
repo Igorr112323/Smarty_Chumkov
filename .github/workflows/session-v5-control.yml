@@ -44,7 +44,9 @@ jobs:
           path: out/frozen-artifact
       - name: Full mechanical regressions before the single blind read
         run: |
-          python -m pytest -q -m 'not semantic' --junitxml=out/session-v5-control/unit.xml
+          # Skip semantic inference and collection of that module. Other existing
+          # unit tests check fixture structure/reachability, not candidate outcomes.
+          python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/session-v5-control/unit.xml
           python tools/summarize_feature_tests.py --junit out/session-v5-control/unit.xml --out out/session-v5-control/feature-semantics.json
       - name: Freeze/source/head/bundle/val/package/offline guards then ONE aggregate-only semantic32
         env:

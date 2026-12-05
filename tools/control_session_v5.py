@@ -1,7 +1,7 @@
 """Single aggregate-only post-freeze candidate control; never selection/training.
 
 Manifest/source/head/bundle/val parity and offline delivery must pass BEFORE
-reading the blind semantic fixture. Held data are never opened by this tool.
+evaluating this frozen candidate on the semantic fixture. Held data are never opened by this tool.
 """
 import argparse
 import json
@@ -16,10 +16,10 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from spanver import ensemble, model_features, pair_verifier
+from spanver import model_features, pair_verifier
 from spanver.evaluate import metrics
+from spanver.model_score import verify_model
 from tools.build_package import build
-from tools.campaign_fnfp import matrices
 from tools.evaluate_ensemble import semantic
 from tools.protocol_common import provenance, sha256, write_json
 from tools.training_registry import load_registry
@@ -41,7 +41,11 @@ def artifact_path(root, relative):
 
 def runtime_sources():
     paths = sorted(path for path in (ROOT/'spanver').rglob('*') if path.is_file() and path.suffix in {'.py', '.json', '.zlib'})
-    paths += [ROOT/name for name in ('tools/benchmark_protocol.py', 'tools/evaluate_ensemble.py', 'tools/control_session_v5.py')]
+    paths += [ROOT/name for name in (
+        'tools/benchmark_protocol.py', 'tools/evaluate_ensemble.py', 'tools/control_session_v5.py',
+        'tools/build_package.py', 'tools/campaign_fnfp.py', 'tools/training_registry.py',
+        'tools/protocol_common.py', 'tools/freeze_data.py',
+        '.github/workflows/train.yml', '.github/workflows/session-v5-control.yml')]
     return {str(path.relative_to(ROOT)): sha256(path) for path in paths}
 
 
@@ -91,6 +95,38 @@ runpy.run_module('spanver',run_name='__main__')
                 'all_pass': result.returncode == 0 and actual.get('spans') == expected['spans'] and actual.get('ai_share') == expected['ai_share']}
 
 
+def verify_origin(freeze, directory):
+    """Completed CI origin plus receipt/head/bundle pins, never filename trust."""
+    candidate = freeze['candidate']
+    run_id, artifact_id = candidate['artifact_run'], candidate['artifact_id']
+    run = json.loads(subprocess.check_output([
+        'gh', 'api', f'repos/Igorr112323/Smarty_Chumkov/actions/runs/{run_id}'], text=True))
+    if (run.get('id') != run_id or run.get('status') != 'completed' or run.get('conclusion') != 'success'
+            or run.get('head_sha') != freeze['runtime_measurement_source_sha']):
+        raise ValueError('frozen repair origin must be the completed successful CI source')
+    artifact = json.loads(subprocess.check_output([
+        'gh', 'api', f'repos/Igorr112323/Smarty_Chumkov/actions/artifacts/{artifact_id}'], text=True))
+    if (artifact.get('id') != artifact_id or artifact.get('name') != candidate['artifact_name']
+            or artifact.get('expired') is not False or artifact.get('workflow_run', {}).get('id') != run_id):
+        raise ValueError('frozen artifact identity/origin differs')
+    receipt_path = artifact_path(directory, 'runtime-repair.json')
+    if sha256(receipt_path) != freeze['runtime_repair_receipt_sha256']:
+        raise ValueError('downloaded completed repair receipt differs from frozen SHA')
+    receipt = json.loads(receipt_path.read_text())
+    if (str(receipt.get('provenance', {}).get('run_id')) != str(run_id)
+            or receipt['provenance'].get('sha') != freeze['runtime_measurement_source_sha']
+            or receipt.get('all_pass') is not True or receipt.get('blind_read') is not False
+            or receipt.get('held_read') is not False):
+        raise ValueError('repair receipt must be completed, pre-blind and no-held')
+    measured = receipt['bases']['retained-ensemble']['variants']['combined']
+    if (measured['head_sha256'] != candidate['head_sha256']
+            or measured['bundle_sha256'] != candidate['weights_sha256']
+            or measured.get('actual_val_exact') is not True
+            or not all(measured['proof'].get(key) is True for key in (
+                'feature_byte_exact', 'scored_table_byte_exact', 'every_unique_original_neural_input_present'))):
+        raise ValueError('frozen full repair requires all measured exactness/coverage/val checks')
+
+
 def refuse_duplicate_control():
     current = os.environ.get('GITHUB_RUN_ID')
     runs = json.loads(subprocess.check_output([
@@ -109,17 +145,22 @@ def run(a):
     if freeze.get('schema') != SCHEMA or freeze.get('held_read') is not False or freeze.get('candidate_blind_read') is not False:
         raise ValueError('explicit pre-blind, no-held freeze required')
     if freeze['runtime_sources_sha256'] != runtime_sources(): raise ValueError('runtime/evaluator/timer source differs from frozen manifest')
+    if sha256(ROOT/'docs/protocol.md') != freeze['protocol_sha256']:
+        raise ValueError('protocol differs from frozen manifest')
     candidate = freeze['candidate']
     if str(candidate['artifact_run']) != str(a.artifact_run): raise ValueError('downloaded artifact run differs from freeze')
+    verify_origin(freeze, a.artifact_directory)
     head = artifact_path(a.artifact_directory, candidate['head_relative_path'])
     weights = artifact_path(a.artifact_directory, candidate['weights_relative_path'])
     if sha256(head) != candidate['head_sha256'] or model_features.weights_sha(weights) != candidate['weights_sha256']:
         raise ValueError('frozen head/encoder bundle SHA differs')
-    predictor = ensemble.Predictor(weights, head)
+    # Same public entry point as the real CLI/unchanged benchmark: retain
+    # every-call head/auxiliary guards rather than bypassing the runtime cache.
+    def predictor(answer, document): return verify_model(answer, document, weights, head)
     _, val, data = load_registry(a.registry, with_provenance=True)
     if data['training_data_sha256'] != freeze['training_data_sha256']: raise ValueError('TRAIN/val registry differs from freeze')
     measured = metrics(val, lambda p: predictor(p['model_output'], p['document_text'])['spans'])
-    if matrices(measured) != matrices(freeze['expected_val']): raise ValueError('actual frozen candidate val differs from selection, no blind read')
+    if measured != freeze['expected_val']: raise ValueError('actual frozen candidate val differs from selection, no blind read')
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     package = build(out/'package')
     expected_package = (ROOT/'package.sha256').read_text().split()[0]
@@ -133,7 +174,8 @@ def run(a):
     write_json(out/'session-v5-control.json', report)
     if not offline['all_pass']: raise ValueError('offline candidate CLI delivery failed, no blind read')
     refuse_duplicate_control()
-    # This is the ONLY blind read and model-candidate evaluation. No case IDs,
+    # This is the ONLY frozen-candidate semantic evaluation. Existing unit
+    # tests may check authored fixture structure/reachability, not this model. No case IDs,
     # texts, predictions, outcomes or debugging traceback leave this function.
     report['candidate_blind_read'] = True
     write_json(out/'session-v5-control.json', report)
