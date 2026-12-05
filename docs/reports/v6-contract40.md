@@ -19,9 +19,12 @@
 общие CI/bootstrap/выбор не выполнены. [Точный архив/таблица](v6-contract40-evidence/failed-select-status.md),
 [terminal FAIL receipt](../../data/v6_contract40_selection_receipt.json).
 **FAIL ≠ no-feasible-points**; winner ещё не фиксируется. Исходный SELECT не
-повторяется. Read-only CI audit проверяет сохранённые fits и abandoned matrix
-shapes; он не разрешает fitting, VAL или переход к следующему lever. Все493
-original pins неизменны. Новая campaign VAL не запускалась; legacy VAL exposure
+повторяется. Read-only CI audit47556127857 **SUCCESS**:108completed fresh bundles
++108exact independent refits сохранены; union-head matrix123features против
+legacy-export78, модели incomplete bundle не сохранены. Audit не разрешает
+fitting, VAL или переход к следующему lever. Для6недостающих union bundles нужен
+отдельный completion CI run; с учётом «не новый запуск» запрошено узкое разрешение,
+не сделан скрытый SELECT retry. Все493 original pins неизменны. Новая campaign VAL не запускалась; legacy VAL exposure
 раскрыта отдельно в [campaign status](v6-auto-campaign.md#val-exposure-distinction--no-claim-that-legacy-ci-never-reads-val).
 
 Machine-plan SHA:
@@ -60,8 +63,8 @@ FPR.457940/.474059выше.40, не могут быть ретроспектив
 |---|---|---|---|
 | Authored fixtures |47542154875/job145742630964, attempt1@1909edb|**SUCCESS**,1172tests/0fail/4skip|только authored mechanics, не corpus evaluation |
 | Input preflight |47542356471/job145743280298, attempt1@1909edb|**SUCCESS**, source mechanics only|7 populations × 19 recipes, 0 fits/inference/policy/bootstrap |
-| OOF selection |47545219874/job145752264792, attempt1@64e0530|**FAIL**,18/19 completed arm points, no general CI/valid winner|planned114 fresh+114 exact bundles; actual completed fit counts await retained-artifact audit; no VAL |
-| Existing artifact audit | read-only registration, not SELECT repeat | not yet terminal | original file/model/refit hashes and matrix shapes only, no fits/evaluation |
+| OOF selection |47545219874/job145752264792, attempt1@64e0530|**FAIL**,18/19 completed arm points, no general CI/valid winner|108fresh+108exact completed bundles verified by later read-only audit;1abandoned unsealed bundle,6missing union bundles; no VAL |
+| Existing artifact audit |47556127857/job145786651983, attempt1@a9bec81|**SUCCESS**,17authored fixtures|1500original artifact files, file/model/refit hashes and projected-head matrix shapes only;0model operations |
 | Final frozen VAL winner | ещё не запускалась | locked |только после SELECT→QC→silver→nested→single-final-retrain/freeze, не intermediate CONFIRM |
 
 Primary results нового исследования заполняются только из публичных CI JSON:

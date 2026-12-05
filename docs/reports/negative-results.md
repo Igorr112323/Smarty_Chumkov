@@ -636,8 +636,11 @@ SELECT теперь **completed/failure**: ошибка export feature index,18/
 с raw matrices сохранены, union-arm/общий bootstrap/valid winner не завершены.
 [Terminal error и partial table](v6-contract40-evidence/failed-select-status.md).
 Это технический сбой, **не no-feasible-points и не отрицательный F1-эффект**.
-Исходный SELECT закрыт без rerun; сначала read-only audit сохранённого artifact.
-[Status report](v6-contract40.md) отделяет механику от quality и сохраняет24
+Исходный SELECT закрыт без rerun. Read-only audit47556127857 **SUCCESS**:
+108fresh+108exact completed bundles сохранены, union-head matrix123vs exported78;
+ни fitting, ни bootstrap в audit не выполнялись.6незавершённых union bundles
+потребовали бы отдельного completion CI run, на который запрошено узкое разрешение
+ввиду прямого «не новый запуск». [Status report](v6-contract40.md) отделяет механику от quality и сохраняет24
 unmeasured historical rows, не объявляя весь re-baseline готовым. Новая campaign
 VAL не запускалась; legacy exposed-VAL reproducibility описана ниже.
 Полный human import entrypoint прошёл 6 authored fixtures в ordinary CI47544639831;

@@ -19,8 +19,10 @@
   Исходный SELECT47545219874 завершился **FAIL**, не «нет допустимых точек»:
   сохранены18/19 outer OOF points/raw matrices, но отсутствуют union-arm и общий
   bootstrap. [Точный error/partial report и статус](v6-contract40-evidence/failed-select-status.md).
-  Исходный SELECT не повторяется. Сначала read-only CI audit сохранённых fits;
-  QC-ablation/продолжение AI A/B/stacking заблокированы до завершения пункта1.
+  Исходный SELECT не повторяется. Read-only CI audit47556127857 **SUCCESS**:
+  сохранены108fresh+108exact completed bundles; union-head123features vs legacy78.
+  Для6missing bundles нужен новый completion CI run; узкое разрешение запрошено,
+  fitting не начат. QC-ablation/AI A/B/stacking заблокированы до завершения пункта1.
   Промежуточный CONFIRM не запускать; финальная VAL только после общего freeze.
 - Held закрыт, speed red/frozen, PR50 draft. Историческая coverage42/18/24
   остаётся неполной; ни успех целиF1≥.50, ни исчерпание ресурсов не заявлены.
@@ -70,8 +72,15 @@ and [exact public reports/partial table](v6-contract40-evidence/failed-select-st
 retain18 completed OOF arms and `ValueError: exact forest feature index out of bounds`.
 The missing `common_union_features` arm and bootstrap were not completed; there
 is no valid complete-table winner. Failure must **not** be interpreted as no
-feasible points or as resource exhaustion. A read-only CI artifact audit is
-registered separately; it authorizes no model operation or reconstruction.
+feasible points or as resource exhaustion. The separate read-only CI artifact audit47556127857 is now **SUCCESS**:
+[receipt](../../data/v6_contract40_failure_audit_receipt.json),108completed fresh
+and108exact independent refit bundles retained. The missing union head's123wide
+matrix conflicts with the legacy export header78; no serialized model is retained
+for that incomplete bundle. Six missing union bundles therefore require a separate
+completion-only numerical CI run, not just offline header repair. Because the
+curator explicitly said no new SELECT dispatch, this narrow authorization is
+requested rather than silently treating a new fit run as the old SELECT. No
+completion fit is registered/dispatched; later levers remain blocked.
 Do not rerun the original SELECT, silently omit the missing arm, or dispatch its
 CONFIRM. Technical completion, if possible, must preserve completed fits and
 use a separate explicit completion-only registration, not a whole-study retry.

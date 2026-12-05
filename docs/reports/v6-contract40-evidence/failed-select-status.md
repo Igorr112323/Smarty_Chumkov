@@ -28,6 +28,43 @@ CI[47545219874](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47545
 | `lexical_all_four` | 83/135/130 | 0.385151 | 0.414080 | не рассчитан: interrupted before bootstrap |
 | `common_union_features` | не завершено | — | — | не рассчитан |
 
-Подозреваемая техническая причина по source inspection: legacy head exporter записывает фиксированную width обычного head, а union-head обучается на расширенной матрице. Legacy `run_v6_next.execute_spec` уже имел matrix-width override; `run_oof_v6.execute_spec`, переиспользованный contract40, его не содержит. Точный incomplete fit и размеры ещё должны быть подтверждены **read-only CI artifact audit**, без новых corpus fits/metrics. Не ослаблять проверку индексов forest и не менять признаки/параметры.
+## Read-only audit закрыт, новый numerical run не разрешён
+
+[CI47556127857](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47556127857),
+attempt1, source`a9bec813f9b4c0fd7a18a93bcc2cca75472eea81`, job145786651983:
+**SUCCESS**,17authored tests/0failure/0skip. [Receipt](../../../data/v6_contract40_failure_audit_receipt.json),
+[точный aggregate](failed-select-retained-audit.json). Аудит не обучал/не исправлял
+модели, не вычислял quality/bootstrap, не реконструировал corpus source registries.
+Оригинальный389MB artifact остался в CI; локально извлечён только public aggregate.
+
+- **108 завершённых fresh bundles +108 independent exact refits**: source/proof/
+  matrix/model/trace/IDF hashes проверены,18predictions files и54outer policies сохранены.
+- `fits/common_union_features/outer-0-inner` содержит только lexical/gate/head matrices:
+  **62673×102 /6937×70 /4269×123**. Serialized models иrefit proof отсутствуют.
+  Это abandoned incomplete bundle, **не109-й completed fit**; количество фактически
+  вызванных estimator.fit нельзя восстановить только по матрицам.
+- Обычный head width78; union head matrix width123 (102+20+1). Source inspection
+  подтверждает фиксированный legacy export width78 и отсутствующий override в
+  reused `run_oof_v6.execute_spec`; аналогичный override есть в старом union-runner.
+  Не ослаблять bounds/forest checks. Нет сохранённой union-модели, у которой можно
+  только поправить header и продолжить без fitting.
+- Full-TRAIN fits, общих CIs и all19winner в исходном artifact **нет**.
+
+Для численного завершения всех19arms потребуется **отдельный CI run**: только
+6незавершённых union inner/outer bundles (включая восстановление одного abandoned
+unserialized bundle), тот же recipe/данные/folds/seed/selector, independent exact
+refits; затем общий preregistered bootstrap30contrasts по18сохранённым+1новому arm.
+108готовых bundles не повторять. Сам audit этого не разрешает. С учётом прямого
+кураторского «не новый запуск SELECT» требуется явное уточнение о таком узком
+completion-only исключении. До него ни recovery fits, ни QC-ablation, ни AI B,
+ни stacking/VAL не запускаются. Original terminal FAIL receipt не переписывается
+в SUCCESS; будущая recovery, если разрешена, получит собственные provenance/receipt.
+Full-TRAIN fitting остаётся до финального шага5, не включается в technical closure.
+
+Первый authored audit prerequisite47555846351 остановился до artifact read:
+1из17tests ошибочно искал подстроку`f1` внутри arbitrary SHA hex. Read-only
+JUnit diagnostic47555986312 сохранил trace; schema-key assertion исправлен,
+[incident ledger](../../../data/v6_contract40_failure_audit_incident.json).
+Это test-only false positive, не качество детектора/не numerical retry.
 
 Последовательность куратора соблюдается: QC-ablation, продолжение AI A/B и stacking стоят после полного пункта1; VAL/held не вызваны, Playwright-harness остаётся до freeze. Успешный QC — не измеренный F1-эффект.
