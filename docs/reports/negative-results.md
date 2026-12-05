@@ -26,10 +26,13 @@ model не заменён, PR50 остаётся draft. «Отрицательн
    **.298403 [.220394;.384908]**. Выборка150пар/49gold spans не даёт автоматически
    мощности на+.005. Неотвержение нуля — не эквивалентность и не «шум доказал,
    что вреда нет». Продукт не меняется по неулучшившемуся point.
-6. Sequential curriculum/gold-heavy filter и **настоящие раздельные scorer-модели**
-   зарегистрированы отдельно после uncertainty и source freeze. Их итог не
-   подменяется прежней смесью/пятью thresholds одного ranker. Численная сводка
-   новой кампании добавляется только по её terminal CI evidence (раздел8).
+6. Отдельный завершённый **V6-C/T CI47521087736** проверил10arms с independent
+   refits и настоящим silver→gold-only продолжением. **RuFacts→gold дал F1.444444,
+   Δ+.007470**, прошёл practical+.005 и сохранён как research candidate;
+   paired95%CIΔ[−.105232;+.122803], Holm15p=1. Остальные новые arms не прошли
+   inclusion, но «всё доказанно бесполезно» также неверно. Четыре отдельные
+   scorer/head модели реально обучены; важный0VALcontradiction-route limit
+   опубликован, не скрыт за overall point (раздел8).
 
 ## 1. Общий протокол и границы сопоставимости
 
@@ -375,20 +378,46 @@ shift. Нельзя использовать нахождение.50в CI как
 задним числом не присваиваются Phase-S paired intervals: для них здесь не
 проводился предзарегистрированный bootstrap своих frozen predictions.
 
-**Обоснованный вывод:** в изученных протоколах не получен требуемый point gain;
-Phase-S losses не доказаны как11отдельных устойчивых ухудшений. Широкая
-неопределённость — основание для лучшей разметки/проспективной оценки, не для
-объявления победы, безвредности или архитектурного потолка.
+**Обоснованный вывод этой Phase-S переинтерпретации:** в ней не получен
+требуемый point gain; losses не доказаны как11отдельных устойчивых ухудшений.
+Это не подменяет отдельно измеренный небольшой положительный V6-C/T point
+ниже. Широкая неопределённость — основание для лучшей разметки/проспективной
+оценки, не для объявления победы, безвредности или архитектурного потолка.
 
 ## 8. Новые antidote-рецепты и человеческий TRAIN: отдельные фазы
 
-[Проспективный V6-C/T protocol](../v6-next-experiment-plan.md) фиксирует10arms:
-fresh common control,matched gold-only HGB/GBT,4real sequential curricula,
-gold-heavy purified800,common-union features и four separate scorer+head models.
-Each independent refit/free cuts+pair gate,+.005inclusion; conditional paired
-CIs/Holm15 и document sensitivity. Его **собственный** terminal aggregate/
-receipt, а не повтор старых MT/Phase-S, определяет итог этой части. До terminal
-closure не делать вывод, что curriculum или per-type architecture «не сработали».
+[Проспективный V6-C/T protocol](../v6-next-experiment-plan.md) исполнен в единственном
+**[CI47521087736](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47521087736)**,
+attempt1@a838d57:10arms,10independent exact refits,36components (72с повторами),
+1082mechanicalPASS. Каждому — свои free cuts+pair gate. Это новая зарегистрированная
+кампания, **не** повтор закрытых MT/Phase-S. [Полные numerical tables/все15paired
+comparisons/typed measurements](v6-next-curriculum-type.md),
+[raw aggregate](v6-next-evidence/v6-next-experiment.json),
+[terminal no-repeat receipt](../../data/v6_next_experiment_receipt.json).
+
+- **Sequential RuFacts→gold:**24/35/25, F1 **.444444 [.321429;.560748]**,
+  tokenFPR **.302177 [.210540;.401670]**, Δvs fresh common **+.007470**.
+  Это единственный arm выше inclusion+.005; **исследовательский кандидат сохранён**.
+  Но pairedCIΔ **[−.105232;+.122803]**, Holm15p=1, document sensitivity также
+  включает0. Не объявлять ни «все рецепты провалились», ни доказанное улучшение.
+- Synthetic6000→gold.403846, MT750→gold.372549, pooled→gold.380952,
+  отдельная gold-heavy filtered800.363636. Gold-only controls:HGB.400000,
+  capacity-matched GBT.344828. Реальные3gold-only passes обновили old leaves и
+  добавили40trees/pass без silver replay; weights/trace SHA/паритет опубликованы.
+  Слабый matched comparator не заменяет основной strong common control.436975.
+- Common-union102features/123-wide head:.413793; **4отдельных lexical+4heads**:
+  .346154, Δ−.067639 [−.198856;+.066374] к union, Holm15p=1. Own lexical widths
+  66/71/77/78, heads87/92/98/99. Это не четыре thresholds одного forest.
+- **Router limitation:**0из2467raw VAL candidates пошли в contradiction/scope
+  route. Specialist обучен (3623head rows/1043positive), но не задействован на
+  VAL. Нулевой typed contradiction recall не доказывает плохую способность
+  самого learned specialist. Hard-routing+projection+sample sizes меняются
+  вместе, нельзя изолировать один causal architecture factor.
+
+Все15F1 и separate15FPR tests после Holm незначимы; known-document131component
+sensitivity сохраняет вывод. Conditional CIs не исправляют VAL-selection
+optimism и не заменяют human label uncertainty/independent evaluation.
+Default product не изменён, held не открыт, кампанийный ceiling не установлен.
 
 Human expansion **готова к передаче, не размечена**: new250/250unique normalized
 documents,125controlled new answers+125natural upstream RAG-generated MT answers,
@@ -429,6 +458,7 @@ prospective evaluation планировать отдельно. [Финальн�
 | MT.20 |[raw candidate/control](v6-auxiliary-evidence/auxiliary-experiment.json)|[data inventory](data-inventory.md)|
 | Noise |[all points/paired CIs/MDE/p/Holm](v6-next-evidence/v6-next-noise.json)|[noise report](v6-next-noise.md)|
 | New250/filter preparation |[input hashes/quotas/outputSHA](v6-next-evidence/v6-next-prepare.json)|[handoff](../annotation/new-gold-v6-handoff.md)|
+| New sequential/type study |[all10arms/40typedgroups/15pairedcomparisons](v6-next-evidence/v6-next-experiment.json)|[V6-C/T full numerical report](v6-next-curriculum-type.md)|
 
 Проверка досье и offline UI — [CI47522531029](negative-results-evidence/editorial-receipt.json):
 четыре Python3.10/3.11clean/full job и отдельный настоящий Chrome job пройдены.
@@ -453,11 +483,14 @@ aggregates, не крупные веса или исходные restricted data
 > и дополнительные lexical features дали отрицательные точечные абляции,
 > однако парная оценка неопределённости не подтвердила отдельное значимое
 > ухудшение11новых Phase-S вмешательств после multiplicity correction.
-> Поэтому результат трактуется как отсутствие принятого улучшения в заданных
-> экспериментах, а не как установленный предел архитектуры. Следующий шаг —
-> отдельно зарегистрированные data-adaptation/type-model проверки и новая
-> независимая человеческая TRAIN-разметка с неизменяемыми входами, сохранением
-> прав источников и prospectively locked оценкой point+CI.
+> Последующая отдельно зарегистрированная последовательная адаптация
+> RuFacts→gold-only дала F1.444444 против.436975, прирост+.007470 и прошла
+> практический порог включения+.005. Однако парный95%CI[−.105232;+.122803]
+> и Holm15p=1 не подтверждают устойчивость этого небольшого выигрыша.
+> Он сохранён как исследовательский кандидат, не продвинут в продукт.
+> Результат не устанавливает предел архитектуры. Следующий приоритет —
+> новые независимые человеческие TRAIN-проходы с арбитражем, неизменяемыми
+> входами, сохранением прав источников и prospectively locked оценкой point+CI.
 
 Формулировка предназначена для адаптации под шаблон НТО с сохранением ссылок,
 не является проверкой оригинальности/антиплагиата или утверждением о held quality.
