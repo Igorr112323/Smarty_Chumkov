@@ -17,16 +17,14 @@ AI-specific provenance and two-strategy annotation instructions:
 
 The controlled-world `entity` generator's original full target includes an
 unchanged supported second conjunct. R4b isolates the complete false first
-conjunct **only in that formally reconstructed template**. Its actual affected
-counts, the quoted67+1 raw-mismatch scopes, all automatic correction counts and
-unchanged ambiguous cases are pending the registered CI audit. Do not turn a
-source-code finding into a measured corpus count or an F1 uplift.
+conjunct **only in that formally reconstructed template**. The CI counts are now archived below. This does not establish a detector F1
+uplift or certify the unresolved natural labels.
 
 | Deliverable | Evidence status |
 |---|---|
 | Rule / before-after-reason ledger / positive+refusal regressions | CI47551548343 SUCCESS:83tests/0failure/0error/0skip; corpus not opened |
-| Full generator consistency audit and residual mismatch remeasurement | Not run |
-| Exact locked250 prediction-free input transfer | Not run; plaintext must remain private |
+| Full generator consistency audit and residual mismatch remeasurement | CI47551713243 SUCCESS; proof-only counts below; no model-quality effects measured |
+| Exact locked250 prediction-free input transfer | Encrypted export SUCCESS; opened only under ignored private workspace, no labels/predictions/lineage in input |
 | AI-assisted A/B strategy passes and arbitration | 0/250; not human |
 | Separate downweighted silver TRAIN arm, OOF increment+CI | Not registered/run |
 | Honest nested bagging/logistic/GBM stacking points+CI | Not registered/run |
@@ -58,3 +56,39 @@ source `6429f0e90d9c03b9c6cd1e988a652940f9cf0b7e`: **83 authored tests, 0 failur
 0 error, 0 skip**, prepare job skipped. [Receipt](../../data/v6_auto_label_qc_fixtures_receipt.json),
 [exact aggregate](v6-auto-evidence/fixtures.json). This closes the proof/AEAD/source-gate
 prerequisite only. Corpus QC, annotations and numerical model quality remain pending.
+
+## Terminal QC evidence — candidate sidecars, not quality PASS
+
+[CI47551713243](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47551713243),
+attempt1, job145772685902, source `22f7669c999650bebeae41f519984a53a15a87a2`:
+**SUCCESS**. [Receipt](../../data/v6_auto_label_qc_receipt.json),
+[exact public aggregate](v6-auto-evidence/qc.json). Artifact15945932359,
+GitHub digest `sha256:f2cf7bd0b5df30a5974b2acd8fce45a69bd5dd787906267511ee24e1ab1f8019`.
+No retry, fits, predictions, threshold search, bootstrap, VAL quality or held read.
+
+| Scope / correction | CI observation |
+|---|---|
+| Active raw gold after prior one-character fixes | 699rows/289spans;67 unmatched supplied strings before this new QC |
+| New R1 anchored exact supplied-text endpoints | **9 events**, normalized changed pairs: **9 TRAIN**, no reported VAL label change |
+| Raw gold residual after new QC | **58** unmatched; kept unchanged, not made "valid" by C1U slice equality |
+| Active raw mFAVA | 2rows/5spans; **1** unmatched before and after;146inactive/protected rows not relabelled |
+| Unresolved source queue | **59** text/offset records and **32 overlap/type-conflict records** retained; records are not unique erroneous-pair counts |
+| Authored fact worlds | **6000** pairs audited; **1300** corrected pairs,6500spans; closed-template provenance, not human gold |
+| Frozen filtered800 membership | **800** same inputs/order,600spans; **200** pairs have corrected first-conjunct labels |
+| Active donor-clause generation | **395** pairs/spans; exact replay and supplied-clause geometry pass;0new semantic corrections; missing words do not prove falsity |
+| Microclaims400/1400 | **2001/6973** generated pairs audited;1601/5573spans; declared-rule geometry passes, no semantic certification; actual current-head use0 |
+| Candidate gold / VAL | **551/150** pairs,213/49spans; existing source files and approved references are not overwritten |
+
+Only R1 produced new raw-source correction events in this run. R2/R3 remain
+registered, refusal-tested rules, not invented nonzero results. The full private
+before/after/reason ledger is encrypted in the artifact, SHA
+`e35c7379827cc1cc491fb7efc4e3ae7560261253e59f5114e5d9a81dee929ea9`.
+No row IDs, source snippets, old weak labels or annotations are published here.
+
+The exact250 blind tasks were exported as authenticated-encryption ciphertext,
+cohort `704ba536e67a170b5154afcb659d9b5cf692ff72ad0199b450148ffea839425e`,
+then opened in ignored `.private/v6-auto/` for the authorized assistant. No full
+corpus/annotation ZIP or private QC ledger was downloaded/decrypted locally.
+Completed AI labels remain **0** until actual two-pass work and seals exist.
+QC success is not TRAIN admission; OOF/VAL effects, silver and ensemble results
+remain **not measured**. No additional VAL confirmation or held access occurred.
