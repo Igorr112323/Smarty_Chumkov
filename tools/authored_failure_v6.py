@@ -19,7 +19,7 @@ def summarize(path, source_run=None):
                     'kind':tag,'message':error.get('message','')[:3000], 'trace':(error.text or '')[-12000:]})
     return {'schema':'v6-authored-JUnit-diagnostic-v1','provenance':provenance(), 'source_run':source_run,
         'tests':len(cases),'failures':failures,'skipped':sum(c.find('skipped') is not None for c in cases),
-        'test_or_corpus_execution_performed_by_this_tool':False, 'all_pass':not failures}
+        'test_or_corpus_execution_performed_by_this_tool':False, 'all_pass':bool(cases) and not failures}
 
 
 def main(argv=None):

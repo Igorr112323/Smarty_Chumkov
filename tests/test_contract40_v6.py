@@ -271,3 +271,22 @@ def test_source_preflight_cannot_fit_infer_tune_or_bootstrap(monkeypatch,tmp_pat
     assert all(len(v['arms'])==19 for v in report['populations'].values())
     for key in ('model_fits_performed','model_inference_performed','OOF_metrics_or_bootstrap_performed','VAL_inference_performed','held_opened'):
         assert report[key] is False
+
+
+def test_new_source_metadata_reports_fit_local_IDF_not_old_helper_no_IDF(monkeypatch):
+    from tools import run_contract40_v6 as r
+    monkeypatch.setattr(r.old,'load_inputs',lambda *a:([],{}, {}, {'train':{}},{'IDF_fitted_or_used':False}))
+    monkeypatch.setattr(r,'load_auxiliary_registry',lambda *a,**k:({'silver_train.jsonl':[]},{'auxiliary_manifest_sha256':'AUTHORED'}))
+    monkeypatch.setattr(r,'Population',lambda *a:'AUTHORED-population-NOT-data')
+    _,_,_,sources=r.inputs(SimpleNamespace(auxiliary_registry='AUTHORED-no-read'),{})
+    assert sources['IDF_fitted_or_used'] is True and sources['full_TRAIN_IDF_used_for_fold_models'] is False
+    assert 'fit-local' in sources['IDF_scope']
+
+
+def test_authored_JUnit_diagnostic_never_calls_an_empty_suite_a_pass(tmp_path):
+    from tools.authored_failure_v6 import summarize
+    path=tmp_path/'authored.xml';path.write_text('<testsuites><testsuite/></testsuites>')
+    assert summarize(path)['all_pass'] is False
+    path.write_text('<testsuites><testsuite><testcase name="AUTHORED" classname="fixture"/></testsuite></testsuites>')
+    result=summarize(path)
+    assert result['all_pass'] is True and result['test_or_corpus_execution_performed_by_this_tool'] is False

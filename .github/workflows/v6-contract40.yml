@@ -25,6 +25,8 @@ jobs:
     if: inputs.stage == 'fixtures'
     runs-on: ubuntu-22.04
     timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}

@@ -136,7 +136,9 @@ class Population(old.Population):
 def inputs(args, plan):
     parent, front, prepared, cache, sources = old.load_inputs(args, plan)
     aux, meta = load_auxiliary_registry(Path(args.auxiliary_registry)/'registry', purpose='isolated_silver_experiment')
-    sources = dict(sources, auxiliary_manifest_sha256=meta['auxiliary_manifest_sha256'])
+    sources = dict(sources, auxiliary_manifest_sha256=meta['auxiliary_manifest_sha256'],
+        IDF_fitted_or_used=True, IDF_scope='fit-local retained parent documents only, in lexical-family/common-union arms',
+        full_TRAIN_IDF_used_for_fold_models=False)
     return Population(parent, front, prepared, cache['train'], aux['silver_train.jsonl']), front, cache, sources
 
 
