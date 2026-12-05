@@ -36,6 +36,16 @@ def _load(weights, head_path, _identity):
     return Predictor(weights, head_path)
 
 
+@lru_cache(maxsize=2)
+def _paired_dependencies(head_path, _identity):
+    """Artifact metadata only; parse once per changed head, never cache text."""
+    from .model_score import load_head
+    payload=load_head(head_path)
+    if 'pair_verifier' not in payload:return ()
+    from .pair_verifier import bound_files
+    return tuple(bound_files(head_path,payload['pair_verifier']))
+
+
 def ensemble_predictor(weights, head_path):
     from . import share_calibration
     files = model_features.weights_files(weights)
@@ -47,7 +57,14 @@ def ensemble_predictor(weights, head_path):
     files += [Path(head_path), root/'ranker_weights.json', root/'precision_config.json']
     if share_calibration.FILE.exists() or share_calibration.FILE.is_symlink():
         files.append(share_calibration.FILE)
-    identity = signature(files)
+    head_identity=signature([Path(head_path)])
+    # Small head metadata can be rewritten within a filesystem timestamp
+    # quantum. Bind its bytes as well as stat identity on EVERY request.
+    import hashlib
+    head_digest=hashlib.sha256(Path(head_path).read_bytes()).hexdigest()
+    head_identity=(head_identity,head_digest)
+    files += list(_paired_dependencies(str(Path(head_path).absolute()),head_identity))
+    identity = (signature(files),head_digest)
     return _load(str(Path(weights).absolute()), str(Path(head_path).absolute()), identity)
 
 
@@ -92,3 +109,4 @@ def load_bundle(weights):
 
 def clear():
     _load.cache_clear()
+    _paired_dependencies.cache_clear()

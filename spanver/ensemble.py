@@ -123,6 +123,9 @@ def load_head(path=DEFAULT_HEAD, weights=None):
             raise ValueError('encoder bundle SHA-256 mismatch (weights/config/tokenizer)')
         if not 0.0 < head['policy']['alpha'] < 1.0:
             raise ValueError('ensemble requires both lexical and model scores')
+        if 'pair_verifier' in head:
+            from .pair_verifier import verify_files
+            verify_files(path, head['pair_verifier'])
         if set(head['policy']['thresholds']) != set(FAMILIES) or head['policy']['margin'] <= 0.0:
             raise ValueError('missing per-type thresholds or positive margin')
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -131,6 +134,8 @@ def load_head(path=DEFAULT_HEAD, weights=None):
 
 
 class Predictor:
+    paired = None
+
     def __init__(self, weights, head_path=DEFAULT_HEAD):
         self.head = load_head(head_path, weights)
         from . import share_calibration
@@ -149,12 +154,21 @@ class Predictor:
             from .model_score import HeadInvalid
             raise HeadInvalid('encoder changed during model loading')
 
+        self.paired = None
+        if 'pair_verifier' in self.head:
+            from .pair_verifier import Verifier
+            source=self.bundle.get('source_encoder_sha256',self.bundle['sha'])
+            self.paired=Verifier(head_path,self.head['pair_verifier'],source)
+
     def __call__(self, answer, document):
         import time
         start = time.perf_counter()
         from .fast_features import feature_table as runtime_feature_table
         table, tokens = runtime_feature_table(self.bundle, answer or '', document or '')
         scored = precision.apply(score_table(table, self.head, self.head['policy']['alpha']), answer or '', document or '')
+        paired_stats={}
+        if self.paired is not None:
+            scored,paired_stats=self.paired.apply(scored,answer or '',document or '')
         if self.head['policy'].get('decoder') in ('anchored-claims-v1', 'structured-evidence-v2', 'structured-evidence-v3', 'structured-independent-v4'):
             from .multispan import with_units
             scored = with_units(scored, answer or '')
@@ -173,7 +187,7 @@ class Predictor:
                            'n_spans': len(spans), 'candidates': len(table['rows']), 'answer_tokens': len(tokens),
                            'feature_schema_version': model_features.FEATURE_SCHEMA_VERSION,
                            'weights_key': self.bundle['sha'][:16], 'elapsed_ms': int(1000*(time.perf_counter()-start)),
-                           **share_meta}}
+                           **share_meta, **({'paired_verifier':paired_stats}if self.paired is not None else {})}}
         return result
 
 

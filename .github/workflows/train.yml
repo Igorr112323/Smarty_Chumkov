@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier]
         default: lexical
       selector_scope:
         description: 'Free-selector scope: all heads or isolated lexical control correction'
@@ -238,3 +238,11 @@ jobs:
     uses: ./.github/workflows/free-selector.yml
     with:
       scope: ${{ inputs.selector_scope || 'all' }}
+
+  paired-verifier:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'paired-verifier'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    uses: ./.github/workflows/paired-verifier.yml
