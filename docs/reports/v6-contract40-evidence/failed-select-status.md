@@ -59,8 +59,14 @@ refits; затем общий preregistered bootstrap30contrasts по18сохр�
 обязательным условием: до первого нового fit переэкспортировать один готовый
 bundle без refit и доказать семантическое совпадение. [Отдельная регистрация](../../protocol/v6-contract40-technical-completion.md),
 [authorization](../../../data/v6_contract40_completion_authorization.json).
-Сначала authored declaration/parity/isolation fixtures, затем только6missing
-bundles+exact refits и прежний all19bootstrap. Новых результатов пока нет.
+Authored declaration/parity/isolation prerequisite47558381600: **SUCCESS**,
+57tests/0failure/0skip; [receipt](../../../data/v6_contract40_completion_fixtures_receipt.json).
+Разрешённое единственное technical completion
+[47558515498](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47558515498),
+attempt1@`e80373c668ad484415434a102d857cadaaf3c298`, job145794170119: **in_progress**.
+Сначала реальный no-fit re-export parity, затем только6missing bundles+exact
+refits и прежний all19bootstrap. Фактические parity/counts/union point/CIs ещё
+не извлечены; это не PASS. [Execution record](../../../data/v6_contract40_completion_execution.json).
 Original terminal FAIL receipt не переписывается в SUCCESS; technical completion
 получит собственные provenance/receipt. QC-ablation/AI B/stacking стоят после
 полного OOF closure. Full-TRAIN fitting остаётся до финального шага5; VAL/held

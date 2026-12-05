@@ -25,8 +25,10 @@ legacy-export78, модели incomplete bundle не сохранены. Audit �
 fitting, VAL или переход к следующему lever. Для6недостающих union bundles
 куратор отдельно разрешил technical completion с обязательным no-refit re-export
 semantic parity одного готового bundle **до первого нового fit**. [Регистрация](../protocol/v6-contract40-technical-completion.md)
-не разрешает108bundle rerun, новые recipes, full-TRAIN fit или VAL/held. Новых
-численных результатов пока нет. Все493 original pins неизменны. Новая campaign VAL не запускалась; legacy VAL exposure
+не разрешает108bundle rerun, новые recipes, full-TRAIN fit или VAL/held.
+Authored prerequisite47558381600:57zero-skip tests **SUCCESS**. Разрешённое
+technical completion47558515498@e80373c сейчас **in_progress**; фактические
+parity/counts/19arm CIs ещё не получены. Все493 original pins неизменны. Новая campaign VAL не запускалась; legacy VAL exposure
 раскрыта отдельно в [campaign status](v6-auto-campaign.md#val-exposure-distinction--no-claim-that-legacy-ci-never-reads-val).
 
 Machine-plan SHA:
@@ -67,6 +69,8 @@ FPR.457940/.474059выше.40, не могут быть ретроспектив
 | Input preflight |47542356471/job145743280298, attempt1@1909edb|**SUCCESS**, source mechanics only|7 populations × 19 recipes, 0 fits/inference/policy/bootstrap |
 | OOF selection |47545219874/job145752264792, attempt1@64e0530|**FAIL**,18/19 completed arm points, no general CI/valid winner|108fresh+108exact completed bundles verified by later read-only audit;1abandoned unsealed bundle,6missing union bundles; no VAL |
 | Existing artifact audit |47556127857/job145786651983, attempt1@a9bec81|**SUCCESS**,17authored fixtures|1500original artifact files, file/model/refit hashes and projected-head matrix shapes only;0model operations |
+| Technical completion fixtures |47558381600/job145793749864, attempt1@19fa8e3|**SUCCESS**,57tests/0failure/0skip|no corpus; declaration-only/parity/whole-TRAIN-cache/no-repeat regressions |
+| Technical completion of same registered SELECT |47558515498/job145794170119, attempt1@e80373c|**in_progress**, no parity/actual counts/union CIs yet asserted|no-fit existing-bundle parity FIRST; only6missing union bundles+exact refits, original all19/bootstrap30; no full-TRAIN/VAL/held |
 | Final frozen VAL winner | ещё не запускалась | locked |только после SELECT→QC→silver→nested→single-final-retrain/freeze, не intermediate CONFIRM |
 
 Primary results нового исследования заполняются только из публичных CI JSON:

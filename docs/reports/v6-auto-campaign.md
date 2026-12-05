@@ -23,8 +23,9 @@
   сохранены108fresh+108exact completed bundles; union-head123features vs legacy78.
   Куратор отдельно разрешил technical completion только6missing union bundles
   и общий bootstrap, после no-refit re-export parity одного готового bundle.
-  Authored prerequisites регистрируются; новые fits ещё не начаты.
-  QC-ablation/AI A/B/stacking заблокированы до полного завершения пункта1.
+  Authored CI47558381600 **SUCCESS**,57zero-skip tests. Разрешённый technical
+  completion47558515498@e80373c **in_progress**; real parity/actual counts/CIs
+  ещё не извлечены. QC-ablation/AI A/B/stacking заблокированы до полного пункта1.
   Промежуточный CONFIRM не запускать; финальная VAL только после общего freeze.
 - Held закрыт, speed red/frozen, PR50 draft. Историческая coverage42/18/24
   остаётся неполной; ни успех целиF1≥.50, ни исчерпание ресурсов не заявлены.
@@ -84,8 +85,13 @@ curator explicitly said no new SELECT dispatch, narrow authorization was request
 and **explicitly granted**, with retained-bundle no-fit re-export semantic parity
 required before the first new fit. [Prospective technical-completion protocol](../protocol/v6-contract40-technical-completion.md)
 registers only that prerequisite, six missing bundles and original all19bootstrap,
-not a new experiment or a full-study repeat. No completion fit has run; later
-levers remain blocked. Original FAIL is permanent and separately reported.
+not a new experiment or a full-study repeat. Same-plan authored CI47558381600
+passed57tests/0failure/0skip and was sealed before the **single authorized
+completion47558515498**, attempt1@e80373c, job145794170119. It is now in progress;
+actual no-fit re-export parity, completed fit counts, union point and general CIs
+have not yet been retrieved. [Execution record](../../data/v6_contract40_completion_execution.json).
+No full-TRAIN/VAL/held is authorized. Later levers remain blocked. Original FAIL
+is permanent and separately reported; a watcher snapshot is not terminal proof.
 Do not rerun the original SELECT, silently omit the missing arm, or dispatch its
 CONFIRM. Technical completion, if possible, must preserve completed fits and
 use a separate explicit completion-only registration, not a whole-study retry.
