@@ -128,3 +128,71 @@ jobs:
           path: out/v6-next-prepare/
           retention-days: 90
           if-no-files-found: error
+
+  sequential-curriculum-and-type-models:
+    if: inputs.stage == 'experiment'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-train-head.txt}
+      - name: Separate prospective source pins, closed noise and no-repeat guard BEFORE corpus access
+        run: python -c 'from tools.run_v6_next import check_plan; check_plan()'
+      - run: python -m pip install -r requirements-train-head.txt
+      - name: Full authored mechanical and five-channel regressions, never candidate semantic/held inference
+        run: |
+          python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/v6-next-experiment/unit.xml
+          python tools/summarize_feature_tests.py --junit out/v6-next-experiment/unit.xml --out out/v6-next-experiment/feature-semantics.json
+      - name: Require actual successful separate preparation and immutable source approvals
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          for file in ('data/levers_v6_registry_approval.json','data/auxiliary_registry_v6_approval.json','data/v6_next_preparation_approval.json'):
+              a=json.load(open(file));r=json.loads(subprocess.check_output(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/runs/{a['run_id']}"]))
+              assert r['conclusion']==a['conclusion']=='success' and r['run_attempt']==a['run_attempt']==1 and r['head_sha']==a['head_sha']
+          PY
+      - name: Rebuild unchanged parent only; existing five-channel artifact is reused without new encoder inference
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          name: v6-front-preparation
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47502932121'
+          name: v6-auxiliary-qc
+          path: out/auxiliary-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47520037661'
+          name: v6-next-preparation
+          path: out/next-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/feature-source
+      - name: Independent fresh controls; true silver then gold-only; purified800; genuinely separate type scorers
+        run: python tools/run_v6_next.py
+      - name: Publish public complete numerical results only, never private texts/training matrices
+        if: always()
+        run: |
+          mkdir -p out/v6-next-experiment
+          python -m pip freeze > out/v6-next-experiment/dependencies.txt
+          python tools/annotate_evidence.py --directory out/v6-next-experiment --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-next-curriculum-type-study
+          path: out/v6-next-experiment/
+          retention-days: 90
+          if-no-files-found: error
