@@ -92,3 +92,52 @@ jobs:
           cp out/recovered-census/census.json out/census-public/auxiliary-census.json
           cp out/recovered-census/source-mapping.json out/census-public/auxiliary-mapping.json
           python tools/annotate_evidence.py --directory out/census-public --source-run out-census-source.json --publish-issue 28
+
+  coordinate-isolation-qc:
+    if: inputs.stage == 'qc'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Authored adapter/coordinate/quarantine/merge regressions, no corpora
+        run: |
+          python -m pip install -r requirements-ci.txt pyarrow==18.1.0
+          python -m pytest -q tests/test_span_coordinates.py tests/test_auxiliary_census_v6.py tests/test_auxiliary_adapters_v6.py tests/test_auxiliary_qc_v6.py tests/test_translation_bundle_v6.py --junitxml=out/v6-auxiliary-qc/unit.xml
+      - name: Rebuild the exact unchanged approved parent TRAIN/VAL
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47501895534'
+          name: v6-auxiliary-census
+          path: out/census-source
+      - name: Validate coordinates and quarantine every protected overlap before annotation parsing
+        run: python tools/auxiliary_qc_v6.py --census out/census-source/census.json
+      - name: Record original completed translation identity; no translation dispatched
+        run: |
+          mkdir -p out/translation-source
+          gh api repos/Igorr112323/Smarty_Chumkov/actions/runs/46279155125 > out/translation-source/run.json
+          gh api 'repos/Igorr112323/Smarty_Chumkov/actions/runs/46279155125/jobs?per_page=100' > out/translation-source/jobs.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46279155125'
+          name: ragtruth-ru
+          path: out/translation-source/artifact
+      - name: Audit existing bundle completeness, six shard receipts, deterministic mechanical sample and primary mFAVA identity
+        run: python tools/audit_translation_v6.py --recovered out/translation-source/artifact --source-run out/translation-source/run.json --source-jobs out/translation-source/jobs.json
+      - name: Publish aggregate and opaque-ID receipts only; no text JSONL publication
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/v6-auxiliary-qc --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-auxiliary-qc
+          path: out/v6-auxiliary-qc/
+          retention-days: 90
+          if-no-files-found: error

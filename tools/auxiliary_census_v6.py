@@ -19,8 +19,8 @@ from tools.protocol_common import provenance, sha256, write_json
 from tools.training_registry import _regular_file, load_approved_freeze, load_registry
 
 PROTECTED_NAMES = {"gold.jsonl", "gold1200.jsonl", "gold1200_v2.jsonl", "gold1200_v3.jsonl", "held351_v4.jsonl"}
-DOCUMENT_FIELDS = ("document_text", "joined_reference", "references", "evidence", "context", "source_info", "abstract", "text")
-ANSWER_FIELDS = ("model_output", "generated_text", "claim", "response", "answer")
+DOCUMENT_FIELDS = ("document_text", "joined_reference", "references", "evidence", "context", "source_info", "ru_abstract", "abstract", "text")
+ANSWER_FIELDS = ("model_output", "generated_text", "claim", "response", "ruscifact", "answer")
 
 
 def deny_protected_opens():
