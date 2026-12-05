@@ -73,6 +73,56 @@ Importer создаёт candidate TRAIN sidecar+agreement+audit, не выпол
 source-document/MT exposure раскрыт. Human-reviewed source не превращается
 в независимую оценку обучения.
 
+## UI-проверка и готовый CI-вход для реального handback
+
+**Offline UI проверен настоящим Chrome в CI**
+[47522531029](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47522531029),
+attempt1@`ab86d4b0ec1f522d5bd8a17fcec35fe571da25f7`, job145681849859
+`annotation-ui-fixtures`, SUCCESS. На **авторских, не корпусных** входах
+проверены Unicode/emoji inclusive offsets, запрет overlapping/half-surrogate
+выделений, явный clean, pending/uncertain не как clean, download→strict Python
+validator→resume, отсутствие сетевых запросов и отображение source как текста,
+а не HTML. Original UI/cohort/guide bytes не менялись, preparation не повторялась.
+Это не проверка250реальных заданий человеком, не A/B agreement и не usability
+сертификат. Системный перевод строк/ручная правка не разрешены; при несовпадении
+exact inclusive slice импорт обязан остановиться, а не подрезать координаты.
+
+`train.yml` теперь имеет **отдельный** component=`new-human-v6`, использующий
+[workflow](../../.github/workflows/new-human-v6.yml) и
+[строгий transport](../../tools/new_human_v6_transport.py). Он **не запущен**:
+реальных human files/идентификаторов/заполненного transport record пока нет.
+Старый component=`gold-review-v6`/review200 не переиспользуется как новый250.
+
+После получения реально заполненных файлов куратор отдельно согласует их
+защищённую доставку в same-repository Actions artifact с именем
+`v6-new-human-handback-…`. Source run должен быть successful manual attempt1;
+никакого автоматического выбора latest artifact или чтения другого repository.
+В artifact — исходная неизменённая packet-папка, полный pass/metadata A и B,
+при наличии arbitration files и bundle manifest формата выше. В публичный Git
+не помещать тексты/людские passes, только **маленький metadata record**
+`data/reviews/v6-new/transport.json`, проверяемый
+[transport schema](new-gold-v6-transport.schema.json):
+
+- `schema=v6-new-human-transport-v1`, `repository` — фактический текущий repo;
+- реальные `run_id`, `artifact_id`, `artifact_name`, SHA фактического GitHub ZIP;
+- contained `bundle_manifest_file` и SHA фактического manifest;
+- `purpose=new250_human_handback_TRAIN_candidate_only`.
+
+Только при наличии этих действительных supplied данных запускать **один**
+manual `train.yml` на текущей ветке с component=`new-human-v6`,
+review_mode=`validate`/`compare`/`propose`, review_bundle_manifest=путь к record,
+reason=явное назначение. Default `preflight` для старого200не подставляется
+автоматически. Validate допускает рабочий pending/uncertain файл, но не admission;
+compare требует двух полных независимых seals; propose — полного арбитража.
+
+CI до чтения labels проверяет origin/run/artifact/digest, размер, отсутствие
+ZipSlip/symlinks/duplicates, manifest SHA; затем strict importer проверяет
+каждый input SHA, approved cohort/guide, offsets, полный состав, human attestations
+и arbitration. Публикуется не текст в issues, а project artifact с candidate
+results/audit. Ни validation PASS, ни candidate file **не меняют approved TRAIN**,
+не выполняют fit/inference и не разрешают held. Отсутствующие реальные данные
+не подменяются шаблонами, вымышленными людьми или модельной разметкой.
+
 ## Отдельные входы в новый model study
 
 Тот же preparation CI зафиксировал gold-only551pairs/213spans

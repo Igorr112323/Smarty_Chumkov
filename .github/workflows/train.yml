@@ -7,7 +7,7 @@ on:
       component:
         description: 'Fresh lexical candidate or frozen-encoder model head'
         type: choice
-        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair, session-v5-control, gold-review-v6, auxiliary-data-v6, levers-v6, v6-next]
+        options: [lexical, model-head, ai-share, model-verify, decoder, contract-share, adapter, multierror-diagnosis, encoder-probe, encoder-swap, multierror-select, fnfp-campaign, runtime-lab, augmentation, free-selector, paired-verifier, selective-recall, runtime-repair, session-v5-control, gold-review-v6, new-human-v6, auxiliary-data-v6, levers-v6, v6-next]
         default: lexical
       selector_scope:
         description: 'Free-selector scope: all heads or isolated lexical control correction'
@@ -34,12 +34,12 @@ on:
         options: [noise, prepare, experiment]
         default: noise
       review_mode:
-        description: 'V6 Part1 only: preflight is NOT completed review; compare/propose require existing sealed inputs'
+        description: 'Old200 preflight/compare/propose; new-human-v6 requires explicit validate/compare/propose and actual supplied files'
         type: choice
-        options: [preflight, compare, propose]
+        options: [preflight, validate, compare, propose]
         default: preflight
       review_bundle_manifest:
-        description: 'V6 existing review metadata; never model predictions or held'
+        description: 'Old200 bundle manifest; new-human-v6 uses a small pinned artifact transport record, never texts/predictions/held'
         type: string
         default: data/reviews/v6/manifest.json
       reason:
@@ -311,6 +311,16 @@ jobs:
     with:
       mode: ${{ inputs.review_mode || 'preflight' }}
       bundle_manifest: ${{ inputs.review_bundle_manifest || 'data/reviews/v6/manifest.json' }}
+
+  new-human-v6:
+    if: github.event_name == 'workflow_dispatch' && inputs.component == 'new-human-v6'
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/new-human-v6.yml
+    with:
+      mode: ${{ inputs.review_mode }}
+      bundle_transport: ${{ inputs.review_bundle_manifest }}
 
   auxiliary-data-v6:
     if: github.event_name == 'workflow_dispatch' && inputs.component == 'auxiliary-data-v6'

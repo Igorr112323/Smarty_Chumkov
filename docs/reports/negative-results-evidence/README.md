@@ -31,3 +31,8 @@ by index rather than duplicating all files. The chapter distinguishes execution
 `all_pass` from quality/speed/promotion, and negative practical outcome from
 statistical deterioration. Phase-S paired bootstrap CIs must not be assigned
 retroactively to the historical architecture experiments.
+
+[Editorial CI receipt](editorial-receipt.json):47522531029@ab86d4b, four clean/full
+Python3.10/3.11 regression jobs and a real-Chrome offline annotation-fixture job
+allSUCCESS. This does not evaluate real annotation250or establish human agreement.
+Separate automatic PR model benchmarks stillFAIL; no product acceptance is implied.

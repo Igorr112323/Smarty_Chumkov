@@ -397,6 +397,10 @@ intended stratum в A/B пакетах; prior TRAIN exposure раскрыт. [Г
 handoff](../annotation/new-gold-v6-handoff.md), [strict guide/schema/import/
 agreement](../annotation/new-gold-v6-guide.md), [TRAIN-priority assimilation](../annotation/new-gold-v6-assimilation.md).
 Human labels0,agreementnull; старые200review не переименованы новыми250.
+Отдельный manual CI-entry `component=new-human-v6` готов для реально supplied
+SHA-pinned handback artifact: transport/ZIP safety →strict validation →sealed
+A/B agreement →arbitrated TRAIN candidate. Он не запущен без настоящих файлов;
+Git содержит только schema/инструкции, не выдуманные reviewer IDs/passes.
 
 Highest priority после реальных независимых A/B+арбитража — новые human TRAIN
 labels, не ещё большая доля weak supervision. Человеческий source label
@@ -425,6 +429,13 @@ prospective evaluation планировать отдельно. [Финальн�
 | MT.20 |[raw candidate/control](v6-auxiliary-evidence/auxiliary-experiment.json)|[data inventory](data-inventory.md)|
 | Noise |[all points/paired CIs/MDE/p/Holm](v6-next-evidence/v6-next-noise.json)|[noise report](v6-next-noise.md)|
 | New250/filter preparation |[input hashes/quotas/outputSHA](v6-next-evidence/v6-next-prepare.json)|[handoff](../annotation/new-gold-v6-handoff.md)|
+
+Проверка досье и offline UI — [CI47522531029](negative-results-evidence/editorial-receipt.json):
+четыре Python3.10/3.11clean/full job и отдельный настоящий Chrome job пройдены.
+Это authored regression и integrity checking public receipts, не новое обучение
+или review250. Отдельный automatic PR benchmark47522531028 **всё ещё FAIL**:
+model warm1k.043603s выше.025/.03, cold50k1.586051s выше1. Успех тестов главы
+не устраняет product speed gates и не разрешает promotion.
 
 Raw numerical training matrices/row orders/predictions/weights/compiled bundles
 остаются в respective CI artifacts с receipts/digests/retention. В Git — public
