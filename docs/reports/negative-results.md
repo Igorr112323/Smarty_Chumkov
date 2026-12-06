@@ -771,9 +771,14 @@ change count is inferred. Binary IoU≥.5 targets need not change when span
 boundaries change; the frozen sequential classifier consumes vectors/labels/
 weights, not synthetic IoU quality. This static explanation is **not a measured
 null OOF effect**. Do not manufacture a difference by altering labels/thresholds/
-learner/weights. A target-aware predicate-only completion is proposed, **not
-authorized**, because it exceeds path-only repair. Zero fits/inference/OOF
-metrics/bootstrap/full-TRAIN/VAL/held in these no-fit stages. Both FAILs and all
-old source/plan/receipt/execution pins are preserved; numerical QC OOF remains
-blocked.1300fix ΔF1 remains unmeasured, not zero/negative; original SELECT closure
-is unaffected.
+learner/weights. That change exceeded path-only repair, so a new curator
+decision was requested and **explicitly granted**:
+`authorize_target_aware_guard_completion`. A [separate predicate-only completion](../protocol/v6-qc-target-completion.md)
+is now preregistered: independent exact target/weight/source oracle, disclosed
+binary/quality equality and learner channel use, raw encrypted matrices and
+no-op/refusal regressions. No numerical inputs/recipe change, forced effect or
+retroactive old PASS. New authored CI/no-fit completion not yet run. Zero fits/
+inference/OOF metrics/bootstrap/full-TRAIN/VAL/held in these stages; both FAILs
+and all old pins are preserved. Numerical QC OOF remains blocked until successful
+new receipts.1300fix ΔF1 remains unmeasured, not zero/negative; original SELECT
+closure is unaffected.

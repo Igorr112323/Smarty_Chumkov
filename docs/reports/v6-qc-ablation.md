@@ -74,25 +74,33 @@ candidate generator or learner simply to force the guard to pass or create an
 uplift. The original preregistration explicitly required nonidentical labels;
 removing that requirement exceeds the granted **path-only** authority.
 
-No further completion or guard change is authorized. Numerical OOF remains
-blocked; zero fits/inference/metrics/bootstrap/full-TRAIN/VAL/held in both
-no-fit preflights. Stage2 is not closed and stages3+ must not proceed.
+Zero fits/inference/metrics/bootstrap/full-TRAIN/VAL/held in both no-fit
+preflights. Stage2 is not closed and stages3+ must not proceed.
 
-### Proposed next decision — not applied or dispatched
+### New explicit target-aware authorization — registered, not yet executed
 
-A separately authorized **predicate-only, target-aware** preflight completion
-could retain every frozen dataset/input/6000/1300/9/200/weight/fold/learner/
-selector/bootstrap rule, but replace the unsupported demand for a nonzero
-binary-label change with independent rederivation of the exact original and
-corrected targets. Recheck all1300proof-bound span changes; preserve identical
-vectors/weights/order and disclose binary-label/IoU-quality equality, including
-which channels the frozen learner actually uses. Missing or corrupted QC must
-still fail; a genuine no-op at the classifier interface must be reportable,
-not repaired into an effect. New authored positive/refusal/no-op regressions,
-formal before/after/reason and a new explicit receipt identity are required.
-Only after a successful new no-fit receipt could the already registered18+18
-QC OOF study run, with an honest zero/negative result allowed. Neither original
-FAIL nor path-completion FAIL would be erased or retroactively passed. Stage1 complete19arm result
+The curator selected **`authorize_target_aware_guard_completion`**:
+[decision](../../data/v6_qc_target_completion_authorization.json),
+[separate predicate-only protocol](../protocol/v6-qc-target-completion.md),
+[technical plan](../../data/v6_qc_target_completion_plan.json).
+Only the unsupported demand for nonzero binary-label change is waived, explicitly
+rather than silently repinning the original protocol. An independent target
+oracle rechecks all6000/1300source proofs and derives exact original/corrected
+binary labels/IoU qualities and original numerical weights. Both actual arms
+must match their oracle and retain identical vectors/weights/candidate/order.
+Raw target matrices/oracles/row order will stay encrypted in CI. Binary/quality
+change counts and actually consumed learner channels will be disclosed,
+including a genuine interface no-op, **not yet measured or asserted** here.
+
+Missing/corrupt QC or equal-but-wrong weights still fail; no labels, .5threshold,
+features, weights, folds, learner or numerical recipe is changed to manufacture
+an effect. AST equality limits the copied preflight change to **one exact
+if/raise removal**; all fit/selection code remains verbatim and all old source
+pins/failures stay exact. Corpus-free positive/refusal/no-op regressions are
+registered but **not yet run**. New no-fit completion is not dispatched. Numerical
+OOF remains blocked until both source-bound successful prerequisites. Only then
+may the already registered18+18QC OOF run, with an honest zero/negative result
+allowed. Neither original FAIL nor path-completion FAIL is erased or passed. Stage1 complete19arm result
 is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and
 stacking remain paused. No full-TRAIN fit, new-campaign VAL or held.
 

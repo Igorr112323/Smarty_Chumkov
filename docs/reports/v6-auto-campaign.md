@@ -66,7 +66,7 @@ unresolved natural labels.
 | Full generator consistency audit and residual mismatch remeasurement | CI47551713243 SUCCESS; proof-only counts below; no model-quality effects measured |
 | Exact locked250 prediction-free input transfer | Encrypted export SUCCESS; opened only under ignored private workspace, no labels/predictions/lineage in input |
 | AI-assisted A/B strategy passes and arbitration | A private draft started; no complete A/B seal or arbitration, final0/250; not human |
-| Mandatory isolated1300synthetic-fix QC OOF ablation | [Registered](v6-qc-ablation.md); original47564905803 FAIL preserved. Path diagnosis47567374088 SUCCESS/authored182PASS; no-fit completion47568258964 also FAIL. Read-only trace47569672689 SUCCESS5tests confirms nonidentical-binary-label predicate at line218, not another path error. TRAIN admission passed, no fits/quality. Predicate-only change needs a new curator decision; numerical OOF blocked |
+| Mandatory isolated1300synthetic-fix QC OOF ablation | [Registered](v6-qc-ablation.md); original47564905803 and path-completion47568258964 FAIL preserved. Read-only trace47569672689 SUCCESS5tests confirms nonidentical-binary-label predicate at line218. Curator now authorizes [separate target-aware predicate-only completion](../protocol/v6-qc-target-completion.md); independent oracle/no-op regressions registered, not yet run. No fits/quality; numerical OOF blocked until successful prerequisites |
 | Separate downweighted silver TRAIN arm, OOF increment+CI | Not registered/run |
 | Honest nested bagging/logistic/GBM stacking points+CI | Not registered/run |
 | All historical candidate/cut-layer rebaseline | Incomplete:42 rows,18 mappings,24 unmeasured |
