@@ -37,4 +37,21 @@ Authored CI `47635608231` завершился FAIL (84 теста, 5 failures, 
 
 Исправленные authored-проверки: **CI `47636147335` SUCCESS, 85 tests / 0 failures / 0 errors / 0 skipped**, manual first attempt; [receipt](../../data/v6_qc_plaintext_fixtures_receipt.json). Это проверка реализации, не воспроизведение корпуса и не качество модели.
 
-Совпадение четырёх plaintext payloads **пока не доказано**; следующий запуск — единственный exact replay. Успешного actual no-fit, результатов QC, silver250, stacking, final freeze/VAL нет. Никакой прирост качества не заявлен.
+### Exact replay закрыт: CI `47636261727` SUCCESS
+
+[Полный source-bound receipt](../../data/v6_qc_plaintext_rebuild_receipt.json), [raw aggregate](v6-qc-evidence/plaintext-exact-rebuild.json).
+
+| Проверка | Результат |
+|---|---|
+| Полный original plaintext SHA + bytes, все metadata/order | **4/4 exact**, таблица исходных SHA выше; без repin/substitution |
+| Baseline full TRAIN row roundtrip | 2584 строк, **0 расхождений**, исходный порядок сохранён |
+| Восстановленное recorded C1U provenance | 69 групп / 63 строки; записанных P1 observations нет, missing 0 |
+| Proof-only target corrections | **9 TRAIN R1** и **1300/6000 synthetic**, ровно исходные outputs |
+| Unresolved в восстановленном TRAIN subset | 46 mismatch + 27 overlap/type queue entries, оставлены без голосования; это не число уникальных ошибок/не noise rate и не более широкий исторический census |
+| Original encrypted artifact | Побайтный CI archive `15982420288`; все шесть зарегистрированных encrypted blobs exact, blind-input ciphertext также сохранён |
+| Ordinary canonical TRAIN artifact | `15981936605`, digest `sha256:0185a4f21734680204df2f8773677ca3788fe06a85970c6ea92015883835e640` |
+| Fits / inference / метрики / bootstrap в replay | **0**, VAL reference/cache payload и held не открывались этим replay |
+
+Дальше обычный TRAIN-only adapter `run_qc_ordinary_v6.py`: те же target-aware preflight / fit / selection AST; меняются только input admission, subprocess routing и raw evidence export. Ни один старый plan/source hash не repin-ится. Даже исторический комментарий `.gitignore` возвращён к исходным pinned bytes; он не отменяет последнюю явную авторизацию обычных TRAIN files.
+
+Успешного actual no-fit, результатов QC, silver250, stacking, final freeze/VAL ещё нет. Следующий gate — actual no-fit, не storage. Никакой прирост качества не заявлен.

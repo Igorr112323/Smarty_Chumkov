@@ -1,0 +1,141 @@
+name: v6-QC-ordinary-TRAIN-ablation
+run-name: V6 QC ordinary / ${{ inputs.stage }}
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Sequential exact-input no-fit, then registered QC OOF; no VAL/held or transport'
+        type: choice
+        options: [fixtures, preflight, select]
+        default: fixtures
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_QC_STAGE: ${{ inputs.stage }}
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+concurrency:
+  group: v6-QC-ordinary-${{ inputs.stage }}
+  cancel-in-progress: false
+jobs:
+  authored-ordinary-adapter:
+    if: inputs.stage == 'fixtures'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Frozen numerical ASTs, matched original payload receipts, no corpus
+        run: python tools/run_qc_ordinary_v6.py --mode guard --stage fixtures
+      - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+      - name: Authored adapter plus unchanged QC target/no-op/weight/predicate regressions only
+        run: python -m pytest -q tests/test_qc_ordinary_v6.py tests/test_qc_target_completion_v6.py tests/test_qc_ablation_v6.py --junitxml=out/QC-ordinary-fixtures/unit.xml
+      - name: Publish actual saved authored status and diagnostics, no hidden test rerun
+        if: always()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from tools.protocol_common import write_json,provenance,sha256
+          from tools.qc_ordinary_evidence_v6 import publish
+          path=Path('out/QC-ordinary-fixtures/unit.xml')
+          if path.is_file():
+              cases=list(ET.parse(path).getroot().iter('testcase'))
+              counts={'tests':len(cases),**{k:sum(c.find(t) is not None for c in cases)
+                  for k,t in [('failures','failure'),('errors','error'),('skipped','skipped')]}}
+          else: counts={'tests':0,'failures':0,'errors':1,'skipped':0}
+          d={'schema':'v6-QC-ordinary-authored-fixtures-v1','provenance':provenance(),**counts,
+              'ordinary_plan_sha256':sha256('data/v6_qc_ordinary_plan.json'),
+              'plan_sha256':sha256('data/v6_qc_ablation_plan.json'),
+              'all_pass':counts['tests']>0 and not any(counts[k] for k in ('failures','errors','skipped')),
+              'corpus_opened':False,'model_operations_on_corpus':False,'VAL_or_held_opened':False}
+          if path.is_file():
+              from tools.authored_failure_v6 import summarize
+              d['authored_failure_details']=summarize(path)['failures']
+          write_json('out/QC-ordinary-fixtures/fixtures.json',d);publish('fixtures',d)
+          if not d['all_pass']:raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-ordinary-fixtures-public
+          path: out/QC-ordinary-fixtures/
+          retention-days: 90
+          if-no-files-found: error
+
+  isolated-QC-TRAIN:
+    name: QC-TRAIN-only-${{ inputs.stage }}
+    if: inputs.stage == 'preflight' || inputs.stage == 'select'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Exact original plaintext/source/no-repeat guards; successful actual no-fit required before select
+        run: python tools/run_qc_ordinary_v6.py --mode guard --stage '${{ inputs.stage }}'
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47636261727'
+          artifact-ids: '15981936605'
+          merge-multiple: true
+          path: out/qc-plain
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47545219874'
+          artifact-ids: '15946694085'
+          merge-multiple: true
+          path: out/original-select
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          artifact-ids: '15928673606'
+          merge-multiple: true
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47520037661'
+          artifact-ids: '15932751322'
+          merge-multiple: true
+          path: out/next-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/feature-source
+      - name: Actual independent no-fit oracle OR unchanged 18 fresh plus 18 exact QC OOF
+        run: python tools/run_qc_ordinary_v6.py --mode '${{ inputs.stage }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-ordinary-${{ inputs.stage }}-raw-matrices-models-and-row-order
+          path: out/QC-ordinary-raw/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-ordinary-${{ inputs.stage }}-public
+          path: out/QC-ordinary-public/
+          retention-days: 90
+          if-no-files-found: warn
