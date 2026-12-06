@@ -661,8 +661,13 @@ ORT forward. Внешние TinyBERT/DistilBERT code/model/data файлы не 
   Base probability delta не устранён; нет task-quality, speed или runtime selection.
 - [ ] Большая deterministic generation в manual CI; sample semantic review и
   source-bound admission receipt **до** первого synthetic pretrain.
-- [ ] TRAIN-only loader gold551 и nested fit ledger; нет `load_registry()`,
-  открывающего VAL вместе с TRAIN.
+- [x] TRAIN-only loader/label-blind5×3/streaming optimizer/checkpoint **authored code**:
+  **47692347451@291680aSUCCESS180PASS/0fail/error/skip**,
+  [receipt](../../data/v7_training_infrastructure_fixtures_receipt.json).
+  Initial179-case FAIL сохранён; correction только в fault-injection test.
+  Реальный gold551 payload не открывался; нет `load_registry()` с VAL.
+- [ ] Отдельно разрешённый actual gold551 CI preflight, actual source partitions,
+  fit-local membership/curriculum/compute ledger; это не выполнено180fixtures.
 - [ ] Sealed numerical plan, raw artifacts, независимые refits и terminal receipts.
 
 После OOF и speed gates: freeze одной конфигурации → **одна final VAL + point/CI
@@ -672,7 +677,7 @@ ORT forward. Внешние TinyBERT/DistilBERT code/model/data файлы не 
 историческим результатом, не повторяется. Merge, runtime promotion и #25 release
 этим документом не разрешены.
 
-## 10. Follow-up: реальная ModernBERT архитектура и воспроизводимое long-fit continuation
+## 8. Follow-up: реальная ModernBERT архитектура и воспроизводимое long-fit continuation
 
 ### Что именно обещает ModernBERT paper — и чего не обещает
 
@@ -761,3 +766,71 @@ Version-pinned источники:
 право начать24k+2.4k/OOF/VAL. Новых third-party code/model/dataset files в продукт
 не скопировано; использованы version-pinned документы и самостоятельно написанные
 API-level механизмы.
+
+### Authored continuation: результат и сохранённая первая ошибка
+
+Проверка закончена в отдельно зарегистрированном scope:
+[terminal training-infrastructure001 report](../reports/v7-training-infrastructure-001.md).
+Первый source`2fe6f55`/run47691779734 дал178PASS+1FAIL: ошибочная instance-level
+scheduler fault injection сама добавляла callable в `state_dict` и правильно
+останавливалась schema guard до optimizer. Это подтверждено
+[pinned PyTorch2.6 source](https://github.com/pytorch/pytorch/blob/1eba9b3aa3c43f86f4a2c807ac8e12c4a7767340/torch/optim/lr_scheduler.py);
+actual LICENSE получен с тем же SHA, никакой upstream implementation не скопирован
+в продукт. Неудавшийся URL отдельной generated-doc страницы не считается прочитанным.
+
+Явная **test-only** amendment меняет только `tests/test_v7_fit_engine.py`:
+class-method injection, прежнее строгое требование post-optimizer change,
+дополнительная invalid-instance regression. Source`291680a`/
+run47692347451: **180PASS/0fail/error/skip**, authenticated receipt сохранён.
+Initial plan/FAIL не заменены; **trainer/loader/checkpoint implementation не
+менялись**. Это same-runner authored mechanics, не actual gold read, не
+pretrained/cross-job resume, не semantic admission или task acceptance.
+
+## 9. SmoothQuant: мотивированная будущая int8-гипотеза, не диагноз наших графов
+
+Разобран [Xiao et al.,2211.10438v3,§§2–4,5.1](https://arxiv.org/html/2211.10438v3).
+Статья CC-BY4; code/model/data assets не скачивались и не заимствованы.
+Никакой отдельной runtime/recipe authority этот literature follow-up не создаёт.
+
+**Идея:** для linear `Y=XW` перенести часть per-input-channel масштаба из
+activations в weights посредством `X·diag(s)^−1` и `diag(s)·W`.
+В точной арифметике произведение одинаково; calibration выбирает `s` из
+activation и weight maxima с параметром migration strengthα. Авторы используют
+α=.5 дляOPT/BLOOM, .75дляGLM; это **не** обоснованный default для RuModernBERT.
+Их activation statistics —512предложений Pile, а α выбирается на subset Pile
+validation. Это иной dataset/границы исследования, не разрешение использовать
+наш final VAL или импортировать Pile без прав/изоляции.
+
+**Почему это не ещё один `reduce_range`:** smoothing меняет распределение до
+квантования и weight tensors; saturated integer intermediate и coarse activation
+range — разные потенциальные причины. Ни одна из них не доказана как sole cause
+нашего base discrepancy. Сохранённые integrity001 comparisons и отрицательные
+результаты не перезапускаются. Опубликованные OPT/BLOOM/GLM результаты и GPU
+PyTorch/FasterTransformer speedups не являются нашим CPU/ONNX/token-quality evidence.
+
+**Если task-trained OOF позже покажет quantization bottleneck**, следующая новая
+пререгистрация должна содержать:
+
+1. промежуточное matching fp32→equivalently reparameterized fp32 **до int8**,
+   чтобы поймать ошибку shared QKV/LN/GeGLU/residual consumers; формальная identity
+   одного MatMul не доказывает неизменность целого branch-sharing graph;
+2. реальные activation range/outlier и layer/head/answer/context/padding
+   diagnostics, а не вывод о root cause из одного максимума Δp;
+3. calibration statistics только fit-local части соответствующего inner/base
+   node, без C/outer targets/final VAL/held. Любой выборα/exclusions внутри
+   зарегистрированного inner selection, с подсчитанными additional fits/exports;
+4. actual integer operators, ONNX bytes **всех** нужных inference assets,
+   offline reload, OOF quantized task delta/FP/FN и неизменённые cold/warm gates;
+   simulated fake quant или хорошо совпавший fp32 intermediate недостаточны;
+5. bounded scope: selective floating-point sensitive ops допустимы только при
+   настоящем integer workload и выполненном суммарном≤530MB. Полный basefp32
+   экспорт002 уже596624310bytes, поэтому «оставим всёfp32» само по себе не
+   укладывается в standalone budget и тем более не сертифицирует ансамбль.
+
+Это **резервная гипотеза после task data**, не новое измерение, не выбранный
+runtime и не обещание ускорения. Доступный orthogonal путь — честная
+fit-local distillation/shallow token student из§6; он также требует своего
+registered compute/quality/speed evidence, а не lexical substitution.
+
+Bibliography lead ZeroQuant не считается отдельно разобранным:
+прямой запрос`2206.01861v2` в этом follow-up не удался, исходная работа не прочитана.
