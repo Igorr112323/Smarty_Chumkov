@@ -379,14 +379,16 @@ def provision_small():
     return build_token_classifier(encoder).train(), tokenizer, {"source": identity, "loading": loading}
 
 
-def shared_pretrain_source():
+def shared_pretrain_source(*, reference_path=None):
     """Exact existing artifact authentication; no new admission stage or fit.
 
     Source CE fit excluded ALL gold551 labels; current gold/folds are still
     independently authenticated in each consumer. No local/legacy weights and
     no arbitrary external run input are admitted by this task-specific reuse.
     """
-    reference = read(ROOT / RECIPE["shared_pretrain_receipt"])
+    # Frozen diagnostics may name the same pinned receipt explicitly; training
+    # consumers keep their existing recipe-selected behavior unchanged.
+    reference = read(ROOT / (reference_path or RECIPE["shared_pretrain_receipt"]))
     source, expected = reference["run"], reference["artifact"]
     run = gh(f"actions/runs/{source['id']}")
     artifact = gh(f"actions/artifacts/{expected['id']}")

@@ -8,7 +8,7 @@ on:
       stage:
         description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [train, test, expand]
+        options: [train, test, expand, diagnose]
         default: train
       cycle:
         description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
@@ -85,7 +85,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: python -m pip install -r requirements-stage1-modern.txt
       - name: New task-driver tests on authored tiny bytes and random model only
-        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py
+        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_diagnostics.py
   pretrain:
     if: inputs.stage == 'train'
     runs-on: ubuntu-22.04
@@ -191,5 +191,100 @@ jobs:
             out/v7-learning/OOF/
             out/v7-learning/inputs-gold/gold-access.jsonl
             out/v7-learning/public/
+          retention-days: 90
+          if-no-files-found: warn
+
+  diagnostic-tests:
+    if: inputs.stage == 'diagnose'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+      - name: Authored diagnostic parity, exclusions and unrestricted-C objective tests
+        run: python -m pytest -q tests/test_v7_diagnostics.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_learning.py -k "not tiny_authored_modernbert"
+  diagnostic-development:
+    needs: diagnostic-tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    env:
+      SPANVER_V7_CYCLE: wave1-ce-w2-e4
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Frozen exact CE737 on all1008 original synthetic-dev pairs; zero optimizer updates
+        run: python tools/v7_diagnostics.py --part development
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-diagnostic-ce737-synthetic-dev
+          path: out/v7-diagnostics/
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: warn
+  diagnostic-gold-fold:
+    needs: diagnostic-tests
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        fold: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    env:
+      SPANVER_V7_CYCLE: wave1-ce-w2-e4
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+      - name: Reuse frozen original A-fit C-T scores; length FP audit and lexical-heavy policies on C only
+        run: python tools/v7_diagnostics.py --part gold-fold --fold ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-diagnostic-ce737-gold-fold-${{ matrix.fold }}
+          path: |
+            out/v7-diagnostics/gold-folds/
+            out/v7-diagnostics/public/
+            out/v7-diagnostics/failure-traceback.txt
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: warn
+  diagnostic-gold-OOF:
+    needs: [diagnostic-tests, diagnostic-gold-fold]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      SPANVER_V7_CYCLE: wave1-ce-w2-e4
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v7-diagnostic-ce737-gold-fold-*
+          path: out/v7-diagnostics/downloaded-gold-folds/
+          merge-multiple: false
+      - name: Exact baseline OOF parity, raw matrices and FP histograms; preserve historical GBM reference
+        run: python tools/v7_diagnostics.py --part gold-collect
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-diagnostic-ce737-gold-OOF
+          path: |
+            out/v7-diagnostics/gold-OOF/
+            out/v7-diagnostics/public/
+            out/v7-diagnostics/failure-traceback.txt
+          compression-level: 1
           retention-days: 90
           if-no-files-found: warn
