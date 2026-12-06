@@ -35,4 +35,6 @@ Authored CI `47635608231` завершился FAIL (84 теста, 5 failures, 
 
 [Нежелательный автоматический PR scope-инцидент](../../data/v6_automatic_legacy_PR_scope_incident.json) сохранён отдельно: старый `metrics` workflow запустился при обновлении draft PR, выполнил structural TRAIN/VAL replay и начал legacy fit; обычная отмена оставила `always()`-шаги, затем применена force-cancel. Появилась legacy `val.json` аннотация. Её numerical payload не декодировался и для selection не использовался; нулевой VAL access/inference за этот интервал не заявляется. В дальнейшем commits с `[skip ci]`, нужные authored/rebuild jobs — manual only; старые workflows/pins не переписаны. Новая final-campaign VAL не выполнена, held закрыт.
 
-Совпадение четырёх plaintext payloads **пока не доказано**. Успешного actual no-fit, результатов QC, silver250, stacking, final freeze/VAL нет. Никакой прирост качества не заявлен.
+Исправленные authored-проверки: **CI `47636147335` SUCCESS, 85 tests / 0 failures / 0 errors / 0 skipped**, manual first attempt; [receipt](../../data/v6_qc_plaintext_fixtures_receipt.json). Это проверка реализации, не воспроизведение корпуса и не качество модели.
+
+Совпадение четырёх plaintext payloads **пока не доказано**; следующий запуск — единственный exact replay. Успешного actual no-fit, результатов QC, silver250, stacking, final freeze/VAL нет. Никакой прирост качества не заявлен.
