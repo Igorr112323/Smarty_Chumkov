@@ -20,8 +20,11 @@ from tools.protocol_common import write_json
 
 MARKER = '<!--stage1-consolidation-evidence-v1-->'
 BRANCH = 'arena/a09b0669-smarty-chumkov'
-WORKFLOWS = {'.github/workflows/stage1-consolidation.yml'}
-PUBLIC_NAMES = {'frozen-winner-curve.csv', 'frozen-winner-curve.svg'}
+WORKFLOWS = {'.github/workflows/stage1-consolidation.yml', '.github/workflows/stage1-report.yml'}
+PUBLIC_NAMES = {'frozen-winner-curve.csv', 'frozen-winner-curve.svg',
+                'README.md', 'STATUS.md', 'artifacts/compliance.json',
+                'docs/reports/stage1-technical-report.md',
+                'docs/reports/stage1-evidence/experiments.json'}
 
 
 def publish(report, directory=None):
@@ -77,7 +80,10 @@ def fetch(run_id, out):
         page += 1
     # A numerical run also has a fixture report. Select the expected schema,
     # never combine different payloads or reinterpret a fixture as a result.
-    expected = 'stage1-frozen-tradeoff-result-v1' if run['display_title'].endswith(' / curve') else 'stage1-tradeoff-authored-fixtures-v1'
+    if run['path'] == '.github/workflows/stage1-report.yml':
+        expected = 'stage1-report-build-v1' if run['display_title'].endswith(' / render') else 'stage1-report-fixtures-v1'
+    else:
+        expected = 'stage1-frozen-tradeoff-result-v1' if run['display_title'].endswith(' / curve') else 'stage1-tradeoff-authored-fixtures-v1'
     payloads = []
     for (sha,size,n),parts in frames.items():
         if set(parts) != set(range(1,n+1)): raise ValueError('incomplete evidence payload')
@@ -97,7 +103,10 @@ def fetch(run_id, out):
         raw = content.encode('utf-8'); contract = report['public_files'][name]
         if hashlib.sha256(raw).hexdigest() != contract['sha256'] or len(raw) != contract['bytes']:
             raise ValueError('embedded aggregate bytes differ')
-        (out/name).write_bytes(raw)
+        target = out/name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_symlink() or any(p.is_symlink() for p in target.parents): raise ValueError('linked output forbidden')
+        target.write_bytes(raw)
     artifacts = j.gh(f'actions/runs/{run_id}/artifacts?per_page=100')
     jobs = j.gh(f'actions/runs/{run_id}/jobs?per_page=100')
     if artifacts['total_count'] != len(artifacts['artifacts']) or jobs['total_count'] != len(jobs['jobs']):
