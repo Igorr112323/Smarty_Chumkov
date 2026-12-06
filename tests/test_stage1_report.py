@@ -121,3 +121,50 @@ def test_publication_is_not_a_reporting_side_effect():
     source=(r.ROOT/'tools/stage1_report.py').read_text()
     assert 'gh release' not in source and 'gh pr merge' not in source
     assert 'release_operations_performed' in source
+
+
+def authored_modern(measured=False):
+    candidates={slot:{'slot':slot,'model_id':'authored/'+slot,'status':'technical_infeasible',
+        'quality':None,'upstream_commit_sha':'a'*40,'research_inclusion':False} for slot in ('small','base')}
+    if measured:
+        u=stats()
+        for stat in u.values():stat.update(delta_vs_control=.001,paired_delta_CI95_percentile=[-.1,.1],Holm_p_family2=.9)
+        candidates['small'].update(status='measured',quality=metric(),
+            uncertainty={'document_source_components':u},maximum_actual_combined_weight_bytes=123456,
+            all_actual_int8_weight_budgets_met=True,fit_invocations_completed=12,fit_invocations_started=12,
+            fresh_fit_bundles=6,independent_process_refits=6,all_refits_exact=True)
+    return {'schema':'stage1-modern-encoder-result-v1','candidates':candidates,'fixed_candidates':2,
+        'all_candidates_terminal':True,'selected_research_candidate':None,
+        'provenance':{'run_id':'123','run_url':'https://github.com/example/actions/runs/123','sha':'a'*40}}
+
+
+def test_infeasible_modern_outcomes_not_counted_as_zero_F1_experiments():
+    s=synthetic_sources();n=len(r.catalog(s));s['modern']=authored_modern()
+    assert len(r.catalog(s))==n
+    text=r.modern_markdown(s)
+    assert 'Ни один кандидат не имеет task quality measurement' in text
+    assert 'F1/FPR/CI не выдумываются' in text
+    assert 'F1=0' in r.modern_summary(s)
+
+
+def test_measured_modern_arm_copies_own_conditional_CI_and_not_six_refits():
+    s=synthetic_sources();n=len(r.catalog(s));s['modern']=authored_modern(True)
+    rows=r.catalog(s);assert len(rows)==n+1
+    assert rows[-1]['F1_CI']==[.4,.8] and rows[-1]['metric']==metric()
+    text=r.modern_markdown(s)
+    assert 'fresh fits=6' in text and 'independent-process refits=6' in text
+    assert '0.001000 [-0.100000; 0.100000]' in text
+
+
+def test_terminal_modern_status_updates_only_limited_additional_requirements():
+    s={'modern':authored_modern(True)};text,items=r.matrix(s)
+    assert next(i for i in items if i['id']=='Э2')['status']=='COMPLETED LIMITED TRACK / NO INCLUSION'
+    assert next(i for i in items if i['id']=='Э3')['status']=='ACTUAL WEIGHTS CHECKED / SCOPED'
+    assert next(i for i in items if i['id']=='ТЗ6')['status']=='FAIL / NOT ACCEPTED'
+    assert next(i for i in items if i['id']=='ТЗ7')['status']=='FAIL'
+    assert 'ЖДЁТ PERMISSIONS' in text
+
+
+def test_no_automatic_completion_for_missing_modern_result():
+    assert 'Не завершён' in r.modern_markdown({})
+    assert 'не завершён' in r.modern_summary({})

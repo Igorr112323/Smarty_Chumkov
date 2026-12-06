@@ -87,7 +87,9 @@ def fetch(run_id, out):
                     'preflight':'stage1-modern-encoder-preflight-v1',
                     'oof':'stage1-modern-encoder-result-v1'}[stage]
     elif run['path'] == '.github/workflows/stage1-report.yml':
-        expected = 'stage1-report-build-v1' if run['display_title'].endswith(' / render') else 'stage1-report-fixtures-v1'
+        stage = run['display_title'].rsplit(' / ', 1)[-1]
+        expected = {'render':'stage1-report-build-v1','fixtures':'stage1-report-fixtures-v1',
+                    'modern-fixture-diagnostic':'stage1-authored-diagnostic-v1'}[stage]
     else:
         expected = 'stage1-frozen-tradeoff-result-v1' if run['display_title'].endswith(' / curve') else 'stage1-tradeoff-authored-fixtures-v1'
     payloads = []

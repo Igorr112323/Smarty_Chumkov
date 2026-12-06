@@ -39,6 +39,16 @@ SOURCES = {
     'release': 'docs/releases/windows-publication-readiness.md',
     'curve': 'docs/reports/stage1-evidence/tradeoff.json',
 }
+OPTIONAL_SOURCES = {
+    'modern': 'docs/reports/stage1-evidence/modern-encoder.json',
+    'modern_preflight': 'docs/reports/stage1-evidence/modern-preflight.json',
+}
+
+
+def source_paths():
+    return {**SOURCES, **{k:v for k,v in OPTIONAL_SOURCES.items() if (ROOT/v).is_file()}}
+
+
 CONTROLS = {
     'phaseS': {'original_reference', 'coordinate_control'},
     'curriculum': {'fresh_common_control', 'matched_gold_only_HGB', 'matched_gold_only_GBT'},
@@ -100,6 +110,15 @@ def catalog(s):
         'metric':s['paired']['best_positive']['val'],'F1_CI':None,'FPR_CI':None,'scope':'historical VAL-selected best active cell',
         'decision':'не принят; TRAIN learning и exact repeat не равны downstream gain','control':False,
         'unit':'best active cell; not all15 distinct fits','source':SOURCES['paired']})
+    if 'modern' in s:
+        for slot,arm in s['modern']['candidates'].items():
+            if arm['status']!='measured':continue  # Infeasible is NOT a zero-score experiment.
+            a,b=ci_from(arm['uncertainty']['document_source_components'])
+            rows.append({'group':'modern candidate CE','configuration':arm['model_id']+' / '+slot,
+                'metric':arm['quality'],'F1_CI':a,'FPR_CI':b,
+                'scope':'conditional components /3outer folds; family selected on reused TRAIN',
+                'decision':'research inclusion only; no product promotion' if arm['research_inclusion'] else 'не прошёл inclusion; сохранён отрицательный point',
+                'control':False,'unit':'fixed candidate arm;6exact refits not separate experiments','source':OPTIONAL_SOURCES['modern']})
     if len(rows) < 50: raise ValueError('report must retain at least50 measured configurations, including negative results')
     return rows
 
@@ -159,7 +178,12 @@ def curve_markdown(s):
     for budget,p in c['development_budget_maxima'].items():
         ci=p['CI95_pointwise_document_source']
         lines.append(f"|{budget}|{ci_fmt(p['SpanF1'],ci['SpanF1'])}|{ci_fmt(p['tokenFPR'],ci['tokenFPR'])}|{p['cut_shift']:.6f}|{fmt(p['loss_vs_best_on_same_scalar_path'])}|")
-    lines += ['', '**Selection-optimistic:** frozen full-OOF policy и бюджетные максимумы используют те же OOF labels. '
+    best=c['best_on_scalar_path'];ci=best['CI95_pointwise_document_source']
+    lines += ['', f"Лучшая F1-точка **этого же** scalar path: F1 {ci_fmt(best['SpanF1'],ci['SpanF1'])}, "
+        f"tokenFPR {ci_fmt(best['tokenFPR'],ci['tokenFPR'])}, λ={best['cut_shift']:.6f}. "
+        'Она не проходит FPR≤.40. Потери в таблице — абсолютная разность F1 с этой точкой, не причинный эффект '
+        'и не отличие от глобально лучшего возможного decoder. Отдельный selection-corrected CI разности не рассчитан.',
+        '', '**Selection-optimistic:** frozen full-OOF policy и бюджетные максимумы используют те же OOF labels. '
         'Это описательная достижимость на development сетке, не обещание внешнего качества.', '',
         '| Calibration budget | Disjoint-policy outer F1 [95% CI] | Реализованный outer tokenFPR [95% CI] |',
         '|---|---|---|']
@@ -175,9 +199,9 @@ def curve_markdown(s):
 
 
 def evidence_link(key,s):
-    if key=='modern':
+    if key=='modern' and key not in s:
         return '[ограниченный протокол](../protocol/modern-encoder-stage1.md); измерение см. §7'
-    path=SOURCES[key]
+    path={**SOURCES,**OPTIONAL_SOURCES}[key]
     rel=('../../'+path if path.startswith('data/') else '../releases/windows-publication-readiness.md' if key=='release'
          else Path(path).name if Path(path).parent.as_posix()=='docs/reports' else Path(path).relative_to('docs/reports').as_posix())
     own=s.get(key)
@@ -194,6 +218,17 @@ def matrix(s, issues=None):
     machine=[]
     for entry in entries:
         r=copy.deepcopy(entry);n=r.get('issue');tracker=''
+        if 'modern' in s and s['modern'].get('all_candidates_terminal') is True:
+            modern=s['modern'];measured=[c for c in modern['candidates'].values() if c['status']=='measured']
+            if r['id']=='Э2':
+                r['status']='COMPLETED LIMITED TRACK / RESEARCH ONLY' if modern['selected_research_candidate'] else 'COMPLETED LIMITED TRACK / NO INCLUSION'
+                r['scope_and_remaining']='Ровно два зафиксированных кандидата имеют terminal measured/infeasible исходы. ' \
+                    'Technical infeasible не называется отрицательным F1; нет третьего кандидата/VAL rescue/product promotion.'
+            elif r['id']=='Э3':
+                good=measured and all(c['all_actual_int8_weight_budgets_met'] for c in measured)
+                r['status']='ACTUAL WEIGHTS CHECKED / SCOPED' if good else 'ARTIFACT INFEASIBLE / NOT QUALIFIED'
+                r['scope_and_remaining']='Фактические state/bundle bytes и strict offline reload приведены в §7/preflight. ' \
+                    'Float embeddings/norms раскрыты. Это inference weight budget, не RAM/speed/product acceptance.'
         if n is not None:
             state=(issues or {}).get(n,{}).get('state','not queried')
             tracker=f' · [#{n}](https://github.com/Igorr112323/Smarty_Chumkov/issues/{n}) tracker:{state}'
@@ -225,16 +260,72 @@ def speed_markdown(s):
     return '\n'.join(lines)
 
 
+def modern_summary(s):
+    if 'modern' not in s:return '**Современный encoder-трек пока не завершён.**'
+    result=s['modern'];measured=[c for c in result['candidates'].values() if c['status']=='measured']
+    selected=result['selected_research_candidate']
+    conclusion=('Research inclusion: '+selected+'; это не runtime promotion.') if selected else 'Ни один кандидат не включён в research pipeline.'
+    return (f"Ограниченный modern-encoder трек завершён:2terminal исхода, из них измерено {len(measured)}. "
+        +conclusion+' Technical infeasible не означает F1=0 или невозможность будущего улучшения. VAL/held не открывались.')
+
+
 def modern_markdown(s):
-    path=ROOT/'docs/reports/stage1-evidence/modern-encoder.json'
-    if not path.is_file():
+    if 'modern' not in s:
         return ('**Не завершён / не измерен.** Разрешён только один ограниченный трек; '
             'современный encoder не объявляется обученным по одному shortlist или upstream benchmark. '
             '[Протокол](../protocol/modern-encoder-stage1.md) фиксирует кандидатов, OOF/refits, '
             'actual-byte budget и критерий +.005. До терминальной CI-квитанции этот пункт остаётся незавершённым; '
             'весь этап не объявляется полностью завершённым.')
-    result=load(path)
-    return result['NTO_markdown']
+    result=s['modern']
+    if (result['schema']!='stage1-modern-encoder-result-v1' or result.get('all_candidates_terminal') is not True
+            or set(result['candidates'])!={'small','base'} or result['fixed_candidates']!=2):
+        raise ValueError('exact two terminal fixed-candidate outcomes required, not a shortlist')
+    p=result['provenance']
+    lines=[modern_summary(s),'',f"[Итоговый CI{p['run_id']}]({p['run_url']}), source `{p['sha']}`. "
+        '[Протокол](../protocol/modern-encoder-stage1.md); [preflight aggregate](stage1-evidence/modern-preflight.json).',
+        '', 'Intervention: native Russian ModernBERT в joint document–candidate CE;2epochs, trainable last block + новая CLS head, '
+        'до1024unique encoded TRAIN windows/fit. Остальной encoder frozen. Fixed β=.10 к сохранённым stack_gbm risks; '
+        'candidate coordinates, lexical/five-channel features, evidence и decoder не менялись. '
+        'Это двухветочная CE-добавка, **не** замена всех пяти каналов новым encoder и не полноразмерное fine-tuning.', '',
+        '| Slot / модель | Immutable pretrained SHA | Terminal scope | Task fit invocations completed/started | Max actual combined weight bytes |',
+        '|---|---|---|---|---|']
+    for slot,body in result['candidates'].items():
+        attempts=body.get('fit_invocations_started',0);done=body.get('fit_invocations_completed',0)
+        size=body.get('maximum_actual_combined_weight_bytes')
+        lines.append(f"|{slot} · `{body['model_id']}`|`{body.get('upstream_commit_sha') or 'не подтверждён'}`|{body['status']}|{done}/{attempts}|{size if size is not None else 'нет task-qualified экспорта'}|")
+    lines += ['', 'Int8 означает dynamic qint8 Linear; embeddings/norms остаются float. '
+        'Лимит **530000000decimal bytes** применяется к новому CE state плюс фактические существующие tiny2/frozen-base inference assets; '
+        'config/tokenizer bytes раскрыты отдельно в preflight. Номинальные parameters не заменяют export measurement; RAM и новые speed gates не измерялись.', '',
+        '| Измеренный кандидат | Span TP/FP/FN | SpanF1 [95% component CI] | ΔF1 vs frozen stack [paired95%CI] | tokenFPR [95% component CI] | Inclusion |',
+        '|---|---|---|---|---|---|']
+    measured=[];notes=[]
+    for slot,body in result['candidates'].items():
+        if body['status']!='measured':continue
+        measured.append(slot);u=body['uncertainty']['document_source_components'];m=body['quality'];f=u['SpanF1']
+        lines.append(f"|{slot}|{m['span_level']['tp']}/{m['span_level']['fp']}/{m['span_level']['fn']}|"
+            f"{ci_fmt(m['span_level']['f1'],f['CI95_percentile'])}|{ci_fmt(f['delta_vs_control'],f['paired_delta_CI95_percentile'])}|"
+            f"{ci_fmt(m['token_level']['fpr'],u['tokenFPR']['CI95_percentile'])}|{body['research_inclusion']}|")
+        t=m['token_level']
+        notes.append(f"\n{slot}: token TP/FP/FN/TN={t['tp']}/{t['fp']}/{t['fn']}/{t['tn']}; "
+            f"fresh fits={body['fresh_fit_bundles']}, independent-process refits={body['independent_process_refits']}, "
+            f"all exact={body['all_refits_exact']}; Holm family2 p(F1)={fmt(f['Holm_p_family2'])}, "
+            f"p(FPR)={fmt(u['tokenFPR']['Holm_p_family2'])}.\n")
+    lines.extend(notes)
+    if not measured:lines += ['','**Ни один кандидат не имеет task quality measurement.** Таблица пуста намеренно; F1/FPR/CI не выдумываются.']
+    for slot,body in result['candidates'].items():
+        if body['status']!='measured':
+            lines += ['',f"**{slot}: {body['status']}.** Фаза: {clean(body.get('phase',body.get('preflight_phase','corpus-free preflight')))}. "
+                'Совместимость/доступность/ресурсный исход не является измерением quality; подробный technical traceback остаётся в raw CI artifact.']
+    lines += ['', 'Primary20000bootstrap resamples whole document/source components, seed20261204; '
+        'whole-pair sensitivity seed20261203 в JSON. Shared draws и paired comparisons к тому же frozen honest-policy stack control. '
+        'Holm family=2 на каждом metric; infeasible slots не сокращают multiplicity. '
+        'Практическое inclusion: ΔF1≥+.005 absolute и outer tokenFPR≤.40, все refit/int8/offline/bytes gates; '
+        'p-value сам по себе не заменяет это правило. CI conditional, не включают refit/annotation/adaptive-selection uncertainty. '
+        'Chosen stack family ранее выбрана по тем же outer labels; это не independent held.', '',
+        '**Новых full-TRAIN/base fits, VAL inference/rescue, held, runtime promotion или Release не выполнялось.** '
+        '`all_pass=true` означает завершённую фиксацию исходов, не product acceptance. Ограниченный трек на этом закрыт; '
+        'третьего кандидата, расширения сетки или благоприятного ретрая нет.']
+    return '\n'.join(lines)
 
 
 def data_markdown(s):
@@ -257,7 +348,7 @@ def data_markdown(s):
 
 def validate_sources(s, *, live=True):
     seen={};records={}
-    for key,path in SOURCES.items():
+    for key,path in source_paths().items():
         p=ROOT/path
         if not p.is_file():raise ValueError('missing registered report input: '+path)
         own=s.get(key);entry={'path':path,'sha256':sha256(p)}
@@ -272,7 +363,14 @@ def validate_sources(s, *, live=True):
 
 
 def render(out, *, live=True):
-    s={key:load(ROOT/path) for key,path in SOURCES.items() if path.endswith('.json')}
+    s={key:load(ROOT/path) for key,path in source_paths().items() if path.endswith('.json')}
+    if 'modern' in s:
+        receipt=load(ROOT/'data/stage1_modern_encoder_receipt.json')
+        if (receipt['report_sha256']!=sha256(ROOT/OPTIONAL_SOURCES['modern'])
+                or receipt['run_id']!=int(s['modern']['provenance']['run_id'])
+                or s['modern']['all_pass'] is not True or s['modern']['VAL_or_held_payload_opened'] is not False
+                or s['modern']['runtime_promoted'] is not False):
+            raise ValueError('authenticated terminal modern aggregate receipt required')
     if not (ROOT/'data/stage1_tradeoff_receipt.json').is_file():raise ValueError('finish/archive part1 before report consolidation')
     r=load(ROOT/'data/stage1_tradeoff_receipt.json')
     if r['report_sha256']!=sha256(ROOT/SOURCES['curve']):raise ValueError('authenticated curve receipt/report differs')
@@ -298,7 +396,8 @@ def render(out, *, live=True):
     machine={'schema':'stage1-evidence-compliance-v1','provenance':provenance(),'sources':source_records,'items':items,
              'full_product_acceptance':False,'held_result':None,'historical_legacy_held_pair_claim_is_current_acceptance':False,
              'release_status':'ждёт permissions','release_retry_or_publication_performed':False,
-             'modern_track_complete':(ROOT/'docs/reports/stage1-evidence/modern-encoder.json').is_file()}
+             'modern_track_complete':'modern' in s and s['modern'].get('all_candidates_terminal') is True,
+             'modern_selected_research_candidate':s.get('modern',{}).get('selected_research_candidate')}
     write_json(out/'artifacts/compliance.json',machine)
     replacements={'PROVENANCE':f"Сборка: [CI{provenance()['run_id']}]({provenance()['run_url']}), report-source `{provenance()['sha']}`. "
         'Это SHA **редакционной сборки**, не единый заново квалифицированный model/runtime SHA. У каждой таблицы свой исходный CI scope.',
@@ -316,15 +415,15 @@ def render(out, *, live=True):
         f"tokenFPR **{ci_fmt(val['VAL']['token_level']['fpr'],b)}**. **Обе цели .50/.40 FAIL**. "
         f"[CI{val['provenance']['run_id']}]({val['provenance']['run_url']}), source `{val['provenance']['sha']}`. "
         'V6 закрыт; research stack не продвинут в runtime. Held не открыт; отдельная явная команда обязательна.')
-    status='# SpanVer · подтверждённое состояние этапа 1\n\n'+replacements['PROVENANCE']+'\n\n'+summary+'\n\n'+requirements+'\n\nПолный [технический отчёт](docs/reports/stage1-technical-report.md) и [machine snapshot](artifacts/compliance.json).\n'
+    status='# SpanVer · подтверждённое состояние этапа 1\n\n'+replacements['PROVENANCE']+'\n\n'+summary+'\n\n'+modern_summary(s)+'\n\n'+requirements+'\n\nПолный [технический отчёт](docs/reports/stage1-technical-report.md) и [machine snapshot](artifacts/compliance.json).\n'
     # Matrix links above are relative to docs/reports. Convert for root STATUS.
     status=status.replace('](../../data/','](data/').replace('](../protocol/','](docs/protocol/').replace('](../releases/','](docs/releases/')
-    for path in SOURCES.values():
+    for path in source_paths().values():
         if path.startswith('docs/reports/'):
             rel=Path(path).relative_to('docs/reports').as_posix()
             status=status.replace(']('+rel+')',']('+path+')')
     (out/'STATUS.md').write_text(status,encoding='utf-8')
-    readme=(ROOT/'docs/templates/stage1-readme.md.in').read_text(encoding='utf-8').replace('@SUMMARY@',summary).replace('@REPORT_CI@',replacements['PROVENANCE'])
+    readme=(ROOT/'docs/templates/stage1-readme.md.in').read_text(encoding='utf-8').replace('@SUMMARY@',summary).replace('@REPORT_CI@',replacements['PROVENANCE']).replace('@MODERN_SUMMARY@',modern_summary(s))
     (out/'README.md').write_text(readme,encoding='utf-8')
     generated={str(p.relative_to(out)):{'sha256':sha256(p),'bytes':p.stat().st_size} for p in out.rglob('*') if p.is_file()}
     write_json(evidence/'report-build.json',{'schema':'stage1-report-build-v1','provenance':provenance(),'source_files':source_records,

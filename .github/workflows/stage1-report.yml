@@ -9,7 +9,7 @@ on:
       stage:
         description: 'Editorial aggregate-only consolidation; no corpus, models, VAL, held or publication'
         type: choice
-        options: [fixtures, render]
+        options: [fixtures, render, modern-fixture-diagnostic]
         default: fixtures
 permissions:
   contents: read
@@ -25,6 +25,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   fixtures:
+    if: inputs.stage != 'modern-fixture-diagnostic'
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -80,3 +81,51 @@ jobs:
           path: out/stage1-report/
           retention-days: 90
           if-no-files-found: error
+  modern-fixture-diagnostic:
+    if: inputs.stage == 'modern-fixture-diagnostic'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Authenticate only the already failed authored-only fixture artifact
+        run: |
+          python - <<'PY'
+          from tools import auto_v6_evidence as j
+          r=j.gh('actions/runs/47669905938');a=j.gh('actions/artifacts/15996645554')
+          assert r['head_sha']=='417311fc95f7995e528acfc9591373c4290b8ecb' and r['conclusion']=='failure'
+          assert r['run_attempt']==1 and r['path']=='.github/workflows/stage1-modern-encoder.yml'
+          assert a['name']=='stage1-modern-fixtures' and a['workflow_run']['id']==r['id'] and not a['expired']
+          assert a['digest']=='sha256:20dc188abddd2f782ef4c4686aec306494b2df17f1d418ef82348436f3dfbe6f'
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage1-modern-fixtures
+          run-id: 47669905938
+          github-token: ${{ github.token }}
+          path: out/stage1-authored-diagnostic/
+      - name: Publish saved synthetic-only failure detail, never rerun tests or models
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from tools.protocol_common import provenance,sha256,write_json
+          from tools.stage1_evidence import publish
+          folder=Path('out/stage1-authored-diagnostic');xml=folder/'unit.xml';details=[]
+          for case in ET.parse(xml).getroot().iter('testcase'):
+              for tag in ('failure','error'):
+                  node=case.find(tag)
+                  if node is not None:details.append({'testcase':case.attrib['name'],'kind':tag,'message':node.attrib.get('message','')[:3000],'authored_trace':(node.text or '')[:16000]})
+          result={'schema':'stage1-authored-diagnostic-v1','provenance':provenance(),'source_authored_run_id':47669905938,
+              'saved_fixture_all_pass':False,'saved_failure_count':len(details),'authored_failure_diagnostics':details,
+              'unit_xml_sha256':sha256(xml),'task_inputs_or_pretrained_models_opened':False,'tests_or_models_rerun':False,
+              'all_pass':len(details)==2,'PASS_means':'saved authored failure transport succeeded, NOT tests passing'}
+          write_json(folder/'diagnostic.json',result);publish(result)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage1-authored-diagnostic
+          path: out/stage1-authored-diagnostic/diagnostic.json
+          retention-days: 90
