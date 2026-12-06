@@ -1,25 +1,20 @@
-name: v7-scoped-manual-training-infrastructure
-run-name: V7 training infrastructure / ${{ inputs.stage }} / v7-training-infrastructure-001
+name: v7-learning-cycles
+run-name: V7 learning / ${{ inputs.stage }} / small-ce-001
 on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'Authored TRAIN-loader and exact-checkpoint mechanics ONLY; no real data or pretrained weights'
+        description: 'Numerical V7 cycles: generator-known 10k pairs or first small-model OOF'
         type: choice
-        options: [fixtures]
-        default: fixtures
-      infrastructure_plan_sha256:
-        description: 'Exact new source-bound authored-only infrastructure plan SHA'
-        type: string
-        required: true
+        options: [generate]
+        default: generate
 permissions:
   contents: read
   actions: read
   issues: write
 env:
   SPANVER_SOURCE_SHA: ${{ github.sha }}
-  SPANVER_V7_TRAINING_INFRA_STAGE: ${{ inputs.stage }}
-  SPANVER_V7_TRAINING_INFRA_PLAN_SHA256: ${{ inputs.infrastructure_plan_sha256 }}
+  SPANVER_ACCEPTANCE: '1'
   GH_TOKEN: ${{ github.token }}
   PYTHONHASHSEED: '0'
   PYTHONDONTWRITEBYTECODE: '1'
@@ -28,34 +23,32 @@ env:
   MKL_NUM_THREADS: '2'
   NUMEXPR_NUM_THREADS: '2'
   TOKENIZERS_PARALLELISM: 'false'
-  HF_HUB_OFFLINE: '1'
-  TRANSFORMERS_OFFLINE: '1'
 concurrency:
-  group: v7-training-infrastructure-001-fixtures
+  group: v7-learning-${{ inputs.stage }}-small-ce-001
   cancel-in-progress: false
 jobs:
-  authored-infrastructure-fixtures:
+  generate:
+    if: inputs.stage == 'generate'
     runs-on: ubuntu-22.04
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - name: New exact-source authored-only scope before dependencies; terminal integrity plans NOT repinned
-        run: python tools/v7_training_infrastructure.py --guard
-      - run: python -m pip install -r requirements-stage1-modern.txt
-      - name: Authored-only IO guard, byte/lineage exclusions and exact CPU resume including independent interpreter
-        run: python tools/v7_training_infrastructure.py --run-fixtures
-      - name: Preserve actual source-bound JUnit including failures, never task-data/quality/speed acceptance
-        if: always()
-        env:
-          SPANVER_V7_TRAINING_INFRA_PRIOR_STATUS: ${{ job.status }}
-        run: python tools/v7_training_infrastructure.py --junit out/v7-training-infrastructure-fixtures/unit.xml --out out/v7-training-infrastructure-fixtures/fixtures.json
+      - name: Generate10008 TRAIN and1008 synthetic-development pairs; exact coordinates and known-truth QC
+        run: python tools/v7_train.py --stage generate
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-training-infrastructure-001-authored-fixtures
-          path: out/v7-training-infrastructure-fixtures/
-          if-no-files-found: error
+          name: v7-synthetic-10k
+          path: out/v7-learning/generation/
           retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-generation-summary
+          path: out/v7-learning/public/
+          retention-days: 90
+          if-no-files-found: warn
