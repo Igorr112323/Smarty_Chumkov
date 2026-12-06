@@ -161,7 +161,10 @@ OOF controls отличаются source population/augmentation/threshold budge
 cold50k1.822888524s — FAIL исходных25ms и session30ms/cold1s gates. Инициализация
 измерена отдельно, но не вычитается из cold timer. Ни PASS длинного сценария,
 ни маленький source ZIP не доказывают passing short latency или footprint всех
-внешних весов. Процент оригинальности текста отчёта не измерялся.
+внешних весов. Последний архивный benchmark47538403753 также **не проходит
+lexical/model speed** ([зафиксированный статус](v6-contract40.md));
+его failing1k timing не превращается в measured cold50k. Нового50k benchmark в
+этой численной кампании нет. Процент оригинальности текста отчёта не измерялся.
 
 ## 5. Финальное решение, held forecast и обе ветви — пока ожидают final VAL
 
