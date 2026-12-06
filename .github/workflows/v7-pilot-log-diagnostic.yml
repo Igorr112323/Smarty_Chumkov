@@ -11,10 +11,18 @@ on:
         options: [train, test, expand]
         default: train
       cycle:
-        description: 'First-number compute prefix or the longer original CE cycle; never a delayed start'
+        description: 'Explicit task recipe; prepared comparisons are code only until manual dispatch'
         type: choice
-        options: [small-ce-prefix-001, small-ce-001]
-        default: small-ce-prefix-001
+        options:
+          - small-ce-001
+          - small-ce-prefix-001
+          - small-ce-10k-gold4e-w2
+          - small-ce-20k-gold4e-w2
+          - small-focal-10k-gold4e-w2
+          - small-ce-10k-gold4e-w4
+          - small-ce-10k-gold3e-w2
+          - small-ce-10k-gold5e-w2
+        default: small-ce-10k-gold4e-w2
 permissions:
   contents: read
   actions: read
@@ -71,11 +79,11 @@ jobs:
         with: {python-version: '3.11'}
       - run: python -m pip install -r requirements-stage1-modern.txt
       - name: New task-driver tests on authored tiny bytes and random model only
-        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py
+        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py
   pretrain:
     if: inputs.stage == 'train'
     runs-on: ubuntu-22.04
-    timeout-minutes: 200
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
@@ -84,7 +92,7 @@ jobs:
       - run: python -m pip install -r requirements-stage1-modern.txt
       - name: Task-driver regression on authored inputs, then real native CE immediately
         run: |
-          python -m pytest -q tests/test_v7_learning.py
+          python -m pytest -q tests/test_v7_learning.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py
           python tools/v7_train.py --stage pretrain
       - uses: actions/upload-artifact@v4
         if: always()
@@ -112,7 +120,7 @@ jobs:
       matrix:
         fold: [0, 1, 2, 3, 4]
     runs-on: ubuntu-22.04
-    timeout-minutes: 150
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}

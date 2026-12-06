@@ -3,32 +3,37 @@
 
 ## Фактические результаты
 
+**Кампании ещё не присвоено первое реальное OOF-число.** Им станет результат
+длинного10k CE run47697645977. Короткий256-pair fit ниже — **TOY / проверка
+конвейера, НЕ оценка парадигмы и НЕ baseline кампании**. Отсчёт кампании
+начинается с первого длинного OOF, не с toy.
+
 | Цикл / гипотеза | Синтетика TRAIN: создано | Синтетика: реально обучено, unique | Gold: реально использовано в DL | OOF SpanF1 | OOF tokenFPR | Статус |
 |---|---:|---:|---:|---:|---:|---|
 | Исходная генерация `small-ce-001` | **10 008** | 0 | 0 | — | — | CI SUCCESS; это данные, не качество модели |
 | Расширение объёма для следующего сравнения | **20 016 всего** | 0 | 0 | — | — | CI SUCCESS; прежние10 008 + новые10 008, не дважды посчитанные20k |
 | RuModernBERT-small, CE → gold/replay → threshold, исходный длинный fit | 10 008 доступно | ожидается aggregate | ожидается aggregate | **ещё нет** | **ещё нет** | Прямой CI47697645977 выполняется |
-| CE, короткий prefix32synthetic/8gold updates на fold | 10 008-pool | **256** pretrain; **275** с replay | **45–48 unique/fold** | **0.002435** | **0.068824** | CI47698467058 SUCCESS; полное5-fold OOF, неполное обучение; **качество FAIL** |
-| Тот же короткий DL + фиксированный lexical/DL50:50 | те же данные | те же256/275 | те же45–48/fold | **0.029412** | **0.354688** | Тот же CI; fresh lexical/IDF на A330–331пар/fold; **качество FAIL** |
+| **TOY — не оценка парадигмы**: CE, prefix32synthetic/8gold updates на fold | 10 008-pool | **256** pretrain; **275** с replay | **45–48 unique/fold** | **0.002435** | **0.068824** | CI47698467058 SUCCESS; полное5-fold OOF,256-pair fit; **конвейерное число, не вывод о парадигме** |
+| **TOY — не оценка парадигмы**: тот же DL + lexical/DL50:50 | те же данные | те же256/275 | те же45–48/fold | **0.029412** | **0.354688** | Тот же CI; fresh lexical/IDF на A330–331пар/fold; **конвейерное число, не вывод о парадигме** |
 
 `tokenFPR` — FP/(FP+TN) по контрактной токенизации, **не pairFPR**.
 Ни ноль вместо неизвестного качества, ни infrastructure PASS в этой таблице
 не являются результатом DL. Слабые и частичные результаты сохраняются.
 
-### Первое фактическое OOF: короткое обучение,551пар/213spans
+### TOY OOF — конвейер, не оценка парадигмы:551пар/213spans
 
 [CI47698467058, attempt1, SUCCESS](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47698467058)
 на source `441d5096f08431a78e700746aa7747fd9080bee9` завершён по API
 **2026-12-06T20:48:36Z**. OOF aggregate создан20:48:29.991349UTC.
-Это первое измерение V7-задачи после принятой инфраструктуры, не новый
-независимый test. Все5outer-folds завершились, evaluated551pairs/213spans;
+Это **toy-проверка конвейера на256обучающих synthetic-парах, НЕ оценка
+парадигмы и НЕ первое реальное число кампании**, не новый независимый test. Все5outer-folds завершились, evaluated551pairs/213spans;
 ни один слабый fold не отброшен. **Оба arm не достигли SpanF1≥.50**;
 PASS в CI означает сохранение результата, не прохождение quality contract.
 
 | Гипотеза | OOF SpanF1 [conditional95%CI] | OOF tokenFPR [conditional95%CI] | pairFPR, другой metric |
 |---|---:|---:|---:|
-| Small CE, subword-threshold decoder | **.002435** [.000000;.006305] | **.068824** [.055960;.082401] | .384831 |
-| Тот же DL + fixed lexical50:50 | **.029412** [.019795;.040585] | **.354688** [.301602;.406190] | .407303 |
+| **TOY, не парадигма** — Small CE, subword-threshold decoder | **.002435** [.000000;.006305] | **.068824** [.055960;.082401] | .384831 |
+| **TOY, не парадигма** — тот же DL + fixed lexical50:50 | **.029412** [.019795;.040585] | **.354688** [.301602;.406190] | .407303 |
 
 Source-component bootstrap:20 000draws; интервалы **условны на данных fits и
 выбранных C thresholds**, не учитывают full retraining/model-selection.
@@ -71,8 +76,8 @@ Unique gold разных folds здесь **не суммируется**: fit m
 
 | Arm | Span TP/FP/FN | Token TP/FP/FN/TN |
 |---|---:|---:|
-| CE tokens | **2/1428/211** | **553/925/6843/12515** |
-| CE + lexical50:50 | **37/2266/176** | **3890/4767/3506/8673** |
+| **TOY, не парадигма** — CE tokens | **2/1428/211** | **553/925/6843/12515** |
+| **TOY, не парадигма** — CE + lexical50:50 | **37/2266/176** | **3890/4767/3506/8673** |
 
 У token arm C-калибровка выбрала all-empty endpoint для folds0/3/4;
 остальные thresholds.54/.44. Blend C thresholds по fold0..4:
@@ -106,8 +111,8 @@ matrices не скачивались и numerical execution здесь не вы
 не подставляются нули. Его не отменяют ради более удобного short результата.
 20k-vs10k, focal-vsCE и decoder/CRF/span-pooling остаются отдельными
 **неизмеренными** гипотезами. Lexical blend теперь имеет собственную честную
-OOF-строку выше. Это не устойчивая small-рецептура: base/speed/VAL ещё не
-запускаются. Семантическая проверка обоих96-row packets не завершена и не
+OOF-строку выше. Toy не оценивает парадигму; устойчивый small recipe пока не выбран,
+base/speed/VAL не запускаются. Семантическая проверка обоих96-row packets не завершена и не
 объявляется выполненной вследствие успешного training CI.
 
 ### Генерация действительно выполнена
@@ -157,6 +162,120 @@ SHA `898b503714df84f3a2ee2cfd7afb745dcb86e4fafa2ac2885d73c9c2cf9a5fba`.
 обучение должно дать отдельную строку влияния объёма. Ни расширение, ни его
 проверка не являются выполненным обучением.48часов были дедлайном, а не ожиданием; ошибочная задержка отменена.
 
+## Дальше — код подготовлен, НОВЫХ ЗАПУСКОВ НЕТ
+
+Длинный run47697645977 остаётся первым реальным числом кампании. Его
+исходный SHA28415a7и выполняющийся код **не меняются** этими подготовительными
+правками. Новый train/test/expand dispatch, retry, cron или таймер не создан.
+При появлении aggregate длинного цикла добавляется фактическая строка
+**гипотеза → OOF SpanF1 → tokenFPR → counts**, без интерпретаций «рано/поздно».
+Counts включают spanTP/FP/FN, tokenTP/FP/FN/TN, OOF n/fold coverage,
+actual synthetic unique/presentations/updates и gold/replay counts по fold.
+Generated pool и реально обученный объём по-прежнему разные колонки.
+
+### Ручные профили следующих измерений
+
+Определения: [recipes](../../tools/v7_learning_recipes.py), исполнение —
+прежний [task driver](../../tools/v7_learning.py) и тот же manual-only workflow.
+Это варианты для будущего явного выбора, **не расписание и не автозапуск**.
+Все строки ниже **подготовлены кодом, ещё не измерены**:
+
+| Профиль / гипотеза | Synthetic TRAIN pool | Loss | Gold epochs / relative weight | OOF SpanF1 / tokenFPR / counts |
+|---|---:|---|---|---|
+| `small-ce-10k-gold4e-w2` — matched control |10 008|CE,γ0|4 /×2 +replay|— /— /не запускался|
+| `small-ce-20k-gold4e-w2` — объём против matched10k |20 016|CE,γ0|4 /×2 +replay|— /— /не запускался|
+| `small-focal-10k-gold4e-w2` — focal против matchedCE |10 008|focal,γ2|4 /×2 +replay|— /— /не запускался|
+| `small-ce-10k-gold4e-w4` — gold×4 против×2 |10 008|CE,γ0|4 /×4 +replay|— /— /не запускался|
+| `small-ce-10k-gold3e-w2` — epoch ablation |10 008|CE,γ0|3 /×2 +replay|— /— /не запускался|
+| `small-ce-10k-gold5e-w2` — epoch ablation |10 008|CE,γ0|5 /×2 +replay|— /— /не запускался|
+
+Matched10k control — **ещё одна численная DL-итерация, не infrastructure этап**:
+сравнивать20k/4epochs/×2 с длинным10k/3epochs/×8 как «чистый эффект объёма»
+нельзя. После длинного сначала будет эта общая точка сравнения; затем20k,
+focal и×4 меняют ровно соответствующий knob. Optional3/5-epoch ablations
+готовы отдельно, а не смешаны с эффектом объёма/loss/веса.
+
+- У подготовленных профилей **нет32/8update caps** и внутренних wall-time
+  prefix stops: synthetic1полная declared epoch, gold3/4/5полных declared
+  mixed epochs. Существующие CI job ceilings дают до360min pretrain и330min
+  outer job; это не измеренное время и не обещание завершения. При timeout
+  или ошибке нельзя объявлять full epoch/нулевое качество: сохраняется только
+  реально завершённое evidence. Accepted checkpoint save/load остаётся
+  прежним; новой инфраструктуры, нового допуска или исследования перед fit нет.
+- Class weighting — fit-local positive/negative answer-token mass, clip1..20.
+  Для focal этот же rule,γ2вместо0, а не замена модели frozen features.
+  Focal и class weights не выдаются за гарантированную probability calibration.
+- **Gold count:** ≈440–441 — outer-train до выделения C. В принятой A/C/T
+  схеме **A330–331, C110–111, T110–111**; в encoder/lexical/IDF fit входит
+  только A. C не возвращается в обучение после калибровки. Прежний proposed
+  inner DAG не объявляется исполненным.440DL-fit пар с независимым C этим
+  кодом не заявляются. На A330–331 +120replay-pairs запланировано
+  171/228/285effective-batch updates для3/4/5эпох, **не восемь**;
+  это план, не измеренные counts. Actual unique/presentations/completed epochs
+  публикуются отдельно по каждому fold, а не предполагаются по конфигу.
+- Replay сохраняет прежние10label-blind synthetic worlds; его относительный
+  вес1. Gold×2/×4 применяется в mixed effective batches, не как множитель,
+  сокращающийся внутри отдельного gold-only normalized loss.
+- 20k читается из уже существующего artifact16006932890, exact member
+  `synthetic_train_20016.jsonl`, pinned receipt/SHA. Исходные10k и dev не
+  пересоздаются, их evidence не переписывается. Подготовка не открывала raw
+  corpus/models локально и не скачивала новый payload.
+
+### DL-decoder: min-length / merge / pooling, выбор только на C
+
+[Новый оригинальный decoder](../../spanver/v7_decoding.py) подключён к task
+fold, но ещё **не запускался** на task predictions. Raw decoder сохранён как
+отдельная контрольная строка. На одних и тех же обученных emissions каждый
+prepared profile измеряет четыре arm: raw DL; raw fixed lexical50:50;
+C-calibrated decoder DL; такой же decoder с fixed lexical50:50.
+Дополнительных encoder fits ради декодера нет.
+
+C-grid заранее ограничен12configurations:
+
+- pooling: исходные subwords либо character-weighted word mean по
+  контрактным `\S+`-токенам; перекрывающиеся byte-fallback offsets сначала
+  объединяются max, координаты не нормализуются;
+- min span length: **1/2/3контрактных токена** после merge. Вариант1обязателен:
+  короткая числовая/именная ошибка не должна исчезнуть по жёсткому правилу;
+- gap merge:0либо максимум1отрицательный промежуточный token. Дополнительный
+  merge не пересекает sentence/line barriers; включённый gap считается в FPR,
+  а не исчезает из evaluator. Базовые уже смежные positive runs не меняются.
+
+Общий threshold0..1с шагом.01; вместе с12configs и одним all-empty endpoint
+**1213C-политик**. Joint choice: maxCSpanF1 при CtokenFPR≤.35,
+далее minFPR, явный empty при нулевой ничьей, порядок заранее заданных
+configs и более высокий threshold. После выбора policy заморожена для T.
+Raw seven-count C-matrices и index-aligned policy-grid сохраняются в CI;
+outer OOF matrices/CI остаются прежними. Ничто не подбирается по outer labels.
+
+**Per-type thresholds пока не симулируются:** у нынешнего two-logit encoder
+есть только P(error), не P(type). Тип goldC/T не используется для маршрута
+предсказания. Реальная type-head потребует отдельной fit-local обученной
+гипотезы; CRF также не выдаётся за реализованный/обученный этим postprocessing.
+FP-fragmentation toy мотивирует эту проверку, но не определяет её итог.
+
+**Lexical обязателен в финальном ансамбле.** Fresh lexical/IDF fit только на A;
+никаких bundled learned weights. Pure DL arms остаются диагностикой, а не
+правом выбрать финальную систему без lexical. Обучаемый meta/stacker здесь
+не появился; calibrated fixed50:50 не называется learned stacking.
+
+### Ритм и состояние проверки
+
+После первого длинного OOF — **одна измеряемая итерация в день с OOF-числом**;
+таблица фактов растёт, слабые числа/частичные покрытия остаются. Это рабочий
+ритм кампании, не автоматический scheduler. В этом изменении запусков нет;
+следующие manual dispatch не отложены таймером и не выполняются фоном.
+CI/provenance/raw matrices сохраняются. VAL один раз по фазе после freeze,
+held закрыт; base после устойчивого small, speed после winner.
+
+Добавлены authored-only regression tests для decoder, C-grid, выбора exact
+20k member, изоляции A/C/T, recipe contrasts, epochs и CE/focal driver.
+**Эти новые тесты не запускались** ни локально, ни отдельным CI: поручение
+сейчас — подготовить код без запусков. Сделаны только Python AST/YAML/source
+и report/metadata проверки; прежний toy CI PASS не распространяется на новые
+правки. Проверка этих task tests встроена в существующий pretrain step
+будущей разрешённой итерации, нового CI/admission stage нет.
+
 ## Первый измеряемый рецепт
 
 Пользователь принял прежнюю инфраструктуру и отменил ожидание полной
@@ -198,8 +317,9 @@ fit engine, commit-boundary checkpoint и контрактный evaluator.
    а не551-pair five-fold результатом. Техническая ошибка не становится F1=0
    и не затирается благоприятным повтором.
 
-Первый OOF — baseline для следующей строки «гипотеза→результат», не финальный
-winner. Далее отдельно измеряются CE/focal, decoder/head и объём данных
+Первый **длинный** CE OOF — первое реальное число кампании и baseline для
+следующей строки «гипотеза→результат», не финальный winner. Toy — только
+конвейерная проверка, не оценка парадигмы. Далее отдельно измеряются CE/focal, decoder/head и объём данных
 (цель20k+), без одновременной бесконтрольной смены всех knobs. Base — только
 после устойчивого small recipe; speed — после выбора winner. Требования
 **SpanF1≥.50 / tokenFPR≤.40**, inference assets≤530000000B и прежние

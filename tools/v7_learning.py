@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: MIT
 # Original V7 task orchestration; see LICENSE-V7 and docs/reports/v7-learning-cycles.md.
-"""Short manual-CI small-model cycles using the already accepted V7 components.
+"""Manual-CI small-model task cycles using the already accepted V7 components.
 
 No research/admission waiting stage, new training engine, VAL, held, old task
 weights, or product promotion. The first two arms share one genuine encoder
-fit: native token CE, and an explicitly FIXED equal lexical/token blend. No
+fit: native token CE/focal, and an explicitly FIXED equal lexical/token blend.
+Prepared full-epoch profiles also compare C-only span postprocessing. No
 learned stacking head is claimed. Its later introduction needs inner OOF fits;
 the proposed inner DAG is saved but is NOT executed in this baseline cycle.
 """
 from collections import OrderedDict
-from dataclasses import asdict
 import gc
 import gzip
 import hashlib
@@ -26,40 +26,26 @@ from tools.auto_v6_evidence import gh, regular
 from tools.protocol_common import _append_access_record, provenance, sha256, write_json
 from tools.v7_checkpoint import append_fit_event, save_checkpoint, load_checkpoint
 from tools.v7_train_inputs import GOLD_CONTRACT, GOLD_SOURCE, _read_gold_bytes, authenticate_source
+from tools.v7_learning_recipes import SEED, recipe_for, arm_specs, gold_phases
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out/v7-learning"
 ITERATION = os.environ.get("SPANVER_V7_CYCLE", "small-ce-001")
-SEED = 20261203
 GENERATION_RECEIPT = "data/v7_learning_generation_receipt.json"
 GENERATION_REPORT = "docs/reports/v7-evidence/learning-generation-10k.json"
 MODEL_AUDIT = "data/v7_engineering_pilot_002_plan.json"
-ARMS = ("small_ce_tokens", "small_ce_fixed_lexical_half")
+SYNTHETIC_SOURCES = {
+    10008: {"receipt": GENERATION_RECEIPT, "report": GENERATION_REPORT,
+            "artifact": "v7-synthetic-10k", "member": "synthetic_train.jsonl"},
+    20016: {"receipt": "data/v7_learning_extension_receipt.json",
+            "report": "docs/reports/v7-evidence/learning-generation-20k.json",
+            "artifact": "v7-synthetic-20k", "member": "synthetic_train_20016.jsonl"},
+}
+RECIPE = recipe_for(ITERATION)
+ARM_SPECS = arm_specs(RECIPE)
+ARMS = tuple(ARM_SPECS)
 # An empty endpoint remains available even when fp32 sigmoid rounds to exactly1.
 THRESHOLDS = tuple(i / 100 for i in range(101)) + (None,)
-RECIPE = {
-    "model": "small", "seed": SEED, "loss": "answer_only_pair_normalized_CE", "gamma": 0.,
-    "encoder_lr": 2e-5, "token_head_lr": 1e-3, "weight_decay": .01, "effective_batch_size": 8,
-    "max_grad_norm": 1., "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
-    "synthetic_epochs": 1, "gold_replay_epochs": 3, "gold_weight": 8., "synthetic_replay_weight": 1.,
-    "replay_worlds": 10, "pretrain_training_seconds": 7200, "gold_training_seconds": 1800,
-    "budget_note": "label-blind wall-time stop only after a committed batch; actual prefix is reported, not called a complete epoch",
-    "window": {"max_length": 1024, "context_capacity": 768, "answer_capacity": 253,
-               "context_overlap": 128, "answer_overlap": 32},
-    "CPU": {"cpu_cores": 2, "torch_threads": 2, "interop_threads": 1, "seed": SEED},
-    "outer_folds": 5, "gold_roles": "A=three folds; C=next fold; T=outer fold",
-    "calibration_tokenFPR_budget": .35, "outer_contract_tokenFPR_limit": .40,
-    "target_SpanF1": .50, "lexical_blend": .5, "learned_meta_head": False,
-    "lexical_parameters": {"max_iter": 120, "max_leaf_nodes": 15, "min_samples_leaf": 10,
-                           "l2_regularization": 1., "learning_rate": .05},
-    "resamples": 20000,
-}
-
-# Same model/data/loss/outer exclusions; a short, explicitly separate compute
-# prefix gives the first honest OOF while the already dispatched long fit runs.
-RECIPE["pretrain_max_updates"] = 32 if ITERATION == "small-ce-prefix-001" else None
-RECIPE["gold_max_updates"] = 8 if ITERATION == "small-ce-prefix-001" else None
-RECIPE["checkpoint_resume_in_same_runner"] = True
 
 
 def read(path):
@@ -75,18 +61,22 @@ def source_inventory():
         "tools/bootstrap_v6.py", GENERATION_RECEIPT, GENERATION_REPORT, MODEL_AUDIT,
         "data/protected_fingerprints.json", "tools/protocol_common.py", "tools/auto_v6_evidence.py",
         "tools/stage1_evidence.py", "requirements-train-lexical.txt", "requirements-ci.txt",
-        ".github/workflows/v7-pilot-log-diagnostic.yml", "LICENSE-V7"}
+        ".github/workflows/v7-pilot-log-diagnostic.yml", "LICENSE-V7",
+        "tools/v7_learning_recipes.py", "spanver/v7_decoding.py", "tests/test_v7_learning.py",
+        "tests/test_v7_decoding.py", "tests/test_v7_learning_recipes.py",
+        "data/v7_learning_extension_receipt.json", "docs/reports/v7-evidence/learning-generation-20k.json"}
     return {name: sha256(ROOT / name) for name in sorted(paths)}
 
 
-def generation_source():
-    """Reuse original CI identity and payload hashes; never regenerate on fit."""
-    receipt = read(ROOT / GENERATION_RECEIPT)
-    report = read(ROOT / GENERATION_REPORT)
+def generation_source(pairs=10008):
+    """Reuse one exact existing10k/20k CI source; never regenerate on fit."""
+    spec = SYNTHETIC_SOURCES[pairs]
+    receipt = read(ROOT / spec["receipt"])
+    report = read(ROOT / spec["report"])
     run = gh(f"actions/runs/{receipt['run_id']}")
-    artifact_spec = next(a for a in receipt["all_artifacts"] if a["name"] == "v7-synthetic-10k")
+    artifact_spec = next(a for a in receipt["all_artifacts"] if a["name"] == spec["artifact"])
     artifact = gh(f"actions/artifacts/{artifact_spec['id']}")
-    if (sha256(ROOT / GENERATION_REPORT) != receipt["report_sha256"]
+    if (sha256(ROOT / spec["report"]) != receipt["report_sha256"]
             or run["head_sha"] != receipt["head_sha"] or run["conclusion"] != "success"
             or run["status"] != "completed" or run["run_attempt"] != 1
             or run["event"] != "workflow_dispatch" or run["head_branch"] != "arena/a09b0669-smarty-chumkov"
@@ -94,7 +84,7 @@ def generation_source():
             or artifact["digest"] != artifact_spec["digest"] or artifact["expired"]
             or artifact["workflow_run"]["id"] != run["id"]
             or artifact["workflow_run"]["head_sha"] != run["head_sha"]):
-        raise ValueError("original successful generation source differs")
+        raise ValueError("pinned successful synthetic generation source differs")
     return receipt, report, artifact
 
 
@@ -130,7 +120,7 @@ def load_gold(directory):
     del raw
     archive.unlink()  # Transport ZIP is not a new corpus artifact.
     raw = _read_gold_bytes(path, journal, source_pins=source_inventory(),
-        reason="User-directed V7 short synthetic->gold551->OOF cycle; TRAIN only, VAL/held closed",
+        reason="User-directed V7 synthetic->gold551->OOF cycle; TRAIN only, VAL/held closed",
         operation="v7-gold551-curriculum-and-disjoint-OOF-read")
     gold, qc = decode_gold(raw, GOLD_CONTRACT)
     isolation = opaque_isolation(gold, read(ROOT / "data/protected_fingerprints.json"))
@@ -138,22 +128,26 @@ def load_gold(directory):
     return gold, {"source": source, "contract": GOLD_CONTRACT, "QC": aggregate_qc, "isolation": isolation}
 
 
-def load_synthetic(directory, *, download):
-    receipt, report, artifact = generation_source()
+def load_synthetic(directory, *, download, pairs=None):
+    pairs = RECIPE["synthetic_train_pairs"] if pairs is None else pairs
+    spec = SYNTHETIC_SOURCES[pairs]
+    receipt, report, artifact = generation_source(pairs)
     directory = Path(directory)
     _append_access_record(OUT / "input-access.jsonl", {"phase": "synthetic_intent", **provenance(),
         "generation_run_id": receipt["run_id"], "artifact_id": artifact["id"],
-        "expected_sha256": report["outputs"]["synthetic_train.jsonl"]["sha256"]})
+        "member": spec["member"], "expected_pairs": pairs,
+        "expected_sha256": report["outputs"][spec["member"]]["sha256"]})
     if download:
         subprocess.run(["gh", "run", "download", str(receipt["run_id"]), "--name", artifact["name"],
                         "--dir", str(directory)], check=True)
-    path = regular(directory / "synthetic_train.jsonl")
+    path = regular(directory / spec["member"])
     expected = report["outputs"][path.name]
     if sha256(path) != expected["sha256"] or path.stat().st_size != expected["bytes"]:
-        raise ValueError("unchanged original generated TRAIN bytes required")
+        raise ValueError("unchanged pinned generated TRAIN bytes required")
     with path.open(encoding="utf-8") as handle:
         rows = [strict_json(line) for line in handle if line.strip()]
-    if len(rows) != report["counts"]["pairs_by_role"]["train"] or any(r["split"] != "train" for r in rows):
+    reported_pairs = report["counts"]["pairs_by_role"]["train"] if pairs == 10008 else report["total_train_pairs"]
+    if len(rows) != pairs or reported_pairs != pairs or any(r["split"] != "train" for r in rows):
         raise ValueError("complete generated TRAIN role required")
     return rows, report
 
@@ -168,7 +162,7 @@ def expand():
     started = provenance()
     _append_access_record(directory / "generation-access.jsonl", {"phase": "intent_before_extension", **started,
         "original_10k_and_dev_must_remain_unchanged": True, "extra_worlds": 834})
-    train, original = load_synthetic(OUT / "generation", download=True)
+    train, original = load_synthetic(OUT / "generation", download=True, pairs=10008)
     dev_path = regular(OUT / "generation/synthetic_dev.jsonl")
     expected = original["outputs"][dev_path.name]
     if sha256(dev_path) != expected["sha256"] or dev_path.stat().st_size != expected["bytes"]:
@@ -301,7 +295,7 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
             torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=1., end_factor=.1,
                                               total_iters=max(1, len(batches) - warmup))], milestones=[warmup])
         return MILFitEngine(model, optimizer, scheduler, phases, effective_batch_size=RECIPE["effective_batch_size"],
-            seed=SEED, binding=binding, gamma=0., positive_weight=positive_weight, max_grad_norm=RECIPE["max_grad_norm"])
+            seed=SEED, binding=binding, gamma=RECIPE["gamma"], positive_weight=positive_weight, max_grad_norm=RECIPE["max_grad_norm"])
     engine = fresh_engine()
     limit = RECIPE["pretrain_max_updates"] if node["name"] == "synthetic-pretrain" else RECIPE["gold_max_updates"]
     resume_boundary = min(128, max(1, limit // 2)) if limit else 128
@@ -314,7 +308,7 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
             first_intent.append(stamp)
     start, consumed, last = time.monotonic(), {}, None
     while engine.cursor < len(batches):
-        if (limit is not None and engine.cursor >= limit) or (engine.cursor and time.monotonic() - start >= seconds):
+        if (limit is not None and engine.cursor >= limit) or (seconds is not None and engine.cursor and time.monotonic() - start >= seconds):
             break
         batch = engine.next_batch()
         examples = [(m.pair_id, *encoded(m.pair_id)) for m in batch.members]
@@ -348,7 +342,13 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
     if any(before[n] == after[n] for n in before):
         raise ValueError("first/last encoder blocks and token head must genuinely change")
     saved = save_checkpoint(engine, directory / "checkpoint") if checkpoint else None
+    completed_epochs = {}
+    for phase in phases:
+        completed_epochs[phase["phase"]] = sum(
+            all(i < engine.cursor for i, batch in enumerate(batches) if batch.phase == phase["phase"] and batch.epoch == epoch)
+            for epoch in range(phase["epochs"]))
     report = {"node": node, "provenance": provenance(), "recipe": RECIPE, "binding": binding,
+        "completed_epochs_by_phase": completed_epochs,
         "schedule": schedule, "optimizer_updates": engine.cursor, "complete_schedule": engine.cursor == len(batches),
         "first_batch_intent_utc": first_intent[0], "training_seconds": elapsed,
         "explicit_max_optimizer_updates": limit, "checkpoint_continuations": continuations,
@@ -388,7 +388,7 @@ def pretrain():
     retained, isolation = isolate_fit(gold + synthetic, [r["pair_id"] for r in synthetic], [r["pair_id"] for r in gold])
     model, tokenizer, upstream = provision_small()
     encoded = Encoded(retained, tokenizer, directory)
-    identity = {"gold": gold_info, "generation_report_sha256": sha256(ROOT / GENERATION_REPORT),
+    identity = {"gold": gold_info, "generation_report_sha256": sha256(ROOT / SYNTHETIC_SOURCES[RECIPE["synthetic_train_pairs"]]["report"]),
                 "synthetic_isolation_from_all_gold": isolation, "user_waived_old_research_and_semantic_wait": True}
     phases = [{"phase": "synthetic", "epochs": RECIPE["synthetic_epochs"],
                "members": [{"pair_id": r["pair_id"], "source": "synthetic", "weight": 1.} for r in retained]}]
@@ -398,7 +398,8 @@ def pretrain():
         save_file({n: t.detach().contiguous() for n, t in model.state_dict().items()}, str(directory / "model.safetensors"))
     report = {"schema": "v7-learning-pretrain-v1", "iteration": ITERATION, "provenance": provenance(),
         "source_sha256": source_inventory(), "recipe": RECIPE, "upstream": upstream, "inputs": identity,
-        "generated_train_pairs": generation["counts"]["pairs_by_role"]["train"], "retained_train_pairs": len(retained),
+        "generated_train_pairs": RECIPE["synthetic_train_pairs"], "retained_train_pairs": len(retained),
+        "measurement_scope": RECIPE["measurement_scope"], "toy_result": ITERATION == "small-ce-prefix-001",
         "fit": result, "model_file": {"sha256": sha256(directory / "model.safetensors"),
                                      "bytes": (directory / "model.safetensors").stat().st_size},
         "gold_labels_used_for_synthetic_fit": False, "training_performed": True, "VAL_or_held_opened": False,
@@ -458,6 +459,38 @@ def choose_threshold(rows, scores):
             "calibration_SpanF1": float(points[winner, 0]), "calibration_tokenFPR": float(points[winner, 1]),
             "budget": RECIPE["calibration_tokenFPR_budget"], "grid_index": winner,
             "outer_labels_used": False}, matrices
+
+
+def choose_decoder(rows, scores):
+    """C-only joint threshold/pooling/minimum/merge choice on fixed emissions.
+
+    Raw runs remain a candidate. A one-token error is not unconditionally
+    filtered. C controls the postprocessing FPR tradeoff; T never selects it.
+    The binary head provides no genuine type posteriors, so no per-type policy
+    or true-type routing is invented here.
+    """
+    import numpy as np
+    from spanver.v7_decoding import decode_policy, policy_candidates
+    from tools.bootstrap_v6 import rates
+    candidates = policy_candidates(THRESHOLDS)
+    matrices = np.empty((len(candidates), len(rows), 7), dtype=np.int64)
+    for j, row in enumerate(rows):
+        cache = {}
+        for i, policy in enumerate(candidates):
+            predicted = decode_policy(row["model_output"], scores[row["pair_id"]], policy)
+            geometry = tuple((span["start"], span["end"]) for span in predicted)
+            if geometry not in cache:
+                cache[geometry] = seven_counts(row, predicted)
+            matrices[i, j] = cache[geometry]
+    points = rates(matrices.sum(axis=1))
+    eligible = [i for i, (_, fpr) in enumerate(points) if fpr <= RECIPE["calibration_tokenFPR_budget"]]
+    winner = max(eligible, key=lambda i: (points[i, 0], -points[i, 1], candidates[i]["threshold"] is None,
+        -(i // (len(THRESHOLDS) - 1)), -1. if candidates[i]["threshold"] is None else candidates[i]["threshold"], -i))
+    return {**candidates[winner], "all_empty": candidates[winner]["threshold"] is None,
+        "calibration_SpanF1": float(points[winner, 0]), "calibration_tokenFPR": float(points[winner, 1]),
+        "budget": RECIPE["calibration_tokenFPR_budget"], "grid_index": winner,
+        "candidate_grid_size": len(candidates), "candidate_grid_sha256": digest(candidates),
+        "outer_labels_used": False, "per_type_thresholds": False}, matrices, candidates
 
 
 def lexical_scores(fit_rows, predict_rows, token_scores, directory, fold_index):
@@ -535,9 +568,7 @@ def fold(fold_index):
     model.load_state_dict(load_file(str(OUT / "pretrain/model.safetensors"), device="cpu"), strict=True)
     torch.manual_seed(SEED + fold_index)
     encoded = Encoded(gold + retained, tokenizer, directory)
-    members = [{"pair_id": r["pair_id"], "source": "gold", "weight": RECIPE["gold_weight"]} for r in fitting]
-    members += [{"pair_id": r["pair_id"], "source": "synthetic", "weight": RECIPE["synthetic_replay_weight"]} for r in replay]
-    phases = [{"phase": "high_weight_gold_with_synthetic_replay", "epochs": RECIPE["gold_replay_epochs"], "members": members}]
+    phases = gold_phases(fitting, replay, RECIPE)
     node = {"name": f"outer-{fold_index}-refit-A", **chain["refit_A"]}
     with offline():
         trained = fit(model, encoded, phases, node, directory / "fit", seconds=RECIPE["gold_training_seconds"],
@@ -549,17 +580,31 @@ def fold(fold_index):
         (1. - RECIPE["lexical_blend"]) * a + RECIPE["lexical_blend"] * b
         for a, b in zip(source["probabilities"], lexical[pid]["probabilities"])]} for pid, source in scores.items()}
     results, predictions = {}, {}
-    for arm, scored in zip(ARMS, (scores, blended)):
-        policy, matrices = choose_threshold(calibration, scored)
+    score_sets = {"encoder": scores, "fixed_blend": blended}
+    for arm, spec in ARM_SPECS.items():
+        scored = score_sets[spec["score_source"]]
+        if spec["decoder_search"]:
+            from spanver.v7_decoding import decode_policy
+            policy, matrices, grid = choose_decoder(calibration, scored)
+            write_json(directory / f"{arm}-calibration-grid.json", grid)
+            predicted = lambda r: decode_policy(r["model_output"], scored[r["pair_id"]], policy)
+        else:
+            policy, matrices = choose_threshold(calibration, scored)
+            predicted = lambda r: decode(r["model_output"], scored[r["pair_id"]], policy["threshold"])
         np = __import__("numpy")
         np.savez_compressed(directory / f"{arm}-calibration-counts.npz", counts=matrices)
-        predictions[arm] = {r["pair_id"]: decode(r["model_output"], scored[r["pair_id"]], policy["threshold"]) for r in targets}
-        results[arm] = {"policy": policy, "outer_metrics": metrics(targets, lambda r: predictions[arm][r["pair_id"]])}
+        predictions[arm] = {r["pair_id"]: predicted(r) for r in targets}
+        results[arm] = {"policy": policy, "outer_metrics": metrics(targets, lambda r: predictions[arm][r["pair_id"]]),
+                        "eligible_for_final_ensemble": spec["eligible_for_final_ensemble"]}
     write_json(directory / "scores.json", {"encoder": scores, "lexical": lexical, "fixed_blend": blended})
     write_json(directory / "predictions.json", predictions)
     consumed = read(directory / "fit/consumed-ids.json")
     report = {"schema": "v7-learning-fold-v1", "iteration": ITERATION, "provenance": provenance(),
         "source_sha256": source_inventory(), "recipe": RECIPE, "outer_fold": fold_index,
+        "measurement_scope": RECIPE["measurement_scope"], "toy_result": ITERATION == "small-ce-prefix-001",
+        "fit_actual_counts": {k: trained[k] for k in ("consumed_unique_gold_pairs", "consumed_unique_synthetic_pairs",
+            "optimizer_updates", "committed_counts", "complete_schedule", "completed_epochs_by_phase",
+            "explicit_max_optimizer_updates", "positive_weight", "checkpoint_continuations")},
         "gold_pairs": len(gold), "gold_spans": GOLD_CONTRACT["spans"], "fold_summary": graph["outer_summary"],
         "role_counts": {"A": len(fitting), "C": len(calibration), "T": len(targets)},
         "node": node, "gold_fit": trained, "lexical": lex_info, "arms": results,
@@ -609,7 +654,10 @@ def collect():
             "DL_gold_presentations": own["gold_fit"]["committed_counts"]["gold_pairs"],
             "DL_synthetic_presentations": own["gold_fit"]["committed_counts"]["synthetic_pairs"],
             "optimizer_updates": own["gold_fit"]["optimizer_updates"],
-            "complete_schedule": own["gold_fit"]["complete_schedule"]})
+            "complete_schedule": own["gold_fit"]["complete_schedule"],
+            "completed_epochs_by_phase": own["gold_fit"]["completed_epochs_by_phase"],
+            "positive_weight": own["gold_fit"]["positive_weight"],
+            "checkpoint_continuations": own["gold_fit"]["checkpoint_continuations"]})
         folds.append(index)
     evaluated = [r for r in gold if r["pair_id"] in predictions[ARMS[0]]]
     if not evaluated:
@@ -628,6 +676,7 @@ def collect():
             ci = {key: interval[:, i].tolist() for i, key in enumerate(("SpanF1", "tokenFPR"))}
         arms[arm] = {"metrics": raw, "SpanF1": raw["span_level"]["f1"], "tokenFPR": raw["token_level"]["fpr"],
             "pairFPR_distinct_metric": raw["pair_existence"]["fpr"], "CI95_source_component_conditional": ci,
+            "eligible_for_final_ensemble": ARM_SPECS[arm]["eligible_for_final_ensemble"],
             "contract_quality_met_on_this_OOF": raw["span_level"]["f1"] >= .50 and raw["token_level"]["fpr"] <= .40}
     np.savez_compressed(directory / "OOF-seven-counts.npz", **matrices)
     if draws is not None:
@@ -637,6 +686,10 @@ def collect():
     pre = read(OUT / "pretrain/pretrain.json")
     report = {"schema": "v7-learning-OOF-v1", "iteration": ITERATION, "provenance": provenance(),
         "recipe": RECIPE, "source_sha256": source_inventory(), "gold_source": gold_info,
+        "measurement_scope": RECIPE["measurement_scope"], "toy_result": ITERATION == "small-ce-prefix-001",
+        "pretrain_optimizer_updates": pre["fit"]["optimizer_updates"],
+        "pretrain_complete_schedule": pre["fit"]["complete_schedule"],
+        "lexical_required_in_final_ensemble": True,
         "generated_train_pairs": pre["generated_train_pairs"], "pretrain_unique_synthetic_pairs": pre["fit"]["consumed_unique_synthetic_pairs"],
         "pretrain_presentations": pre["fit"]["committed_counts"]["synthetic_pairs"],
         "cycle_unique_synthetic_pairs_including_gold_replay": len(used_synthetic), "gold_reference_pool_pairs": len(gold),
@@ -651,14 +704,19 @@ def collect():
     write_json(directory / "result.json", report)
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
-        lines = ["# V7: actual data and OOF", "",
-            "| Hypothesis | Generated TRAIN | Actually pretrained unique | OOF pairs | SpanF1 | tokenFPR | pairFPR (different metric) |",
-            "|---|---:|---:|---:|---:|---:|---:|"]
+        scope = "TOY: pipeline only, NOT paradigm/campaign baseline" if report["toy_result"] else RECIPE["measurement_scope"]
+        lines = ["# V7: actual data and OOF", "", f"Scope: **{scope}**", "",
+            "| Hypothesis | Scope | Generated TRAIN | Actually pretrained unique | OOF pairs | SpanF1 | tokenFPR | Span TP/FP/FN | Token TP/FP/FN/TN | pairFPR (different metric) |",
+            "|---|---|---:|---:|---:|---:|---:|---|---|---:|"]
         for arm in ARMS:
             point = arms[arm]
-            lines.append(f"| {arm} | {pre['generated_train_pairs']} | {pre['fit']['consumed_unique_synthetic_pairs']} | {len(evaluated)} | {point['SpanF1']:.6f} | {point['tokenFPR']:.6f} | {point['pairFPR_distinct_metric']:.6f} |")
+            span, token = point["metrics"]["span_level"], point["metrics"]["token_level"]
+            span_counts = "/".join(str(span[k]) for k in ("tp", "fp", "fn"))
+            token_counts = "/".join(str(token[k]) for k in ("tp", "fp", "fn", "tn"))
+            lines.append(f"| {arm} | {scope} | {pre['generated_train_pairs']} | {pre['fit']['consumed_unique_synthetic_pairs']} | {len(evaluated)} | {point['SpanF1']:.6f} | {point['tokenFPR']:.6f} | {span_counts} | {token_counts} | {point['pairFPR_distinct_metric']:.6f} |")
         lines += ["", f"Completed outer folds: {sorted(folds)}; gold reference pool: {len(gold)}. VAL/held closed.",
-                  "Per-fold actual gold/replay consumption, raw matrices and conditional source-component CIs: OOF result artifact."]
+                  "Per-fold actual gold/replay consumption, completed epochs, raw matrices and conditional source-component CIs: OOF result artifact.",
+                  "Lexical remains mandatory in the final ensemble; pure DL arms are diagnostics, not an authorization to drop it."]
         with Path(summary_path).open("a", encoding="utf-8") as handle:
             handle.write("\n".join(lines) + "\n")
     public(report, "OOF")

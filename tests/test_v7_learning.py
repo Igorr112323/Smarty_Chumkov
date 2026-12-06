@@ -94,7 +94,8 @@ def test_only_exact_train_zip_member_is_parsed_and_actual_operation_is_logged(tm
     assert "examples" not in info["QC"] and "repeated_pair_ids" not in info["QC"]
 
 
-def test_tiny_authored_modernbert_executes_new_curriculum_driver(tmp_path, monkeypatch):
+@pytest.mark.parametrize("gamma", [0., 2.])
+def test_tiny_authored_modernbert_executes_new_curriculum_driver(tmp_path, monkeypatch, gamma):
     import torch
     from transformers import ModernBertConfig, ModernBertModel
     from spanver.v7_token_model import build_token_classifier
@@ -120,6 +121,7 @@ def test_tiny_authored_modernbert_executes_new_curriculum_driver(tmp_path, monke
             {"pair_id": "authored-replay", "source": "synthetic", "weight": 1.}]}]
         monkeypatch.setattr(m, "source_inventory", lambda: {"authored.py": "a" * 64})
         monkeypatch.setattr(m, "read", lambda _: {"models": {"small": {"files": {"tokenizer.json": {"sha256": "b" * 64}}}}})
+        monkeypatch.setitem(m.RECIPE, "gamma", gamma)
         monkeypatch.setitem(m.RECIPE, "effective_batch_size", 1)
         monkeypatch.setitem(m.RECIPE, "gold_max_updates", 2)
         actual = m.fit(model, encoded, phases, {"name": "authored-only"}, tmp_path / "fit",
@@ -136,3 +138,67 @@ def test_tiny_authored_modernbert_executes_new_curriculum_driver(tmp_path, monke
     finally:
         torch.use_deterministic_algorithms(old_deterministic)
         torch.set_num_threads(old_threads)
+
+
+def test_decoder_policy_is_calibrated_on_C_with_raw_counts_and_no_true_type_routing():
+    from spanver.v7_decoding import decode_policy
+    rows = [{"pair_id": "authored-C-merged", "model_output": "А Б В",
+             "spans": [{"start": 0, "end": 4, "type": "contradiction"}]},
+            {"pair_id": "authored-C-clean-words", "model_output": "Г Д Е", "spans": []}]
+    scores = {rows[0]["pair_id"]: sample("А Б В", [.9, .1, .9]),
+              rows[1]["pair_id"]: sample("Г Д Е", [.2, .2, .2])}
+    selected, raw, grid = m.choose_decoder(rows, scores)
+    assert selected["decoder"]["merge_gap_tokens"] == 1
+    assert selected["calibration_SpanF1"] == 1. and selected["calibration_tokenFPR"] == 0.
+    assert not selected["outer_labels_used"] and not selected["per_type_thresholds"]
+    assert raw.shape == (1213, 2, 7) and len(grid) == selected["candidate_grid_size"] == 1213
+    assert raw[selected["grid_index"]].sum(axis=0).tolist() == [1, 0, 0, 3, 0, 0, 3]
+    frozen = decode_policy("А Б В", scores[rows[0]["pair_id"]], selected)
+    assert [(span["start"], span["end"]) for span in frozen] == [(0, 4)]
+    assert frozen[0]["type"] == "unsupported_addition"  # Never borrow true contradiction type.
+
+
+def test_calibrated_decoder_keeps_one_explicit_empty_endpoint_available():
+    rows = [{"pair_id": "authored-clean", "model_output": "А", "spans": []}]
+    policy, _, _ = m.choose_decoder(rows, {"authored-clean": sample("А", [1.])})
+    assert policy["threshold"] is None and policy["all_empty"]
+
+
+def test_twenty_k_selection_authenticates_extension_not_original_generation(monkeypatch):
+    spec = m.SYNTHETIC_SOURCES[20016]
+    paths = []
+    receipt = {"run_id": 20016, "head_sha": "e" * 40, "report_sha256": "c" * 64,
+               "all_artifacts": [{"id": 23, "name": "v7-synthetic-20k", "digest": "sha256:" + "d" * 64}]}
+    report = {"total_train_pairs": 20016}
+    def read(path):
+        paths.append(str(path.relative_to(m.ROOT)))
+        return receipt if paths[-1] == spec["receipt"] else report
+    run = {"id": 20016, "head_sha": receipt["head_sha"], "status": "completed", "conclusion": "success",
+           "run_attempt": 1, "event": "workflow_dispatch", "head_branch": "arena/a09b0669-smarty-chumkov",
+           "path": ".github/workflows/v7-pilot-log-diagnostic.yml"}
+    artifact = {"id": 23, "digest": receipt["all_artifacts"][0]["digest"], "expired": False,
+                "workflow_run": {"id": 20016, "head_sha": receipt["head_sha"]}}
+    monkeypatch.setattr(m, "read", read)
+    monkeypatch.setattr(m, "sha256", lambda _: "c" * 64)
+    monkeypatch.setattr(m, "gh", lambda path: run if path == "actions/runs/20016" else artifact)
+    assert m.generation_source(20016) == (receipt, report, artifact)
+    assert paths == [spec["receipt"], spec["report"]]
+
+
+def test_extension_loader_reads_only_exact_train_member_with_its_own_count_schema(tmp_path, monkeypatch):
+    # Two authored bytes-only rows stand in for the extension schema; no20k
+    # corpus is manufactured or opened in this regression test.
+    rows = [{"pair_id": "authored-a", "split": "train"}, {"pair_id": "authored-b", "split": "train"}]
+    path = tmp_path / "synthetic_train_20016.jsonl"
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    import hashlib
+    report = {"total_train_pairs": 2, "outputs": {path.name: {
+        "bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}}}
+    monkeypatch.setattr(m, "OUT", tmp_path)
+    monkeypatch.setitem(m.SYNTHETIC_SOURCES, 2, m.SYNTHETIC_SOURCES[20016])
+    monkeypatch.setattr(m, "generation_source", lambda count: ({"run_id": 20016}, report, {"id": 23}))
+    monkeypatch.setattr(m.subprocess, "run", lambda *a, **k: pytest.fail("unexpected download"))
+    loaded, source = m.load_synthetic(tmp_path, download=False, pairs=2)
+    assert loaded == rows and source == report
+    event = json.loads((tmp_path / "input-access.jsonl").read_text().splitlines()[0])
+    assert event["member"] == "synthetic_train_20016.jsonl" and event["expected_pairs"] == 2
