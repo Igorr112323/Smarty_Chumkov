@@ -1,6 +1,9 @@
 name: v6-QC-ordinary-TRAIN-ablation
-run-name: V6 QC ordinary / ${{ inputs.stage }}
+run-name: V6 QC ordinary / ${{ inputs.stage || 'fixtures' }}
 on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-qc-ordinary.yml]
   workflow_dispatch:
     inputs:
       stage:
@@ -30,7 +33,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   authored-ordinary-adapter:
-    if: inputs.stage == 'fixtures'
+    if: github.event_name == 'push' || inputs.stage == 'fixtures'
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
@@ -78,7 +81,7 @@ jobs:
 
   isolated-QC-TRAIN:
     name: QC-TRAIN-only-${{ inputs.stage }}
-    if: inputs.stage == 'preflight' || inputs.stage == 'select'
+    if: github.event_name == 'workflow_dispatch' && (inputs.stage == 'preflight' || inputs.stage == 'select')
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     steps:

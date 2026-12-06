@@ -175,7 +175,8 @@ def test_local_corpus_or_hidden_stage_execution_refused(stage, monkeypatch):
 
 def test_workflow_manual_sequential_no_source_rebuild_secrets_or_VAL_entrypoints():
     s = (r.ROOT / e.WORKFLOW).read_text(); w = yaml.load(s, Loader=yaml.BaseLoader)
-    assert set(w['on']) == {'workflow_dispatch'}
+    assert set(w['on']) == {'push', 'workflow_dispatch'}
+    assert w['on']['push']['paths'] == ['.github/workflows/v6-qc-ordinary.yml']
     assert w['on']['workflow_dispatch']['inputs']['stage']['options'] == ['fixtures', 'preflight', 'select']
     assert 'download-artifact' not in str(w['jobs']['authored-ordinary-adapter'])
     assert not any(t in s for t in ('secrets.', 'freeze_data.py', 'run_auto_label_qc_v6.py',

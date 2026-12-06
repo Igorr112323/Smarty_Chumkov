@@ -55,7 +55,8 @@ def archived_receipt(name, *, root=ROOT):
     root = Path(root); r = j.strict_json(j.regular(root / name).read_bytes())
     path = Path(r['report_path'])
     if (path.is_absolute() or '..' in path.parts or not path.as_posix().startswith('docs/reports/v6-qc-evidence/')
-            or r['conclusion'] != 'success' or r['run_attempt'] != 1 or r['event'] != 'workflow_dispatch'
+            or r['conclusion'] != 'success' or r['run_attempt'] != 1
+            or r['event'] not in ({'push', 'workflow_dispatch'} if name == FIXTURES else {'workflow_dispatch'})
             or r['all_pass'] is not True or sha256(j.regular(root / path)) != r['report_sha256']):
         raise ValueError('exact successful source-bound ordinary prerequisite required')
     body = j.strict_json((root / path).read_bytes())

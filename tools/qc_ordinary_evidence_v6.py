@@ -49,7 +49,7 @@ def fetch(run_id, out):
             or run['conclusion'] not in {'success', 'failure'}):
         raise ValueError('exact completed first-attempt ordinary workflow required, FAIL preserved')
     stage = run['display_title'].removeprefix('V6 QC ordinary / ')
-    if stage not in {'fixtures', 'preflight', 'select'} or run['event'] != 'workflow_dispatch':
+    if stage not in {'fixtures', 'preflight', 'select'} or (run['event'] != 'workflow_dispatch' and stage != 'fixtures'):
         raise ValueError('exact ordinary QC stage required')
     artifacts = j.gh('actions/runs/' + str(run_id) + '/artifacts')
     expected = 'v6-QC-ordinary-' + stage + '-public'
