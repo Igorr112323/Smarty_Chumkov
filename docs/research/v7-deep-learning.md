@@ -1,0 +1,375 @@
+# V7 · исследование обучения span-detector на больших данных
+
+**Статус: исследование продолжается; требуемые «полдня» не объявлены завершёнными.**
+Срез внешних источников — 2026-12-03. Это журнал выводов и инженерных решений,
+не отчёт об измеренном качестве новой модели. Подготовка кода на authored fixtures
+не означает генерацию большого корпуса, обучение, доступ к VAL или наличие GPU.
+
+Связанные документы: [границы и этапы V7](../protocol/v7-deep-learning.md),
+[проверенные upstream SHA и лицензии](../../data/v7_upstream_provenance.json),
+[регистрация только подготовки данных](../../data/v7_data_preparation_plan.json).
+Старый stage1 candidate-CE остаётся отдельным неизменяемым экспериментом.
+
+## 1. Что действительно переносится из работ
+
+### RAGTruth — естественные ошибки и явная граница задачи
+
+Первичный источник: [Niu et al., 2401.00396v2, §§3–4](https://arxiv.org/html/2401.00396v2).
+Таблица 2 содержит **2 965 источников, 17 790 ответов и 14 289 spans**.
+Число «18k» — округление числа ответов, не число независимых документов
+и не число spans. На один источник приходится шесть ответов. Указаны четыре
+типа: явный/тонкий конфликт и явное/тонкое добавление неподкреплённых сведений.
+Два аннотатора дали 91.8% agreement на уровне ответа и 78.8% на уровне spans;
+это не доказательство безошибочной разметки.
+
+**Переносим:**
+
+- группировку всех ответов/контрфактов одного источника до любого split;
+- отдельные случаи «значение есть в документе, но относится к другому объекту»;
+- числа/даты, сущности, отрицания, неоправданные выводы, несколько ошибок;
+- различение `unknown`, `false` и `true`: `null` не становится отрицанием;
+- честное различение grounded support и истинности во внешнем мире.
+
+`implicit_true` у RAGTruth — информация, которая может быть верной вне контекста,
+но не подтверждается им. `due_to_null` обозначает специальную неоднозначность
+интерпретации null. При будущем переносе надо заранее выбрать их обработку,
+а не удалять неудобные категории после получения метрик.
+
+**Правовой/данный барьер:** MIT репозитория не доказывает права на все тексты
+MS MARCO, Yelp, CNN/DailyMail и recent news. Пока **не импортируем** корпус.
+Если разрешения и изоляция будут подтверждены, адаптер обязан сохранить
+source groups и один раз явно перевести координаты в inclusive Unicode.
+Перевод английских ответов без новой разметки не сохраняет исходные spans.
+
+### LettuceDetect v1 — самый прямой baseline, но другая span-метрика
+
+Первичные источники: [Kovács & Recski, 2502.17125v1, §§3–5](https://arxiv.org/html/2502.17125v1),
+[официальный репозиторий](https://github.com/KRLabsOrg/LettuceDetect).
+Архитектура: ModernBERT-base/large + token head, context/question masked `-100`,
+answer labels 0/1. В статье: 4096 tokens, AdamW `1e-5`, weight decay `.01`,
+6 epochs, batch8, A100, dynamic padding; подряд идущие positives при `.5`
+объединяются в spans.
+
+**Ключевое ограничение сравнения:** 79.22% large — **example F1**.
+58.93% large (55.44% base) — **character-overlap** span F1 по реализации авторов.
+Наш evaluator делает однозначный matching при **IoU≥.5**. Ни одно число выше
+не является нашим SpanF1; опубликованный GPU throughput не доказывает CPU gates.
+
+**Переносим:** настоящий backward через encoder на token loss, explicit answer
+mask по `sequence_ids` и `offset_mapping`, masked padding, последующий decoding
+в исходный неизменённый ответ. **Не переносим слепо** head threshold `.5`,
+выбор checkpoint по внешнему test F1 и предположение, что длина answer tokens
+позволяет восстановить границу пары. В нашем token adapter граница задаётся
+fast-tokenizer sequence IDs; число tokens само по себе недостаточно.
+
+Четыре ранее vendored файла v1 уже покрыты `LICENSE-LETTUCEDETECT` и
+`THIRD_PARTY.md` на старом upstream SHA; новый V7 generator/token code пишется
+самостоятельно, без копирования новых upstream файлов.
+
+### Luna — не спутать отсутствие evidence в окне с отсутствием в документе
+
+Первичный источник: [Belyi et al., COLING Industry 2025, §§3–4](https://aclanthology.org/2025.coling-industry.34.pdf)
+([arXiv v2](https://arxiv.org/abs/2406.00975)).
+Это DeBERTa-v3-large с NLI initialization и shallow token classifier.
+В статье описаны 75k train по пяти доменам, token CE, 3 epochs,
+encoder LR `5e-6`, head LR `2e-5`. При chunking авторы меняют window-local
+labels согласно доступному evidence; при inference берут **max support по
+окнам для каждого answer token**, а не max hallucination.
+
+**Переносим:** evidence-aware multi-window обучение/агрегацию и отдельный тест
+«подтверждение осталось в другом окне». Варианты: документ/ответ помещается
+целиком; либо MIL-support aggregation; либо маскирование токенов, для которых
+нет window-local supervision. **Запрещено** просто обрезать supporting context
+и продолжать считать все прежние negative tokens корректными training labels.
+Максимум support также может маскировать противоречие случайным совпадением:
+нужна своя OOF ablation, а не уверенность по статье.
+
+Не импортируем неустановленные по лицензии Luna weights/data. 440M параметров
+и float embeddings означают, что nominal int8 не гарантирует 530000000 bytes;
+этот путь — резервная идея, не замена основной RuModernBERT-base ставки.
+
+### FActScore — атомы для проверки генератора, не готовые span labels
+
+Первичные источники: [Min et al., 2305.14251v2](https://arxiv.org/abs/2305.14251),
+[официальный код](https://github.com/shmsw25/FActScore).
+Метрика оценивает долю поддержанных атомарных фактов; она не выдаёт автоматически
+границы ошибочной подстроки исходного ответа и не равна grounded SpanF1.
+
+**Переносим:** typed atomic fact graph в генераторе и отдельную проверку каждого
+claim. Для синтетических записей выводится видимый контекст из известного мира;
+каждый answer claim сравнивается с правильным **subject + field**, не с bag of
+values. Внешние знания/биографии не подменяют ground truth нашей задачи.
+Репозиторий MIT; API-вызовы, база Wikipedia и лицензии их текстов — отдельный
+scope. Внешнего FActScore judge и платных запросов здесь нет.
+
+### AlignScore — diverse alignment pretraining, не span teacher из коробки
+
+Первичные источники: [Zha et al., 2305.16739](https://arxiv.org/abs/2305.16739),
+[официальный репозиторий](https://github.com/yuh-zha/AlignScore).
+4.7M примеров из семи задач: NLI, QA, paraphrase, fact verification, retrieval,
+similarity, summarization. Разнообразие связей support/refute важнее одного
+словаря подстановок.
+
+**Переносим:** контекстные hard negatives и разные формы одного отношения;
+в будущем — отдельный auxiliary alignment loss, если токенный baseline
+не переносится на gold. Sentence score не растягивается в gold span и не
+становится без проверки semantic oracle. Код MIT, но все constituent datasets
+и checkpoints требуют отдельного review; 355M nominal params сами по себе
+не гарантируют weight budget.
+
+### MiniCheck — контрастная синтетика и пределы «known truth»
+
+Первичные источники: [Tang et al., 2404.10774v2, §§3, A.3](https://arxiv.org/html/2404.10774),
+[официальный репозиторий](https://github.com/Liyan06/MiniCheck).
+В таблице 1 **7076 C2D + 7319 D2C = 14395 synthetic examples**;
+для DeBERTa/FT5 добавлены 21k selected hard ANLI, итого округлённо 35k.
+C2D требует составить факт из двух предложений, затем убрать необходимое
+подтверждение. D2C добавляет естественные документы и cross-chunk negatives.
+Сами авторы пишут, что удаление supporting sentence **вероятно**, а не
+логически гарантированно, убирает support: информация бывает дублирована.
+
+**Переносим сейчас:** один answer с двумя контекстами, где ровно определённые
+claims меняют support; несколько фактов в одной строке; помехи с теми же
+значениями у другого subject; построение exact offsets в момент рендеринга.
+
+**Не называем zero-noise на основании offsets.** Координаты гарантируются
+конструкцией; semantic consistency проверяется typed truth table, контролем
+renderer и отдельным sample review **до training**. Качество естественного
+языка/границ вне конструктивного мира всё равно не доказано. Генератор,
+который удаляет произвольное предложение и объявляет все его слова ошибкой,
+не принимается.
+
+Лицензии различаются: repository code **Apache-2.0**, а
+[C2D/D2C dataset card](https://huggingface.co/datasets/lytang/C2D-and-D2C-MiniCheck/blob/main/README.md)
+объявляет **MIT**. Это не разрешение на произвольную агрегацию чужих текстов.
+[LLM-AggreFact card](https://huggingface.co/datasets/lytang/LLM-AggreFact)
+**прямо запрещает pretraining/fine-tuning на benchmark**. Поэтому этот benchmark
+не входит в training ни как weak teacher, ни как «добавочные 60k». Карточки
+проверены как правовые метаданные; bulk dataset/weights не скачивались,
+случайные preview rows из поиска в training/generator не использованы.
+
+### Multilingual successors 2025–2026 — резерв, не основание чужими F1 закрыть ТЗ
+
+[2502.17125v1](https://arxiv.org/html/2502.17125v1) — основной простой baseline.
+Более поздняя работа [2607.00895v1, §§4–6](https://arxiv.org/html/2607.00895v1)
+описывает mmBERT-base307M token detector и unified multi-source data. Для
+mmBERT указаны 8192 tokens, batch8×accum4, LR `1e-5`, 3 epochs, answer-only loss.
+В общей таблице character-overlap F1 `.642`, но на RAGTruth slice `.528`.
+Это другие источники, splits, train size и метрика; aggregate не обещает
+улучшение на нашем русском gold551. Авторы также находили неверные spans
+после synthetic injection при отдельном review: constructive edit ≠ безошибочная
+семантическая аннотация.
+
+**Резерв:** разрешённый train-only RAGTruth_en → XLM-R/mmBERT token head →
+русская синтетика → gold. Сначала immutable revision + code/model/data licenses,
+потом реальные exported bytes. Большой multilingual vocabulary оставляет много
+float embedding bytes при Linear-only int8. Не стартуем англоязычный transfer
+до этого барьера и не выдаём sequence-level MiniCheck labels за span labels.
+Данные PsiloQA/MultiWikiQHalluA пока остаются leads, не admitted inputs.
+
+## 2. Losses и heads: измеримая лестница, а не комбинаторный search
+
+| Приоритет | Механизм | Когда имеет смысл | Проверка/цена |
+|---|---|---|---|
+|1|Binary token CE, full encoder fine-tuning|Базовая локализация после 24k synthetic TRAIN|Gradient/parameter-change tests; gold OOF; calibrated probabilities|
+|2|Focal `-(1-p_t)^γ log p_t`, γ2 против γ0|Много лёгких negative tokens подавляют редкие errors|Сопоставимые batches/epochs, calibration отдельно; шумные hard labels могут получить больший вес|
+|3|Auxiliary start/end BCE + token CE|OOF находит правильную область, но ошибается на границах|Boundary MAE/IoU distribution и contract F1, а не только token F1|
+|4|BIO + linear-chain CRF|Фрагментация внутри правильного многотокенного span|Masked answer-only chain; learnable transitions; latency O(TK²), calibration после CRF|
+|5|Span pooling / start-end scorer|Остались длинные или составные ошибочные фразы|Не сводить к старому CLS candidate verifier; учитывать proposal recall и quadratic costs|
+|6|Alignment auxiliary / multi-window support MIL|Support retrieval, paraphrase и длинный контекст — измеренный bottleneck|Context coverage, all-window accounting, no gold-guided retrieval at inference|
+
+**Focal:** [Lin et al., 1708.02002v2, §3](https://arxiv.org/html/1708.02002v2)
+задаёт `γ≥0`, γ0 возвращает CE. Это loss из object detection; его пользу для
+наших text spans надо измерить. Он не исправляет шум автоматически, наоборот,
+усиливает hard errors и требует отдельной probability calibration.
+
+**CRF:** применим обычный CRF на contextual answer emissions
+([Lample et al., 1603.01360v3, §2.2](https://arxiv.org/html/1603.01360v3)).
+Ему **не нужны** hidden states генератора исходного ответа. Работы о CRF по
+внутренним состояниям LLM — иная задача; отсутствие этих состояний у нас
+не делает обычный encoder-CRF невозможным. Бинарная цепочка с одним positive
+состоянием не задаёт BIO-boundaries; нужен явно зарегистрированный tag set.
+
+**Boundary:** [SpanBERT, 1907.10529v3, §3.2](https://arxiv.org/html/1907.10529v3)
+учит восстанавливать **masked span** по внешним boundary representations.
+Это **не** supervised start/end loss на hallucination gold. Новая start/end
+auxiliary head будет нашей адаптацией идеи, а не заявлением «реализован SBO».
+Лицензия проверенного SpanBERT repository — **CC-BY-NC-4.0** (GitHub API
+показывает NOASSERTION); файлы не копируем и веса не включаем в permissive bundle.
+
+**Span scoring:** [GlobalPointer, 2208.03054v1](https://arxiv.org/html/2208.03054v1)
+моделирует пары start/end и imbalance. Идея полезна для локальных bounded spans,
+но полный T×T scorer недопустимо наивно запускать для 2M-character answer.
+Прежде чем добавлять такой head, надо зарегистрировать windowing, границы
+межоконных spans и стоимость. Код/тексты из NC/ND работы не заимствуются.
+
+## 3. Данные: защищаем смысл, не только координаты
+
+Первый оригинальный генератор: typed fictional records в восьми доменах,
+шесть error arms, разные styles/difficulty/positions. Это контролируемый
+curriculum, **не 24k независимых естественных LLM ошибок**.
+
+- 2000 training source worlds × 6 arms × 2 support states = **24000 TRAIN**.
+- Отдельные 200 worlds = **2400 synthetic-development**, не contractual VAL.
+- Положительный и supported-counterfactual варианты имеют **один и тот же
+  ответ**. Меняется контекст; ответ-only shortcut не может правильно решить
+  обе строки. Все 12 строк одного world группируются вместе.
+- В context присутствуют distractor records с теми же числами/именами, но
+  другой связью subject→field. Value presence не считается entailment.
+- В `omission` удаляется отрицание, делающее **оставшуюся** положительную
+  фразу ложной. Обычное отсутствие несущественного факта в ответе — только
+  coverage metadata, **без выдуманного нулевого span** и без ложной positive label.
+- Список spans строится append-only одновременно с текстом; нет `.find()`
+  первого совпадения, clipping, перевода byte offsets или post-hoc relocation.
+- Сохраняются latent facts, answer claims, mutation kind, source group,
+  renderer version и точные срезы. Эти поля запрещены в model input.
+
+Проверки before-training: verbatim+inclusive bounds; отсутствие overlaps и
+conflicting identical inputs; counterfactual balance; семантические assertions
+по **всем** claims, не только edited; protected opaque fingerprints; отдельный
+blinded sample из 96 строк (8 domains×6 arms×2 support states), его review/key
+и решение admission. Same-assistant review честно называется машинным review,
+не human annotation, independent validation accuracy или κ. Систематический
+semantic failure останавливает admission целой версии генератора.
+
+Риски, которые sample не устраняет: language/template coverage, shortcut через
+формат источника, разница noisy gold vs конструктивная минимальная граница,
+unsupported vs contradicted, слишком чистый стиль и недостаток paraphrases.
+Поэтому обязательна gold adaptation и diagnostics по error/domain/boundaries.
+Рост к 50k — после проверки diversity и измерения throughput, а не умножение
+одной ошибки в шаблоне на 50k.
+
+## 4. Основная модель и практический compute budget
+
+Основная ставка — **RuModernBERT-base token classifier с full-encoder backward**;
+small — быстрый инженерный цикл. [RuModernBERT card](https://huggingface.co/deepvk/RuModernBERT-base)
+описывает 35M/150M варианты и patched-tokenizer. Эта ветка изменяет также
+embeddings для исправленных русских букв, не только tokenizer configuration.
+Новые загрузки обязаны использовать immutable SHA; ранее проверенные stage1
+revisions остаются метаданными provisioning, но не новыми V7 checkpoints.
+`trust_remote_code=False`, safetensors, fail closed на missing encoder tensors.
+
+Предлагаемый стартовый curriculum (numerical plan ещё **не sealed**):
+1. full encoder synthetic pretraining, 2 полных epoch на 24k TRAIN;
+2. gold-only-fit-part adaptation, 3 epoch, high gold weight при фиксированном
+   synthetic replay; все gold calib/outer components исключены;
+3. export реального int8 runtime;
+4. только после этого meta fit/calibration и frozen decoding.
+
+При effective batch16 один проход 24k — **1500 optimizer steps**, два — 3000,
+не «несколько сотен». Gradient accumulation уменьшает memory, но **не** число
+обработанных tokens и не CPU FLOPs. Двадцать gold fits для 5 outer×(3 inner+1)
+добавляются отдельно; duplicate synthetic pretraining/refits нельзя спрятать
+в одной строке «OOF». Если окно разрезает длинный ответ, учёт ведётся по
+**окнам и tokens**, а не только исходным парам.
+
+До этих задач нужен CI-only corpus-free throughput pilot на реальном encoder:
+fixed synthetic IDs, несколько length buckets, warmup отдельно, measured
+forward+backward/step, peak RSS и wall time. Оценка total time = число фактических
+microbatches × измеренное время плюс download/export/IO, с запасом. На 2-core
+runner нельзя честно обещать полные base epochs до такого измерения. Checkpoint
+resume сохраняет optimizer/scheduler/RNG/sample cursor; это продолжение одного
+fit, не favorable restart и не смена seeds.
+
+### Законные бесплатные GPU: документация ≠ выданный ресурс
+
+- [Google Colab FAQ](https://research.google.com/colaboratory/faq.html): free GPU
+  не гарантированы; limits динамические; notebooks максимум 12h в зависимости
+  от availability/usage. Запрещены multiple accounts для обхода квот, free-tier
+  remote-control SSH и distributed workers. **Не планируем** self-hosted CI
+  runner на free Colab. Возможен обычный пользовательский notebook только с
+  отдельно согласованным отступлением от действующего CI-only режима.
+- [Kaggle official GPU guide](https://www.kaggle.com/docs/efficient-gpu-usage):
+  описывает quota 30h/week или иногда выше; фактический остаток надо увидеть в
+  аккаунте. GPU выключать вне GPU workloads, не плодить duplicate sessions.
+  Это потенциальная notebook/batch площадка, не уже подключённый runner.
+- [AWS Studio Lab overview](https://docs.aws.amazon.com/sagemaker/latest/dg/studio-lab-overview.html):
+  сервис **закрыт для новых пользователей**; existing users: up to4GPUh/day,
+  15GB storage/16GB RAM, availability не гарантируется. Нельзя предлагать
+  регистрацию нового аккаунта как уже доступный план.
+
+В этом окружении внешние GPU/аккаунты не подключены и compute не забронирован.
+Не отправляем protected gold на стороннюю площадку, не обходим квоты/географию
+и не просим credentials в чате. Доступная доказанная площадка — текущий CI;
+сначала измеряем её реальные возможности. Увеличение compute/новый runner
+оформляется отдельно с provenance и теми же frozen inputs.
+
+## 5. Ensemble и calibration: не повторять disjoint-transfer failure
+
+Старое найденное F1≈.395 — development максимум уже выбранного scalar path;
+это не независимая точка отсчёта для нового selection. Старые scores нельзя
+дать meta-модели как будто они independent inner OOF.
+
+Нужен nested document/source-component split. Для каждого outer fold:
+
+1. В outer-training отдельно выделить calibration components **C**; ни encoder,
+   ни lexical, ни scaler/meta не обучаются по C.
+2. На оставшихся **A** получить inner OOF predictions обоих base learners.
+   Их preprocessing/statistics/negative sampling также fit-local.
+3. Meta обучается по inner OOF, не по in-sample base scores.
+4. Base learners, переобученные только на A, дают predictions C и outer.
+   Никакого дообучения по C после калибровки.
+5. Threshold/policy выбирается на C по заранее описанному conservative rule;
+   outer используется **один раз** для оценки, не для следующей подгонки cut.
+
+Refit-A scores и inner-OOF scores имеют различие training size; это отдельный
+stacking distribution-shift diagnostic, а не волшебно устранённая проблема.
+Если несколько architectures/losses сравниваются внутри одной итерации,
+их выбор тоже должен быть **внутри** inner loop; иначе outer-F1 раскрывается
+как selection-optimistic. Более дешёвый первый цикл — один зарегистрированный
+CE architecture; focal/CRF — следующая диагностически мотивированная итерация.
+
+Целимся в **реализованный outer tokenFPR≤.35**, оставляя margin до contractual
+.40, а не обещаем budget из calibration автоматически. На C нужны count-based
+raw matrices, class/domain/component sizes и uncertainty; в отчёте сохраняются
+все outer violations. [NP umbrella algorithm](https://www.science.org/doi/10.1126/sciadv.aao1659)
+и [non-splitting discussion](https://jmlr.org/papers/volume25/22-0795/22-0795.pdf)
+подчёркивают независимость calibration score sample. Наши tokens внутри одного
+документа **не i.i.d.**, поэтому нельзя применить token-binomial bound и заявить
+строгую document-level гарантию. Primary CIs/diagnostics — source-component
+resampling; конечная guarantee остаётся ограниченной, проверяемой на outer.
+
+## 6. Скорость — отдельный неизменённый hard gate
+
+Источник: `docs/protocol.md` §9/9.1, `tools/benchmark_protocol.py`,
+[checklist](../protocol/speed-gate-checklist.md). В V7 не меняются timer,
+scenarios, warm max samples и cold worker semantics:
+**1k≤.03s; cold50k≤1s; все2M≤60s** (и сохранение остальных исходных gates).
+
+[ONNX Runtime quantization guide](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+описывает dynamic activation overhead, lossy quantization, CPU-specific
+instructions и необходимость реального измерения. Int8 не гарантирует ускорение.
+Сначала exporter compatibility на native ModernBERT/RoPE/local attention;
+потом operator coverage + strict offline reload + parity; только затем end-to-end
+model-mode timing с полной токенизацией/retrieval/decoding. Optimize/fuse,
+bucketed batching и immutable resource reuse допустимы. Ответы пользователей
+между запросами не кешируются; cold SHA/load/первый запрос не вычитаются.
+
+Реальная сумма необходимых inference weights **≤530000000 bytes**. Token head
+вместо CLS не отменяет float embeddings/norms. Размер будущего V7 bundle
+измеряется заново; stage1 preflight bytes не сертификат для нового artifact.
+Lexical-only routing, не обрабатывающее все положенные model windows, не
+называется model-mode. Если base не проходит, диагноз ведёт к измеримой
+архитектурной оптимизации/дистилляции, не ослаблению лимита.
+
+## 7. Что осталось исследовать/подтвердить перед numerical freeze
+
+- [ ] Завершить запрошенную существенную исследовательскую фазу; elapsed
+  «полдня» пока не подтверждены и никакой completion receipt не создан.
+- [ ] Проверить transfer risk для gold annotation boundaries и long-context
+  supervision на authored examples; затем запечатать единственный первый recipe.
+- [ ] CI fixtures generator/offsets/genuine token-gradient + adversarial tamper.
+- [ ] Corpus-free реальный CPU throughput/memory/export pilot: отдельная
+  регистрация, никакого молчаливого task-data provisioning.
+- [ ] Большая deterministic generation в manual CI; sample semantic review и
+  source-bound admission receipt **до** первого synthetic pretrain.
+- [ ] TRAIN-only loader gold551 и nested fit ledger; нет `load_registry()`,
+  открывающего VAL вместе с TRAIN.
+- [ ] Sealed numerical plan, raw artifacts, независимые refits и terminal receipts.
+
+После OOF и speed gates: freeze одной конфигурации → **одна final VAL + point/CI
+на итерацию V7**. При VAL≥.45 готовим held-протокол, но held открывается только
+по отдельной последующей команде. При VAL<.45 — error/data/compute/decoder/loss
+диагноз и следующая DL-гипотеза; не «ресурсы исчерпаны». V6 VAL остаётся закрытым
+историческим результатом, не повторяется. Merge, runtime promotion и #25 release
+этим документом не разрешены.
