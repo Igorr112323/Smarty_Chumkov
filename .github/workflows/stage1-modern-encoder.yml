@@ -60,7 +60,12 @@ jobs:
           f=Path('out/stage1-modern-fixtures/unit.xml')
           cases=list(ET.parse(f).getroot().iter('testcase')) if f.is_file() else []
           counts={'tests':len(cases),**{k:sum(c.find(t) is not None for c in cases) for k,t in [('failures','failure'),('errors','error'),('skipped','skipped')]}}
-          r={'schema':'stage1-modern-encoder-fixtures-v1','provenance':provenance(),**counts,
+          details=[]
+          for case in cases:
+              for tag in ('failure','error'):
+                  node=case.find(tag)
+                  if node is not None:details.append({'testcase':case.attrib['name'],'kind':tag,'authored_trace':(node.text or '')[:16000]})
+          r={'schema':'stage1-modern-encoder-fixtures-v1','provenance':provenance(),**counts,'authored_failure_diagnostics':details,
              'plan_sha256':sha256('data/stage1_modern_encoder_plan.json'),'task_inputs_opened':False,
              'pretrained_models_opened':False,'authored_synthetic_models_only':True,
              'all_pass':bool(cases) and not any(counts[k] for k in ('failures','errors','skipped'))}

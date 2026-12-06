@@ -82,6 +82,18 @@ def test_actual_native_modernbert_int8_safe_offline_roundtrip(tmp_path):
     assert record==again and record['state_logical_sha256']==m.state_digest(restored.state_dict())
 
 
+def test_upstream_omitted_compile_flag_is_explicit_and_manifest_bound(tmp_path):
+    base,tokenizer=tiny();out=tmp_path/'runtime-contract'
+    m.quantize(m.joint(base),tokenizer,out,{},0,530000000)
+    # Known upstream behavior, not a model/protocol change.
+    assert 'reference_compile' not in json.loads((out/'config.json').read_text())
+    model,_,record=m.load_quantized(out)
+    assert model.encoder.config.reference_compile is False
+    record['runtime']['reference_compile']=True
+    (out/'int8-manifest.json').write_text(json.dumps(record))
+    with pytest.raises(ValueError,match='runtime contract'):m.load_quantized(out)
+
+
 def test_actual_bytes_cannot_be_replaced_by_nominal_parameter_estimate(tmp_path):
     base,tokenizer=tiny()
     _,record=m.quantize(m.joint(base),tokenizer,tmp_path/'tiny-budget',{},0,1)

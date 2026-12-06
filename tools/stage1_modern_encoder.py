@@ -241,6 +241,7 @@ def quantize(model,tokenizer,folder,identity,dependency_bytes,budget):
             'existing_frozen_dependency_bundle_bytes':dependency_bytes,'combined_inference_weight_budget_bytes':total,
             'weight_budget_bytes':budget,'weight_budget_met':total<=budget,'quantized_Linear_modules':count,
             'float_embeddings_and_norms_retained':True,'state_logical_sha256':state_digest(quantized.state_dict()),
+            'runtime':{'reference_compile':False,'attn_implementation':'eager','trust_remote_code':False},
             'RAM_measured':False,'tokenizer_and_config_not_called_int8':True}
     write_json(folder/'int8-manifest.json',record)
     return quantized,record
@@ -254,7 +255,12 @@ def load_quantized(folder):
         path=archive.regular(folder/name)
         if sha256(path)!=spec['sha256'] or path.stat().st_size!=spec['bytes']:raise ValueError('actual int8 bundle SHA/size differs')
     config=AutoConfig.from_pretrained(str(folder),local_files_only=True,trust_remote_code=False)
-    if config.model_type!='modernbert' or config.reference_compile is not False:raise ValueError('native eager ModernBERT config required')
+    if (config.model_type!='modernbert' or record.get('runtime')!=
+            {'reference_compile':False,'attn_implementation':'eager','trust_remote_code':False}):
+        raise ValueError('native eager ModernBERT runtime contract required')
+    # Upstream4.53.3 ModernBertConfig.to_dict deliberately removes this field.
+    # Restore the registered CPU setting explicitly, never accept compiled mode.
+    config.reference_compile=False
     # This is a strict reconstruction template, NOT a pretrained fallback.
     # Every tensor is replaced below with the authenticated int8 state.
     module=joint(AutoModel.from_config(config,trust_remote_code=False,attn_implementation='eager'))
