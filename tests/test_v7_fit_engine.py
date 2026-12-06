@@ -112,13 +112,17 @@ def test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advan
             raise RuntimeError("authored partial optimizer failure")
         monkeypatch.setattr(e.optimizer, "step", broken_optimizer)
     elif failure == "scheduler_partial":
-        def broken_scheduler(): raise RuntimeError("authored post-optimizer scheduler failure")
-        monkeypatch.setattr(e.scheduler, "step", broken_scheduler)
+        def broken_scheduler(self): raise RuntimeError("authored post-optimizer scheduler failure")
+        # Instance-level assignment adds a callable to state_dict and is
+        # correctly rejected BEFORE optimizer; inject at the class instead.
+        monkeypatch.setattr(type(e.scheduler), "step", broken_scheduler)
+        assert set(e.scheduler.state_dict()) == set(e._initial_scheduler)
     def journal(event):
         events.append(event)
         if (failure == "intent_journal" and event["phase"] == "batch_intent") or (failure == "commit_journal" and event["phase"] == "batch_committed"):
             raise OSError("authored durable journal failure")
-    with pytest.raises((ValueError, RuntimeError, OSError)): e.step(examples(e), journal=journal)
+    with pytest.raises((ValueError, RuntimeError, OSError)) as raised: e.step(examples(e), journal=journal)
+    if failure == "scheduler_partial": assert str(raised.value) == "authored post-optimizer scheduler failure"
     assert e.failed and e.cursor == 0 and all(p.grad is None for p in e.model.parameters())
     assert events[-1]["phase"] == "batch_failed" and events[-1]["must_discard_fit_object"]
     with pytest.raises(ValueError): e.snapshot()
@@ -217,3 +221,14 @@ def test_lifecycle_or_runtime_cannot_change_silently_midfit(monkeypatch, kind):
         monkeypatch.setattr(m, 'runtime_fingerprint', lambda: {**original(), 'threads': 999})
     with pytest.raises(ValueError): e.step(examples(e), journal=lambda _: None)
     assert e.failed and e.cursor == 1
+
+
+def test_instance_scheduler_monkeypatch_is_invalid_state_and_rejected_before_any_optimizer_work(monkeypatch):
+    e = make_engine()
+    def invalid_instance_step(): raise RuntimeError('must not reach this invalid callable state')
+    monkeypatch.setattr(e.scheduler, 'step', invalid_instance_step)
+    assert 'step' in e.scheduler.state_dict() and 'step' not in e._initial_scheduler
+    def refuse(*_, **__): raise AssertionError('schema guard must precede actual model forward')
+    monkeypatch.setattr(m, 'streaming_mil_backward', refuse)
+    with pytest.raises(ValueError, match='scheduler state schema'): e.step(examples(e), journal=lambda _: None)
+    assert e.failed and e.cursor == 0 and not e.optimizer.state

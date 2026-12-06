@@ -55,7 +55,7 @@
     "tests/isolation/sitecustomize.py": "1f6a70926181692aae1c2ac72bf045cb06e003c792e106151934b59b42d1bca9",
     "tests/isolation/unit_data_guard.py": "228a33f9488ca44f6e6eea50dfa364eeb9a0c73a604afa5b315455cb21e39c93",
     "tests/test_v7_checkpoint.py": "bd1fa9168a97fcf7bbee96f03226cf310297d5ac730ff503e7efad365a5e5121",
-    "tests/test_v7_fit_engine.py": "78733f4422518e175c3e00733ec687c4ff608a712af4b1146bd9d6f253a79a6d",
+    "tests/test_v7_fit_engine.py": "2cd61bc82026616963abc31e0a25d95a202bfa64697142ef545aab7dd35aecb8",
     "tests/test_v7_inputs.py": "c491c6d68ff1e7945ac7e82f308394c50e3a977187af32fa196fcd06e25e2d9f",
     "tests/test_v7_streaming_mil.py": "c22d3ac969c6da567e09e11813ec7bd738e65a248db0f481f67ab118a3ba7430",
     "tests/test_v7_train_inputs.py": "4b53346d1e01385275c73311f29cb732ff29ac4743a2f2b0d723ae916541bd8c",
@@ -69,5 +69,24 @@
     "tools/v7_prepare_synthetic.py": "005b78dc903ce167404270be155fbf0b0a63b9d8e9d6589bc876c3b3e1f7869e",
     "tools/v7_train_inputs.py": "ad65bc3760a54bcc83c9611a5269e415848aa7580ddf340ba47e8244865f2431",
     "tools/v7_training_infrastructure.py": "2d6c42e04d350ae773b1cd6897f9d575bea1702fbf50e0115d11e1182c3d4caa"
+  },
+  "fixture_only_source_amendment_001": {
+    "initial_head_sha": "2fe6f55d02764e0ed08f714917a3c3aff4668ed2",
+    "initial_plan_sha256": "4b3beb08350001c5251a4e101c564e15b7466ef5ef2e8c591adec98845f2e061",
+    "initial_outcome_run_id": 47691779734,
+    "initial_outcome_conclusion": "failure",
+    "initial_outcome_receipt": {
+      "path": "data/v7_training_infrastructure_initial_fixtures_receipt.json",
+      "sha256": "9a7877bd87ee79550e06a6e3cc56250c3f02e02d8ab28bb31404a8abe50f6a28"
+    },
+    "only_changed_pinned_file": "tests/test_v7_fit_engine.py",
+    "before_sha256": "78733f4422518e175c3e00733ec687c4ff608a712af4b1146bd9d6f253a79a6d",
+    "after_sha256": "2cd61bc82026616963abc31e0a25d95a202bfa64697142ef545aab7dd35aecb8",
+    "reason": "Fix faulty scheduler fault injection: class-level method replacement leaves state_dict schema unchanged and reaches post-optimizer failure. Preserve failed instance-injection regression separately.",
+    "implementation_sources_changed": false,
+    "tests_removed_or_skipped": false,
+    "tolerances_weakened": false,
+    "same_numerical_pilot_or_task_workload_repeated": false,
+    "new_execution_scope": "source-amended authored fixtures only; original179cases retained plus invalid-instance-scheduler regression; no task metric selection"
   }
 }
