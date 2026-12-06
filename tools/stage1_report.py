@@ -42,6 +42,9 @@ SOURCES = {
 OPTIONAL_SOURCES = {
     'modern': 'docs/reports/stage1-evidence/modern-encoder.json',
     'modern_preflight': 'docs/reports/stage1-evidence/modern-preflight.json',
+    'modern_fixtures': 'docs/reports/stage1-evidence/modern-fixtures.json',
+    'modern_fixture_incident': 'docs/reports/stage1-evidence/modern-authored-failure-diagnostic.json',
+    'registration_scope': 'data/stage1_registration_PR_scope_audit.json',
 }
 
 
@@ -325,6 +328,16 @@ def modern_markdown(s):
         '**Новых full-TRAIN/base fits, VAL inference/rescue, held, runtime promotion или Release не выполнялось.** '
         '`all_pass=true` означает завершённую фиксацию исходов, не product acceptance. Ограниченный трек на этом закрыт; '
         'третьего кандидата, расширения сетки или благоприятного ретрая нет.']
+    if 'modern_fixture_incident' in s:
+        incident=s['modern_fixture_incident'];green=s.get('modern_fixtures')
+        lines += ['',f"**Сохранённый corpus-free технический инцидент:** first authored CI{incident['source_authored_run_id']} "
+            f"имел {incident['saved_failure_count']} failures. Upstream ModernBertConfig.to_dict не сохраняет reference_compile; "
+            'исправлено явным manifest-bound CPU/eager loader до любого pretrained/task доступа, не сменой параметров/кандидатов. '
+            '[Неудачные проверки и их saved diagnostic](stage1-evidence/modern-authored-failure-diagnostic.json), '
+            '[техническая поправка с неизменными scientific knobs](../../data/stage1_modern_encoder_technical_amendment.json).']
+        if green:
+            lines += [f"После поправки: authored tests={green['tests']}, failures={green['failures']}, errors={green['errors']}, skipped={green['skipped']}; "
+                f"[CI{green['provenance']['run_id']}]({green['provenance']['run_url']}). Это synthetic mechanics, не pretrained/task quality."]
     return '\n'.join(lines)
 
 

@@ -255,3 +255,11 @@ release state в этой фазе нет. Lexical preview не становит
 исторические документы сохранены для аудита: [stage1-materials](stage1-materials.md),
 [negative-results](negative-results.md), [закрытый V6](v6-final-campaign.md).
 Повторять закрытые numerical stages для сборки отчёта не требуется и запрещено.
+
+Регистрационные push-workflows имели pre-armed cancellation guards для
+автоматических legacy PR jobs. [Scoped metadata audit](../../data/stage1_registration_PR_scope_audit.json)
+содержит полные jobs/steps только для сохранённых created windows; это **не**
+сертификат отсутствия экспозиции за всю историю. Cancellation сама по себе не
+доказывает, что source/data не были прочитаны. Выходы таких PR не использованы
+как научные доказательства; ранее зарегистрированные экспозиции/сбои сохранены
+в закрытом V6 отчёте и его receipts. Технический отчёт не «очищает» историю.
