@@ -407,7 +407,9 @@ def render(out, *, live=True):
     write_json(evidence/'experiments.json',{'schema':'stage1-CI-copied-configurations-v1','provenance':provenance(),'entries':rows,
         'configuration_count':len(rows),'independent_study_count':None,'exact_refits_counted_as_new_experiments':False,'limits':'scoped arms / blend cells; no pooled cross-protocol causal ranking'})
     machine={'schema':'stage1-evidence-compliance-v1','provenance':provenance(),'sources':source_records,'items':items,
-             'full_product_acceptance':False,'held_result':None,'historical_legacy_held_pair_claim_is_current_acceptance':False,
+             'full_product_acceptance':False,'all_closed':False,'all_pass':False,
+             'snapshot_kind':'multi-source scoped reporting, NOT same-source runtime acceptance or legacy nine-item CLI compliance',
+             'held_result':None,'historical_legacy_held_pair_claim_is_current_acceptance':False,
              'release_status':'ждёт permissions','release_retry_or_publication_performed':False,
              'modern_track_complete':'modern' in s and s['modern'].get('all_candidates_terminal') is True,
              'modern_selected_research_candidate':s.get('modern',{}).get('selected_research_candidate')}
