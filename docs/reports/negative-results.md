@@ -804,3 +804,11 @@ Zero new fits/inference/OOF metrics/bootstrap/full-TRAIN/VAL/held; both FAILs an
 all old pins are preserved. Numerical QC OOF remains blocked.1300fix ΔF1 remains
 unmeasured, not zero/negative; original SELECT closure is unaffected. No lever-
 exhaustion/target achievement/campaign closure is inferred.
+
+Subsequent curator decision **`approve_storage_only_protocol`** permits only
+protected backend setup and authored fresh-context primary/backup restore tests,
+key operations conditional on confirmed protected access. [Storage-only status](v6-qc-transport-storage.md):
+backend not named/connected, session Secrets403; GitHub connector lookup unsupported,
+while CLI repo/CI access works. No key/canary/configuration operations or storage
+restore proof. This new authority is not source recovery, preflight or model
+permission and adds no QC quality measurement; no repeated approval is requested.

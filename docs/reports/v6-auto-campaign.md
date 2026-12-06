@@ -67,6 +67,12 @@ and saved-JUnit-only diagnosis47631239538 are preserved, not erased by the
 separate62PASS audit. No key generation/retrieval, secret write, reconstruction,
 QCprepare repeat or new target preflight/OOF/model fit occurred. Silver
 annotation cannot resume merely to work around this stage2 resource blocker.
+The subsequent **`approve_storage_only_protocol`** choice is recorded in
+[storage-only status](v6-qc-transport-storage.md): backend setup/authored cold-
+restore only, after protected access. No actual backend is named/connected;
+Secrets403 and unavailable GitHub connector do not prevent repo/CI access but
+prevent assuming storage provisioning capability. No key/canary/config writes
+or storage PASS; TRAIN recovery/preflight/models remain unauthorized by that choice.
 
 The new `v6_auto_label_qc_plan.json` registers only proof-rule fixtures followed
 by one CI-only QC/blind-input encryption stage. Rule definitions and privacy/

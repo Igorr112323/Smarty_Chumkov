@@ -149,8 +149,14 @@ and any explicit input **and output** transport overlay; no old pins/PEM changed
 Restoring the exact original key through an approved protected mechanism is the
 preferred route if a backup exists. A new key alone cannot decrypt old packets.
 No key generation/retrieval, secret write, packet reconstruction, QCprepare,
-preflight or model operation was performed by this audit. No recipient dispatch
-until usable approved transport and the required separate approvals exist.
+preflight or model operation was performed by this audit. The subsequent curator
+choice **`approve_storage_only_protocol`** authorizes only backend setup and,
+after confirmed protected access, authored-only primary/backup cold-restore tests.
+[Storage-only status](v6-qc-transport-storage.md): backend not named/connected,
+Secrets metadata403; GitHub connector lookup unsupported (CLI repo/CI still work).
+No key/canary/configuration operations or storage PASS yet. This is not TRAIN
+recovery/overlay/preflight/model authority. No recipient dispatch until usable
+approved transport and the required separate approvals exist.
 QC ΔF1/CI and the rest of the sequential campaign remain unmeasured, not zero,
 negative, exhausted or completed. Stage1 complete19arm result
 is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and

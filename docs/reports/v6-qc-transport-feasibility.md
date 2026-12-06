@@ -7,6 +7,11 @@ read-only аудит и проект безопасного восстановл
 **Это не закрытие QC-ablation или V6 и не разрешение создавать ключи,
 восстанавливать пакеты либо запускать модели.**
 
+**Последующее решение:** куратор выбрал `approve_storage_only_protocol`.
+[Storage-only этап](v6-qc-transport-storage.md) теперь разрешён, но реальный
+защищённый backend/доступ не предоставлен; ключевые операции и cold-restore
+proof не выполнялись. Это не разрешение TRAIN recovery или моделей.
+
 CI **[47631491433](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47631491433)**,
 job146024836781, attempt1@`0d6c585716c3e7ed0c3a2fde0118e7b52bdd0014`:
 **SUCCESS,62tests/0failures/0errors/0skips**. Изолированный job выполнял только
