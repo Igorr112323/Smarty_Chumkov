@@ -1,47 +1,54 @@
 # SpanVer · проект 117812
 
-Локальная проверка русскоязычного ответа по документу-источнику.
+Локальная проверка согласованности русскоязычного ответа с документом.
 
-**Статус:** выполнение договора не подтверждено. Старые отчёты и численные заявления предыдущего HEAD не являются текущей приёмкой. Наблюдаемые результаты публикуются в [Actions](https://github.com/Igorr112323/Smarty_Chumkov/actions), [STATUS.md](STATUS.md) и CI-dashboard; отсутствие измерения означает отсутствие подтверждения.
+**Полная приёмка не подтверждена.** Исторический поставленный runtime,
+исследовательский V6 и ограниченный modern-encoder трек имеют разные
+source/head/config identities. Ни archived PASS, ни технический SUCCESS
+не являются автоматической квалификацией текущего HEAD.
 
-## Запуск
+Финальный V6 (reused VAL, не held): SpanF1 **0.324786 [0.207547; 0.440678]**, tokenFPR **0.452830 [0.343919; 0.556159]**. **Обе цели .50/.40 FAIL**. [CI47663928832](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47663928832), source `e49ccc244afaa1634d7d8bd66f9b88228e1041e3`. V6 закрыт; research stack не продвинут в runtime. Held не открыт; отдельная явная команда обязательна.
 
-Python 3.10+, CPU. Lexical runtime использует только стандартную библиотеку:
+## Отчётность и доказательства
+
+- [Единый технический отчёт этапа1 / основа НТО](docs/reports/stage1-technical-report.md):
+  методика, полный каталог измеренных конфигураций с отрицательными результатами,
+  результаты с CI, OOF trade-off и полная матрица требований.
+- [STATUS](STATUS.md) и [machine compliance](artifacts/compliance.json) — один
+  CI-generated snapshot со scoped evidence, а не старые held/pair-based заявления.
+- [Закрытый итог V6](docs/reports/v6-final-campaign.md) сохранён без переписывания.
+- [Протокол](docs/protocol.md), [кривая без refit](docs/protocol/stage1-consolidation.md),
+  [ограниченный encoder-трек](docs/protocol/modern-encoder-stage1.md).
+- [#25: ждёт permissions](docs/releases/windows-publication-readiness.md):
+  подготовка публикации, **без ретрая403, Release/tag/asset operations**.
+
+Сборка: [CI47668585012](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47668585012), report-source `492e8605452fa06288cf306b2bac985f7785d161`. Это SHA **редакционной сборки**, не единый заново квалифицированный model/runtime SHA. У каждой таблицы свой исходный CI scope.
+
+## Использование
+
+Lexical core — Python/stdlib, CPU, без сети при обработке. Исторический model
+backend имеет отдельные SHA-bound weights/head и зависимости; его scoped
+offline delivery подтверждён указанными в отчёте CI, но quality/speed ограничения
+не сняты. Исследовательские models не подставляются вместо него автоматически.
 
 ```sh
 python -m spanver verify --document document.txt --answer answer.txt
 python -m spanver serve --host 127.0.0.1 --port 8765
 ```
 
-Файлы — UTF-8. Веб-интерфейс: http://localhost:8765; HTTP `POST /verify` с JSON `{"document":"...","answer":"..."}`. Результат содержит `spans`, `ai_share`, `meta`. Символьные `start`/`end` — с нуля, последний символ включён; `risk`/`confidence` — в диапазоне от нуля до единицы.
+Входы UTF-8. Локальный интерфейс — http://localhost:8765; HTTP `POST /verify`
+с JSON `{"document":"...","answer":"..."}`. Результат: `spans`, `ai_share`,
+`meta`; `start`/`end` — inclusive Unicode code points. `risk` и `confidence`
+не являются доказательствами истинности, `ai_share` — не удостоверение авторства.
+Для внешнего/проксируемого запуска bind/origin настраиваются отдельно; клиент
+не должен обращаться к sandbox-localhost как к серверу браузера пользователя.
 
-Это описание интерфейса, **не утверждение о пройденных M7/M9/M13–M15**. В частности, защита HTTP-входов и честность модельных признаков отслеживаются отдельными незакрытыми задачами.
+Все исследовательские training/evaluation/bootstrap операции выполняются через
+зарегистрированные CI workflows. Закрытые stages не перезапускаются для отчёта.
+VAL не используется для новых rescue/threshold tuning. Held требует отдельной
+явной команды пользователя. Нет разрешения на merge, runtime promotion,
+публикацию продукта или ослабление исходных speed/quality/CSP gates.
 
-Модельный backend существует, но до восстановления head, происхождения весов и переобучения на чистом registry **не считается готовой поставкой**. Не подменять его lexical-результатами. `model_head.json` и clean-clone model smoke отслеживаются в [#24](https://github.com/Igorr112323/Smarty_Chumkov/issues/24).
-
-## Воспроизводимость и данные
-
-- [Зафиксированный протокол](docs/protocol.md): IoU, токены, формулы, confusion matrices, semantic oracles.
-- [Data registry](docs/data_registry.md): исправление D2/D3, карантин, SHA, train/val без чтения held.
-- [Runtime provenance](docs/runtime_provenance.md): обязательная цепочка всех learned компонентов и проверка evidence в CI до held; полной чистой модели пока нет.
-- [GitHub delivery](docs/github_delivery.md): PR/CI, clean/full окружения, сборка и ограничения acceptance.
-- [Issues](https://github.com/Igorr112323/Smarty_Chumkov/issues): задачи и фактический ход работ.
-
-```sh
-python -m pip install -r requirements-ci.txt
-python -m pytest -q -m 'not semantic'
-python -m pytest -q -m semantic
-python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
-python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --output out/metrics/val.json --enforce-targets
-python tools/build_package.py --out out/package --update-pin
-```
-
-Красный semantic/metrics gate — зафиксированный дефект, не повод выключать проверку. Принятый структурный freeze и отдельная проверка protected-access journal закреплены в [data/README.md](data/README.md). Отсутствующий или изменённый approval/fingerprint обязан блокировать разработку, а не вызывать локальное чтение held.
-
-Unit suite использует synthetic fixtures и Python corpus-open guard, наследуемый Python subprocess. Обнаруженные корпусные чтения прежней suite без журнала раскрыты в [data registry](docs/data_registry.md#unit-suite-synthetic-fixtures-и-запрет-корпусных-чтений); старые unit runs не считаются доказательством полной изоляции. Guard — не OS sandbox и не очищает legacy calibration/weights.
-
-`train.yml` вручную обучает и повторяет **кандидата** лексического ранкера только на утверждённом train/val; он не заменяет runtime автоматически и не доказывает чистоту старых v26/encoder/calibration. `train-encoder.yml` отдельно проверяет scratch encoder component, byte/tensor SHA и val diagnostic из сохранённых checkpoint; [протокол эксперимента](docs/encoder_training.md) фиксируется до fit. Это не полный model retrain/поставка и не разрешение held inference. Подробности и команды — в [data registry](docs/data_registry.md).
-
-**Запрещено** выбирать модели, пороги и калибровку по held. Защищённые данные доступны только отдельному журналируемому nightly/manual acceptance. Архивные `artifacts/` сохранены для аудита; их старые отчёты не описывают текущую готовность.
-
-Целевые значения договора и запас фиксируются в protocol; текущих чисел качества в README нет намеренно — только измерения из CI могут стать подтверждением. Публикация полного GitHub Release, включая обязательный Windows exe и отдельные веса, разрешена после зелёной совокупной приёмки, не по локальному обещанию.
+Архивные документы остаются доступными для аудита и могут описывать другие
+данные/контроли. Текущая точка входа — сводный отчёт с точными CI identities;
+неизмеренное отмечено как неизмеренное, а не как нулевые ошибки или PASS.
