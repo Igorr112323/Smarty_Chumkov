@@ -1,5 +1,14 @@
 # V6 · mandatory QC OOF ablation — preregistered, not yet measured
 
+> **Active decision supersedes the historical transport/storage paragraphs below:**
+> curator cancelled encrypted TRAIN/QC transport and authorized ordinary files/CI artifacts.
+> [Exact original-byte TRAIN replay](v6-qc-plaintext.md) is next, not a backend/key gate.
+> Full original plaintext SHA/bytes mismatch means STOP/report, no substitution.
+> All original encrypted blobs and historical FAILs remain unchanged.
+> [Automatic legacy PR scope incident](../../data/v6_automatic_legacy_PR_scope_incident.json):
+> a PR-triggered old TRAIN/VAL check was cancelled; its outputs are not campaign evidence.
+> No successful actual new target-aware no-fit or QC OOF quality result exists yet.
+
 ## Current evidence boundary
 
 Stage1 is genuinely closed by authorized technical completion

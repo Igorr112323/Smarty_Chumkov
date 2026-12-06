@@ -60,7 +60,7 @@ def check_plan(*, execute=False, root=ROOT):
         if rel.is_absolute() or '..' in rel.parts or not rel.as_posix().startswith('docs/reports/v6-qc-evidence/'):
             raise ValueError('contained authored receipt required')
         body = j.strict_json(j.regular(root / rel).read_bytes())
-        if (r['conclusion'] != 'success' or r['run_attempt'] != 1 or r['event'] != 'push'
+        if (r['conclusion'] != 'success' or r['run_attempt'] != 1 or r['event'] not in {'push', 'workflow_dispatch'}
                 or r['plan_sha256'] != sha256(root / PLAN) or r['tests'] < 1
                 or any(r[k] != 0 for k in ('failures', 'errors', 'skipped')) or r['corpus_opened'] is not False
                 or sha256(root / rel) != r['report_sha256'] or body['all_pass'] is not True
@@ -243,7 +243,7 @@ def verify_sources():
         r = j.strict_json(j.regular(ROOT / name).read_bytes()); run = j.gh('actions/runs/' + str(r['run_id']))
         z = j.gh('actions/artifacts/' + str(r['artifact_id']))
         digest = r.get('artifact_digest_from_GitHub') or plan['source_artifact_digests'].get(str(r['artifact_id']))
-        if (run['status'] != 'completed' or run['conclusion'] != r['conclusion'] or run['run_attempt'] != 1
+        if (run['id'] != r['run_id'] or run['status'] != 'completed' or run['conclusion'] != r['conclusion'] or run['run_attempt'] != 1
                 or run['head_sha'] != r['head_sha'] or run['event'] != r['event'] or not digest
                 or z['id'] != r['artifact_id'] or z['expired'] or z['workflow_run']['id'] != r['run_id']
                 or z['workflow_run']['head_sha'] != r['head_sha']

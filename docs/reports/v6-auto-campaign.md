@@ -1,5 +1,14 @@
 # V6: automatic QC → AI silver → nested ensemble → one final VAL
 
+> **Действующее решение:** транспорт TRAIN/QC отменён, обычные файлы и CI artifacts
+> разрешены. Нижние описания storage-only и приватного ресурса — история, не gate.
+> [Сейчас: точное TRAIN-only восстановление](v6-qc-plaintext.md), затем actual no-fit →
+> QC → silver250 → nested stacking → final freeze → final VAL → обязательные таблицы.
+> Полный исходный plaintext SHA/bytes обязателен; mismatch означает STOP/report.
+> [Scope-инцидент автоматического legacy PR CI](../../data/v6_automatic_legacy_PR_scope_incident.json)
+> сохранён отдельно: старый TRAIN/VAL check отменён, его outputs не используются для
+> выбора. Нулевой доступ к VAL за этот интервал не заявляется.
+
 ## Краткий статус
 
 **Закрыты registered SELECT (через отдельно разрешённое technical completion)

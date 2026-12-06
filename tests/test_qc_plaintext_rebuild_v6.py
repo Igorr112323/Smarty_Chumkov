@@ -263,6 +263,7 @@ def test_forged_or_incomplete_evidence_refused_before_archiving(case, tmp_path, 
 
 def test_rebuild_workflow_cannot_fit_infer_or_consume_raw_mixed_VAL_sources():
     source = (r.ROOT / e.WORKFLOW).read_text(); w = yaml.load(source, Loader=yaml.BaseLoader)
+    assert set(w['on']) == {'workflow_dispatch'}
     assert w['on']['workflow_dispatch']['inputs']['stage']['options'] == ['fixtures', 'rebuild']
     assert 'download-artifact' not in str(w['jobs']['authored-exact-bytes-and-provenance'])
     assert 'persist-credentials: false' in source and 'lfs: false' in source
@@ -292,7 +293,7 @@ def source_api(tmp_path, monkeypatch):
                     'artifact_digest_from_GitHub': 'sha256:' + 'd' * 64} if name == r.FIXTURES
                    else j.strict_json((r.ROOT / name).read_bytes()))
         write_json(root / name, receipt)
-        values['actions/runs/' + str(receipt['run_id'])] = {'status': 'completed',
+        values['actions/runs/' + str(receipt['run_id'])] = {'id': receipt['run_id'], 'status': 'completed',
             'conclusion': receipt['conclusion'], 'run_attempt': 1, 'head_sha': receipt['head_sha'], 'event': receipt['event']}
         values['actions/artifacts/' + str(receipt['artifact_id'])] = {'id': receipt['artifact_id'],
             'name': receipt['artifact_name'], 'expired': False,
@@ -317,7 +318,7 @@ def test_only_original_source_metadata_and_one_rebuild_dispatch(tmp_path, monkey
     assert len(r.verify_sources()) == 4
 
 
-@pytest.mark.parametrize('case', ['artifact-head', 'artifact-id', 'artifact-digest', 'run-head',
+@pytest.mark.parametrize('case', ['artifact-head', 'artifact-id', 'artifact-digest', 'run-head', 'source-run-id',
     'current-path', 'current-event', 'duplicate', 'second-attempt'])
 def test_exact_source_metadata_or_rebuild_repeat_cannot_be_forged(case, tmp_path, monkeypatch):
     values = source_api(tmp_path, monkeypatch)
@@ -326,6 +327,7 @@ def test_exact_source_metadata_or_rebuild_repeat_cannot_be_forged(case, tmp_path
     if case == 'artifact-id': artifact['id'] = 999
     if case == 'artifact-digest': artifact['digest'] = 'sha256:' + 'f' * 64
     if case == 'run-head': values['actions/runs/47551713243']['head_sha'] = 'f' * 40
+    if case == 'source-run-id': values['actions/runs/47551713243']['id'] = 999
     if case == 'current-path': values['actions/runs/123']['path'] = 'AUTHORED-other.yml'
     if case == 'current-event': values['actions/runs/123']['event'] = 'push'
     if case == 'second-attempt': values['actions/runs/123']['run_attempt'] = 2

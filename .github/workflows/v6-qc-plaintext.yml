@@ -1,9 +1,6 @@
 name: v6-QC-exact-TRAIN-plaintext-replay
 run-name: V6 QC plaintext / ${{ inputs.stage || 'fixtures' }}
 on:
-  push:
-    branches: [arena/a09b0669-smarty-chumkov]
-    paths: [.github/workflows/v6-qc-plaintext.yml]
   workflow_dispatch:
     inputs:
       stage:
@@ -26,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   authored-exact-bytes-and-provenance:
-    if: github.event_name == 'push' || inputs.stage == 'fixtures'
+    if: inputs.stage == 'fixtures'
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
@@ -58,6 +55,9 @@ jobs:
               'plan_sha256':sha256('data/v6_qc_plaintext_plan.json'), **counts,
               'all_pass':counts['tests']>0 and not any(counts[k] for k in ('failures','errors','skipped')),
               'corpus_opened':False,'model_operations_performed':False,'VAL_or_held_opened':False}
+          if path.is_file():
+              from tools.authored_failure_v6 import summarize
+              report['authored_failure_details']=summarize(path)['failures']
           write_json('out/qc-plain-fixtures/fixtures.json',report)
           publish('fixtures',report)
           if not report['all_pass']: raise SystemExit(1)

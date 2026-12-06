@@ -31,4 +31,8 @@
 
 ## Текущий статус
 
-Реализация и authored-проверки готовятся; CI replay ещё не запускался. Совпадение четырёх plaintext payloads **пока не доказано**. Успешного actual no-fit, результатов QC, silver250, stacking, final freeze/VAL нет. Никакой прирост качества не заявлен.
+Authored CI `47635608231` завершился FAIL (84 теста, 5 failures, 0 errors/skips; причина — отсутствие `run.id` в authored API mock); корпус не открывался, replay не запускался. Saved-JUnit-only diagnosis `47635764464` SUCCESS, без повторного исполнения тестов. [Before/after/reason](../../data/v6_qc_plaintext_authored_incident.json). Фикстура исправлена, добавлен отказ при подмене source-run ID; исходные payload SHA и numerical sources не менялись.
+
+[Нежелательный автоматический PR scope-инцидент](../../data/v6_automatic_legacy_PR_scope_incident.json) сохранён отдельно: старый `metrics` workflow запустился при обновлении draft PR, выполнил structural TRAIN/VAL replay и начал legacy fit; обычная отмена оставила `always()`-шаги, затем применена force-cancel. Появилась legacy `val.json` аннотация. Её numerical payload не декодировался и для selection не использовался; нулевой VAL access/inference за этот интервал не заявляется. В дальнейшем commits с `[skip ci]`, нужные authored/rebuild jobs — manual only; старые workflows/pins не переписаны. Новая final-campaign VAL не выполнена, held закрыт.
+
+Совпадение четырёх plaintext payloads **пока не доказано**. Успешного actual no-fit, результатов QC, silver250, stacking, final freeze/VAL нет. Никакой прирост качества не заявлен.
