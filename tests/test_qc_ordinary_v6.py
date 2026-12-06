@@ -143,7 +143,7 @@ def counts_fixture(directory, *, different_draws=False):
     groups = [[0, 1], [2, 3]]; boot = r.numeric.old.boot
     matrix = np.ones((4, len(boot.FIELDS)), dtype=np.int64)
     counts = {a: matrix.copy() for a in r.inputs.ALL_ARMS}
-    draws = {'pairs': boot.weights(4, 20, 7), 'document_components': boot.weights(2, 20, 8)}
+    draws = {'pairs': boot.weights(4, 1000, 7), 'document_components': boot.weights(2, 1000, 8)}
     for name in ('primary', 'old-reference-sensitivity'):
         out = directory / name; out.mkdir()
         np.savez_compressed(out / 'pair-counts.npz', **counts)
