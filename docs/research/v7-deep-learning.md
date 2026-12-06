@@ -462,8 +462,11 @@ forward compute; не предлог исключить «дорогие» conte
 Наш новый streaming код не копирует PyTorch checkpoint implementation и сначала
 ограничен stateless CPUfp32; CUDA/autocast/stateful modules не обещаются.
 Сравниваются whole-graph loss/every-gradient/optimizer-step/global-RNG, включая
-random tiny-native ModernBERT. До реального JUnit это только написанный код.
-[Отдельная registration](../protocol/v7-integrity.md), без task-training authority.
+random tiny-native ModernBERT. Этот authored scope теперь проверен:
+**47685760430@1683d26, attempt1SUCCESS53PASS/0fail/error/skip**,
+[receipt](../../data/v7_integrity_fixtures_receipt.json). Это не измерение RAM/
+throughput на pretrained/task windows. [Отдельная registration](../protocol/v7-integrity.md),
+без task-training authority.
 
 ### Законные бесплатные GPU: документация ≠ выданный ресурс
 
@@ -481,6 +484,14 @@ random tiny-native ModernBERT. До реального JUnit это только
   сервис **закрыт для новых пользователей**; existing users: up to4GPUh/day,
   15GB storage/16GB RAM, availability не гарантируется. Нельзя предлагать
   регистрацию нового аккаунта как уже доступный план.
+
+- [GitHub larger runners — official feature/billing scope](https://docs.github.com/en/actions/concepts/runners/larger-runners):
+  GPU-powered runners относятся к larger runners, доступны организациям/
+  enterprise наTeam/EnterpriseCloud; public-repository usage тоже per-minute
+  billed. Это не бесплатный стандартный`ubuntu-22.04` GPU, который можно
+  включить одной заменой`runs-on`. Runner/account provisioning не проверялся,
+  никаких billing/permission probes не выполнялось. Документация сама по себе
+  не устанавливает наличие runner у этого repository.
 
 В этом окружении внешние GPU/аккаунты не подключены и compute не забронирован.
 Не отправляем protected gold на стороннюю площадку, не обходим квоты/географию
@@ -570,8 +581,52 @@ ISA flags/kernel path и обычная quantization/outlier sensitivity тре�
 formats здесь не выбираются в production и не заменяют OOF quantized-quality
 measurement. API source fetch дляORTv1.22.0 вернул404; это сохранено в
 [research provenance](../../data/v7_additional_research_provenance.json),
-точные reduce_range/QUInt8 calls дополнительно покрываются authored CI fixtures,
-не утверждением об успешно прочитанном source.
+точные reduce_range/QUInt8 calls теперь реально прошли authored tiny-MatMul
+CI в47685760430,53PASS, не утверждением об успешно прочитанном source.
+
+Однократная comparison **47686089126@1683d26SUCCESS**, оба slots,
+[полный terminal report](../reports/v7-integrity-001.md), показала: на **active
+answer** stock small maximum`.324492` → reduce_range`.078943`; base stock
+`.505754` → unsigned`.392834` (reduced`.442166`). Это максимумы трёх фиксированных
+fabricated shapes, **не** gold-quality evidence и не runtime selection. Base
+runner сообщил VNNI; единственная saturation root cause не установлена, большой
+base delta не исправлен. Новые repeats/candidate расширения этой регистрации
+не выполняются. Task OOF quantized-quality/latency остаются обязательными.
+
+### Если measured full-model CPU latency не проходит: genuine student, не lexical bypass
+
+Дополнительные первичные источники:
+[DistilBERT1910.01108v4, §§2–3](https://arxiv.org/html/1910.01108v4),
+[TinyBERT1909.10351v5, §§2–3](https://arxiv.org/html/1909.10351v5).
+DistilBERT сокращает depth вдвое, сочетает soft-target temperature loss, MLM и
+cosine hidden-state alignment. В TinyBERT разделены general и task-specific
+Transformer distillation: embeddings/attention/hidden/prediction-level losses.
+Их English GLUE/устройственные speedups **не** наши SpanF1/CPU gates; «97% от
+teacher» не гарантия сохранения rare hallucination recall или tokenFPR.
+
+Переносимый contingency plan, **не текущая training authority**:
+
+1. Сначала настоящий RuModernBERT-base teacher после synthetic→fit-local gold;
+   teacher никогда не видит calibration/outer/test компоненты данного fit.
+2. Только если собственный frozen runtime measurement выявляет bottleneck —
+   заранее зарегистрированный shallow Transformer student token classifier,
+   обучающий **свой encoder**, hard answer CE + teacher token-distribution KL.
+   Это не encoder-features→GBM и не lexical-only routing. Не требуются hidden
+   states генератора исходного ответа: teacher здесь — обученный нами detector.
+3. Все model windows остаются покрыты; student teacher-logit cache разрешён
+   только fit-local, source-bound и со всеми masks/coordinates. Состояние
+   поддержанных/unsupported токенов teacher не становится безошибочной gold.
+4. Каждая новая teacher/student fit/refit учитывается в nested DAG и compute;
+   calibration/OOF/quantization/runtime bytes и speed измеряются **у поставляемого
+   student**, не заимствуются у teacher. Teacher не кладётся в runtime bundle,
+   если inference его не использует; если использует — его bytes/time входят.
+
+Снижение depth/размерности не выбрано численно по этим статьям. Сначала нужны
+base/small task evidence и полный end-to-end timer, а не extrapolation короткого
+ORT forward. Внешние TinyBERT/DistilBERT code/model/data файлы не импортируются;
+при будущем импорте нужен отдельный immutable license/provenance audit.
+Такой путь — инженерная гипотеза для одновременного закрытия **всех** gates,
+не основание объявить текущие targets недостижимыми или снизить их.
 
 ## 7. Что осталось исследовать/подтвердить перед numerical freeze
 
@@ -597,8 +652,13 @@ measurement. API source fetch дляORTv1.22.0 вернул404; это сохр�
 - [x] Authored full-coverage окна/offsets/fixed-evaluator counterexamples:
   **47683170224@c4ab235SUCCESS55PASS**; continuation lifecycle tests
   **47683167135@c4ab235SUCCESS33PASS**, везде0fail/error/skip.
-- [ ] Новые exact-gradient streaming fixtures и partitioned int8 diagnosis
-  integrity001 написаны, но ещё не исполнены; не выдаются за measurement.
+- [x] Exact-gradient streaming + metadata/ORT API fixtures integrity001:
+  **47685760430@1683d26SUCCESS53PASS/0fail/error/skip**,
+  [receipt](../../data/v7_integrity_fixtures_receipt.json). Это authored механика,
+  не throughput/memory/task outcome.
+- [x] Partitioned existing-ONNX comparison, **sole47686089126@1683d26SUCCESS**,
+  [authenticated receipt](../../data/v7_integrity_quantization_receipt.json).
+  Base probability delta не устранён; нет task-quality, speed или runtime selection.
 - [ ] Большая deterministic generation в manual CI; sample semantic review и
   source-bound admission receipt **до** первого synthetic pretrain.
 - [ ] TRAIN-only loader gold551 и nested fit ledger; нет `load_registry()`,
