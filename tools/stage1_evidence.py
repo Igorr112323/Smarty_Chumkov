@@ -20,7 +20,8 @@ from tools.protocol_common import write_json
 
 MARKER = '<!--stage1-consolidation-evidence-v1-->'
 BRANCH = 'arena/a09b0669-smarty-chumkov'
-WORKFLOWS = {'.github/workflows/stage1-consolidation.yml', '.github/workflows/stage1-report.yml'}
+WORKFLOWS = {'.github/workflows/stage1-consolidation.yml', '.github/workflows/stage1-report.yml',
+             '.github/workflows/stage1-modern-encoder.yml'}
 PUBLIC_NAMES = {'frozen-winner-curve.csv', 'frozen-winner-curve.svg',
                 'README.md', 'STATUS.md', 'artifacts/compliance.json',
                 'docs/reports/stage1-technical-report.md',
@@ -80,7 +81,12 @@ def fetch(run_id, out):
         page += 1
     # A numerical run also has a fixture report. Select the expected schema,
     # never combine different payloads or reinterpret a fixture as a result.
-    if run['path'] == '.github/workflows/stage1-report.yml':
+    if run['path'] == '.github/workflows/stage1-modern-encoder.yml':
+        stage = run['display_title'].rsplit(' / ', 1)[-1]
+        expected = {'fixtures':'stage1-modern-encoder-fixtures-v1',
+                    'preflight':'stage1-modern-encoder-preflight-v1',
+                    'oof':'stage1-modern-encoder-result-v1'}[stage]
+    elif run['path'] == '.github/workflows/stage1-report.yml':
         expected = 'stage1-report-build-v1' if run['display_title'].endswith(' / render') else 'stage1-report-fixtures-v1'
     else:
         expected = 'stage1-frozen-tradeoff-result-v1' if run['display_title'].endswith(' / curve') else 'stage1-tradeoff-authored-fixtures-v1'
