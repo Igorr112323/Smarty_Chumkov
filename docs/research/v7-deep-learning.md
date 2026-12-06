@@ -1,7 +1,8 @@
 # V7 · исследование обучения span-detector на больших данных
 
 **Статус: исследование продолжается; требуемые «полдня» не объявлены завершёнными.**
-Срез внешних источников — 2026-12-03. Это журнал выводов и инженерных решений,
+Первичные источники и их версии перечислены ниже; immutable аудиты вынесены
+в отдельный provenance manifest. Это журнал выводов и инженерных решений,
 не отчёт об измеренном качестве новой модели. Подготовка кода на authored fixtures
 не означает генерацию большого корпуса, обучение, доступ к VAL или наличие GPU.
 
@@ -111,6 +112,15 @@ claim. Для синтетических записей выводится ви�
 values. Внешние знания/биографии не подменяют ground truth нашей задачи.
 Репозиторий MIT; API-вызовы, база Wikipedia и лицензии их текстов — отдельный
 scope. Внешнего FActScore judge и платных запросов здесь нет.
+
+В [§4.2/Table3 и Appendix B.2](https://arxiv.org/html/2305.14251v2) важно, что
+разрекламированные «<2% error» относятся к **ошибке агрегированного FActScore
+системы**, не к ≤2% ошибок отдельных claims и тем более character boundaries.
+В Table2 авторы показывают subject-relation confusion, temporal errors,
+subjectivity и противоречивую Wikipedia. Поэтому мы не используем агрегатный
+judge score как сертификат нового synthetic sample. Отдельно проверяем facts,
+исходные spans, coverage и источник подтверждения. Поздние ошибки в длинном
+ответе должны входить в position diagnostics, а не теряться при truncation.
 
 ### AlignScore — diverse alignment pretraining, не span teacher из коробки
 
@@ -268,7 +278,14 @@ benchmark остаётся только литературным evidence; не�
 **Focal:** [Lin et al., 1708.02002v2, §3](https://arxiv.org/html/1708.02002v2)
 задаёт `γ≥0`, γ0 возвращает CE. Это loss из object detection; его пользу для
 наших text spans надо измерить. Он не исправляет шум автоматически, наоборот,
-усиливает hard errors и требует отдельной probability calibration.
+усиливает hard errors и требует отдельной probability calibration. В первичной
+работе прямо сказано: focal выполняет **противоположную robust-loss роль**, не
+подавляет outliers. [Charoenphakdee et al., CVPR2021, Thm3/5/11](https://openaccess.thecvf.com/content/CVPR2021/papers/Charoenphakdee_On_Focal_Loss_for_Class-Posterior_Probability_Estimation_A_Theoretical_Perspective_CVPR_2021_paper.pdf)
+доказывают classification calibration, но **не strict properness при γ>0**.
+Bayes-optimal decision rule не делает raw softmax calibrated probability;
+теоретическое восстановление posterior относится к истинному focal-risk
+minimizer, не гарантирует устранение finite-sample/domain/quantization errors.
+Поэтому `.5` не переносится из чужого head и OOF calibration остаётся отдельной.
 
 **CRF:** применим обычный CRF на contextual answer emissions
 ([Lample et al., 1603.01360v3, §2.2](https://arxiv.org/html/1603.01360v3)).
@@ -465,10 +482,15 @@ Lexical-only routing, не обрабатывающее все положенн�
   **121/121, failures0/errors0/skips0** в47678840198@552f513, attempt1;
   [authenticated receipt](../../data/v7_preparation_fixtures_receipt.json).
   Только tiny authored fixtures, **не** corpus/model/task quality acceptance.
-- [ ] Corpus-free реальный CPU throughput/memory/export pilot: отдельная
-  [регистрация v7-pilot-001](../protocol/v7-engineering-pilot.md) и source-bound
-  plan написаны, **ещё не численный результат**; никакого молчаливого task-data
-  provisioning.
+- [x] Corpus-free authored инженерные tests: **30/30, failures0/errors0/skips0**
+  в47680273168@ce69315, attempt1; [receipt](../../data/v7_engineering_fixtures_receipt.json).
+  Это tiny random encoder/ONNX, **не** реальный pretrained pilot.
+- [ ] Corpus-free CPU throughput/memory/export: единственный
+  [v7-pilot-001](../protocol/v7-engineering-pilot.md), run47680642922@ce69315,
+  attempt1 **FAILED**, оба model steps failed, сохранены negative aggregates.
+  Нет terminal model report/backward/export — не делаем вывод, что они выполнены.
+  Причина требует транспорта двух существующих corpus-free job logs; повтор
+  этой регистрации запрещён. [Terminal receipt](../../data/v7_engineering_pilot_receipt.json).
 - [ ] Большая deterministic generation в manual CI; sample semantic review и
   source-bound admission receipt **до** первого synthetic pretrain.
 - [ ] TRAIN-only loader gold551 и nested fit ledger; нет `load_registry()`,
