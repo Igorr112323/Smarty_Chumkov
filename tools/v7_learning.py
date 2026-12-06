@@ -200,7 +200,8 @@ def expand():
         "original_10008_byte_prefix_unchanged": True, "synthetic_development_membership_unchanged": True,
         "outputs": {name: {"bytes": (directory / name).stat().st_size, "sha256": sha256(directory / name)} for name in names},
         "structural_and_constructed_truth_QC_pass": True, "semantic_review_completed": False,
-        "universal_semantic_zero_noise_proven": False, "existing_corpora_opened": False,
+        "universal_semantic_zero_noise_proven": False, "existing_non_V7_corpora_opened": False,
+        "original_generated_synthetic_inputs_opened": True,
         "pretrained_models_opened": False, "training_performed": False, "VAL_or_held_opened": False,
         "first_training_clock_still_uses_original_generation": True,
         "first_CE_recipe_still_uses_original_10k_so_volume_is_separate_hypothesis": True, "all_pass": True}
@@ -619,6 +620,18 @@ def collect():
         "VAL_or_held_opened": False, "runtime_promoted": False, "all_pass": True,
         "PASS_means": "honest completed fold results archived, including weak metrics; NOT product or speed acceptance"}
     write_json(directory / "result.json", report)
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        lines = ["# V7: actual data and OOF", "",
+            "| Hypothesis | Generated TRAIN | Actually pretrained unique | OOF pairs | SpanF1 | tokenFPR | pairFPR (different metric) |",
+            "|---|---:|---:|---:|---:|---:|---:|"]
+        for arm in ARMS:
+            point = arms[arm]
+            lines.append(f"| {arm} | {pre['generated_train_pairs']} | {pre['fit']['consumed_unique_synthetic_pairs']} | {len(evaluated)} | {point['SpanF1']:.6f} | {point['tokenFPR']:.6f} | {point['pairFPR_distinct_metric']:.6f} |")
+        lines += ["", f"Completed outer folds: {sorted(folds)}; gold reference pool: {len(gold)}. VAL/held closed.",
+                  "Per-fold actual gold/replay consumption, raw matrices and conditional source-component CIs: OOF result artifact."]
+        with Path(summary_path).open("a", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
     public(report, "OOF")
     print(json.dumps({"OOF_pairs": len(evaluated), "actual_synthetic": len(used_synthetic),
                       "results": {a: {k: arms[a][k] for k in ("SpanF1", "tokenFPR", "pairFPR_distinct_metric")} for a in ARMS}}), flush=True)

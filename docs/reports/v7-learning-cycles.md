@@ -5,7 +5,8 @@
 
 | Цикл / гипотеза | Синтетика TRAIN: создано | Синтетика: реально обучено, unique | Gold: реально использовано в DL | OOF SpanF1 | OOF tokenFPR | Статус |
 |---|---:|---:|---:|---:|---:|---|
-| Генерация `small-ce-001` | **10 008** | 0 | 0 | — | — | CI SUCCESS; это данные, не качество модели |
+| Исходная генерация `small-ce-001` | **10 008** | 0 | 0 | — | — | CI SUCCESS; это данные, не качество модели |
+| Расширение объёма для следующего сравнения | **20 016 всего** | 0 | 0 | — | — | CI SUCCESS; прежние10 008 + новые10 008, не дважды посчитанные20k |
 | RuModernBERT-small, CE → gold/replay → threshold | 10 008 доступно | **0 пока** | **0 пока** | **ещё нет** | **ещё нет** | Код первого цикла подготовлен; обучение ещё не запускалось |
 | Тот же DL + фиксированный lexical/DL 50:50 | те же данные | **0 пока** | **0 пока** | **ещё нет** | **ещё нет** | Отдельная OOF-строка после первого цикла; не обученный stacker |
 
@@ -36,6 +37,29 @@
 QC и review packet остаются в CI artifact `v7-synthetic-10k` (ID16006024152,
 ZIP digest `abeb54b0a0d3c774d16430216e5d38f2e50465e70fefed50a2afb1eeefbc62ab`).
 Генерация не повторяется при fit.
+
+### Цель20k+ достигнута в генерации, но ещё не в обучении
+
+[CI47696233637, attempt1, SUCCESS](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47696233637),
+source `31197be21e852ef33e77406aac23c00af80f9cb2`: добавлены834новых
+source worlds / **10 008TRAIN-пар**. Итого **20 016TRAIN-пар**, прежние
+**1 008synthetic-dev** неизменны;1752worlds и13 140spans вместе с dev.
+Исходный10 008-row byte prefix подтверждён SHA, а не пересоздан с иным split.
+Original/dev/extension прошли общий QC и разделение источников.
+Для новых данных создан ещё96-row blind packet; semantic review не завершён.
+
+[Агрегат20k](v7-evidence/learning-generation-20k.json),
+[receipt20k](../../data/v7_learning_extension_receipt.json).
+Raw artifact `v7-synthetic-20k`, ID16006932890; TRAIN member120868367B,
+SHA `898b503714df84f3a2ee2cfd7afb745dcb86e4fafa2ac2885d73c9c2cf9a5fba`.
+Данные остались в CI. Исходные V7 synthetic TRAIN/dev были прочитаны **в CI**
+для расширения; поле исходного aggregate `existing_corpora_opened=false`
+означает отсутствие обращений к **non-V7** корпусам, не отсутствие чтения
+первой синтетики. Это уточнение сохранено в receipt без изменения оригинала.
+
+Первый CE-рецепт по-прежнему использует исходный10k-pool: последующее20k
+обучение должно дать отдельную строку влияния объёма. Ни расширение, ни его
+проверка не сбрасывают48-hour clock и не изображают уже выполненное обучение.
 
 ## Первый измеряемый рецепт
 
@@ -93,10 +117,29 @@ model-mode timers не ослаблены.
 optimizer-start: очередь Actions, установка зависимостей и provision занимают
 дополнительное время. Фактический первый batch-intent будет в fit journal.
 
-На момент этой записи train dispatch **ещё не выполнен**. Механизм отложенного
-запуска будет отмечен здесь только после фактической постановки; постоянный
-GitHub cron на default branch не добавляется. Sandbox-процесс, если поставлен,
-не является внешним отказоустойчивым scheduler.
+Train dispatch **ещё не выполнен**, первый optimizer batch ещё не был запущен.
+Отложенный процесс **реально поставлен и наблюдался running**:
+`v7-first-training-48h-aa90d6e9` (PID852931). Он ждёт указанный абсолютный UTC
+и один раз вызывает manual workflow на текущей ветке с `stage=train`;
+автоматических повторных dispatch нет. Состояние:
+`out/v7-learning/delayed-start.json` (ignored, только metadata).
+
+**Ограничение:** процесс работает только пока жива эта Arena-среда. Это не
+внешний отказоустойчивый scheduler и не обещание гарантированного запуска
+после пересоздания sandbox. Default-branch cron/permissions не менялись.
+При утрате процесса ровно тот же запуск доступен вручную после целевого срока:
+
+```sh
+gh workflow run v7-pilot-log-diagnostic.yml --ref arena/a09b0669-smarty-chumkov -f stage=train
+```
+
+[CI47695943507](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47695943507)
+на source `2d635ccb75776a446d677a241ff955e5c4148c62` проверил новый task driver
+на tiny authored bytes/random ModernBERT и прежний byte reader: SUCCESS.
+Это проверка кода, **не** запуск на gold551/pretrained data и не OOF-метрика.
+Последующие изменения —20k-extension и вывод реальной OOF-таблицы в Actions
+summary; fit/loss/window/calibration recipe не менялся. При завершении train
+таблица фактических объёмов/SpanF1/tokenFPR появится также в OOF job summary.
 
 VAL остаётся закрытым до выбора и freeze лучшей OOF-конфигурации, затем один
 финальный VAL(point+CI) за фазу. Held требует отдельного дальнейшего указания.
