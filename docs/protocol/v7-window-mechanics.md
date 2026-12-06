@@ -81,8 +81,13 @@ sequence IDs, полный cross product, owner accounting, byte fallback, evide
 в позднем окне, differentiable bag reduction, отказ при missing/NaN/shape/window
 order и отдельные fixed-evaluator boundary counterexamples.
 
-Manual dispatch имеет тот же единственный authored-only job, без task-stage
-input. Service push с `[skip ci]` подавляет legacy auto workflows, не заменяет
+Manual controller `.github/workflows/v7-pilot-log-diagnostic.yml`, stage
+`windows`, включает только `authored-windows`; его другие stages — отдельные
+корпус-free engineering scopes, не task fits. Original reference workflow
+и immutable initial plan сохранены. Entry поправлен **до любого execution**
+после404 bootstrap; [amendment](../../data/v7_manual_dispatch_bootstrap_amendment.json)
+проверяет неизменность всех полей плана кроме заявленного source inventory.
+Service push с `[skip ci]` подавляет legacy auto workflows, не заменяет
 обязательный явный CI — см. [operational isolation](v7-ci-isolation.md).
 
 Пока это **написанные fixtures, не выполненный результат**. Фактический JUnit

@@ -44,6 +44,16 @@ def test_plan_has_no_task_authority_or_mutable_model_revision():
     assert plan["pretrained_provisioning_authorized"] and plan["full_encoder_backward_on_generated_ids_authorized"]
 
 
+def test_preexecution_controller_amendment_cannot_change_numerical_recipe_or_initial_plan():
+    from tools.v7_dispatch_amendment import validate
+    current = p.load_plan()
+    assert validate(current, "pilot002", root=p.ROOT)["failed_dispatch_created_a_run"] is False
+    altered = copy.deepcopy(current)
+    altered["recipe"]["seed"] += 1
+    with pytest.raises(ValueError, match="cannot change recipe"):
+        validate(altered, "pilot002", root=p.ROOT)
+
+
 def test_source_tampering_fails_before_any_model_work(monkeypatch):
     monkeypatch.setattr(p, "sha256", lambda path: "0"*64)
     with pytest.raises(ValueError, match="source pin"):
@@ -53,9 +63,10 @@ def test_source_tampering_fails_before_any_model_work(monkeypatch):
 def test_workflow_yaml_has_only_scoped_push_fixtures_and_manual_corpus_free_models():
     import yaml
     workflow = yaml.load((p.ROOT / p.WORKFLOW).read_text(), Loader=yaml.BaseLoader)
-    assert set(workflow["on"]) == {"push", "workflow_dispatch"}
-    assert workflow["on"]["push"]["branches"] == [p.BRANCH]
-    assert workflow["on"]["push"]["paths"] == [p.WORKFLOW]
+    assert set(workflow["on"]) == {"workflow_dispatch"}
+    assert workflow["on"]["workflow_dispatch"]["inputs"]["stage"]["options"] == ["fixtures", "windows", "pilot"]
+    assert workflow["jobs"]["fixtures"]["if"] == "inputs.stage != 'windows'"
+    assert workflow["jobs"]["authored-windows"]["if"] == "inputs.stage == 'windows'"
     assert workflow["jobs"]["model"]["if"] == "github.event_name == 'workflow_dispatch' && inputs.stage == 'pilot'"
     assert workflow["jobs"]["model"]["strategy"]["fail-fast"] == "false"
     assert workflow["jobs"]["model"]["strategy"]["matrix"]["slot"] == ["small", "base"]

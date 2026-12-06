@@ -15,7 +15,7 @@ from tools import stage1_evidence as transport
 from tools.protocol_common import write_json
 
 BRANCH = "arena/a09b0669-smarty-chumkov"
-WORKFLOW = ".github/workflows/v7-engineering-pilot-002.yml"
+WORKFLOW = ".github/workflows/v7-pilot-log-diagnostic.yml"
 SCHEMAS = {"fixtures": "v7-engineering-pilot-002-fixtures-v1", "pilot": "v7-engineering-pilot-002-model-v1"}
 
 

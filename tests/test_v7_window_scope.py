@@ -30,6 +30,15 @@ def test_registered_scope_and_exact_source_inventory():
     assert not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in {"open", "eval", "exec"} for n in ast.walk(tree))
 
 
+def test_preexecution_controller_amendment_cannot_add_corpus_or_model_authority():
+    from tools.v7_dispatch_amendment import validate
+    current = m.load_plan()
+    assert validate(current, "windows", root=m.ROOT)["scientific_recipe_or_models_changed"] is False
+    altered = {**current, "corpus_inputs_authorized": True}
+    with pytest.raises(ValueError, match="cannot change recipe"):
+        validate(altered, "windows", root=m.ROOT)
+
+
 def test_source_tampering_cannot_become_a_fixture_registration(monkeypatch):
     monkeypatch.setattr(m, "sha256", lambda _: "0"*64)
     with pytest.raises(ValueError, match="source pin"):
@@ -39,9 +48,11 @@ def test_source_tampering_cannot_become_a_fixture_registration(monkeypatch):
 def test_workflow_has_only_authored_push_or_manual_fixtures_and_no_task_path_or_pr_hook():
     import yaml
     p = yaml.load((m.ROOT / m.WORKFLOW).read_text(), Loader=yaml.BaseLoader)
-    assert set(p["on"]) == {"push", "workflow_dispatch"}
-    assert p["on"]["push"] == {"branches": [m.BRANCH], "paths": [m.WORKFLOW]}
-    assert set(p["jobs"]) == {"authored-only"}
+    assert set(p["on"]) == {"workflow_dispatch"}
+    assert p["jobs"]["authored-windows"]["if"] == "inputs.stage == 'windows'"
+    assert p["jobs"]["fixtures"]["if"] == "inputs.stage != 'windows'"
+    assert p["jobs"]["model"]["if"] == "github.event_name == 'workflow_dispatch' && inputs.stage == 'pilot'"
+    assert set(p["jobs"]) == {"fixtures", "model", "authored-windows"}
     assert p["permissions"] == {"contents": "read", "actions": "read", "issues": "write"}
 
 

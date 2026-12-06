@@ -22,7 +22,7 @@ from tools.v7_prepare_synthetic import read, regular
 
 BRANCH = core.BRANCH
 REPOSITORY = core.REPOSITORY
-WORKFLOW = ".github/workflows/v7-engineering-pilot-002.yml"
+WORKFLOW = ".github/workflows/v7-pilot-log-diagnostic.yml"
 PLAN = "data/v7_engineering_pilot_002_plan.json"
 OUT = "out/v7-engineering-pilot/continuation-002"
 RECIPE = core.RECIPE
@@ -30,7 +30,7 @@ MODELS = core.MODELS
 DENIED_SCOPES = core.DENIED_SCOPES
 PARENT_PLAN_SHA = "50ff93ba0f68fa8f9d8b79f710f940e750b16ed7d97654912b2ee49eabb35c7b"
 PIN_FILES = (*core.PIN_FILES,
-    WORKFLOW, "tools/v7_engineering_pilot_002.py", "tools/v7_pilot_002_evidence.py",
+    WORKFLOW, ".github/workflows/v7-engineering-pilot-002.yml", "tools/v7_engineering_pilot_002.py", "tools/v7_pilot_002_evidence.py",
     "tests/test_v7_engineering_pilot_002.py", "docs/protocol/v7-engineering-pilot-002.md",
     "data/v7_engineering_pilot_plan.json", "data/v7_engineering_pilot_initial_plan.json",
     "data/v7_engineering_pilot_receipt.json", "data/v7_engineering_fixtures_receipt.json",
@@ -39,6 +39,7 @@ PIN_FILES = (*core.PIN_FILES,
     "docs/reports/v7-evidence/engineering-pilot-001-base.json",
     "docs/reports/v7-evidence/engineering-pilot-log-transport-failure.json",
     "docs/protocol/v7-ci-isolation.md", "data/v7_diagnostic_registration_PR_scope_audit.json",
+    "data/v7_manual_dispatch_bootstrap_amendment.json", "tools/v7_dispatch_amendment.py",
 )
 # Core operations are unchanged; exporting these names also lets authored
 # tests exercise them without ever loading a real source snapshot.
@@ -82,6 +83,8 @@ def load_plan(*, root=ROOT):
             or fixtures.get("authored_fixtures") != {"tests": 30, "failures": 0, "errors": 0, "skipped": 0, "all_pass": True}
             or sha256(regular(root / fixtures["report"]["path"])) != fixtures["report"]["sha256"]):
         raise ValueError("authenticated existing 30/30 authored prerequisite required")
+    from tools.v7_dispatch_amendment import validate
+    validate(p, "pilot002", root=root)
     return p
 
 
@@ -105,7 +108,7 @@ def sole_dispatch(p, *, root=ROOT, gh=_gh):
     if os.environ.get("SPANVER_V7_PILOT_002_PLAN_SHA256") != sha256(Path(root) / PLAN):
         raise ValueError("explicit exact engineering continuation plan SHA required")
     current = gh("actions/runs/" + os.environ["GITHUB_RUN_ID"])
-    history = gh("actions/workflows/v7-engineering-pilot-002.yml/runs?event=workflow_dispatch&per_page=100")
+    history = gh("actions/workflows/v7-pilot-log-diagnostic.yml/runs?event=workflow_dispatch&per_page=100")
     own = [r for r in history["workflow_runs"] if r["head_branch"] == BRANCH
            and r["display_title"] == "V7 corpus-free engineering / pilot / " + p["registration"]]
     if (history["total_count"] > 100 or len(own) != 1 or str(own[0]["id"]) != os.environ["GITHUB_RUN_ID"]

@@ -14,11 +14,11 @@ from tools import stage1_evidence as transport
 from tools import auto_v6_evidence as a
 
 BRANCH = "arena/a09b0669-smarty-chumkov"
-WORKFLOW = ".github/workflows/v7-window-mechanics.yml"
+WORKFLOW = ".github/workflows/v7-pilot-log-diagnostic.yml"
 PLAN = "data/v7_window_mechanics_plan.json"
 SCHEMA = "v7-window-mechanics-fixtures-v1"
 PIN_FILES = (
-    WORKFLOW, "tools/v7_window_mechanics.py", "spanver/v7_windows.py", "tests/test_v7_windows.py", "tests/test_v7_window_scope.py",
+    WORKFLOW, ".github/workflows/v7-window-mechanics.yml", "tools/v7_window_mechanics.py", "spanver/v7_windows.py", "tests/test_v7_windows.py", "tests/test_v7_window_scope.py",
     "docs/protocol/v7-window-mechanics.md", "spanver/v7_token_labels.py", "spanver/evaluate.py",
     "spanver/module.py", "spanver/locate.py", "spanver/types.py", "spanver/protocol_candidates.py",
     "tools/protocol_common.py", "tools/v7_prepare_synthetic.py", "spanver/v7_synthetic.py",
@@ -26,6 +26,7 @@ PIN_FILES = (
     "tests/isolation/unit_data_guard.py", "tests/isolation/sitecustomize.py",
     "requirements-stage1-modern.txt", "requirements-ci.txt", "requirements-train-lexical.txt",
     "docs/protocol/v7-ci-isolation.md", "data/v7_diagnostic_registration_PR_scope_audit.json",
+    "data/v7_manual_dispatch_bootstrap_amendment.json", "tools/v7_dispatch_amendment.py",
 )
 DENIED = ("corpus_inputs_authorized", "pretrained_models_authorized", "task_training_authorized",
           "OOF_authorized", "calibration_authorized", "VAL_authorized", "held_authorized",
@@ -43,6 +44,8 @@ def load_plan(*, root=ROOT):
         rel = Path(name)
         if rel.is_absolute() or ".." in rel.parts or sha256(regular(root / rel)) != expected:
             raise ValueError("window mechanics source pin differs: " + name)
+    from tools.v7_dispatch_amendment import validate
+    validate(p, "windows", root=root)
     return p
 
 

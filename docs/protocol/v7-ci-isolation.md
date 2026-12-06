@@ -1,7 +1,8 @@
 # V7 · изоляция manual CI от незапрошенных legacy PR workflows
 
-Не меняет frozen legacy science/loader/evaluator, текущие планы или ongoing
-stage1 OOF. Это operational barrier для следующих service pushes этой ветки.
+Не меняет frozen legacy science/loader/evaluator, scientific recipe или ongoing
+stage1 OOF. Это operational barrier для следующих service pushes этой ветки;
+явная pre-execution controller amendment описана ниже.
 Никакой merge/runtime promotion/release не разрешается.
 
 ## Наблюдение, не сертификат отсутствия доступа
@@ -36,10 +37,17 @@ jobs в рабочее окружение не импортируются.
    dispatch** ограниченного V7 workflow: authored fixtures или отдельно
    зарегистрированный sole engineering pilot. Manual events не отменяются
    marker. Marker не означает «тесты прошли» и не скрывает negative receipts.
-3. `v7-window-mechanics.yml` manual имеет только один authored-only job без
-   task-stage input; `v7-engineering-pilot-002.yml` разделяет fixtures и pilot,
-   matrix запрещена на push. Exact-source, attempt1, source hashes, no corpus
-   scopes, настоящие JUnit, negative reports и authenticated receipts сохраняются.
+3. Прямой bootstrap новых workflow filenames на skipped push de05869 вернул404:
+   run не был создан. Поэтому существующий registered filename
+   `v7-pilot-log-diagnostic.yml` становится **manual-only controller**: stage
+   `windows` включает только authored-windows, `fixtures` — инженерные unit tests,
+   `pilot` — отдельный зарегистрированный sole small/base pilot после fixtures.
+   Старые log-only source runs остаются историей; logs повторно не запрашиваются.
+   [Pre-execution amendment](../../data/v7_manual_dispatch_bootstrap_amendment.json)
+   сохраняет initial plans и меняет только disclosed source inventory/entry.
+   Reference `v7-window-mechanics.yml`/`v7-engineering-pilot-002.yml` сохранены,
+   но не выдаются за исполненные workflows. Exact-source, attempt1, source
+   hashes, no corpus scopes, JUnit, negatives и authenticated receipts обязательны.
 4. Перед manual numerical pilot проверяется единственность dispatch для его
    registration. Authored CI не выдаётся за numerical/task/скоростную приёмку.
 5. Guard остаётся дополнительной защитой с audit metadata, а не единственной
