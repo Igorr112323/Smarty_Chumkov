@@ -671,3 +671,93 @@ ORT forward. Внешние TinyBERT/DistilBERT code/model/data файлы не 
 диагноз и следующая DL-гипотеза; не «ресурсы исчерпаны». V6 VAL остаётся закрытым
 историческим результатом, не повторяется. Merge, runtime promotion и #25 release
 этим документом не разрешены.
+
+## 10. Follow-up: реальная ModernBERT архитектура и воспроизводимое long-fit continuation
+
+### Что именно обещает ModernBERT paper — и чего не обещает
+
+Повторно разобран version-pinned primary source
+[Warner et al.,2412.13663v1,§§2.1–2.2,3.1.3,4](https://arxiv.org/html/2412.13663v1).
+Это архитектурный/compute follow-up, не новый task-result и не импорт assets.
+
+- В оригинале каждый третий layer global; остальные — local128, RoPE theta
+  160000/10000 соответственно. Base —22layers/149M, large28/395M; модель
+  оптимизирована под конкретный набор **GPU**, включая T4/A10/L4/4090.
+  RuModernBERT надо брать по собственному уже pinned config/checkpoint, не
+  переписывать его молча по описанию английской модели или после pilot.
+- Предобучение —2T преимущественно английских tokens. Длинный native8192
+  получен отдельным extension stage после1024-token pretraining. Архитектурное
+  имя/окно само по себе не устанавливает русский span-transfer и не означает,
+  что2M-input поместится без explicit complete window coverage.
+- Unpadding использует variable-length FlashAttention/RoPE и jagged masks;
+  packing не разрешает смешать независимые документы без attention isolation.
+  В нашем CPU/eager/ONNX path **нет доказанной эквивалентной реализации** всех
+  этих ускорений. Blindly переносить их GPU throughput в договорные timers нельзя.
+- Efficiency setup§4 —8192synthetic documents на **одном RTX4090**, fixed512/
+  8192 либо variable lengths около256/4096,10runs. Даже у авторов на fixed512
+  исходные BERT/RoBERTa быстрее более крупного ModernBERT. Это не обещание
+  cold CPU50k≤1s и не разрешение исключить tokenizer/init/decoder из timers.
+- В long-context dense retrieval paper сам отмечает хуже OOD-transfer, чем у
+  GTE-en-MLM, и необходимость domain tuning; хорошие ColBERT MaxSim результаты
+  относятся к retrieval, **не** к minimal hallucination span matching.
+- Paper использует StableAdamW с per-parameter update clipping и особый WSD
+  pretraining schedule. Наш authored AdamW+gradient clipping — **не эта же
+  оптимизация**, а контролируемый baseline-механизм. Нельзя из чужого pretraining
+  LR вывести пригодность нашего task LR или назвать fixture измерением curriculum.
+
+**Решение для следующего numerical plan:** preserve pinned native backbone;
+полные counters всех source×answer windows/model tokens; явные fit-local
+synthetic/gold/replay memberships; отдельно измерять реальные task memory,
+throughput и export quality. Не менять global/local layers, attention kernel,
+optimizer или LR после начала run. Дистилляция/другой kernel остаются отдельными
+пререгистрированными гипотезами, не скрытым способом пройти speed gate.
+
+### Почему checkpoint — это не только `model.state_dict()`
+
+Version-pinned источники:
+[PyTorch2.6 serialization, state dictionaries/weights_only](https://docs.pytorch.org/docs/2.6/notes/serialization.html),
+[Optimizer.load_state_dict, parameter-name caveat](https://docs.pytorch.org/docs/2.6/generated/torch.optim.Optimizer.load_state_dict.html),
+[PyTorch2.6 reproducibility, RNG/DataLoader](https://docs.pytorch.org/docs/2.6/notes/randomness.html).
+
+1. Tensor views могут сохранять гораздо больший shared storage; независимый
+   clone убирает эту связь, но требует реальной памяти. `state_dict()` ссылается
+   на live tensors — оставлять такой Python object до будущего async save нельзя.
+2. Default `weights_only=True` в2.6 ограничивает unpickling plain tensors и
+   primitives, но **не аутентифицирует** источник файла. Нужны exact parent CI,
+   manifest SHA, actual bytes, no-alias path и проверка до load. При unsupported
+   global не делать `weights_only=False`/allowlisting «для удобства».
+3. Optimizer загружает состояния по порядку parameter groups; `param_names`
+   сами по себе не обеспечивают соответствие. Head/encoder reorder при одинаковых
+   размерах — риск тихой подмены moments. Новый механизм закрепляет actual names/
+   group order, формы, moments, step и конфигурацию.
+4. Seed заново — не resume. Требуются moments, scheduler progress, **точный
+   next effective-batch cursor**, torchCPU/Python/numpyMT19937 states. Отдельные
+   NumPy Generator и DataLoader workers имеют собственные состояния; пока они
+   не поддержаны, а не объявлены воспроизводимыми благодаря общему seed.
+5. PyTorch не гарантирует bitwise reproducibility между releases/platforms/
+   CPU иGPU. Авторский fresh-interpreter тест на том же runner может доказать
+   только этот scope. CPU/ISA/build/threads/determinism mismatch должен остановить
+   continuation, а не превратиться в незарегистрированный fresh restart.
+6. Сбой между backward/optimizer/scheduler/commit-journal нельзя «исправить»
+   сохранением старого cursor и уже изменённых весов. Object отбрасывается;
+   восстанавливается только ранее committed state, незавершённый batch повторяется
+   с его RNG. Старый attempted compute остаётся отдельным raw journal.
+
+### Практический барьер перед большими данными
+
+Новые механизмы описаны в
+[инженерном protocol](../protocol/v7-training-infrastructure.md). Сейчас это
+**source + authored CI test scope**, не свидетельство успешного gold551 read или
+пройденной full-task continuation. Никакой numerical recipe ими не выбирается.
+
+В будущей gold-adaptation фазе важна тонкость нормировки: одинаковый `gold_weight=4`
+для всех членов gold-only weighted-mean batch **сокращается**. Реальная высокая
+относительная масса gold требует явно смешанного replay/частоты presentation и
+учёта actual weights на всём effective batch. Ни ускоренный subsampling gold,
+ни незарегистрированный дополнительный epoch не могут маскировать эту ошибку.
+
+Исследование остаётся **in progress**: этот follow-up не сертификат прошедших
+«полдня», не `v7_research_completion.json`, не semantic dataset admission и не
+право начать24k+2.4k/OOF/VAL. Новых third-party code/model/dataset files в продукт
+не скопировано; использованы version-pinned документы и самостоятельно написанные
+API-level механизмы.

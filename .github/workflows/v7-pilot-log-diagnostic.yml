@@ -1,25 +1,25 @@
-name: v7-scoped-manual-integrity-controller
-run-name: V7 integrity / ${{ inputs.stage }} / v7-integrity-001
+name: v7-scoped-manual-training-infrastructure
+run-name: V7 training infrastructure / ${{ inputs.stage }} / v7-training-infrastructure-001
 on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'New authored exact-gradient fixtures or sole existing-ONNX int8 diagnosis; NEVER task data'
+        description: 'Authored TRAIN-loader and exact-checkpoint mechanics ONLY; no real data or pretrained weights'
         type: choice
-        options: [fixtures, quantization]
+        options: [fixtures]
         default: fixtures
-      integrity_plan_sha256:
-        description: 'Exact source-bound plan SHA, required only for sole quantization stage'
+      infrastructure_plan_sha256:
+        description: 'Exact new source-bound authored-only infrastructure plan SHA'
         type: string
-        default: ''
+        required: true
 permissions:
   contents: read
   actions: read
   issues: write
 env:
   SPANVER_SOURCE_SHA: ${{ github.sha }}
-  SPANVER_V7_INTEGRITY_STAGE: ${{ inputs.stage }}
-  SPANVER_V7_INTEGRITY_PLAN_SHA256: ${{ inputs.integrity_plan_sha256 }}
+  SPANVER_V7_TRAINING_INFRA_STAGE: ${{ inputs.stage }}
+  SPANVER_V7_TRAINING_INFRA_PLAN_SHA256: ${{ inputs.infrastructure_plan_sha256 }}
   GH_TOKEN: ${{ github.token }}
   PYTHONHASHSEED: '0'
   PYTHONDONTWRITEBYTECODE: '1'
@@ -31,93 +31,31 @@ env:
   HF_HUB_OFFLINE: '1'
   TRANSFORMERS_OFFLINE: '1'
 concurrency:
-  group: v7-integrity-001-${{ inputs.stage }}
+  group: v7-training-infrastructure-001-fixtures
   cancel-in-progress: false
 jobs:
-  fixtures:
+  authored-infrastructure-fixtures:
     runs-on: ubuntu-22.04
     timeout-minutes: 25
-    env:
-      SPANVER_V7_INTEGRITY_STAGE: fixtures
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - name: Exact-source authored scope before dependencies; archived pilot plans not repinned
-        run: python tools/v7_integrity.py --guard
-      - run: python -m pip install -r requirements-v7-engineering.txt
-      - name: Authored full-graph versus RNG-exact streaming gradients and corpus-free scope adversaries
-        run: |
-          mkdir -p out/v7-integrity-fixtures
-          python -m pytest -q tests/test_v7_streaming_mil.py tests/test_v7_integrity.py --junitxml=out/v7-integrity-fixtures/unit.xml
-      - name: Actual authored JUnit, never task or speed acceptance
-        if: always()
-        run: python tools/v7_integrity.py --junit out/v7-integrity-fixtures/unit.xml --out out/v7-integrity-fixtures/fixtures.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: v7-integrity-001-authored-fixtures
-          path: out/v7-integrity-fixtures/
-          if-no-files-found: error
-          retention-days: 90
-  quantization:
-    if: inputs.stage == 'quantization'
-    needs: fixtures
-    runs-on: ubuntu-22.04
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix: {slot: [small, base]}
-    steps:
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false, lfs: false}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - name: Sole source-bound existing-ONNX diagnostic before dependencies/artifact access
-        run: python tools/v7_integrity.py --guard
-      - run: python -m pip install -r requirements-v7-engineering.txt
-      - name: Compare only fixed parent graphs; no backward, task input or exporter rerun
-        shell: bash
-        run: |
-          mkdir -p out/v7-integrity-logs
-          python tools/v7_quantization_diagnostic.py --slot ${{ matrix.slot }} 2>&1 | tee out/v7-integrity-logs/${{ matrix.slot }}.log
-      - name: Preserve source-bound actual outcome including early failure, never retry numerics
+      - name: New exact-source authored-only scope before dependencies; terminal integrity plans NOT repinned
+        run: python tools/v7_training_infrastructure.py --guard
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Authored-only IO guard, byte/lineage exclusions and exact CPU resume including independent interpreter
+        run: python tools/v7_training_infrastructure.py --run-fixtures
+      - name: Preserve actual source-bound JUnit including failures, never task-data/quality/speed acceptance
         if: always()
         env:
-          V7_INTEGRITY_SLOT: ${{ matrix.slot }}
-          V7_INTEGRITY_PRIOR_STATUS: ${{ job.status }}
-        run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          from tools import v7_integrity as m
-          from tools.protocol_common import write_json
-          slot=os.environ['V7_INTEGRITY_SLOT']
-          source=Path('out/v7-integrity')/slot/'report.json'
-          if source.is_file():
-              report=m.read(source)
-          else:
-              log=Path('out/v7-integrity-logs')/(slot+'.log')
-              report={**m.common('quantization'),'slot':slot,'all_pass':False,'execution_complete':False,
-                      'runtime_candidate_selected':False,'new_backward_or_training_performed':False,
-                      'failure':{'phase':'no terminal diagnostic report; no completed work inferred',
-                                 'early_corpus_free_output':log.read_text()[-20000:] if log.is_file() else 'command did not start'}}
-              write_json(source,report)
-          if report['all_pass'] and os.environ['V7_INTEGRITY_PRIOR_STATUS'] != 'success':
-              report={**report,'all_pass':False,
-                      'failure':{'phase':'prior execution step failed despite an existing report; no stale green admitted'}}
-          write_json(source.with_name('publication.json'),report)
-          m.context('quantization')
-          m.transport.publish(m.validate(report))
-          PY
+          SPANVER_V7_TRAINING_INFRA_PRIOR_STATUS: ${{ job.status }}
+        run: python tools/v7_training_infrastructure.py --junit out/v7-training-infrastructure-fixtures/unit.xml --out out/v7-training-infrastructure-fixtures/fixtures.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-integrity-001-${{ matrix.slot }}-fixed-quantization-diagnostic
-          path: |
-            out/v7-integrity/${{ matrix.slot }}/*.json
-            out/v7-integrity/${{ matrix.slot }}/results/
-            out/v7-integrity-logs/${{ matrix.slot }}.log
+          name: v7-training-infrastructure-001-authored-fixtures
+          path: out/v7-training-infrastructure-fixtures/
           if-no-files-found: error
           retention-days: 90
