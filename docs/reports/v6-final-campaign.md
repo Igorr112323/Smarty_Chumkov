@@ -1,9 +1,11 @@
 # V6 — доклад куратору: финальная кампания
 
-**Статус: выполнение продолжается, это ещё не итоговая приёмка.** Новая
-численная регистрация прошла69 authored-тестов в CI; выполняется фактический
-no-fit допуск silver. Прирост silver, nested stacking, финальное обучение и
-новая финальная VAL пока **не измерены**. Пустое поле не означает ноль.
+**Статус: кампания продолжается; продуктовая приёмка не объявлена.**
+Все250 silver annotations завершены и допущены в фактическом no-fit CI.
+Silver OOF завершён: отрицательная point-оценка прироста, CI включает0.
+Единственный nested stack выполняется; final freeze/retrain и final VAL пока
+не завершены. Пустое поле не означает ноль. Далее будут внесены только
+аутентифицированные terminal CI-результаты.
 
 [Полномочия](../../data/v6_final_campaign_authorization.json) ·
 [последовательность](../protocol/v6-final-continuation.md) ·
@@ -23,13 +25,30 @@ no-fit допуск silver. Прирост silver, nested stacking, финаль
 - AI250: A250→CI seal→архив; затем B250 другим порядком/answer-first→CI seal→
   архив; лишь затем сравнение и75 explicit source-rechecked разрешений.
   [Arbitration47650283391](v6-final-evidence/arbitrate.json) SUCCESS.
-- [Численные fixtures47652047037](v6-final-evidence/numerical-fixtures.json):
+- [Первоначальные численные fixtures47652047037](v6-final-evidence/numerical-fixtures.json):
   **69PASS,0failed/errors/skipped**, без десериализации corpus/VAL/held. Это
   тесты механики, не detector quality. Часть искусственных тестов действительно
   обучает estimators и проверяет независимый subprocess: общее шаблонное поле
   `model_operations_performed:false` в неизменённом CI JSON относится к
   отсутствию **корпусных** операций, а не к отсутствию fixture-estimator calls;
-  это уточнено в [квитанции](../../data/v6_final_campaign/numerical-fixtures-receipt.json).
+  это уточнено в [initial receipt](../../data/v6_final_campaign/numerical-fixtures-initial-receipt.json).
+- Фактический [no-fit47652188775](v6-final-evidence/silver-preflight.json):
+  **all250 admitted**,18base populations,18future nested-population exclusions,
+  ноль model fits/inference/OOF metrics/VAL/held. Retired125old weak duplicates,
+  remaining625не добавлены; gold551/213 не заменён silver.
+- После read-only source audit, до stack/freeze/VAL, исправлен **input-only JSON
+  roundtrip** границ предложений/клауз; их arrays восстанавливаются в tuple sets
+  тем же frozen helper перед final OOF-development selection. Decoder, scores,
+  параметры, labels, folds и fit budgets не менялись. Initial plan404pins и
+  его69-test SUCCESS сохранены byte-for-byte; новая регистрация407pins требует
+  равенства всех прежних научных полей и42AST identities. Silver18fit bundles
+  в памяти не затрагивались и не повторялись. [Amendment и coverage gap](../protocol/v6-final-numerical-serialization.md).
+- [Amended fixtures47654571802](v6-final-evidence/numerical-fixtures-serialization.json):
+  **74PASS,0failed/errors/skipped**, в том числе точный JSON prediction roundtrip
+  двух независимых spans. Это не74корпусные quality tests и не повтор silver.
+- [Silver47654004154](v6-final-evidence/silver.json): **18fresh+18exact**;
+  [sole nested stack47656167404](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47656167404)
+  запущен только после terminal silver SUCCESS.
 
 | Источник silver | Количество / результат | Ограничение |
 |---|---|---|
@@ -53,7 +72,7 @@ no-fit допуск silver. Прирост silver, nested stacking, финаль
 Frozen evaluator1.0.0: inclusive Unicode offsets; однозначный greedy matching
 по IoU≥.5, в порядке predictions. Primary — span F1=2TP/(2TP+FP+FN).
 У span нет конечного negative-interval universe: **TN/FPR=null**, не0.
-TokenFPR=FP/(FP+TN), whitespace tokens `\\S+`, фиксированное правило покрытия
+TokenFPR=FP/(FP+TN), whitespace tokens `\S+`, фиксированное правило покрытия
 endpoint. Pair-existence и finite fragment-candidate уровни считаются отдельно;
 их TN/FPR нельзя переносить в span metric. Type accuracy — отдельная величина.
 
@@ -68,7 +87,7 @@ whole-pair sensitivity (seed20261203); paired delta CIs и Holm отдельно
 labels и policies; не включают annotation noise, повтор training/selection,
 всё историческое multiple testing или перенос на другой домен.
 
-Будут раздельно представлены:
+Раздельно представляются:
 1. честный disjoint-policy outer OOF;
 2. финальная **OOF-development** точка выбора config/cuts — selection-optimistic,
    не подмена первого показателя;
@@ -95,9 +114,19 @@ Endpoint-QC−retained:ΔF1−.011887[−.045983;.021401],Holm6p.973451.
 
 ### Новые silver / stack / freeze / VAL
 
-**Пока не измерены.** Данные будут внесены только из authenticated terminal CI
-reports после успешного последовательного прохождения этапов. Нет обещания
-uplift и нет права заменить отрицательную точку другой попыткой.
+Silver negative point сохранён: ΔF1(silver−winner)=−.0203465
+[−.0619067;+.0210972], Holm3p=.999550; ΔtokenFPR=+.00639881
+[−.0524772;+.0645197], Holm3p=1. Никакого confirmed silver gain или
+статистически доказанного вреда вне этого протокола. Честные outer OOF FPR
+у winner .415848, silver .422247, baseline .435640 **выше .40**: ограничение
+калибровочного TRAIN fold не гарантирует его соблюдение на следующем fold.
+Это не основание ослаблять gate, скрывать FPR или повторять подбор по outer
+ошибкам. Финальный OOF-development point отдельно требует≤.40/.38 по
+зарегистрированному правилу, но является selection-optimistic.
+
+**Nested stack/freeze/final VAL ещё не завершены; итоговые таблицы ожидают terminal CI.**
+
+<!-- FINAL_NUMBERS_FROM_AUTHENTICATED_CI -->
 
 ## 3. Точный инвентарь ресурсов и рычагов — без «исчерпано вообще всё»
 
@@ -111,7 +140,7 @@ uplift и нет права заменить отрицательную точк
 | QC proof / residuals |9TRAIN endpoint fixes+1300controlled fixes;63rows/69C1Ugroups восстановлены при exact replay |46text-offset+27overlap/type TRAIN residuals сохранены;59mismatch+32conflicts в audit не noise-rate |
 | Weak RuFacts |1000пар,500positive/500negative;weights.1/.2/.3;unknown candidates weight0 | Fact units не IoU boundary gold;ограниченные права |
 | Old MT sidecar |750weak TRAIN,weight.2 в закрытых опытах | Не human-RU gold;625не добавляются заново к winner |
-| Natural silver replacement |125из250 — те же прежние weak MT inputs | Exact weak duplicates подлежат удалению, не conflicting copies |
+| Natural silver replacement |125из250 — те же прежние weak MT inputs;125duplicates retired в actual CI | Не conflicting copies;remaining625не добавлены к winner |
 | Controlled silver |125новых controlled answers от прежних gold TRAIN docs | TRAIN exposure;не независимый evaluation set |
 | AI250 A/B+arbitration |250полностью разрешены;75source-rechecked discrepancies | Same-AI correlation;независимых humans0 |
 | TRAIN microclaims |Fit-local units и vocabulary/donors regenerated;limit1400 — units,не pairs | Ни full-TRAIN vocabulary leakage в folds,ни invented head channels |
@@ -120,11 +149,15 @@ uplift и нет права заменить отрицательную точк
 | Curriculum |Настоящие sequential pretrain→3gold-only leaf/bias updates+trees;10arms |RuFacts point+.007470 на reusedVAL,Holm15p1;не confirmed gain |
 | Gold weight/source factorial |Contract40:19arms завершены,5point-feasible/14infeasible |Winner F1.372727 [.309795;.434968],FPR.398785 [.336511;.458989] на old reference |
 | Per-type scorers |4отдельных forests+4heads;own feature projections |VALF1.346154 vs common-union.413793;contradiction route использован0раз — router limit |
-| New silver250 increment |Отдельно зарегистрирован;ещё не измерен |.2 vs gold1;не заменяет gold reference |
+| New silver250 increment |18fresh+18exact bundles,all250 admitted;fold-local ancestor exclusions |F1.356846;Δ−.020347[−.061907;+.021097],Holm3p≈1;FPR.422247FAIL |
 | Genuinely nested stack |Mean/logistic/GBM winner+silver+baseline зарегистрированы;ещё не измерены |Никакого pooled base-OOF→in-sample meta score |
 | Final train/freeze/VAL |Ещё не выполнены в этой новой кампании |Нет промежуточного VAL/held/rescue |
 | Historical dossier |42строки:18conservative mappings/24unmeasured |Не42из42 exact honest rebaselines |
-| Большая177M база / pooled adapters / genuine paired fit |Реальные отрицательные опыты,не только планы |Не подтверждено улучшение;точные ограничения ниже/в досье |
+| Pooled adapters |2разные MLP;8393sampled TRAIN candidates/3265positive |Frozen encoder;β0 лучший,не full-encoder fine-tune |
+| Большая177M база |177853440params;3heads×3alpha,460203349-byte bundle |0gain vs matched tiny2;speed/license не пройдены |
+| Genuine paired verifier |18428selected TRAIN rows/18496windows;767497trainable last-block+CLS params;126encoded-input conflicts quarantined |Real tensors changed/exact repeat;active F1.420168 vs.436975control,не принят |
+| V5 head/selector registry |12recoverable rows/11distinct learned models;9fresh forests+independent exact;45blend cells |Floor bug и native lexical own-cuts correction раскрыты;не новый uplift |
+| V5 selective decoding |106unique policies,53+53 для2controls |0наблюдаемых FN restored в этой сетке;не architectural ceiling |
 | Speed repair |Реальные same-weight compiled/batching/forest attempts |Ни current1k gate,ни cold50k полностью не закрыты |
 | Independent new human gold / exact historical42 / clean per-feature LOFO / independent held |**Не выполнены** |Не заполнять нулями,не считать исчерпанными ресурсами |
 
@@ -150,14 +183,17 @@ OOF controls отличаются source population/augmentation/threshold budge
 | `ai_share` calibration |[CI47249260028](../../data/share_calibration_evidence.json):lexical synthetic-mixture max error.05,source-group LOO0,exact independent repeat |Оценка source-mixture в authored calibration contract,**не детектор авторства AI**;model estimator experimental/not shipped |
 | Semantic authored32/32 |[V5 frozen control47491083237](model-session-v5-summary.md):clean8/8,error24/24;ранние lexical/model controls тоже32/32 |Historical frozen runtime PASS;не новый250 annotation accuracy,не held и **не acceptance нового final V6 research config** |
 | Lexical / model speed |[V5 full timings](model-session-v5-part4.md),[V4 timings](model-session-v4-results.md) |Model warm1k иcold50k FAIL;warm1k≠50k;новая research stack не benchmarked |
-| CLI/Python/API/UI/offline delivery |[Actual delivery47478725241](model-session-v4-results.md),[V5 network-denied clean-extraction CLI](model-session-v5-summary.md);SHA-bound external head/encoder |Historical delivered runtime engineering evidence;новый финальный training artifact не production delivery |
+| CLI/Python/API/UI/offline delivery |[Actual delivery47478725241](model-session-v4-results.md),[V5 network-denied clean-extraction CLI](model-session-v5-summary.md);SHA-bound external head/encoder |Historical runtime engineering evidence;новый финальный training artifact не production delivery |
+| Distribution / Windows |Historical delivery artifact15915538146/110362015bytes;Windows publication#25 paused403 |Source ZIP не равен total external-weight footprint;новый EXE/deployment не выполнен |
 | Пять token features |[Определения и meaning tests](stage1-materials.md#2-актуальные-пять-каналов-и-их-влияние):document attention share,normalized entropy,cosine,token-specific overlap,local uncertainty |**3transformer-derived+2lexical**,не5нейронных;4summary stats/channel;все окна ответа;meanings≠causal contribution |
-| CI/SHA/reproducibility |Pinned source/data/cache/AST;portable predictor parity;independent-process exact refits;raw orders/counts/draws |Механика отдельно от quality/speed PASS;69new authored tests не независимая корпусная оценка |
+| CI/SHA/reproducibility |407pinned source/data/cache files;42unchanged scientific AST identities;portable predictor parity;independent exact refits;raw orders/counts/draws |Механика отдельно от quality/speed PASS;74authored tests не независимая корпусная оценка |
 | Annotation browser / CSP |[Incident47545206803 и diagnostic47546249257](../../data/v6_authored_browser_incident.json) |4browser tests/1CSP unsafe-eval harness failure;поздний green безfix не ремонт;CSP не ослаблялась |
 | Rights / scope |Approved derived TRAIN research scope;RuFacts restrictions;RAGTruth underlying/MT terms;mFAVA license/guide unresolved |Нет blanket redistribution/license clearance;existing safe2mFAVA не разрешение новых imports |
 
 Уже измеренные speed values относятся к конкретным source/runtime, а не к
-новому статистическому blend. Например V5 combined warm1k48.671961ms,
+новому статистическому blend. В delivery47478628248 lexical warm1k12.455073ms/
+cold50k58.367069ms; это **старый** PASS и не право объявить нынешний speed gate
+зелёным. Например V5 combined model warm1k48.671961ms,
 cold50k1.822888524s — FAIL исходных25ms и session30ms/cold1s gates. Инициализация
 измерена отдельно, но не вычитается из cold timer. Ни PASS длинного сценария,
 ни маленький source ZIP не доказывают passing short latency или footprint всех
