@@ -307,6 +307,25 @@ auxiliary head будет нашей адаптацией идеи, а не за
 Прежде чем добавлять такой head, надо зарегистрировать windowing, границы
 межоконных spans и стоимость. Код/тексты из NC/ND работы не заимствуются.
 
+### Практические transfer counterexamples, не изменение метрик
+
+Написана отдельная [authored window/boundary механика](../protocol/v7-window-mechanics.md)
+с полным context×answer cross product и label-independent answer ownership.
+Min hallucination log-odds по context windows соответствует max support;
+whole-document labels используются один раз на bag, не навешиваются на каждое
+окно без evidence. Ни cross-window multi-hop reasoning, ни спонтанная поддержка
+так не решены; costs учитывают ВСЕ windows/tokens. Численные бюджеты/fit ещё
+не sealed и tests пока не объявлены выполненными.
+
+Два authored случая вскрывают отдельную проблему переноса objectives:
+`12 34` с двумя gold spans превращается бинарным token oracle в одну полосу,
+IoU .4 с каждым gold; token F1=1 не означает contract SpanF1. У `x12y` inner
+span `12` endpoint-based whitespace token coverage отличается от subword
+any-overlap. Эти fixtures используют исходный evaluator, не исправляют его
+задним числом и не подбирают outputs для обхода FPR. После допуска данных
+нужны настоящие fit-local boundary/coverage distributions, а не перенос чужой
+character-overlap метрики. Новый head допускается только после measured gain.
+
 ## 3. Данные: защищаем смысл, не только координаты
 
 Первый оригинальный генератор: typed fictional records в восьми доменах,
