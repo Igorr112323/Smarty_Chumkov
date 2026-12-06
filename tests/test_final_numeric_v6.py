@@ -462,3 +462,61 @@ def test_closed_runners_and_original_core_have_not_been_relaxed():
     assert "'head_silver_pairs': 0" in source
     assert "'pooled_in_sample_meta_scoring_used': False" in source
     assert "'meta_training_has_further_base_crossfits': True" in source
+
+
+def test_JSON_roundtrip_restores_exact_frozen_decoder_not_silent_single_span(tmp_path):
+    from spanver import ensemble, multispan
+    answer = 'Завод выпустил 19 деталей. Цех отгрузил 27 изделий.'
+    first_end = answer.index('.'); second_start = first_end + 2
+    evidence = {'content_words': 6, 'aligned_content_recall': .8, 'explicit_kind': None,
+                'operator_difference': False, 'role_difference': False}
+    table = {'rows': [{'start': left, 'end': right, 'text': answer[left:right+1], 'risk': risk,
+                      'precision_type': 'number', 'precision_evidence': evidence}
+                     for left,right,risk in ((0,first_end,.91),(second_start,len(answer)-1,.9))], 'gate_probability': .8}
+    table = multispan.with_units(table, answer); policy = tiny_plan()['base_policy']
+    before = ensemble.decode(table, policy)
+    assert len(before) == 2  # both input-aligned independent number clauses
+    f.write_json(tmp_path/'tables.json', {'AUTHORED': table}); loaded = f.read(tmp_path/'tables.json')
+    assert len(ensemble.decode(loaded['AUTHORED'], policy)) == 1  # regression witness, NOT accepted behavior
+    # Deliberately no document/reference/spans/labels: restoration is input-only.
+    restored = f.restore_input_units([{'pair_id': 'AUTHORED', 'model_output': answer}], loaded)
+    assert f.j.canonical(ensemble.decode(restored['AUTHORED'], policy)) == f.j.canonical(before)
+    assert restored['AUTHORED']['rows'] == loaded['AUTHORED']['rows']
+    assert isinstance(restored['AUTHORED']['atomic_spans'], set)
+    assert isinstance(restored['AUTHORED']['sentence_units'], set)
+
+
+@pytest.mark.parametrize('mode', ['missing', 'duplicate'])
+def test_JSON_restoration_cannot_drop_or_duplicate_scored_inputs(gold, mode):
+    rows = gold[:2]; tables = simple_tables(rows)
+    if mode == 'missing': tables.pop(rows[0]['pair_id'])
+    else: rows.append(copy.deepcopy(rows[0]))
+    with pytest.raises(ValueError, match='membership'): f.restore_input_units(rows, tables)
+
+
+def test_serialization_amendment_preserves_all_original_scientific_fields_and_AST():
+    p = f.plan(); a = f.serialization_amendment(p)
+    parent = f.core.read(a['parent_numerical_plan_path'])
+    assert sha256(f.ROOT/a['parent_numerical_plan_path']) == a['parent_numerical_plan_sha256']
+    assert {k:v for k,v in p.items() if k in parent and k != 'files_sha256'} == {k:v for k,v in parent.items() if k != 'files_sha256'}
+    assert {'Population', 'exclusion_graph', 'fit_base', 'fit_components', 'fit_meta', 'meta_matrix',
+            'silver_stage', 'stack_stage', 'select_policy', 'choose_margin', 'val_stage', 'uncertainty'} <= set(a['unchanged_AST_sha256'])
+    p['lexical_parameters'] = dict(p['lexical_parameters'], min_samples_leaf=26)
+    with pytest.raises(ValueError, match='scientific protocol'): f.serialization_amendment(p)
+
+
+def test_only_exact_unaffected_parent_stage_heads_are_reusable():
+    p = f.plan(); a = f.serialization_amendment(p)
+    body = {'numerical_plan_sha256': a['parent_numerical_plan_sha256'],
+            'provenance': {'sha': a['compatible_parent_stage_heads']['silver-preflight']},
+            'TRAIN_admitted_pairs': 250, 'evaluation_reference_sha256': '3f4a86cea1f8c32cd8cb3a1d528a56707abfdb099e45d12d0e85e812117736b8',
+            'model_fits_performed': False, 'prefit_base_populations': 18}
+    assert f.compatible_prior('silver-preflight', body, p)
+    assert not f.compatible_prior('stack', body, p)
+    body['provenance']['sha'] = '0'*40
+    assert not f.compatible_prior('silver-preflight', body, p)
+    body['provenance']['sha'] = a['compatible_parent_stage_heads']['silver']
+    body.update(all_refits_exact=True, new_base_fit_bundles=18)
+    assert f.compatible_prior('silver', body, p)
+    body['new_base_fit_bundles'] = 19
+    assert not f.compatible_prior('silver', body, p)

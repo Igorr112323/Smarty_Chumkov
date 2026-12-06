@@ -5,6 +5,8 @@ export and fixed-evaluator helpers are reused with pinned bytes. A new exclusion
 DAG, not pooled in-sample meta scoring, defines every supervised operation.
 """
 import argparse
+import ast
+import hashlib
 import copy
 from contextlib import contextmanager
 import gc
@@ -76,7 +78,44 @@ def plan(*, root=ROOT):
         rel = Path(name)
         if rel.is_absolute() or '..' in rel.parts or sha256(j.regular(root / rel)) != expected:
             raise ValueError('final numerical source pin differs: ' + name)
+    serialization_amendment(p, root=root)
     return p
+
+
+def serialization_amendment(p, *, root=ROOT):
+    root = Path(root)
+    if (p.get('serialization_amendment') != 'data/v6_final_numerical_serialization_amendment.json'
+            or p.get('compatible_prior_numerical_plan_sha256') != 'a3b9864df3f4cba7dd4fffe0fc77128d4870b9fbe02cde2a8b4e209be4591e80'):
+        raise ValueError('explicit input-only serialization amendment required, not a protocol reset')
+    a = core.read(p['serialization_amendment'], root=root)
+    if (a['schema'] != 'v6-final-numeric-serialization-technical-amendment-v1'
+            or a['parent_numerical_plan_path'] != 'data/v6_final_numerical_initial_plan.json'
+            or a['parent_numerical_plan_sha256'] != p['compatible_prior_numerical_plan_sha256']
+            or sha256(j.regular(root / a['parent_numerical_plan_path'])) != a['parent_numerical_plan_sha256']):
+        raise ValueError('immutable exact parent numerical registration required')
+    parent = core.read(a['parent_numerical_plan_path'], root=root)
+    if (a['parent_numerical_source_sha256'] != parent['files_sha256']['tools/final_numeric_v6.py']
+            or any(p.get(k) != v for k, v in parent.items() if k != 'files_sha256')):
+        raise ValueError('serialization repair may not change the parent scientific protocol or parameters')
+    tree = ast.parse(j.regular(root / 'tools/final_numeric_v6.py').read_bytes())
+    current = {n.name: hashlib.sha256(ast.dump(n, include_attributes=False).encode()).hexdigest()
+               for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    if any(current.get(k) != v for k, v in a['unchanged_AST_sha256'].items()):
+        raise ValueError('model/exclusion/estimator/calibration/metric function changed in serialization-only repair')
+    return a
+
+
+def compatible_prior(stage, body, p):
+    if body.get('numerical_plan_sha256') == sha256(ROOT / PLAN): return True
+    a = serialization_amendment(p)
+    expected = a['compatible_parent_stage_heads'].get(stage)
+    if (not expected or body.get('numerical_plan_sha256') != a['parent_numerical_plan_sha256']
+            or body['provenance']['sha'] != expected or body['TRAIN_admitted_pairs'] != 250
+            or body['evaluation_reference_sha256'] != '3f4a86cea1f8c32cd8cb3a1d528a56707abfdb099e45d12d0e85e812117736b8'):
+        return False
+    if stage == 'silver-preflight': return body['model_fits_performed'] is False and body['prefit_base_populations'] == 18
+    if stage == 'silver': return body['all_refits_exact'] is True and body['new_base_fit_bundles'] == 18
+    return False
 
 
 def guard(stage):
@@ -92,8 +131,8 @@ def guard(stage):
         if previous == 'arbitrate':
             if body['final_sha256'] != p['final_annotation_sha256'] or body['complete_pairs'] != 250:
                 raise ValueError('all250 exact successful arbitration required')
-        elif body['numerical_plan_sha256'] != sha256(ROOT / PLAN):
-            raise ValueError('same registered numerical plan required across stages')
+        elif not compatible_prior(previous, body, p):
+            raise ValueError('same scientific numerical plan, or exact serialization-unaffected parent stage, required')
     if stage == 'silver':
         _, body = core.verify_archive('data/v6_final_campaign/silver-preflight-receipt.json')
         if body['model_fits_performed'] is not False or body['TRAIN_admitted_pairs'] != 250:
@@ -903,11 +942,26 @@ def stack_stage(pop, chains, folds, groups, raw, p):
             'full_TRAIN_retrain_performed': False}
 
 
+def restore_input_units(rows, tables):
+    """Restore tuple-set membership after JSON, using the SAME input-only helper.
+
+    JSON arrays cannot retain tuple/set types. Recomputing these annotations
+    adds no candidates/scores/labels and preserves the frozen decoder's original
+    meaning; consuming arrays directly would silently suppress split/secondary
+    units. Labels are deliberately not read here.
+    """
+    from spanver import multispan
+    if len(rows) != len(tables) or set(tables) != {q['pair_id'] for q in rows}:
+        raise ValueError('complete scored input membership required')
+    return {q['pair_id']: multispan.with_units(tables[q['pair_id']], q['model_output']) for q in rows}
+
+
 def freeze_stage(pop, chains, folds, groups, raw, p):
     from spanver.evaluate import metrics
     silver, silver_body = prior_source('silver'); stack, stack_body = prior_source('stack')
     tables = {f: read(silver / 'OOF-scores' / (f + '.json')) for f in BASES}
     tables.update({'stack_' + m: read(stack / 'OOF-scores' / ('stack_' + m + '.json')) for m in COMBINERS})
+    tables = {name: restore_input_units(pop.gold, own) for name, own in tables.items()}
     choices, global_cells = [], []; honest = {**silver_body['arms'], **stack_body['arms']}
     for name, own in tables.items():
         policy, raw_point, search = select_policy(pop.gold, own, p)

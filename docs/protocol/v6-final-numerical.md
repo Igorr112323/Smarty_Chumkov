@@ -1,5 +1,10 @@
 # V6 final numerical registration (after sealed AI250 arbitration)
 
+> Input-only JSON roundtrip amendment, discovered while the sole silver run
+> was in progress and before stack/freeze/final VAL: [exact repair, immutable
+> initial registration and restricted reuse](v6-final-numerical-serialization.md).
+> No scientific field, corpus-fit budget or decoder implementation changed.
+
 Authority: `data/v6_final_campaign_authorization.json`. This is an independently
 pinned extension, not a change to the closed annotation core, SELECT, QC,
 replay, guide, evaluator or workflow. All actual preprocessing, supervised
