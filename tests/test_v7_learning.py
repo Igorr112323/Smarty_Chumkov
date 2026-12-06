@@ -120,9 +120,15 @@ def test_tiny_authored_modernbert_executes_new_curriculum_driver(tmp_path, monke
             {"pair_id": "authored-replay", "source": "synthetic", "weight": 1.}]}]
         monkeypatch.setattr(m, "source_inventory", lambda: {"authored.py": "a" * 64})
         monkeypatch.setattr(m, "read", lambda _: {"models": {"small": {"files": {"tokenizer.json": {"sha256": "b" * 64}}}}})
+        monkeypatch.setitem(m.RECIPE, "effective_batch_size", 1)
+        monkeypatch.setitem(m.RECIPE, "gold_max_updates", 2)
         actual = m.fit(model, encoded, phases, {"name": "authored-only"}, tmp_path / "fit",
-            seconds=10., input_identity={"authored": True}, checkpoint=False)
-        assert actual["complete_schedule"] and actual["optimizer_updates"] == 1
+            seconds=10., input_identity={"authored": True}, checkpoint=True)
+        assert actual["complete_schedule"] and actual["optimizer_updates"] == 2
+        assert len(actual["checkpoint_continuations"]) == 1
+        continuation = actual["checkpoint_continuations"][0]
+        assert continuation["same_signature_after_restore"] and continuation["restored_next_batch"] == 1
+        assert actual["checkpoint"]["manifest"]["next_batch"] == 2
         assert actual["consumed_unique_gold_pairs"] == actual["consumed_unique_synthetic_pairs"] == 1
         assert actual["committed_counts"]["gold_pairs"] == actual["committed_counts"]["synthetic_pairs"] == 1
         assert actual["all_parameters_trainable"] and actual["initial_model_sha256"] != actual["final_model_sha256"]

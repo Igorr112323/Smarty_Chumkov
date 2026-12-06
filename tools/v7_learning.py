@@ -24,12 +24,12 @@ import zipfile
 from spanver.v7_inputs import canonical, decode_gold, digest, isolate_fit, nested_graph, opaque_isolation, strict_json
 from tools.auto_v6_evidence import gh, regular
 from tools.protocol_common import _append_access_record, provenance, sha256, write_json
-from tools.v7_checkpoint import append_fit_event, save_checkpoint
+from tools.v7_checkpoint import append_fit_event, save_checkpoint, load_checkpoint
 from tools.v7_train_inputs import GOLD_CONTRACT, GOLD_SOURCE, _read_gold_bytes, authenticate_source
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out/v7-learning"
-ITERATION = "small-ce-001"
+ITERATION = os.environ.get("SPANVER_V7_CYCLE", "small-ce-001")
 SEED = 20261203
 GENERATION_RECEIPT = "data/v7_learning_generation_receipt.json"
 GENERATION_REPORT = "docs/reports/v7-evidence/learning-generation-10k.json"
@@ -54,6 +54,12 @@ RECIPE = {
                            "l2_regularization": 1., "learning_rate": .05},
     "resamples": 20000,
 }
+
+# Same model/data/loss/outer exclusions; a short, explicitly separate compute
+# prefix gives the first honest OOF while the already dispatched long fit runs.
+RECIPE["pretrain_max_updates"] = 32 if ITERATION == "small-ce-prefix-001" else None
+RECIPE["gold_max_updates"] = 8 if ITERATION == "small-ce-prefix-001" else None
+RECIPE["checkpoint_resume_in_same_runner"] = True
 
 
 def read(path):
@@ -279,22 +285,27 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
     probe_names = [next(n for n, p in model.named_parameters() if n.startswith(prefix) and p.ndim == 2)
                    for prefix in ("encoder.layers.0.", f"encoder.layers.{len(model.encoder.layers)-1}.", "token_head.")]
     before = {n: tensor_sha({n: dict(model.named_parameters())[n]}) for n in probe_names}
-    optimizer = torch.optim.AdamW([
-        {"params": list(model.encoder.parameters()), "lr": RECIPE["encoder_lr"]},
-        {"params": list(model.token_head.parameters()), "lr": RECIPE["token_head_lr"]}],
-        weight_decay=RECIPE["weight_decay"], foreach=False, fused=False, capturable=False, differentiable=False)
-    warmup = max(1, math.ceil(len(batches) * .05))
-    scheduler = torch.optim.lr_scheduler.SequentialLR(optimizer, schedulers=[
-        torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=.1, end_factor=1., total_iters=warmup),
-        torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=1., end_factor=.1,
-                                          total_iters=max(1, len(batches) - warmup))], milestones=[warmup])
     spec = read(ROOT / MODEL_AUDIT)["models"]["small"]
     binding = {"numerical_plan_sha256": digest(RECIPE), "source_inventory_sha256": digest(source_inventory()),
         "initial_model_sha256": initial_sha, "tokenizer_sha256": digest({k: v for k, v in spec["files"].items()
             if k.startswith(("tokenizer", "special_tokens"))}), "data_admission_sha256": digest(input_identity),
         "fit_membership_sha256": digest(phases), "graph_node_sha256": digest(node)}
-    engine = MILFitEngine(model, optimizer, scheduler, phases, effective_batch_size=RECIPE["effective_batch_size"],
-        seed=SEED, binding=binding, gamma=0., positive_weight=positive_weight, max_grad_norm=RECIPE["max_grad_norm"])
+    def fresh_engine():
+        optimizer = torch.optim.AdamW([
+            {"params": list(model.encoder.parameters()), "lr": RECIPE["encoder_lr"]},
+            {"params": list(model.token_head.parameters()), "lr": RECIPE["token_head_lr"]}],
+            weight_decay=RECIPE["weight_decay"], foreach=False, fused=False, capturable=False, differentiable=False)
+        warmup = max(1, math.ceil(len(batches) * .05))
+        scheduler = torch.optim.lr_scheduler.SequentialLR(optimizer, schedulers=[
+            torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=.1, end_factor=1., total_iters=warmup),
+            torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=1., end_factor=.1,
+                                              total_iters=max(1, len(batches) - warmup))], milestones=[warmup])
+        return MILFitEngine(model, optimizer, scheduler, phases, effective_batch_size=RECIPE["effective_batch_size"],
+            seed=SEED, binding=binding, gamma=0., positive_weight=positive_weight, max_grad_norm=RECIPE["max_grad_norm"])
+    engine = fresh_engine()
+    limit = RECIPE["pretrain_max_updates"] if node["name"] == "synthetic-pretrain" else RECIPE["gold_max_updates"]
+    resume_boundary = min(128, max(1, limit // 2)) if limit else 128
+    continuations = []
     first_intent = []
     def journal(event):
         stamp = provenance()["created_utc"]
@@ -303,12 +314,29 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
             first_intent.append(stamp)
     start, consumed, last = time.monotonic(), {}, None
     while engine.cursor < len(batches):
-        if engine.cursor and time.monotonic() - start >= seconds:
+        if (limit is not None and engine.cursor >= limit) or (engine.cursor and time.monotonic() - start >= seconds):
             break
         batch = engine.next_batch()
         examples = [(m.pair_id, *encoded(m.pair_id)) for m in batch.members]
         last = engine.step(examples, journal=journal)
         consumed.update({m.pair_id: m.source for m in batch.members})
+        if checkpoint and engine.cursor == resume_boundary and engine.cursor < len(batches):
+            # Accepted manifest-last save + authenticated weights_only restore;
+            # fresh optimizer/scheduler object, SAME model reference and host.
+            # Every model/AdamW/scheduler/RNG/cursor tensor is restored, not reset.
+            parent = save_checkpoint(engine, directory / f"resume-at-{engine.cursor}")
+            parent_cursor, parent_signature = engine.cursor, engine.signature_sha256
+            engine.abort()
+            del engine
+            gc.collect()
+            engine = fresh_engine()
+            load_checkpoint(engine, directory / f"resume-at-{parent_cursor}",
+                            expected_manifest_sha256=parent["manifest_sha256"])
+            continuations.append({"next_batch": parent_cursor, "manifest_sha256": parent["manifest_sha256"],
+                "same_signature_after_restore": engine.signature_sha256 == parent_signature,
+                "restored_next_batch": engine.cursor, "same_runner": True})
+            append_fit_event(directory / "fit-journal.jsonl", {"phase": "resumed_from_committed_checkpoint",
+                "created_utc": provenance()["created_utc"], **continuations[-1]})
         if engine.cursor == 1 or engine.cursor % 25 == 0 or engine.cursor == len(batches):
             print(json.dumps({"node": node["name"], "update": engine.cursor, "scheduled_updates": len(batches),
                 "actual_pairs": last["committed_counts"]["pairs"], "loss": last["weighted_pair_loss"],
@@ -323,6 +351,7 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
     report = {"node": node, "provenance": provenance(), "recipe": RECIPE, "binding": binding,
         "schedule": schedule, "optimizer_updates": engine.cursor, "complete_schedule": engine.cursor == len(batches),
         "first_batch_intent_utc": first_intent[0], "training_seconds": elapsed,
+        "explicit_max_optimizer_updates": limit, "checkpoint_continuations": continuations,
         "consumed_unique_gold_pairs": sum(s == "gold" for s in consumed.values()),
         "consumed_unique_synthetic_pairs": sum(s == "synthetic" for s in consumed.values()),
         "committed_counts": last["committed_counts"], "positive_weight": positive_weight,
@@ -333,7 +362,7 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
         "checkpoint_selection_on_gold_or_VAL": False, "consumed_identity_sha256": digest(consumed)}
     write_json(directory / "consumed-ids.json", consumed)
     write_json(directory / "fit.json", report)
-    del engine, optimizer, scheduler, batches
+    del engine, batches
     gc.collect()
     return report
 

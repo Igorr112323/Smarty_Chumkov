@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Original learning-cycle wiring; LICENSE-V7. Existing historical runs stay immutable.
 name: v7-learning-cycles
-run-name: V7 learning / ${{ inputs.stage }} / small-ce-001
+run-name: V7 learning / ${{ inputs.stage }} / ${{ inputs.cycle || 'small-ce-001' }}
 on:
   workflow_dispatch:
     inputs:
@@ -10,12 +10,18 @@ on:
         type: choice
         options: [train, test, expand]
         default: train
+      cycle:
+        description: 'First-number compute prefix or the longer original CE cycle; never a delayed start'
+        type: choice
+        options: [small-ce-prefix-001, small-ce-001]
+        default: small-ce-prefix-001
 permissions:
   contents: read
   actions: read
   issues: write
 env:
   SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_V7_CYCLE: ${{ inputs.cycle || 'small-ce-001' }}
   SPANVER_ACCEPTANCE: '1'
   GH_TOKEN: ${{ github.token }}
   PYTHONHASHSEED: '0'
@@ -26,7 +32,7 @@ env:
   NUMEXPR_NUM_THREADS: '2'
   TOKENIZERS_PARALLELISM: 'false'
 concurrency:
-  group: v7-learning-${{ inputs.stage }}-small-ce-001
+  group: v7-learning-${{ inputs.stage }}-${{ inputs.cycle || 'small-ce-001' }}
   cancel-in-progress: false
 jobs:
   expand:
@@ -76,12 +82,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: python -m pip install -r requirements-stage1-modern.txt
-      - name: Full generated TRAIN role, small native token CE; honest committed-prefix counts
-        run: python tools/v7_train.py --stage pretrain
+      - name: Task-driver regression on authored inputs, then real native CE immediately
+        run: |
+          python -m pytest -q tests/test_v7_learning.py
+          python tools/v7_train.py --stage pretrain
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-small-ce-001-pretrain
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-pretrain
           path: out/v7-learning/pretrain/
           compression-level: 1
           retention-days: 90
@@ -89,7 +97,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-small-ce-001-pretrain-provenance
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-pretrain-provenance
           path: |
             out/v7-learning/inputs-gold/gold-access.jsonl
             out/v7-learning/input-access.jsonl
@@ -113,14 +121,14 @@ jobs:
       - run: python -m pip install -r requirements-stage1-modern.txt
       - uses: actions/download-artifact@v4
         with:
-          name: v7-small-ce-001-pretrain
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-pretrain
           path: out/v7-learning/pretrain/
       - name: A-only gold+replay fit, separate C calibration, excluded T predictions
         run: python tools/v7_train.py --stage fold --fold ${{ matrix.fold }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-small-ce-001-outer-${{ matrix.fold }}
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-outer-${{ matrix.fold }}
           path: out/v7-learning/folds/
           compression-level: 1
           retention-days: 90
@@ -128,7 +136,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-small-ce-001-fold-${{ matrix.fold }}-provenance
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-fold-${{ matrix.fold }}-provenance
           path: |
             out/v7-learning/inputs-gold/gold-access.jsonl
             out/v7-learning/input-access.jsonl
@@ -148,11 +156,11 @@ jobs:
       - run: python -m pip install -r requirements-train-lexical.txt
       - uses: actions/download-artifact@v4
         with:
-          name: v7-small-ce-001-pretrain
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-pretrain
           path: out/v7-learning/pretrain/
       - uses: actions/download-artifact@v4
         with:
-          pattern: v7-small-ce-001-outer-*
+          pattern: v7-${{ env.SPANVER_V7_CYCLE }}-outer-*
           path: out/v7-learning/downloaded-folds/
           merge-multiple: true
       - name: Contractual SpanF1, tokenFPR and distinct pairFPR; keep weak/partial outcomes
@@ -160,7 +168,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-small-ce-001-OOF
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-OOF
           path: |
             out/v7-learning/OOF/
             out/v7-learning/inputs-gold/gold-access.jsonl
