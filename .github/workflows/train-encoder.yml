@@ -1,0 +1,98 @@
+name: clean-encoder-training
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Encoder-component experiment purpose; not full runtime acceptance'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+
+concurrency:
+  group: clean-encoder-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  encoder-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-ci.txt
+      - name: Encoder isolation and nonpromotion policy (synthetic fixtures only)
+        run: python -m pytest -q tests/test_encoder_training.py tests/test_unit_data_guard.py tests/test_ci_evidence.py
+
+  encoder-candidate:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      TRAINING_REASON: ${{ inputs.reason }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-train-encoder.txt
+      - name: Install pinned CPU-only experiment environment
+        run: python -m pip install -r requirements-train-encoder.txt
+      - name: Prepare only approved train/val; no protected context or read
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Fresh encoder fit (no pretrained checkpoint or cache)
+        run: >-
+          python tools/train_local_model.py --registry out/data --out out/encoder/first
+          --reason "$TRAINING_REASON"
+      - name: Independent repeat in a new process/directory
+        run: >-
+          python tools/train_local_model.py --registry out/data --out out/encoder/second
+          --reason "$TRAINING_REASON"
+      - name: Verify saved bytes/tensors and recompute all val candidates from both checkpoints
+        if: always()
+        run: >-
+          python tools/verify_encoder_training.py --registry out/data
+          --first out/encoder/first --second out/encoder/second
+          --output out/encoder/encoder-training-verification.json
+      - name: Record actual environment
+        if: always()
+        run: |
+          mkdir -p out/encoder
+          python -m pip freeze > out/encoder/dependencies.txt
+          python --version > out/encoder/python.txt
+      - name: Public component-only evidence; never full runtime or model delivery
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/encoder
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encoder-training-candidate
+          path: |
+            out/encoder/
+            out/data/manifest.json
+            out/data/qc.json
+          if-no-files-found: error
+          retention-days: 90

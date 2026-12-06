@@ -1,0 +1,49 @@
+name: package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reproducible-zip:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Two independent builds and checked-in pin
+        run: |
+          python tools/build_package.py --out out/package-a
+          python tools/build_package.py --out out/package-b
+          cmp out/package-a/spanver-*.zip out/package-b/spanver-*.zip
+          python tools/verify_package.py --directory out/package-a
+      - name: Full ZIP entries, baseline compression comparison and mandatory module presence
+        run: python tools/package_inventory.py --package out/package-a/spanver-0.2.0.zip --out out/package-a
+      - name: Offline clean-extraction CLI smoke without ML dependencies
+        run: python tools/package_smoke.py --zip out/package-a/spanver-0.2.0.zip --output out/package-a/smoke.json
+      - name: Public JSON evidence in Check annotations (no artifact redirect needed)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/package-a
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-package
+          path: out/package-a/
+          if-no-files-found: error

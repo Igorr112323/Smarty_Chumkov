@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "V6 new human annotation row (semantic/input checks also required)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["annotation_id", "input_sha256", "status", "spans", "rationale", "evidence"],
+  "properties": {
+    "annotation_id": {"type": "string", "minLength": 1},
+    "input_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "status": {"enum": ["pending", "uncertain", "complete"]},
+    "rationale": {"type": "string"},
+    "spans": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["start", "end", "text", "type"],
+          "properties": {
+            "start": {"type": "integer", "minimum": 0},
+            "end": {"type": "integer", "minimum": 0},
+            "text": {"type": "string", "minLength": 1},
+            "type": {"enum": ["number", "temporal", "entity", "scope", "omission", "contradiction", "unsupported_addition"]}
+          }
+        }}
+      ]
+    },
+    "evidence": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["start", "end", "text"],
+      "properties": {
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0},
+        "text": {"type": "string", "minLength": 1}
+      }
+    }}
+  },
+  "allOf": [{"if": {"properties": {"status": {"const": "complete"}}},
+    "then": {"properties": {"spans": {"type": "array"}, "rationale": {"minLength": 8}}},
+    "else": {"properties": {"spans": {"type": "null"}}}
+  }]
+}

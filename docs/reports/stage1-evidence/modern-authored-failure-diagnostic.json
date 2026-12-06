@@ -1,0 +1,36 @@
+{
+  "PASS_means": "saved authored failure transport succeeded, NOT tests passing",
+  "all_pass": true,
+  "authored_failure_diagnostics": [
+    {
+      "authored_trace": "tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_actual_native_modernbert_0')\n\n    def test_actual_native_modernbert_int8_safe_offline_roundtrip(tmp_path):\n        import torch\n        base,tokenizer=tiny();model=m.joint(base).eval()\n        out=tmp_path/'int8'\n        quantized,record=m.quantize(model,tokenizer,out,{'sha':'a'*40},123,530000000)\n        assert record['quantized_Linear_modules']>0\n        assert record['new_CE_state_bytes']==(out/m.WEIGHTS).stat().st_size\n        assert record['combined_inference_weight_budget_bytes']==record['new_CE_state_bytes']+123\n>       with m.network_denied():restored,_,again=m.load_quantized(out)\n\ntests/test_stage1_modern_encoder.py:79: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nfolder = PosixPath('/tmp/pytest-of-runner/pytest-0/test_actual_native_modernbert_0/int8')\n\n    def load_quantized(folder):\n        from transformers import AutoConfig,AutoModel,AutoTokenizer\n        from spanver.quantized_encoder import read_state\n        torch=deterministic();folder=Path(folder);record=read(folder/'int8-manifest.json')\n        for name,spec in record['files'].items():\n            path=archive.regular(folder/name)\n            if sha256(path)!=spec['sha256'] or path.stat().st_size!=spec['bytes']:raise ValueError('actual int8 bundle SHA/size differs')\n        config=AutoConfig.from_pretrained(str(folder),local_files_only=True,trust_remote_code=False)\n>       if config.model_type!='modernbert' or config.reference_compile is not False:raise ValueError('native eager ModernBERT config required')\nE       ValueError: native eager ModernBERT config required\n\ntools/stage1_modern_encoder.py:257: ValueError",
+      "kind": "failure",
+      "message": "ValueError: native eager ModernBERT config required",
+      "testcase": "test_actual_native_modernbert_int8_safe_offline_roundtrip"
+    },
+    {
+      "authored_trace": "tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_native_last_block_and_cla0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f829280ca50>\n\n    def test_native_last_block_and_classifier_really_learn_frozen_rest_and_repeat_exact(tmp_path,monkeypatch):\n        monkeypatch.setattr(m,'context',lambda stage:None)\n        monkeypatch.setattr(m,'protect_payloads',lambda:None)\n        monkeypatch.setattr(m,'pretrained',lambda folder:(*tiny(),{}))\n        source=tmp_path/'source';source.mkdir()\n        (tmp_path/'upstream.json').write_text(json.dumps({'sha':'a'*40}))\n        inputs=tmp_path/'inputs.json';inputs.write_text(json.dumps(synthetic_rows()))\n>       for name in ('first','repeat'):m.fit(source,inputs,tmp_path/name,m.plan(),123)\n\ntests/test_stage1_modern_encoder.py:130: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntools/stage1_modern_encoder.py:468: in fit\n    restored,_,restored_manifest=load_quantized(out/'int8')\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nfolder = PosixPath('/tmp/pytest-of-runner/pytest-0/test_native_last_block_and_cla0/first/int8')\n\n    def load_quantized(folder):\n        from transformers import AutoConfig,AutoModel,AutoTokenizer\n        from spanver.quantized_encoder import read_state\n        torch=deterministic();folder=Path(folder);record=read(folder/'int8-manifest.json')\n        for name,spec in record['files'].items():\n            path=archive.regular(folder/name)\n            if sha256(path)!=spec['sha256'] or path.stat().st_size!=spec['bytes']:raise ValueError('actual int8 bundle SHA/size differs')\n        config=AutoConfig.from_pretrained(str(folder),local_files_only=True,trust_remote_code=False)\n>       if config.model_type!='modernbert' or config.reference_compile is not False:raise ValueError('native eager ModernBERT config required')\nE       ValueError: native eager ModernBERT config required\n\ntools/stage1_modern_encoder.py:257: ValueError",
+      "kind": "failure",
+      "message": "ValueError: native eager ModernBERT config required",
+      "testcase": "test_native_last_block_and_classifier_really_learn_frozen_rest_and_repeat_exact"
+    }
+  ],
+  "provenance": {
+    "actor": "Igorr112323",
+    "created_utc": "2026-12-06T16:01:06.966968+00:00",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+    "run_attempt": "1",
+    "run_id": "47670364522",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47670364522",
+    "runner_sha": "78e1b11688eae839b1e450197feaf238c14a34d2",
+    "sha": "78e1b11688eae839b1e450197feaf238c14a34d2"
+  },
+  "saved_failure_count": 2,
+  "saved_fixture_all_pass": false,
+  "schema": "stage1-authored-diagnostic-v1",
+  "source_authored_run_id": 47669905938,
+  "task_inputs_or_pretrained_models_opened": false,
+  "tests_or_models_rerun": false,
+  "unit_xml_sha256": "d3e27c17b41db146ebe7fada3bd36d49b62f8dc901ae99592a00d3b89bde185e"
+}

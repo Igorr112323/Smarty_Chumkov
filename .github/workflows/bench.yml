@@ -1,0 +1,74 @@
+name: benchmarks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lexical-speed:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Actual stdlib product; all original scenarios and unchanged time limits
+        run: python tools/benchmark_protocol.py --backend lexical --output out/lexical-speed/bench.json --enforce
+      - name: Public lexical evidence
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/lexical-speed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lexical-speed
+          path: out/lexical-speed/
+          if-no-files-found: error
+
+  model-speed:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-ci*.txt
+      - run: python -m pip install -r requirements-ci-full.txt
+      - name: Assemble the delivered frozen encoder offline
+        run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - name: Actual model product; missing head is an immediate delivery defect, never a timing
+        run: python tools/benchmark_protocol.py --backend model --output out/model-speed/bench.json --enforce
+      - name: Public model evidence
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/model-speed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: model-speed
+          path: out/model-speed/
+          if-no-files-found: error

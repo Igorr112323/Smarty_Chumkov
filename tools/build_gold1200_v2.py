@@ -17,9 +17,13 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from tools.data_quality import document_keys
+from tools.protocol_common import log_access
 BAD_TAGS = {
     "contradictory",
     "unverifiable",
@@ -103,12 +107,32 @@ def write_jsonl(path, pairs):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+
+def select_document_disjoint(converted):
+    """Keep original held membership; replace leaking training rows from reserve."""
+    held = [dict(pair, split="extra") for pair in converted[MFAVA_IN_SET - MFAVA_HELD:MFAVA_IN_SET]]
+    protected = set().union(*(document_keys(pair) for pair in held)) if held else set()
+    eligible = converted[:MFAVA_IN_SET - MFAVA_HELD] + converted[MFAVA_IN_SET:]
+    train = []
+    for pair in eligible:
+        if document_keys(pair) & protected:
+            continue
+        train.append(dict(pair, split="train_extra"))
+        if len(train) == MFAVA_IN_SET - MFAVA_HELD:
+            break
+    if len(train) + len(held) != MFAVA_IN_SET:
+        raise ValueError("not enough document-disjoint mFAVA pairs; do not shrink held")
+    return train, held
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--gold", default="artifacts/gold.jsonl")
     parser.add_argument("--mfava", default="Dataset/mFAVA_ru/test.json")
     parser.add_argument("--out", default="artifacts")
+    parser.add_argument("--reason", required=True, help="manual acceptance structural rebuild reason")
     args = parser.parse_args(argv)
+    log_access(Path(args.out) / "access.jsonl", [Path(args.gold), Path(args.mfava)], args.reason, "legacy-v2-structural-rebuild")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -127,17 +151,12 @@ def main(argv=None):
             converted.append(pair)
     if len(converted) < MFAVA_IN_SET:
         raise SystemExit(f"mFAVA_ru: {len(converted)} пар, нужно {MFAVA_IN_SET}")
-    selected = converted[:MFAVA_IN_SET]
-    train_extra = selected[: MFAVA_IN_SET - MFAVA_HELD]
-    held_extra = selected[MFAVA_IN_SET - MFAVA_HELD :]
-    for pair in held_extra:
-        pair["split"] = "extra"
-    for pair in train_extra:
-        pair["split"] = "train_extra"
-    combined = gold + train_extra + held_extra
-    docs_gold = {doc for pair in gold for doc in pair.get("doc_ids") or []}
-    docs_mfava = {doc for pair in train_extra + held_extra for doc in pair.get("doc_ids") or []}
-    overlap = (docs_gold & docs_mfava) | (docs_mfava & {doc for pair in train_extra for doc in pair.get("doc_ids") or []} & {doc for pair in held_extra for doc in pair.get("doc_ids") or []})
+    train_extra, held_extra = select_document_disjoint(converted)
+    selected = train_extra + held_extra
+    combined = gold + selected
+    train_docs = set().union(*(document_keys(pair) for pair in train_extra))
+    held_docs = set().union(*(document_keys(pair) for pair in held_extra))
+    overlap = train_docs & held_docs
     train_sha = write_jsonl(out / "mfava_train_v2.jsonl", train_extra)
     gold_sha = write_jsonl(out / "gold1200_v2.jsonl", combined)
     report = {
@@ -156,7 +175,7 @@ def main(argv=None):
         "gold1200_v2_sha256": gold_sha,
         "mfava_train_v2_sha256": train_sha,
         "conversion": "positional tag walk; NBSP/ZWSP normalization; first-occurrence fallback",
-        "split_rule": "first 150 mFAVA pairs -> train, next 50 -> held; deterministic source order",
+        "split_rule": "original held 50 preserved; first 150 source-ordered eligible mFAVA outside held document keys -> train",
     }
     (out / "gold1200_v2_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

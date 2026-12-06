@@ -1,0 +1,55 @@
+name: multi-span-selection
+on:
+  workflow_call:
+    inputs:
+      feature_run:
+        type: string
+        default: '47240687476'
+permissions:
+  contents: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  select:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-train-head.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - run: python tools/audit_training_sources.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.feature_run || '47240687476' }}
+          name: model-head-candidate
+          path: out/reused-head
+      - run: python tools/ci_command.py --output out/decoder/decoder-runner.json -- python tools/select_multispan.py --feature-cache out/reused-head --out out/decoder
+      - name: Public val/development evidence; blind suite not used in selection
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/decoder --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: decoder-candidate
+          path: out/decoder/
+          if-no-files-found: error

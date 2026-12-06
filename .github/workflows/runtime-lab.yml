@@ -1,0 +1,49 @@
+name: exact-compiled-runtime-experiment
+on:
+  workflow_call:
+permissions:
+  contents: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-train-head.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Same-weight export, separate-instance all-val/dev exactness, original cold/warm scenarios
+        run: python tools/ci_command.py --output out/runtime-lab/decoder-runner.json -- python tools/compare_compiled_runtime.py
+      - name: Full mechanical regressions, no blind inference
+        if: always()
+        run: |
+          python -m pytest -q -m 'not semantic' --junitxml=out/runtime-lab/unit.xml
+          python tools/summarize_feature_tests.py --junit out/runtime-lab/unit.xml --out out/runtime-lab/feature-semantics.json
+      - name: Public complete experiment including negative results
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/runtime-lab --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compiled-runtime-experiment
+          path: out/runtime-lab/
+          if-no-files-found: error

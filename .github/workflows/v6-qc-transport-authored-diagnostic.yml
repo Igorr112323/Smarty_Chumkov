@@ -1,0 +1,70 @@
+name: v6-QC-transport-existing-authored-JUnit-only
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-qc-transport-authored-diagnostic.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  read-existing-authored-JUnit-no-tests-no-source-packets:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Exact failed authored-only run and artifact; metadata/source audit was skipped
+        run: |
+          python - <<'PY'
+          from tools import auto_v6_evidence as t
+          r=t.gh('actions/runs/47631032568')
+          assert r['status']=='completed' and r['conclusion']=='failure' and r['run_attempt']==1
+          assert r['head_sha']=='7acdbf36ba78fdb9f60d600e4bf2e359f1a943f9'
+          assert r['path']=='.github/workflows/v6-qc-transport-feasibility.yml' and r['event']=='push'
+          a=t.gh('actions/artifacts/15980340032')
+          assert not a['expired'] and a['workflow_run']['id']==47631032568
+          assert a['name']=='v6-QC-transport-feasibility-public-metadata'
+          assert a['digest']=='sha256:6582e5b36d9a62eb6cdd4cd780b0b97bdf84369624b0c1fd2e9333be5148135c'
+          j=t.gh('actions/jobs/146023377910')
+          assert j['conclusion']=='failure'
+          assert next(s for s in j['steps'] if s['name']=='Read only source and storage metadata; publish aggregates, never keys or packets')['conclusion']=='skipped'
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47631032568'
+          artifact-ids: '15980340032'
+          merge-multiple: true
+          path: out/QC-existing-authored-only
+      - name: Publish original saved JUnit diagnostics only; no rerun or recovery
+        run: |
+          python - <<'PY'
+          import json,os,subprocess,zlib
+          from tools.authored_failure_v6 import summarize
+          from tools import auto_v6_evidence as t
+          from tools.protocol_common import sha256,write_json
+          d=summarize('out/QC-existing-authored-only/unit.xml',47631032568)
+          d.update(source_head_sha='7acdbf36ba78fdb9f60d600e4bf2e359f1a943f9',source_artifact_id=15980340032,
+            original_junit_sha256=sha256('out/QC-existing-authored-only/unit.xml'),
+            tests_reexecuted=False,source_datasets_or_packets_opened=False,private_key_read_or_generated=False,
+            storage_or_secret_write_performed=False,preflight_or_model_operations_performed=False)
+          t.no_plaintext(d);write_json('out/QC-authored-existing-diagnostic/diagnostic.json',d);raw=t.canonical(d)
+          f={'run_id':os.environ['GITHUB_RUN_ID'],'head_sha':os.environ['SPANVER_SOURCE_SHA'],
+             'bytes':len(raw),'sha256':t.sha(raw),'data':t.b64(zlib.compress(raw,9))}
+          body='<!--v6-QC-feasibility-authored-diagnostic-->\n```json\n'+json.dumps(f,separators=(',',':'))+'\n```'
+          subprocess.run(['gh','api','--method','POST','repos/'+t.REPO+'/issues/28/comments','--input','-'],
+              input=json.dumps({'body':body}),text=True,stdout=subprocess.PIPE,check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-transport-existing-authored-JUnit-diagnostic
+          path: out/QC-authored-existing-diagnostic/
+          retention-days: 90
+          if-no-files-found: error

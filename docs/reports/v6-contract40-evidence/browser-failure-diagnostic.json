@@ -1,0 +1,32 @@
+{
+  "schema": "v6-authored-JUnit-diagnostic-v1",
+  "provenance": {
+    "created_utc": "2026-12-05T17:10:39.613557+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47546249257",
+    "run_id": "47546249257",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "push",
+    "sha": "eed5f029abe272a51e583b9c4ae4ef2931d6b9d3",
+    "runner_sha": "eed5f029abe272a51e583b9c4ae4ef2931d6b9d3",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "source_run": 47545206803,
+  "tests": 4,
+  "failures": [
+    {
+      "test": "tests.test_new_human_v6_browser::test_unicode_span_clean_download_strict_import_and_resume",
+      "kind": "failure",
+      "message": "playwright._impl._errors.Error: Page.wait_for_function: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'unsafe-inline'\".\n\n    at eval (<anonymous>)\n    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)\n    at next (eval at evaluate (:234:30), <anonymous>:32:31)",
+      "trace": "ui = (<Page url='file:///home/runner/work/Smarty_Chumkov/Smarty_Chumkov/tools/templates/new-gold-annotator.html'>, PosixPat...ставки завершены.\\nВторая строка.', ...}], PosixPath('/tmp/pytest-of-runner/pytest-0/test_unicode_span_clean_downlo0'))\n\n    def test_unicode_span_clean_download_strict_import_and_resume(ui):\n        page = load(ui)\n        assert page.locator('#document b').count() == 0\n        assert page.locator('#document').inner_text() == ui[2][0]['document_text']\n        assert page.locator('#answer').get_attribute('readonly') is not None\n        select(page, '42')\n        page.fill('#reason', 'Авторский тест интерфейса: число отличается от документа')\n        page.click('#complete')\n        assert 'Завершено 1/2' in page.locator('#status').inner_text()\n        page.click('#next')\n        page.check('#clean')\n        page.fill('#reason', 'Авторский тест интерфейса: ответ дословно поддержан')\n        page.click('#complete')\n        path, rows = download(ui)\n        by_id = {p['annotation_id']: p for p in ui[2]}\n        valid = human.validate_rows(rows, by_id, complete_required=True)\n        first, second = (valid[p['annotation_id']] for p in ui[2])\n        pos = ui[2][0]['model_output'].index('42')\n        assert first['spans'] == [{'start': pos, 'end': pos+1, 'text': '42', 'type': 'number'}]\n        assert second['spans'] == []\n        # Reload has no persisted input or annotation state; resume is explicit.\n        page.reload()\n        assert page.locator('#position').inner_text() == 'Пакет не загружен'\n        load(ui)\n        page.set_input_files('#passFile', str(path))\n>       page.wait_for_function(\"document.getElementById('status').textContent.includes('Завершено 2/2')\")\n\ntests/test_new_human_v6_browser.py:105: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/playwright/sync_api/_generated.py:11541: in wait_for_function\n    self._sync(\n/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/playwright/_impl/_page.py:1082: in wait_for_function\n    return await self._main_frame.wait_for_function(**locals_to_params(locals()))\n/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/playwright/_impl/_frame.py:771: in wait_for_function\n    return from_channel(await self._channel.send(\"waitForFunction\", params))\n/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/playwright/_impl/_connection.py:61: in send\n    return await self._connection.wrap_api_call(\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <playwright._impl._connection.Connection object at 0x7f79f97d5950>\ncb = <function Channel.send.<locals>.<lambda> at 0x7f79f77d5da0>\nis_internal = False\n\n    async def wrap_api_call(\n        self, cb: Callable[[], Any], is_internal: bool = False\n    ) -> Any:\n        if self._api_zone.get():\n            return await cb()\n        task = asyncio.current_task(self._loop)\n        st: List[inspect.FrameInfo] = getattr(task, \"__pw_stack__\", inspect.stack())\n        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)\n        self._api_zone.set(parsed_st)\n        try:\n            return await cb()\n        except Exception as error:\n>           raise rewrite_error(error, f\"{parsed_st['apiName']}: {error}\") from None\nE           playwright._impl._errors.Error: Page.wait_for_function: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'unsafe-inline'\".\nE           \nE               at eval (<anonymous>)\nE               at predicate (eval at evaluate (:234:30), <anonymous>:11:37)\nE               at next (eval at evaluate (:234:30), <anonymous>:32:31)\n\n/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/playwright/_impl/_connection.py:528: Error"
+    }
+  ],
+  "skipped": 0,
+  "test_or_corpus_execution_performed_by_this_tool": false,
+  "all_pass": false,
+  "diagnostic_scope": "Existing authored-only Chrome JUnit; no rerun or model study. Successful publication is not a passing source test.",
+  "source_job_id": 145752213264,
+  "source_artifact_id": 15942833179,
+  "source_artifact_digest_from_GitHub": "sha256:6ed9fbbbae7082763fbbd065a8937d0f9860c9771a4240eff7563e0bb070752a",
+  "source_head_sha": "64e0530ee77b4c2e22593f2a497cadd83b3dff64"
+}

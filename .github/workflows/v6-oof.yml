@@ -1,0 +1,248 @@
+name: v6-gold551-oof-and-sealed-confirmation
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        default: fixtures
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  authored-fixtures-only:
+    if: inputs.stage == 'fixtures'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-train-head.txt}
+      - name: Prospective plan/source check, no corpus access
+        run: python -c 'from tools.run_oof_v6 import check_plan; check_plan("fixtures")'
+      - run: python -m pip install -r requirements-train-head.txt
+      - name: All authored mechanical tests, never a fit on corpus or model-quality evaluation
+        run: python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/v6-oof-fixtures/unit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-oof-authored-preflight
+          path: out/v6-oof-fixtures/
+          if-no-files-found: error
+
+  TRAIN-selection-and-human-proposal:
+    if: inputs.stage == 'select' || inputs.stage == 'prepare-only'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OOF_STAGE: ${{ inputs.stage }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-train-head.txt}
+      - name: Separate preregistration/no-repeat guard BEFORE corpus access
+        run: python -c 'import os; from tools.run_oof_v6 import check_plan; check_plan(os.environ["OOF_STAGE"])'
+      - run: python -m pip install -r requirements-train-head.txt
+      - name: Authored full mechanics and isolation regressions before actual fits
+        run: python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/v6-oof-fixtures/unit.xml
+      - name: Verify exact successful earlier source runs and artifacts, not new approval
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          for name in ('data/levers_v6_registry_approval.json','data/auxiliary_registry_v6_approval.json','data/v6_next_preparation_approval.json'):
+              a=json.load(open(name))
+              r=json.loads(subprocess.check_output(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/runs/{a['run_id']}"]))
+              assert r['conclusion']==a['conclusion']=='success' and r['run_attempt']==a['run_attempt']==1 and r['head_sha']==a['head_sha']
+              z=json.loads(subprocess.check_output(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/artifacts/{a['artifact_id']}"]))
+              assert not z['expired'] and z['workflow_run']['id']==a['run_id']
+              if 'artifact_digest_from_GitHub' in a: assert z['digest']==a['artifact_digest_from_GitHub']
+          import os
+          if os.environ['OOF_STAGE']=='select':
+              a=json.load(open('data/v6_human_proposal_receipt.json'))
+              r=json.loads(subprocess.check_output(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/runs/{a['run_id']}"]))
+              assert r['conclusion']==a['conclusion']=='success' and r['run_attempt']==a['run_attempt']==1 and r['head_sha']==a['head_sha']
+              z=json.loads(subprocess.check_output(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/artifacts/{a['artifact_id']}"]))
+              assert not z['expired'] and z['workflow_run']['id']==a['run_id'] and z['digest']==a['artifact_digest_from_GitHub'] and z['name']==a['artifact_name']
+          PY
+      - name: Approved development parent only, never held
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          name: v6-front-preparation
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47502932121'
+          name: v6-auxiliary-qc
+          path: out/auxiliary-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47520037661'
+          name: v6-next-preparation
+          path: out/next-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/feature-source
+      - name: Exposure-aware100/150 PROPOSAL and exact-input baseline snapshot; original packets untouched
+        if: inputs.stage == 'prepare-only'
+        run: python tools/prepare_human_followup_v6.py
+      - name: Validate all full/outer/inner source pools and frozen channels; ZERO fits, policies, OOF metrics or VAL inference
+        if: inputs.stage == 'prepare-only'
+        run: python tools/run_oof_v6.py --mode inputs-only --out out/v6-oof-inputs
+      - name: Gold551 outer OOF with disjoint inner TRAIN calibration;32 independent exact fit bundles; NO VAL inference
+        if: inputs.stage == 'select'
+        run: python tools/run_oof_v6.py --mode select --out out/v6-oof-selection
+      - name: Public opaque proposal and full aggregate OOF matrices/intervals only
+        if: always()
+        run: |
+          mkdir -p out/v6-oof-fixtures
+          python -m pip freeze > out/v6-oof-fixtures/dependencies.txt
+          python tools/annotate_evidence.py --directory out/v6-oof-selection --publish-issue 28
+          python tools/annotate_evidence.py --directory out/v6-human-proposal --publish-issue 28
+          python tools/annotate_evidence.py --directory out/v6-oof-inputs --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-gold551-oof-selection
+          path: out/v6-oof-selection/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.stage == 'prepare-only'
+        with:
+          name: v6-human-allocation-proposal
+          path: out/v6-human-proposal/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.stage == 'prepare-only'
+        with:
+          name: v6-oof-input-preflight
+          path: out/v6-oof-inputs/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-oof-selection-authored-tests
+          path: out/v6-oof-fixtures/
+          if-no-files-found: error
+
+  once-only-VAL-confirmation:
+    if: inputs.stage == 'confirm'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-train-head.txt}
+      - name: Require committed OOF selection freeze and no confirmation receipt BEFORE corpus access
+        run: python -c 'from tools.run_oof_v6 import check_plan; check_plan("confirm")'
+      - run: python -m pip install -r requirements-train-head.txt
+      - name: Authored no-VAL-tuning and handback regressions only
+        run: python -m pytest -q tests/test_oof_v6.py tests/test_new_human_v6_followup.py tests/test_new_human_v6.py tests/test_bootstrap_v6.py --junitxml=out/v6-oof-confirm-fixtures/unit.xml
+      - name: Verify exact terminal OOF run/artifact before loading frozen weights
+        id: source
+        run: |
+          python - <<'PY'
+          import json,os,subprocess
+          a=json.load(open('data/v6_oof_selection_receipt.json'))
+          r=json.loads(subprocess.check_output(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/runs/{a['run_id']}"]))
+          assert r['conclusion']==a['conclusion']=='success' and r['run_attempt']==a['run_attempt']==1 and r['head_sha']==a['head_sha']
+          z=json.loads(subprocess.check_output(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/artifacts/{a['artifact_id']}"]))
+          assert not z['expired'] and z['workflow_run']['id']==a['run_id'] and z['digest']==a['artifact_digest_from_GitHub'] and z['name']==a['artifact_name']
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write(f"run_id={a['run_id']}\nartifact_name={a['artifact_name']}\n")
+          PY
+      - name: Unchanged approved development parent, no held or refitting
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          name: v6-front-preparation
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47520037661'
+          name: v6-next-preparation
+          path: out/next-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/feature-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          name: ${{ steps.source.outputs.artifact_name }}
+          path: out/oof-source
+      - name: Only frozen final candidate and comparator; no search, fit, rescue or reference change
+        run: python tools/run_oof_v6.py --mode confirm --out out/v6-oof-confirmation
+      - name: Public confirmation points, raw matrices and conditional intervals
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/v6-oof-confirmation --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-gold551-once-VAL-confirmation
+          path: out/v6-oof-confirmation/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-oof-confirm-authored-tests
+          path: out/v6-oof-confirm-fixtures/
+          if-no-files-found: error
+
+  diagnose-ALREADY-failed-pre-fit-log-only:
+    if: inputs.stage == 'diagnose-pre-fit'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Existing failed log only; require skipped model-fit step; never download a corpus
+        run: python tools/diagnose_oof_pre_fit_v6.py
+      - name: Publish only sanitized public exception/frame metadata
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/v6-oof-diagnostic --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-oof-pre-fit-log-diagnostic
+          path: out/v6-oof-diagnostic/
+          retention-days: 90
+          if-no-files-found: error

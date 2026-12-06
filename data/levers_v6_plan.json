@@ -1,0 +1,81 @@
+{
+  "schema": "v6-parallel-levers-plan-v1",
+  "scope": "Phase P coordinate lineage first, no inference/training; separate Phase S approval required. New user-authorized parallel Parts1-6, A/B external.",
+  "held_access_authorized": false,
+  "AB_review_completed": false,
+  "production_promotion_authorized": false,
+  "completed_MT_or_probe_repeat_authorized": false,
+  "preparation_attempts": 1,
+  "files_sha256": {
+    "tools/prepare_levers_v6.py": "7e5b2dc05d05d7497f8c704acd6da6785395444341e62fcb2974fa615b347e33",
+    "tools/synthetic_front_v6.py": "0863c7e4e0e749fda5db3f6a14285874f21f56b9891f97be73aab472116bc48a",
+    "tools/span_coordinates.py": "c3da057a3883827bcd679f1f1334ded3aa4b71ab1f393e7ec432af4a0c5b1ea4",
+    "tools/auxiliary_adapters_v6.py": "21bd5966e8762053866644a09bbbeb4975709367fc9f281835825420136e2792",
+    "tools/auxiliary_census_v6.py": "be88a827fac57927d7044f5c425ac0da1937354a2f76dff7c09a93a4556ba1f6",
+    "tools/data_quality.py": "6f96c3638f2ff38091cd6ea9e7af95788f6aba29b995811582b3504013007d45",
+    "tools/freeze_data.py": "dfa6cd3375e57819091d6ca4c97c48931d0987cabfee439fc8726d4551596662",
+    "tools/synth_rushallu_v26.py": "2132b2a17ecc3e5ea6343eca1d178f37b65dbbb57d2981afed0ec3b5e38493fe",
+    "tools/convert_labels_v3.py": "1d0170ef9b4da61114cdf4d452e26b1661b42d5b0b2f02801c7d7a76b2ed8c11",
+    "tools/detector_augmentation.py": "10402e675043fe09ea52a62137c4ad51785ce4d2f44adbcd4b0448755934ff90",
+    "tools/training_registry.py": "08d24bccd1cf0a7dcf152a2c03a5d064b245581f88723721f536d7f861383dcb",
+    "spanver/claims.py": "475590ae26b3fc2d68ffef52204e3449db9327300a9cc92ae08d1401f05a92dd",
+    "spanver/module.py": "d3d50233903e14871163f0aad519334b45a6b9e39651ef5fabe558e343d02e56",
+    "spanver/evaluate.py": "08912fef0f40206f0d2a62b250d8bde55e6b4f9ef5bd6eb8f7fd41987c0f2a55",
+    "spanver/protocol_candidates.py": "9f76ad09661f1ab64a1806ec4a75764d0777e81c9241c5307c58fdeee457d645",
+    "data/frozen_manifest.json": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+    "data/protected_fingerprints.json": "ba030d7d1e7284101de69d32352e5484cd6dfa656f020f7aafb48e759e02e75d",
+    "data/freeze_evidence.json": "4e9fd7b0dd23596ced2b0131cc1af819b94b57557712b540306ca19db27170f1",
+    ".github/workflows/levers-v6.yml": "8b382010de3ca8b80b270f79c8d8d0b420162d01e10b82abf6d1d1e06a1b93a7",
+    "tests/test_levers_preparation_v6.py": "5a23cb81b119e6205a7a63896f97e07347d310a711d523777e11f59dfd687e8f",
+    "docs/v6-parallel-levers-plan.md": "c6f0ab0d61e973b1400b327ed1e24f23759eb2524ec8a7196ee49b3377762ec9"
+  },
+  "source_data_sha256": {
+    "artifacts/gold_v3.jsonl": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b",
+    "artifacts/mfava_train_v3.jsonl": "228e2466eeaea38a8ae413c72b420863edc5ce5aca47f24eccb1d01f9118964e",
+    "artifacts/ru_clause_gen_v19.jsonl": "f3144bd1999210bfc4b6c9c4d2e2485a4574717d0c65d78e8fad3be359d9ac1c",
+    "artifacts/rushallu_style_v26.jsonl": "0bed8f450bc6e272f8082e3ed52f9181d566fc2927fe279d883028edd75c71e7",
+    "artifacts/mfava_train_extra.jsonl": "46b6e342d667f6de482a6005763d7dc6bb9a05db35bf56ee5ca0cf365262ee09",
+    "artifacts/mfava_train_v2.jsonl": "965b8245b7899ce0d23f46bb4b41a126d5d2f7d59ab524f32698e5e775aabb66",
+    "Dataset/RuFacts/train_with_spans.json": "608085e42e0dd751e2671b8f01132c182e38fa4106c768b17ea3d46299ffc4db",
+    "Dataset/RuFacts/val_with_spans.json": "353484abde07918453c8de1113d74a1fdf813690c178186a17b5612965e23dc1"
+  },
+  "source_sha_origin": "existing public CI QC47502932121; no local corpus opens/hashes",
+  "coordinate_repairs": [
+    "exact independent source string matches [start,end) -> end-1 once",
+    "exact independent source string matches [start,end+2) -> end+1 once"
+  ],
+  "preserve": [
+    "parent bytes",
+    "pair membership/order",
+    "split",
+    "document_text",
+    "model_output",
+    "types",
+    "evaluator/matcher/token universe"
+  ],
+  "synthetic": {
+    "pairs": 6000,
+    "candidate_weight": 0.35,
+    "pair_weight": 0.1,
+    "human_gold": false
+  },
+  "rufacts": {
+    "pairs_per_label": 500,
+    "weights": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "boundary_gold": false,
+    "source_rights": "competition organizers; no unrestricted reuse/redistribution assertion"
+  },
+  "later_study": {
+    "mining_folds": 3,
+    "mining_probability_cut": 0.5,
+    "mining_multiplier": 2.0,
+    "max_hard_candidates_per_kind_per_pair": 3,
+    "lexical_min_gain": 0.005,
+    "target_val_f1": 0.46,
+    "reference_val_f1": 0.4369747899159664
+  }
+}

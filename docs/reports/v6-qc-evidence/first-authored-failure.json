@@ -1,0 +1,32 @@
+{
+  "schema": "v6-isolated-QC-authored-fixtures-v1",
+  "provenance": {
+    "created_utc": "2026-12-05T20:18:51.856671+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47564584704",
+    "run_id": "47564584704",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "push",
+    "sha": "fcbe64641eb2a79cf52e26f8e90083dfe102204c",
+    "runner_sha": "fcbe64641eb2a79cf52e26f8e90083dfe102204c",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "source_run": null,
+  "tests": 140,
+  "failures": [
+    {
+      "test": "tests.test_qc_ablation_v6::test_fixture_success_and_separate_no_fit_preflight_required_before_estimation",
+      "kind": "failure",
+      "message": "ValueError: registry requires a regular non-symlink file and parents: v6_qc_ablation_fixtures_receipt.json",
+      "trace": "tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_fixture_success_and_separ0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca0cd67ad0>\n\n    def test_fixture_success_and_separate_no_fit_preflight_required_before_estimation(tmp_path, monkeypatch):\n        root, p = plan_root(tmp_path, monkeypatch)\n>       with pytest.raises(FileNotFoundError): r.check_plan('preflight', root=root)\n\ntests/test_qc_ablation_v6.py:218: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntools/run_qc_ablation_v6.py:131: in check_plan\n    receipt(FIXTURES, sha256(root / PLAN), root=root)\ntools/run_qc_ablation_v6.py:55: in receipt\n    root = Path(root); r = _object(_regular_file(root / path))\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\npath = PosixPath('/tmp/pytest-of-runner/pytest-0/test_fixture_success_and_separ0/AUTHORED-plan-root/data/v6_qc_ablation_fixtures_receipt.json')\n\n    def _regular_file(path):\n        # Reject aliases BEFORE hashing: even the SHA pass is a protected read.\n        path = Path(path)\n        if path.is_symlink() or any(parent.is_symlink() for parent in path.parents) or not path.is_file():\n>           raise ValueError(f\"registry requires a regular non-symlink file and parents: {path.name}\")\nE           ValueError: registry requires a regular non-symlink file and parents: v6_qc_ablation_fixtures_receipt.json\n\ntools/training_registry.py:15: ValueError"
+    }
+  ],
+  "skipped": 0,
+  "test_or_corpus_execution_performed_by_this_tool": false,
+  "all_pass": false,
+  "plan_sha256": "c469f3a55aa5d73e6294679668b1aa55e2bf1cf58a9341e827764ce59e83110d",
+  "corpus_opened": false,
+  "model_fits_performed": false,
+  "VAL_inference_performed": false,
+  "held_opened": false
+}

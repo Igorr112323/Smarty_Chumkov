@@ -1,0 +1,59 @@
+{
+  "schema": "v6-oof-pre-fit-incidents-v1",
+  "initial_plan_sha256": "aec7c2b8f9e8aeafe917a674b45af800f6f614af929f5b5f25ae0ce1742beafb",
+  "initial_head_sha": "f98f34faea0c4827c0fa82acb0c785a38016c9f8",
+  "model_fits_started": false,
+  "OOF_metrics_or_bootstrap_observed": false,
+  "VAL_inference_performed": false,
+  "failed_selection_dispatch": {
+    "run_id": 47529265599,
+    "job_id": 145702587261,
+    "conclusion": "failure",
+    "failed_step": 13,
+    "failed_step_name": "Exposure-aware100/150 PROPOSAL and exact-input baseline snapshot; original packets untouched",
+    "model_fit_step": 14,
+    "model_fit_step_conclusion": "skipped",
+    "emitted_selection_or_human_proposal_artifacts": false
+  },
+  "log_only_diagnostics": [
+    {
+      "run_id": 47529633216,
+      "job_id": 145703709428,
+      "conclusion": "failure"
+    },
+    {
+      "run_id": 47529789308,
+      "job_id": 145704185477,
+      "conclusion": "failure",
+      "public_report": "docs/reports/v6-oof-evidence/pre-fit-log-transport-failure.json"
+    }
+  ],
+  "amendment": "Add always-published preparation failure metadata and an explicit prepare-only CI stage; raw source-log redirect unavailable even from diagnostic CI. No model recipe, scoring, grouping, retention, bootstrap or numeric parameters changed. No retry of a measured/fitted candidate.",
+  "next_action": "One explicit prepare-only dispatch after source pin refresh; all authored mechanics must pass before approved development inputs. Inspect all terminal reports/artifacts before any first-fit decision.",
+  "prepare_only_diagnostics": [
+    {
+      "run_id": 47530028098,
+      "job_id": 145704913059,
+      "head_sha": "0b2a91529de0a53234b93f2b0ec8edfa11d6d903",
+      "conclusion": "failure",
+      "failed_step": "human allocation proposal",
+      "model_fit_step_conclusion": "skipped",
+      "error_type": "ValueError",
+      "error": "cross-stratum document component requires curator allocation; no arbitrary split",
+      "public_report": "docs/reports/v6-oof-evidence/mixed-stratum-preparation-failure.json",
+      "failure_artifact_id": 15936897970,
+      "failure_artifact_digest": "sha256:dbe83d33cbae159a9c6034bacf951ce4b788ee1ef7cf5dc836fec61376bbe9e6",
+      "authored_tests_artifact_id": 15936778227,
+      "model_fits_performed": false,
+      "model_inference_performed": false
+    }
+  ],
+  "root_cause_reproduction": "Original unchanged allocation function and immutable source packets reproduce mixed-stratum document component failure. Prior separate-stratum subset sums incorrectly assumed components homogeneous. No component has been split and no allocation applied.",
+  "reviewed_pre_fit_repair": {
+    "human_only": "Joint whole-component quota subset sum preserves original 10/10/10/10/10/50 reserve counts, SHA salt, document keys and locks. If exact allocation is infeasible or search budget exhausted, publish unresolved curator proposal with all250 unassigned; never relax quotas or split components automatically.",
+    "OOF_input_only": "Validate every full/outer/inner pool and frozen channel coordinates before the first model fit, with no fits, policy search, OOF/bootstrap or VAL inference.",
+    "first_fit_gate": "SELECT requires committed successful same-plan prepare-only receipt and archived reports, plus exact successful source run/artifact checks. Reuse sealed human proposal, never prepare it again during SELECT.",
+    "unchanged": "All originally registered numerical model/fold/calibration/retention/bootstrap/v2 rules, immutable cohort/guide/source locks and product/held files.",
+    "authorization_boundary": "This repairs an audited zero-fit failure; does not permit retry after any new model outcome. Do not dispatch SELECT until successful input-only CI has been inspected and receipted."
+  }
+}

@@ -1,8 +1,9 @@
 """Локальный ранкер кандидатов (чистый Python, без внешних зависимостей).
 
-Веса обучены на train-сплите и 48 парах mFAVA_ru скриптом tools/train_ranker.py.
-Вывод: гейт «есть ли в ответе неподтверждённые фрагменты» и ранжирование
-кандидатов по риску. Используется бэкендом lexical по умолчанию.
+Default D1: fresh ranker на approved train и явно объявленных train-derived
+microclaims; модель/пороги выбираются только по val. Ни question, ни legacy
+v26 не подменяют чистый default. Исторический decoder сохранён для component
+experiments; tools/train_detector_ranker.py воспроизводит поставленные веса.
 """
 
 import json
@@ -103,12 +104,12 @@ def _grams(text, size=5):
     return {normalized[i : i + size] for i in range(max(0, len(normalized) - size + 1))}
 
 
-def features(text, start, end, answer, document, doc_tokens, doc_grams):
+def features(text, start, end, answer, document, doc_tokens, doc_grams, *, answer_token_count=None, document_stems=None, document_lower=None):
     """Признаки кандидата: 16 базовых + 21 дополнительный (без query_text)."""
     from .module import STOPWORDS, feature_vector, stem, tokens
 
     base, support = feature_vector(
-        text, len(answer), doc_tokens, None, None, doc_grams, start, len(document)
+        text, len(answer), doc_tokens, None, document_stems, doc_grams, start, len(document)
     )
     toks = tokens(text)
     unique = {token.lower() for token in toks}
@@ -129,10 +130,10 @@ def features(text, start, end, answer, document, doc_tokens, doc_grams):
         digits / max(1, len(text)),
         stop,
         float(bool(NOINFO_RE.search(text))),
-        float(text.strip().lower() in (document or "").lower()),
+        float(text.strip().lower() in (document_lower if document_lower is not None else (document or "").lower())),
         covered_five,
         len(five & doc_grams),
-        len(toks) / max(1, len(tokens(answer))),
+        len(toks) / max(1, answer_token_count if answer_token_count is not None else len(tokens(answer))),
         (len(answer) - end - 1) / max(1, len(answer)),
         base[3],
         base[5],
@@ -142,6 +143,36 @@ def features(text, start, end, answer, document, doc_tokens, doc_grams):
         base[14],
     ]
     return base + extra
+
+
+class FeatureContext:
+    """Per-pair sufficient statistics; no global/user-text cache or truncation.
+
+    The only position-dependent columns of features() are 14, 30 and 36.
+    Repeated sentence text can share the other columns, without changing the
+    feature order, fitted weights, thresholds, candidate universe or decoder.
+    """
+    def __init__(self, answer, document, context=None):
+        from .module import document_context, tokens
+
+        self.answer, self.document = answer, document
+        self.context = context if context is not None else document_context(document)
+        self.answer_token_count = len(tokens(answer))
+        self.document_lower = document.lower()
+        self.cache = {}
+
+    def vector(self, text, start, end):
+        values = self.cache.get(text)
+        if values is None:
+            values = features(text, 0, len(text) - 1, self.answer, self.document, self.context[0], self.context[2],
+                              answer_token_count=self.answer_token_count, document_stems=self.context[1],
+                              document_lower=self.document_lower)
+            if len(self.cache) < 512 and len(text) <= 4096:
+                self.cache[text] = values
+        result = list(values)
+        result[14] = result[36] = start / len(self.answer) if self.answer else 0.0
+        result[30] = (len(self.answer) - end - 1) / max(1, len(self.answer))
+        return result
 
 
 def pair_features(rows, scores, answer):
@@ -198,32 +229,30 @@ def mode_features(scored, answer, document):
     ]
 
 
-def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nms_iou=None,
-                 collect_support=False, question=None):
-    """Возвращает спаны контракта; по умолчанию выбирает режим по обученному гейту.
+def score_candidates(answer, document, *, context=None, use_mode=True):
+    """The actual fitted scorer/gates, separated from threshold/boundary decoding.
 
-    Явные пороги отключают выбор режима и воспроизводят legacy-декодирование.
+    Threshold selection consumes these SAME rows, not a surrogate model. No
+    gold labels or split IDs are accepted by the runtime scorer.
     """
-    from . import tree_model
-    from .module import candidate_spans, document_context, predict_type, confidence
+    from .module import document_context, sentence_spans
+    from .claims import candidate_spans
     from .local_ranker import logistic, predict_trees
 
     weights = _model()
-    v26 = _v26()
-    if v26.get("trees") and question is not None:
-        return _select_spans_v26(v26, answer, document, question, collect_support,
-                                 gate, threshold, max_spans, nms_iou)
-    explicit = any(value is not None for value in (gate, threshold, max_spans, nms_iou))
-    use_mode = not explicit and "mode" in weights and "local_hgb" in weights
+    if weights.get("schema") == "d1-ranker-v1":
+        from .fresh_ranker import score_candidates as fresh_score
+        return fresh_score(answer, document, weights, context)
+    use_mode = use_mode and "mode" in weights and "local_hgb" in weights
     text = answer or ""
     if not text:
-        return ([], {}) if collect_support else []
+        return {"rows": [], "gate_probability": 0.0, "gate": 1.0, "config": {}, "local_mode": False}
     doc = document or ""
-    context = document_context(doc)
-    doc_tokens, doc_grams = context[0], context[2]
+    context = context if context is not None else document_context(doc)
+    feature_context = FeatureContext(text, doc, context)
     scored = []
     for start, end, fragment in candidate_spans(text):
-        x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
+        x = feature_context.vector(fragment, start, end)
         scored.append(
             {"start": start, "end": end, "text": fragment, "features": x}
         )
@@ -235,32 +264,37 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
         local_mode = mode_probability >= weights.get("mode_cut", 0.70)
     if local_mode:
         config = weights["local_config"]
-        scored = []
-        for start, end, fragment in candidate_spans(text):
-            if start == 0 and end == len(text) - 1:
-                continue
-            x = features(fragment, start, end, text, doc, doc_tokens, doc_grams)
-            scored.append(
-                {
-                    "start": start,
-                    "end": end,
-                    "text": fragment,
-                    "features": x,
-                    "risk": predict_trees(weights["local_hgb"], x),
-                }
-            )
+        # A one-sentence claim is both "local" and the whole answer. Removing
+        # it used to erase the only candidate carrying its number/entity
+        # mismatch. Only suppress the synthetic whole of MULTIPLE sentences.
+        if len(sentence_spans(text)) > 1:
+            scored = [item for item in scored if not (item["start"] == 0 and item["end"] == len(text) - 1)]
+        for item in scored:
+            item["risk"] = predict_trees(weights["local_hgb"], item["features"])
         gate_probability = 1.0
         gate = -1.0
     else:
         for item in scored:
             item["risk"] = _logit(item["features"], weights["cand"], FEATURE_COUNT)
         config = weights.get("config", {})
-        gate = config.get("gate", GATE) if gate is None else gate
+        gate = config.get("gate", GATE)
         gate_probability = _logit(
             pair_features(scored, [item["risk"] for item in scored], text),
             weights["pair"],
             PAIR_FEATURE_COUNT,
         )
+    return {"rows": scored, "gate_probability": gate_probability, "gate": gate,
+            "config": config, "local_mode": local_mode}
+
+
+def decode_candidates(table, *, gate=None, threshold=None, max_spans=None, nms_iou=None, collect_support=False,
+                      type_thresholds=None, margin=0.0):
+    """Pure product decoder, also used verbatim by the val sweep and trainer."""
+    from .module import confidence, predict_type
+
+    scored, config = table["rows"], table["config"]
+    gate_probability = table["gate_probability"]
+    gate = table["gate"] if gate is None else gate
     support_map = {(item["start"], item["end"]): item["features"][16] for item in scored}
     if not scored:
         return ([], {}) if collect_support else []
@@ -272,9 +306,18 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
     order = sorted(range(len(scored)), key=lambda index: (-scored[index]["risk"], scored[index]["start"]))
     accepted = []
     for index in order:
-        if scored[index]["risk"] < threshold:
-            break
         candidate = scored[index]
+        if type_thresholds is None:
+            if candidate['risk'] < threshold:
+                break
+        else:
+            family = candidate.get('precision_type')
+            if family not in type_thresholds:
+                raise ValueError('missing decision threshold for precision type: ' + str(family))
+            if candidate['risk'] < type_thresholds[family] + margin:
+                # A later, lower-risk candidate of another type may still pass.
+                # Per-type decisions must never use the scalar threshold break.
+                continue
         if any(
             iou(candidate["start"], candidate["end"], other["start"], other["end"]) > nms_iou
             for other in accepted
@@ -290,13 +333,104 @@ def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nm
                 "start": item["start"],
                 "end": item["end"],
                 "risk": round(item["risk"], 4),
-                "type": predict_type(item["text"], 0.0),
+                "type": item.get("precision_type") or predict_type(item["text"], 0.0),
                 "confidence": confidence(item["risk"]),
             }
         )
     if collect_support:
         return result, support_map
     return result
+
+
+def rescore_table(table, family="ranker"):
+    """Share the model path's existing lexical signal without loading a head.
+
+    This is an explicitly val-selected interim score family, not a trained
+    model-head prediction. Pair/mode probabilities remain the fitted ones.
+    """
+    if family == "ranker":
+        return table
+    if family != "shared_lexical":
+        raise ValueError("unknown detector score family: " + str(family))
+    from .module import score
+    return {**table, "rows": [dict(item, risk=score(item["features"][:16])) for item in table["rows"]]}
+
+
+_DECODER_CONFIG = None
+
+
+def decoder_config():
+    global _DECODER_CONFIG
+    if _DECODER_CONFIG is None:
+        path = Path(__file__).resolve().with_name("decoder_config.json")
+        payload = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        _DECODER_CONFIG = payload.get("parameters", payload)
+    return _DECODER_CONFIG
+
+
+_TYPE_CONFIG = None
+
+
+def type_config():
+    global _TYPE_CONFIG
+    if _TYPE_CONFIG is None:
+        payload = json.loads(Path(__file__).with_name('type_thresholds.json').read_text(encoding='utf-8'))
+        _TYPE_CONFIG = payload['parameters']
+    return _TYPE_CONFIG
+
+
+def select_spans(answer, document, gate=None, threshold=None, max_spans=None, nms_iou=None,
+                 collect_support=False, question=None, context=None):
+    """Default product scorer plus a separately val-selected operating point.
+
+    Explicit arguments retain the historical no-mode two-stage decoder. The
+    saved default operating point does not silently disable the fitted mode.
+    """
+    # A query must not silently reactivate historical v26 weights after the
+    # clean document+answer ranker has replaced them.
+    fresh_active = _model().get("schema") == "d1-ranker-v1"
+    v26 = _v26() if question is not None and not fresh_active else {}
+    if v26.get("trees") and question is not None:
+        return _select_spans_v26(v26, answer, document, question, collect_support,
+                                 gate, threshold, max_spans, nms_iou)
+    explicit = any(value is not None for value in (gate, threshold, max_spans, nms_iou))
+    saved = {} if explicit else decoder_config()
+    table = rescore_table(score_candidates(answer, document, context=context, use_mode=not explicit and saved.get("mode_policy") != "global"), saved.get("score_family", "ranker"))
+    if fresh_active and not explicit:
+        from .precision import apply as precision_filter
+        table = precision_filter(table, answer or '', document or '')
+        from .multispan import lexical_config, decode as joint_decode, with_units
+        joint = lexical_config()
+        if joint is not None:
+            from .span_confidence import probability
+            spans = joint_decode(with_units(table, answer or ''), joint['policy'])
+            for span in spans:
+                span['confidence'] = probability(span['risk'], joint['span_calibration'])
+            support = {(row['start'], row['end']): row['features'][16] for row in table['rows']}
+            return (spans, support) if collect_support else spans
+    gate = saved.get("gate", gate)
+    if saved.get("gate_policy") == "none":
+        gate = -1.0
+    from . import boundaries
+    boundary = {} if explicit else boundaries.config()
+    policy = type_config() if fresh_active and not explicit else {}
+    selected = decode_candidates(table, gate=gate, threshold=saved.get("threshold", threshold),
+                                 max_spans=boundary.get("max_spans", saved.get("max_spans", max_spans)),
+                                 nms_iou=saved.get("nms_iou", nms_iou), collect_support=collect_support,
+                                 type_thresholds=policy.get("thresholds"), margin=policy.get("margin", 0.0))
+    if explicit or not boundary:
+        return selected
+    options = {key: boundary[key] for key in ("snap_mode", "merge_gap_tokens", "min_tokens")}
+    def finish(spans):
+        spans = boundaries.apply(spans, answer, **options)
+        if fresh_active:
+            from .span_confidence import apply as calibrated_confidence
+            spans = calibrated_confidence(spans)
+        return spans
+    if collect_support:
+        spans, support = selected
+        return finish(spans), support
+    return finish(selected)
 
 
 def _select_spans_v26(payload, answer, document, question, collect_support,

@@ -64,8 +64,9 @@ def build_encoder(torch, config):
             self.norm2 = nn.LayerNorm(dim)
             self.ff = nn.Sequential(nn.Linear(dim, ff), nn.GELU(), nn.Linear(ff, dim))
 
-        def forward(self, values):
-            out, weights = self.attn(values, values, values, need_weights=True, average_attn_weights=False)
+        def forward(self, values, padding_mask=None):
+            out, weights = self.attn(values, values, values, key_padding_mask=padding_mask,
+                                     need_weights=True, average_attn_weights=False)
             values = self.norm1(values + out)
             values = self.norm2(values + self.ff(values))
             return values, weights
@@ -83,8 +84,9 @@ def build_encoder(torch, config):
             positions = torch.arange(ids.shape[1], device=ids.device).unsqueeze(0)
             values = self.embed(ids) + self.pos(positions)
             attentions = []
+            padding_mask = ids.eq(0)
             for block in self.blocks:
-                values, weights = block(values)
+                values, weights = block(values, padding_mask)
                 attentions.append(weights)
             values = self.norm(values)
             logits = self.head(values[:, 0])
@@ -135,7 +137,9 @@ def load(directory):
     if not path.is_file():
         raise FileNotFoundError(f"веса не найдены: {path}")
     torch = runtime()
-    payload = torch.load(path, map_location="cpu", weights_only=False)
+    # Local checkpoints contain only tensors and primitive metadata; never
+    # permit arbitrary pickle globals while opening a delivered checkpoint.
+    payload = torch.load(path, map_location="cpu", weights_only=True)
     tokenizer = Tokenizer(payload["vocab"])
     config = payload["config"]
     model = build_encoder(torch, config)
