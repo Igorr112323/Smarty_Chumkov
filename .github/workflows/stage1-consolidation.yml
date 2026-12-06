@@ -14,6 +14,7 @@ on:
 permissions:
   contents: read
   actions: read
+  issues: write
 env:
   SPANVER_SOURCE_SHA: ${{ github.sha }}
   SPANVER_CONSOLIDATION_STAGE: ${{ inputs.stage || 'curve-fixtures' }}
@@ -60,6 +61,8 @@ jobs:
              'corpus_model_operations_performed':False,'VAL_or_held_opened':False,
              'all_pass':bool(cases) and not any(counts[k] for k in ('failures','errors','skipped'))}
           write_json('out/stage1-fixtures/fixtures.json',r)
+          from tools.stage1_evidence import publish
+          publish(r)
           if not r['all_pass']:raise SystemExit(1)
           PY
       - uses: actions/upload-artifact@v4
@@ -84,7 +87,9 @@ jobs:
       - name: Authenticate and download only frozen TRAIN OOF and gold
         run: python tools/stage1_tradeoff.py --download
       - name: Full registered scalar curve and disjoint-policy budget transfer; no fit or fresh inference
-        run: python tools/stage1_tradeoff.py
+        run: |
+          python tools/stage1_tradeoff.py
+          python tools/stage1_evidence.py --publish out/stage1-tradeoff/public/tradeoff.json --directory out/stage1-tradeoff/public
       - uses: actions/upload-artifact@v4
         if: always()
         with:
