@@ -96,11 +96,47 @@ Missing/corrupt QC or equal-but-wrong weights still fail; no labels, .5threshold
 features, weights, folds, learner or numerical recipe is changed to manufacture
 an effect. AST equality limits the copied preflight change to **one exact
 if/raise removal**; all fit/selection code remains verbatim and all old source
-pins/failures stay exact. Corpus-free positive/refusal/no-op regressions are
-registered but **not yet run**. New no-fit completion is not dispatched. Numerical
-OOF remains blocked until both source-bound successful prerequisites. Only then
-may the already registered18+18QC OOF run, with an honest zero/negative result
-allowed. Neither original FAIL nor path-completion FAIL is erased or passed. Stage1 complete19arm result
+pins/failures stay exact. Corpus-free positive/refusal/no-op CI
+**47625684995/job146006495927@6f1abfb SUCCESS**, **235tests/0failures/errors/skips**;
+[source-bound fixture receipt](../../data/v6_qc_ablation_target_fixtures_receipt.json),
+[actual authored report](v6-qc-evidence/target-completion-authored.json).
+This is an engineering prerequisite, not a corpus integration or QC quality
+measurement. New no-fit completion is **not dispatched**. Numerical OOF remains
+blocked until a successful source-bound no-fit receipt. Only then may the
+already registered18+18QC OOF run, with an honest zero/negative result allowed.
+Neither original FAIL nor path-completion FAIL is erased or passed.
+
+### Transport resource blocker detected before dispatch
+
+The pre-dispatch check found **no `.private/v6-auto/` directory or original
+`transport-private.pem` in the current workspace**. Only the registered public
+key remains, SHA256
+`0835120127eea502dcb2da8c76d27e693075c04a85e940273f1dc8e2fdf3ba72`.
+No secure external backup is known/registered here; irrecoverable loss is not
+claimed. The previously local blind250 input and unsealed A drafts are also not
+present in this workspace; no completed A/B/seal/admission existed to lose.
+Historical private-transfer/draft activity is not silently represented as a
+currently available file. Sealed/admitted AI labels remain0.
+
+[Explicit resource incident](../../data/v6_qc_target_completion_transport_blocker.json).
+No key was regenerated/replaced/transmitted, no source was reconstructed or
+substituted, and no target-aware TRAIN keys or datasets were opened. Live API
+history confirms **0 manual dispatches** of the new target-completion workflow.
+Do not launch a recipient that cannot receive its approved source keys.
+
+The read-only repository Actions-secrets public-key query returned **403,
+`Resource not accessible by integration`**. Existing repository/CI access works;
+this is a protected-secret permission limit, not evidence of a broken model or
+QC failure. No password/token/private key is requested in chat.
+
+Restore the **exact original** key through protected storage (never chat or
+Git) to continue this same registered plan. If that is impossible, key rotation,
+source replay/reconstruction and a durable protected transport/escrow scheme
+would require **separate explicit scope/identity/source-SHA proofs**; they are
+not authorized by the predicate-only decision and have not been attempted.
+A new key alone cannot open ciphertext encrypted for the missing original.
+QC ΔF1/CI and the rest of the sequential campaign remain unmeasured, not zero,
+negative, exhausted or completed. Stage1 complete19arm result
 is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and
 stacking remain paused. No full-TRAIN fit, new-campaign VAL or held.
 

@@ -777,8 +777,19 @@ decision was requested and **explicitly granted**:
 is now preregistered: independent exact target/weight/source oracle, disclosed
 binary/quality equality and learner channel use, raw encrypted matrices and
 no-op/refusal regressions. No numerical inputs/recipe change, forced effect or
-retroactive old PASS. New authored CI/no-fit completion not yet run. Zero fits/
-inference/OOF metrics/bootstrap/full-TRAIN/VAL/held in these stages; both FAILs
-and all old pins are preserved. Numerical QC OOF remains blocked until successful
-new receipts.1300fix ΔF1 remains unmeasured, not zero/negative; original SELECT
-closure is unaffected.
+retroactive old PASS. New target-aware authored CI
+**47625684995/job146006495927@6f1abfb SUCCESS235tests/0failure/error/skip**;
+[receipt](../../data/v6_qc_ablation_target_fixtures_receipt.json).
+Before any manual target preflight, the required original private transport key
+and private campaign directory were found absent in the current workspace;
+[resource incident](../../data/v6_qc_target_completion_transport_blocker.json).
+No key regeneration, packet substitution or source reconstruction was attempted.
+Repository Actions-secret public-key metadata returned403; a protected original-
+key restore or separately authorized transport feasibility/recovery plan is
+required. This is a resource blocker, not a third failed preflight or measured
+negative QC effect. New workflow manual dispatch count0. Previously local blind
+inputs/unsealed A drafts are not currently available; sealed/admitted AI labels0.
+Zero new fits/inference/OOF metrics/bootstrap/full-TRAIN/VAL/held; both FAILs and
+all old pins are preserved. Numerical QC OOF remains blocked.1300fix ΔF1 remains
+unmeasured, not zero/negative; original SELECT closure is unaffected. No lever-
+exhaustion/target achievement/campaign closure is inferred.

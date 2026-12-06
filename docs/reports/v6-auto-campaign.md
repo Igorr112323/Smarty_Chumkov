@@ -47,6 +47,18 @@ No new-stage silver fit,
 ensemble fit, QC quality effect, final freeze, final VAL or held evaluation has
 been completed by this extension.
 
+**Current private-resource availability:** after target-aware authored CI
+47625684995 PASS235zero-skip tests, the pre-dispatch check found no original
+`.private/v6-auto/` directory/key/blind input/unsealed drafts in this workspace.
+Historical private-transfer/A-draft statements below describe prior activity,
+not currently available private files; final sealed/admitted AI labels remain0.
+[Resource incident](../../data/v6_qc_target_completion_transport_blocker.json).
+The key was not regenerated and no source packet was substituted/reconstructed.
+A protected-secret metadata request returned403; exact original-key restoration
+or a separately authorized transport-recovery feasibility plan is needed.
+No new target preflight was dispatched, no QC OOF/model fit occurred. Silver
+annotation cannot resume merely to work around this stage2 resource blocker.
+
 The new `v6_auto_label_qc_plan.json` registers only proof-rule fixtures followed
 by one CI-only QC/blind-input encryption stage. Rule definitions and privacy/
 lineage/final-confirmation requirements:
@@ -66,7 +78,7 @@ unresolved natural labels.
 | Full generator consistency audit and residual mismatch remeasurement | CI47551713243 SUCCESS; proof-only counts below; no model-quality effects measured |
 | Exact locked250 prediction-free input transfer | Encrypted export SUCCESS; opened only under ignored private workspace, no labels/predictions/lineage in input |
 | AI-assisted A/B strategy passes and arbitration | A private draft started; no complete A/B seal or arbitration, final0/250; not human |
-| Mandatory isolated1300synthetic-fix QC OOF ablation | [Registered](v6-qc-ablation.md); original47564905803 and path-completion47568258964 FAIL preserved. Read-only trace47569672689 SUCCESS5tests confirms nonidentical-binary-label predicate at line218. Curator now authorizes [separate target-aware predicate-only completion](../protocol/v6-qc-target-completion.md); independent oracle/no-op regressions registered, not yet run. No fits/quality; numerical OOF blocked until successful prerequisites |
+| Mandatory isolated1300synthetic-fix QC OOF ablation | [Registered](v6-qc-ablation.md); both previous FAILs preserved. Authorized target-aware authored CI47625684995 SUCCESS235zero-skip tests. New no-fit preflight not dispatched: original private transport key/current private directory unavailable; Actions-secrets metadata403. No regeneration/source substitution/OOF, numerical work blocked pending protected key recovery or separately authorized transport plan |
 | Separate downweighted silver TRAIN arm, OOF increment+CI | Not registered/run |
 | Honest nested bagging/logistic/GBM stacking points+CI | Not registered/run |
 | All historical candidate/cut-layer rebaseline | Incomplete:42 rows,18 mappings,24 unmeasured |
