@@ -1,0 +1,35 @@
+name: v6-QC-transport-feasibility-only
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-qc-transport-feasibility.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+jobs:
+  authored-metadata-only-no-keys-or-source-payloads:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Feasibility-only authority and unchanged original registrations, no model imports
+        run: python tools/audit_qc_transport_feasibility_v6.py --guard
+      - run: python -m pip install pytest==8.3.5 PyYAML==6.0.2
+      - name: Authored metadata, provenance, no-source and no-execution refusals only
+        run: python -m pytest -q tests/test_qc_transport_feasibility_v6.py --junitxml=out/QC-transport-feasibility/unit.xml
+      - name: Read only source and storage metadata; publish aggregates, never keys or packets
+        run: python tools/audit_qc_transport_feasibility_v6.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-transport-feasibility-public-metadata
+          path: out/QC-transport-feasibility/
+          retention-days: 90
+          if-no-files-found: error
