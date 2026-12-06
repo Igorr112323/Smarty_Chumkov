@@ -1,15 +1,15 @@
-name: v7-scoped-manual-engineering-controller
-run-name: ${{ inputs.stage == 'windows' && 'V7 authored window mechanics / v7-window-mechanics-001' || format('V7 corpus-free engineering / {0} / v7-pilot-002', inputs.stage) }}
+name: v7-scoped-manual-integrity-controller
+run-name: V7 integrity / ${{ inputs.stage }} / v7-integrity-001
 on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'Authored fixtures/windows or separately registered corpus-free pilot; NEVER task data'
+        description: 'New authored exact-gradient fixtures or sole existing-ONNX int8 diagnosis; NEVER task data'
         type: choice
-        options: [fixtures, windows, pilot]
+        options: [fixtures, quantization]
         default: fixtures
-      pilot_plan_sha256:
-        description: 'Only sole pilot requires its exact amended source-bound plan SHA'
+      integrity_plan_sha256:
+        description: 'Exact source-bound plan SHA, required only for sole quantization stage'
         type: string
         default: ''
 permissions:
@@ -18,8 +18,8 @@ permissions:
   issues: write
 env:
   SPANVER_SOURCE_SHA: ${{ github.sha }}
-  SPANVER_V7_PILOT_002_STAGE: ${{ inputs.stage || 'fixtures' }}
-  SPANVER_V7_PILOT_002_PLAN_SHA256: ${{ inputs.pilot_plan_sha256 }}
+  SPANVER_V7_INTEGRITY_STAGE: ${{ inputs.stage }}
+  SPANVER_V7_INTEGRITY_PLAN_SHA256: ${{ inputs.integrity_plan_sha256 }}
   GH_TOKEN: ${{ github.token }}
   PYTHONHASHSEED: '0'
   PYTHONDONTWRITEBYTECODE: '1'
@@ -28,65 +28,44 @@ env:
   MKL_NUM_THREADS: '2'
   NUMEXPR_NUM_THREADS: '2'
   TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
 concurrency:
-  group: v7-engineering-002-${{ inputs.stage || 'fixtures' }}
+  group: v7-integrity-001-${{ inputs.stage }}
   cancel-in-progress: false
 jobs:
   fixtures:
-    if: inputs.stage != 'windows'
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
-      SPANVER_V7_PILOT_002_STAGE: fixtures
-      HF_HUB_OFFLINE: '1'
-      TRANSFORMERS_OFFLINE: '1'
+      SPANVER_V7_INTEGRITY_STAGE: fixtures
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - name: Exact-source corpus-free fixture scope before dependencies
-        run: python tools/v7_engineering_pilot_002.py --stage guard
+      - name: Exact-source authored scope before dependencies; archived pilot plans not repinned
+        run: python tools/v7_integrity.py --guard
       - run: python -m pip install -r requirements-v7-engineering.txt
-      - name: Authored scope, early-report regression and tiny native ONNX/int8 only
+      - name: Authored full-graph versus RNG-exact streaming gradients and corpus-free scope adversaries
         run: |
-          mkdir -p out/v7-pilot-002-fixtures
-          python -m pytest -q tests/test_v7_engineering_pilot_002.py --junitxml=out/v7-pilot-002-fixtures/unit.xml
-      - name: Actual JUnit outcome, never task or speed acceptance
+          mkdir -p out/v7-integrity-fixtures
+          python -m pytest -q tests/test_v7_streaming_mil.py tests/test_v7_integrity.py --junitxml=out/v7-integrity-fixtures/unit.xml
+      - name: Actual authored JUnit, never task or speed acceptance
         if: always()
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-          from tools.protocol_common import provenance, write_json, sha256
-          from tools.v7_pilot_002_evidence import publish
-          source=Path('out/v7-pilot-002-fixtures/unit.xml')
-          cases=list(ET.parse(source).getroot().iter('testcase')) if source.is_file() else []
-          counts={'tests':len(cases), **{k:sum(c.find(t) is not None for c in cases) for k,t in [('failures','failure'),('errors','error'),('skipped','skipped')]}}
-          diagnostics=[{'testcase':c.attrib['name'],'kind':t,'authored_diagnostic':(c.find(t).text or '')[:18000]}
-                       for c in cases for t in ('failure','error') if c.find(t) is not None]
-          report={'schema':'v7-engineering-pilot-002-fixtures-v1','provenance':provenance(),**counts,
-                  'plan_sha256':sha256('data/v7_engineering_pilot_002_plan.json'),
-                  **{k:False for k in ('corpora_opened','pretrained_models_opened','task_training_performed','task_quality_measured',
-                     'VAL_or_held_opened','contract_speed_gate_measured','runtime_promoted','pilot_weights_used_for_task')},
-                  'authored_failure_diagnostics':diagnostics,
-                  'all_pass':bool(cases) and not any(counts[k] for k in ('failures','errors','skipped'))}
-          write_json('out/v7-pilot-002-fixtures/fixtures.json',report)
-          publish(report)
-          if not report['all_pass']: raise SystemExit(1)
-          PY
+        run: python tools/v7_integrity.py --junit out/v7-integrity-fixtures/unit.xml --out out/v7-integrity-fixtures/fixtures.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-engineering-002-authored-fixtures
-          path: out/v7-pilot-002-fixtures/
+          name: v7-integrity-001-authored-fixtures
+          path: out/v7-integrity-fixtures/
           if-no-files-found: error
           retention-days: 90
-  model:
-    if: github.event_name == 'workflow_dispatch' && inputs.stage == 'pilot'
+  quantization:
+    if: inputs.stage == 'quantization'
     needs: fixtures
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix: {slot: [small, base]}
@@ -95,76 +74,50 @@ jobs:
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - name: Separate first-attempt sole-dispatch guard before dependencies or models
-        run: python tools/v7_engineering_pilot_002.py --stage guard
+      - name: Sole source-bound existing-ONNX diagnostic before dependencies/artifact access
+        run: python tools/v7_integrity.py --guard
       - run: python -m pip install -r requirements-v7-engineering.txt
-      - name: Same fixed two-core full backward and native ONNX/int8 recipe; preserve every failure
+      - name: Compare only fixed parent graphs; no backward, task input or exporter rerun
         shell: bash
         run: |
-          mkdir -p out/v7-pilot-002-logs
-          python tools/v7_engineering_pilot_002.py --stage pilot --slot ${{ matrix.slot }} 2>&1 | tee out/v7-pilot-002-logs/${{ matrix.slot }}.log
-      - name: Preserve source-bound terminal or bounded early failure; never retry the pilot
+          mkdir -p out/v7-integrity-logs
+          python tools/v7_quantization_diagnostic.py --slot ${{ matrix.slot }} 2>&1 | tee out/v7-integrity-logs/${{ matrix.slot }}.log
+      - name: Preserve source-bound actual outcome including early failure, never retry numerics
         if: always()
         env:
-          V7_PILOT_SLOT: ${{ matrix.slot }}
+          V7_INTEGRITY_SLOT: ${{ matrix.slot }}
+          V7_INTEGRITY_PRIOR_STATUS: ${{ job.status }}
         run: |
           python - <<'PY'
-          import json, os
+          import os
           from pathlib import Path
-          from tools.protocol_common import provenance, write_json, sha256
-          from tools.v7_pilot_002_evidence import publish
-          slot=os.environ['V7_PILOT_SLOT']
-          path=Path('out/v7-engineering-pilot/continuation-002')/slot/'report.json'
-          if path.is_file():
-              report=json.loads(path.read_text())
+          from tools import v7_integrity as m
+          from tools.protocol_common import write_json
+          slot=os.environ['V7_INTEGRITY_SLOT']
+          source=Path('out/v7-integrity')/slot/'report.json'
+          if source.is_file():
+              report=m.read(source)
           else:
-              log=Path('out/v7-pilot-002-logs')/(slot+'.log')
-              report={'schema':'v7-engineering-pilot-002-model-v1','registration':'v7-pilot-002','slot':slot,
-                      'provenance':provenance(),'plan_sha256':sha256('data/v7_engineering_pilot_002_plan.json'),
-                      'all_pass':False,'execution_complete':False,
-                      **{k:False for k in ('corpora_opened','task_training_performed','task_quality_measured',
-                         'VAL_or_held_opened','contract_speed_gate_measured','runtime_promoted','pilot_weights_used_for_task')},
-                      'failure':{'phase':'no terminal report; original bounded corpus-free command output below',
-                                 'no_completed_work_inferred':True,'early_command_output':log.read_text()[-20000:] if log.is_file() else 'model command not started'}}
-              write_json(path,report)
-          publish(report)
+              log=Path('out/v7-integrity-logs')/(slot+'.log')
+              report={**m.common('quantization'),'slot':slot,'all_pass':False,'execution_complete':False,
+                      'runtime_candidate_selected':False,'new_backward_or_training_performed':False,
+                      'failure':{'phase':'no terminal diagnostic report; no completed work inferred',
+                                 'early_corpus_free_output':log.read_text()[-20000:] if log.is_file() else 'command did not start'}}
+              write_json(source,report)
+          if report['all_pass'] and os.environ['V7_INTEGRITY_PRIOR_STATUS'] != 'success':
+              report={**report,'all_pass':False,
+                      'failure':{'phase':'prior execution step failed despite an existing report; no stale green admitted'}}
+          write_json(source.with_name('publication.json'),report)
+          m.context('quantization')
+          m.transport.publish(m.validate(report))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-engineering-002-${{ matrix.slot }}-raw-exports-and-reports
+          name: v7-integrity-001-${{ matrix.slot }}-fixed-quantization-diagnostic
           path: |
-            out/v7-engineering-pilot/continuation-002/${{ matrix.slot }}/*.json
-            out/v7-engineering-pilot/continuation-002/${{ matrix.slot }}/exports/
-            out/v7-pilot-002-logs/${{ matrix.slot }}.log
-          if-no-files-found: error
-          retention-days: 90
-  authored-windows:
-    if: inputs.stage == 'windows'
-    env:
-      HF_HUB_OFFLINE: '1'
-      TRANSFORMERS_OFFLINE: '1'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false, lfs: false}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - name: Source-bound authored-only scope before dependencies
-        run: python tools/v7_window_mechanics.py --guard
-      - run: python -m pip install -r requirements-stage1-modern.txt
-      - name: Authored full-coverage bags, native offsets and contract-boundary counterexamples
-        run: |
-          mkdir -p out/v7-window-mechanics
-          python -m pytest -q tests/test_v7_windows.py tests/test_v7_window_scope.py --junitxml=out/v7-window-mechanics/unit.xml
-      - name: Actual JUnit outcome; no corpus, quality or speed acceptance
-        if: always()
-        run: python tools/v7_window_mechanics.py --junit out/v7-window-mechanics/unit.xml --out out/v7-window-mechanics/fixtures.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: v7-authored-window-mechanics
-          path: out/v7-window-mechanics/
+            out/v7-integrity/${{ matrix.slot }}/*.json
+            out/v7-integrity/${{ matrix.slot }}/results/
+            out/v7-integrity-logs/${{ matrix.slot }}.log
           if-no-files-found: error
           retention-days: 90

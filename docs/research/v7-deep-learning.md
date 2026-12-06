@@ -99,6 +99,36 @@ initialization; не смешиваем scope меток с точностью n
 и float embeddings означают, что nominal int8 не гарантирует 530000000 bytes;
 этот путь — резервная идея, не замена основной RuModernBERT-base ставки.
 
+### DeBERTa / mDeBERTa — token pretraining не равно grounded span supervision
+
+Первичные источники: [DeBERTa, 2006.03654v6, §§2–3.1](https://arxiv.org/html/2006.03654v6),
+[DeBERTaV3, 2111.09543v2, §§3.2/4.2, Table6](https://arxiv.org/html/2111.09543v2).
+Disentangled attention разделяет content/relative-position representations;
+content-to-content, content-to-position и position-to-content — не новая
+гарантия минимальных error spans. В V3 replaced-token detection заменяет MLM;
+GDES останавливает discriminator gradient в generator embedding и сохраняет
+отдельную обучаемую поправку. Это **pretraining objective**, не доказательство,
+что замена числа в ответе уже умеет проверяться по grounding context.
+
+Table6 действительно включает русский: zero-shot XNLI accuracy mDeBERTa-base
+80.8 против78.1 у XLM-R-base; average79.8 против76.2 по15языкам. Это **XNLI
+accuracy**, не hallucination token/span F1 и не сравнение с RuModernBERT на нашем
+gold. Нужны те же answer-only labels, реальные source folds и frozen evaluation.
+
+**Бюджетная развилка:** §4.2 использует250k SentencePiece vocabulary, hidden768.
+Если embeddings остаются fp32 при обычном Linear-only int8, одна таблица
+`250000×768×4 = 768000000 bytes` уже больше530000000. Это аналитический расчёт
+по заявленной архитектуре, **не измерение экспортированного bundle**. Поэтому
+предлагать mDeBERTa/XLM-R как автоматически допустимую int8 замену нельзя:
+сначала проверенный embedding quantization/vocabulary-distillation путь,
+реальные graph bytes, offline parity и качество. Основная ставка остаётся
+RuModernBERT-base; NLI initialization — отдельная будущая hypothesis.
+
+[Дополнительный immutable rights audit](../../data/v7_additional_research_provenance.json):
+`microsoft/DeBERTa@4d7fe0bd4fb3c7d4f4005a7cafabde9800372098`, LICENSE содержитMIT.
+Это разрешение на repository code, **не** проверка licenses каждого model/data
+artifact. Ни нового upstream source в product, ни весов/корпуса не импортировано.
+
 ### FActScore — атомы для проверки генератора, не готовые span labels
 
 Первичные источники: [Min et al., 2305.14251v2](https://arxiv.org/abs/2305.14251),
@@ -126,9 +156,15 @@ judge score как сертификат нового synthetic sample. Отде�
 
 Первичные источники: [Zha et al., 2305.16739](https://arxiv.org/abs/2305.16739),
 [официальный репозиторий](https://github.com/yuh-zha/AlignScore).
-4.7M примеров из семи задач: NLI, QA, paraphrase, fact verification, retrieval,
-similarity, summarization. Разнообразие связей support/refute важнее одного
-словаря подстановок.
+По [primary ACL paper, §§3–4](https://aclanthology.org/2023.acl-long.634.pdf):
+4.7M примеров из15datasets/семи задач: NLI, QA, paraphrase, fact verification,
+retrieval, similarity, summarization; cap500k/dataset,3epochs,batch32.
+Архитектура — sharedRoBERTa **CLS + три task heads** (3-wayCE, binaryCE, MSE),
+не native minimal-span token supervision. Inference делит context по sentence
+boundaries примерно на350tokens, для каждого claim sentence берёт max support
+по chunks, затем mean по claim sentences. Разнообразие связей support/refute
+важнее одного словаря подстановок, но chunk aggregation не доказывает
+полного multi-hop support или минимальных границ.
 
 **Переносим:** контекстные hard negatives и разные формы одного отношения;
 в будущем — отдельный auxiliary alignment loss, если токенный baseline
@@ -304,8 +340,16 @@ auxiliary head будет нашей адаптацией идеи, а не за
 **Span scoring:** [GlobalPointer, 2208.03054v1](https://arxiv.org/html/2208.03054v1)
 моделирует пары start/end и imbalance. Идея полезна для локальных bounded spans,
 но полный T×T scorer недопустимо наивно запускать для 2M-character answer.
-Прежде чем добавлять такой head, надо зарегистрировать windowing, границы
-межоконных spans и стоимость. Код/тексты из NC/ND работы не заимствуются.
+По [§§3.2–3.4](https://arxiv.org/html/2208.03054v1) score типаα — bilinear
+`q_i^T R_(j-i) k_j`; loss — сумма `log(1+Σexp(-s_positive))` и
+`log(1+Σexp(s_negative))`, а не CE по каждому токену. EfficientGP уменьшает
+**параметры** type heads shared extraction + lightweight classification, но не
+убирает саму quadratic span grid. Нулевой author threshold не является нашей
+probability calibration. Для первого curriculum остаётся tokenCE; если gold OOF
+покажет именно adjacent-span/boundary bottleneck — сравнить bounded start/end
+или BIO head внутри inner selection. Прежде чем добавлять span scorer, надо
+зарегистрировать windowing, границы межоконных spans и стоимость. Код/тексты
+из NC/ND работы не заимствуются.
 
 ### Практические transfer counterexamples, не изменение метрик
 
@@ -315,7 +359,9 @@ Min hallucination log-odds по context windows соответствует max s
 whole-document labels используются один раз на bag, не навешиваются на каждое
 окно без evidence. Ни cross-window multi-hop reasoning, ни спонтанная поддержка
 так не решены; costs учитывают ВСЕ windows/tokens. Численные бюджеты/fit ещё
-не sealed и tests пока не объявлены выполненными.
+не sealed. Их authored CI отдельно завершился **55PASS/0fail/error/skip**,
+run47683170224@c4ab235, [receipt](../../data/v7_window_mechanics_fixtures_receipt.json).
+Это проверка механики, не pretrained/task acceptance.
 
 Два authored случая вскрывают отдельную проблему переноса objectives:
 `12 34` с двумя gold spans превращается бинарным token oracle в одну полосу,
@@ -397,6 +443,27 @@ microbatches × измеренное время плюс download/export/IO, с 
 runner нельзя честно обещать полные base epochs до такого измерения. Checkpoint
 resume сохраняет optimizer/scheduler/RNG/sample cursor; это продолжение одного
 fit, не favorable restart и не смена seeds.
+
+### Реальный CPU pilot002 и следующая bounded-memory гипотеза
+
+После сохранённого отрицательного001 выполнен отдельный technical002,
+**47683498608@c4ab235, attempt1SUCCESS**, оба slots. [Полный отчёт и raw links](../reports/v7-engineering-002.md).
+Mean full step при2×512 — small1.791613s/base9.843948s; trainable params
+34392194/149015810; first/last/token head gradients/parameter changes подтверждены.
+Это20optimizer steps на fabricated IDs, **не** эпохи synthetic/gold.
+
+All-context × all-answer MIL нельзя бездумно обучать, удерживая все window
+graphs base в RAM. Новая authored hypothesis: no-grad full coverage → min-logit
+first-winner per original answer token → exact-RNG recomputation только окон,
+получивших gradient. Это та же piecewise min derivative, но с дополнительным
+forward compute; не предлог исключить «дорогие» context windows.
+[PyTorch2.6 checkpoint notes/warnings](https://docs.pytorch.org/docs/2.6/checkpoint.html)
+объясняют необходимость replay RNG и риск stateful/global-variable расхождения.
+Наш новый streaming код не копирует PyTorch checkpoint implementation и сначала
+ограничен stateless CPUfp32; CUDA/autocast/stateful modules не обещаются.
+Сравниваются whole-graph loss/every-gradient/optimizer-step/global-RNG, включая
+random tiny-native ModernBERT. До реального JUnit это только написанный код.
+[Отдельная registration](../protocol/v7-integrity.md), без task-training authority.
 
 ### Законные бесплатные GPU: документация ≠ выданный ресурс
 
@@ -491,6 +558,21 @@ Lexical-only routing, не обрабатывающее все положенн�
 называется model-mode. Если base не проходит, диагноз ведёт к измеримой
 архитектурной оптимизации/дистилляции, не ослаблению лимита.
 
+**Измеренный, но пока не объяснённый int8 risk002:** max all-position probability
+delta `.324492455` small и `.536708832` base, хотя native→fp32 ONNX parity и
+separate int8 reload прошли. Это не task accuracy/SpanF1 и ещё не active-answer
+error: текущая сводка включала context и padding. Новая одноразовая corpus-free
+comparison использует **сохранённые**002graphs, без повторного backward/export:
+storedQInt8, QInt8+reduce_range, QUInt8; separately answer/context/pad и raw matrices.
+Документированный U8S8 saturation — **одна гипотеза**, не установленная причина;
+ISA flags/kernel path и обычная quantization/outlier sensitivity требуют анализа.
+Отсутствие saturation у U8U8 не гарантирует маленький task delta. Новые
+formats здесь не выбираются в production и не заменяют OOF quantized-quality
+measurement. API source fetch дляORTv1.22.0 вернул404; это сохранено в
+[research provenance](../../data/v7_additional_research_provenance.json),
+точные reduce_range/QUInt8 calls дополнительно покрываются authored CI fixtures,
+не утверждением об успешно прочитанном source.
+
 ## 7. Что осталось исследовать/подтвердить перед numerical freeze
 
 - [ ] Завершить запрошенную существенную исследовательскую фазу; elapsed
@@ -504,12 +586,19 @@ Lexical-only routing, не обрабатывающее все положенн�
 - [x] Corpus-free authored инженерные tests: **30/30, failures0/errors0/skips0**
   в47680273168@ce69315, attempt1; [receipt](../../data/v7_engineering_fixtures_receipt.json).
   Это tiny random encoder/ONNX, **не** реальный pretrained pilot.
-- [ ] Corpus-free CPU throughput/memory/export: единственный
-  [v7-pilot-001](../protocol/v7-engineering-pilot.md), run47680642922@ce69315,
-  attempt1 **FAILED**, оба model steps failed, сохранены negative aggregates.
-  Нет terminal model report/backward/export — не делаем вывод, что они выполнены.
-  Причина требует транспорта двух существующих corpus-free job logs; повтор
-  этой регистрации запрещён. [Terminal receipt](../../data/v7_engineering_pilot_receipt.json).
+- [x] Первый corpus-free CPU throughput/memory/export теперь есть в отдельном
+  technical002 **47683498608@c4ab235SUCCESS**, [receipt](../../data/v7_engineering_002_pilot_receipt.json).
+  Task throughput/quality/speed пока не измерены; int8 deltas требуют диагноза.
+  [v7-pilot-001](../protocol/v7-engineering-pilot.md) **47680642922@ce69315FAILED**
+  остаётся отрицательным, без terminal backward/export. Log diagnostic
+  **47681645514@1459bfaFAILED** аутентифицировал только свой transport exception;
+  первоначальная root cause неизвестна. Никаких дальнейших log retrieval или
+  pilot001 reruns. [Оригинальный negative receipt](../../data/v7_engineering_pilot_receipt.json).
+- [x] Authored full-coverage окна/offsets/fixed-evaluator counterexamples:
+  **47683170224@c4ab235SUCCESS55PASS**; continuation lifecycle tests
+  **47683167135@c4ab235SUCCESS33PASS**, везде0fail/error/skip.
+- [ ] Новые exact-gradient streaming fixtures и partitioned int8 diagnosis
+  integrity001 написаны, но ещё не исполнены; не выдаются за measurement.
 - [ ] Большая deterministic generation в manual CI; sample semantic review и
   source-bound admission receipt **до** первого synthetic pretrain.
 - [ ] TRAIN-only loader gold551 и nested fit ledger; нет `load_registry()`,
