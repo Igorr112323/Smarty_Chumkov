@@ -84,6 +84,16 @@ labels согласно доступному evidence; при inference беру
 Максимум support также может маскировать противоречие случайным совпадением:
 нужна своя OOF ablation, а не уверенность по статье.
 
+Уточнение по [§4.2 первого полного описания](https://arxiv.org/html/2406.00975v1):
+labels там получены преимущественно на уровне **предложений**, не минимальных
+подстрок. Весь partially supported sentence помечается unsupported; «generally
+supported» transitional text и честный отказ из-за нехватки информации считается
+supported во всех окнах. NLI head из3классов переносится к token positions:
+учат entailment против contradiction и выводят entailment probability. Поэтому
+нельзя импортировать их sentence-wide labels как будто это минимальные gold
+spans нашего IoU evaluator. Переносим evidence-window механизм/идею NLI
+initialization; не смешиваем scope меток с точностью native токенного head.
+
 Не импортируем неустановленные по лицензии Luna weights/data. 440M параметров
 и float embeddings означают, что nominal int8 не гарантирует 530000000 bytes;
 этот путь — резервная идея, не замена основной RuModernBERT-base ставки.
@@ -128,6 +138,28 @@ C2D требует составить факт из двух предложен�
 Сами авторы пишут, что удаление supporting sentence **вероятно**, а не
 логически гарантированно, убирает support: информация бывает дублирована.
 
+Подробная проверка [Appendix A.1–A.3, F–G](https://arxiv.org/html/2404.10774v2)
+даёт три практически важных ограничения, которые теряются в кратком abstract:
+
+1. Три автора независимо, без автоматических labels, разметили по **40** примеров
+   C2D/D2C; Fleiss κ **.51/.70**. После adjudication автоматические labels
+   совпали с их consensus лишь в **80%/78%**. Это маленькое, авторское, не
+   универсальное исследование — и уж точно не zero-noise guarantee.
+2. В ablation Table6 average balanced accuracy full `.747`, без C2D `.727`,
+   без D2C `.715`, без обоих `.599`. Эти **BAcc**, не SpanF1 и не наша оценка.
+   Figure5: упрощённая «сделай unsupported summary» D2C-Simp даёт хуже chance
+   на held-out C2D. Одного большого числа правдоподобных подстановок мало:
+   нужны многосоставные факты, necessary-support tests и cross-family перенос.
+3. Appendix G: сначала2epochs без D2C, затем1epoch на7k D2C с LR `1e-5`;
+   authors сообщают лучший результат, чем all-at-once mixture. Их объяснение —
+   восстановление естественного распределения контекста в конце. Это
+   мотивирует наш synthetic→gold curriculum, **не доказывает** его gain.
+
+При C2D non-support generation **53%** документов всё ещё поддерживали claim и
+были отвергнуты entailment check (Appendix D, Data Rejection Rate). Проверка «мы удалили предложение»
+без residual-support контроля неприемлема. Наш typed renderer решает только
+более узкую конструктивную задачу; на natural language нужна отдельная проверка.
+
 **Переносим сейчас:** один answer с двумя контекстами, где ровно определённые
 claims меняют support; несколько фактов в одной строке; помехи с теми же
 значениями у другого subject; построение exact offsets в момент рендеринга.
@@ -140,13 +172,17 @@ renderer и отдельным sample review **до training**. Качество
 не принимается.
 
 Лицензии различаются: repository code **Apache-2.0**, а
-[C2D/D2C dataset card](https://huggingface.co/datasets/lytang/C2D-and-D2C-MiniCheck/blob/main/README.md)
+[C2D/D2C dataset card@1f698000](https://huggingface.co/datasets/lytang/C2D-and-D2C-MiniCheck/blob/1f698000d2f0e39c6830c74d66f793c02a1d9259/README.md)
 объявляет **MIT**. Это не разрешение на произвольную агрегацию чужих текстов.
-[LLM-AggreFact card](https://huggingface.co/datasets/lytang/LLM-AggreFact)
-**прямо запрещает pretraining/fine-tuning на benchmark**. Поэтому этот benchmark
-не входит в training ни как weak teacher, ни как «добавочные 60k». Карточки
-проверены как правовые метаданные; bulk dataset/weights не скачивались,
-случайные preview rows из поиска в training/generator не использованы.
+[LLM-AggreFact card@981dfd0b](https://huggingface.co/datasets/lytang/LLM-AggreFact/blob/981dfd0bd8e58e7238a9ab92b2e6ea44bce918e4/README.md)
+содержит **CC-BY-ND-4.0** и **прямо запрещает pretraining/fine-tuning на benchmark**.
+Поэтому этот benchmark не входит в training ни как weak teacher, ни как
+«добавочные 60k». Card также предупреждает: в benchmark validation входит
+конверсия RAGTruth training subset — разные названия репозиториев не гарантируют
+независимость данных. Карточки проверены как правовые метаданные; bulk
+training/evaluation payloads/weights не скачивались, preview rows из поиска
+в training/generator не использованы. Pinned README revision фиксирует карточку,
+**не** полный проверенный immutable revision всех underlying dataset files.
 
 ### Multilingual successors 2025–2026 — резерв, не основание чужими F1 закрыть ТЗ
 
@@ -166,6 +202,57 @@ mmBERT указаны 8192 tokens, batch8×accum4, LR `1e-5`, 3 epochs, answer-o
 float embedding bytes при Linear-only int8. Не стартуем англоязычный transfer
 до этого барьера и не выдаём sequence-level MiniCheck labels за span labels.
 Данные PsiloQA/MultiWikiQHalluA пока остаются leads, не admitted inputs.
+
+### PsiloQA — масштабируемый span transfer с явными языковыми/semantic gaps
+
+Первичные источники: [Rykov et al., 2510.04849v1, §§3–5, Appendix A/C](https://arxiv.org/html/2510.04849v1),
+[dataset card@375c3321](https://huggingface.co/datasets/s-nlp/PsiloQA/blob/375c3321b8331a689d664f77eb2753c6cdb17159/README.md),
+[repository README@95233aef](https://github.com/s-nlp/PsiloQA/blob/95233aefcfbdfc2b0876ffc7d45729d7fc69bd2d/README.md).
+Это **63792 train / 3355 validation / 2897 test**,14языков. В перечисленных
+языках **нет русского**; пример CLI `--language ru` означает возможность новой
+генерации, не наличие выпущенного русского train. Заявленные span IoU/AP —
+character-set metrics, не matched-span IoU≥.5 F1.
+
+Pipeline генерирует Wikipedia-based QA, затем ответы24LLM без исходного контекста,
+GPT-4o выделяет inconsistency spans и выполняется фильтрация. Исследование
+качества —100английских test примеров/3аннотатора: human pairwise IoU `.768`,
+GPT-4o vs human union IoU `.710`; это **не80% универсальной accuracy** и не
+независимая сертификация русского переноса. Training sixepochs/LR1e-5/batch8/
+WD.01; reported инфраструктура2×A100/около50GPUh относится к их экспериментам,
+а не к нашей доступной квоте. Нельзя приписывать весь compute одному fit.
+
+**Отличие задачи:** Appendix G просит не помечать нерелевантный вопросу текст,
+если он не противоречит passage; supported golden answer участвует в annotation.
+Наш inference не имеет golden answer, а input-only pair checker обязан ловить
+unsupported invention по своей спецификации. Поэтому card «token classification»
+не делает labels автоматически совместимыми. Проверять отдельно incomplete
+questions, extra claims, refusal policy и source-page duplicate families.
+
+**Переносим как идеи:** natural-error+constructed-error mixture, языковую
+adaptation в конце, filtering качества QA, immutable article-source grouping,
+проверку исходного неизменённого текста при снятии annotation tags. До отдельного
+правового/identity/label review **не импортируем** выпущенный train. Dataset
+объявлен CC-BY-4.0; на полном metadata tree repository SHA95233aef не найдено
+LICENSE/COPYING/NOTICE, GitHub `license:null`. Это не permissive code grant:
+код не копируем, API-генерацию не запускаем. Wikipedia text rights/attribution
+проверяются отдельно от dataset card и кода.
+
+### SHAM-Bench — измеренный риск prior/domain shift, не новый training pool
+
+Первичный источник: [Huang & Lane, 2610.27370v1, §§3–5](https://arxiv.org/html/2610.27370).
+Benchmark объединяет6461test examples/6tasks, сообщает, что тонкие unsupported
+claims и noisy boundaries остаются трудны. В Table2 у PsiloQA-ModernBERT
+span-F1 `.072` на context-QA и `.089` на data-to-text против `.338` на open-QA;
+LettuceDetect-large `.833` context-QA против `.198` open-biography. Это их
+собственный metric/protocol, не наш контракт. Результаты **не** подтверждают
+перенос высокой in-domain метрики на другую task prevalence.
+
+Практическое следствие для V7: balanced50/50 counterfactual curriculum полезен
+для обучения support, но его positive prior не задаёт gold deployment prior.
+Нужны gold adaptation, component calibration, clean-example FP breakdown и
+поиск ошибок по domain/type/length. Не «чинить» FPR по final VAL. Весь этот
+benchmark остаётся только литературным evidence; нет его download, fit или
+переквалификации test set в дополнительные training examples.
 
 ## 2. Losses и heads: измеримая лестница, а не комбинаторный search
 
@@ -247,6 +334,10 @@ small — быстрый инженерный цикл. [RuModernBERT card](http
 embeddings для исправленных русских букв, не только tokenizer configuration.
 Новые загрузки обязаны использовать immutable SHA; ранее проверенные stage1
 revisions остаются метаданными provisioning, но не новыми V7 checkpoints.
+Card отдельно указывает шесть patched букв **а,е,и,н,о,т**: использованы unused
+vocabulary slots, новые embeddings инициализировались uppercase embeddings с
+шумом1e-3. Нельзя смешать main weights с patched tokenizer или «починить» текст
+ручной нормализацией букв с изменением original answer/offsets.
 `trust_remote_code=False`, safetensors, fail closed на missing encoder tensors.
 
 Предлагаемый стартовый curriculum (numerical plan ещё **не sealed**):
@@ -341,7 +432,19 @@ scenarios, warm max samples и cold worker semantics:
 instructions и необходимость реального измерения. Int8 не гарантирует ускорение.
 Сначала exporter compatibility на native ModernBERT/RoPE/local attention;
 потом operator coverage + strict offline reload + parity; только затем end-to-end
-model-mode timing с полной токенизацией/retrieval/decoding. Optimize/fuse,
+model-mode timing с полной токенизацией/retrieval/decoding.
+[ONNX quantization documentation](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+дополнительно различает dynamic overhead и offline static calibration, рекомендует
+для transformers dynamic, но предупреждает о U8S8 saturation на AVX2/AVX512,
+разных CPU instruction sets и медленном S8S8 QOperator на x86. Никакой выбор
+int8-формата не принимается по красивому размеру файла: нужны реальные операторные
+counts, pinned hardware/options и logit/probability/OOF quality deltas.
+[PyTorch2.6 tracing guidance](https://docs.pytorch.org/docs/2.6/onnx_torchscript.html)
+требует учитывать, что Python-ветвления и built-in integer/NumPy conversions
+могут заморозиться при tracing; один успешный shape недостаточен. Корпус-free
+pilot отдельно проверяет dynamic batch/length, local-attention masks, padding
+и отдельную offline ORT session. Это ещё не trained-model quality или latency
+приёмка. Optimize/fuse,
 bucketed batching и immutable resource reuse допустимы. Ответы пользователей
 между запросами не кешируются; cold SHA/load/первый запрос не вычитаются.
 
@@ -358,9 +461,14 @@ Lexical-only routing, не обрабатывающее все положенн�
   «полдня» пока не подтверждены и никакой completion receipt не создан.
 - [ ] Проверить transfer risk для gold annotation boundaries и long-context
   supervision на authored examples; затем запечатать единственный первый recipe.
-- [ ] CI fixtures generator/offsets/genuine token-gradient + adversarial tamper.
+- [x] CI fixtures generator/offsets/genuine token-gradient + adversarial tamper:
+  **121/121, failures0/errors0/skips0** в47678840198@552f513, attempt1;
+  [authenticated receipt](../../data/v7_preparation_fixtures_receipt.json).
+  Только tiny authored fixtures, **не** corpus/model/task quality acceptance.
 - [ ] Corpus-free реальный CPU throughput/memory/export pilot: отдельная
-  регистрация, никакого молчаливого task-data provisioning.
+  [регистрация v7-pilot-001](../protocol/v7-engineering-pilot.md) и source-bound
+  plan написаны, **ещё не численный результат**; никакого молчаливого task-data
+  provisioning.
 - [ ] Большая deterministic generation в manual CI; sample semantic review и
   source-bound admission receipt **до** первого synthetic pretrain.
 - [ ] TRAIN-only loader gold551 и nested fit ledger; нет `load_registry()`,
