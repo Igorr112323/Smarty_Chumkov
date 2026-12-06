@@ -3,22 +3,101 @@
 
 ## Фактические результаты
 
-**Кампании ещё не присвоено первое реальное OOF-число.** Им станет результат
-длинного10k CE run47697645977. Короткий256-pair fit ниже — **TOY / проверка
-конвейера, НЕ оценка парадигмы и НЕ baseline кампании**. Отсчёт кампании
-начинается с первого длинного OOF, не с toy.
+**Первое реальное число кампании получено:** длинный CE47697645977,
+все5folds,551pairs/213spans. Toy ниже — только проверка конвейера, **не оценка
+парадигмы**. Новое указание пользователя снимает ожидание длинного run и
+лимит «одна итерация в день»: теперь параллельные волны по3–6профилей.
 
 | Цикл / гипотеза | Синтетика TRAIN: создано | Синтетика: реально обучено, unique | Gold: реально использовано в DL | OOF SpanF1 | OOF tokenFPR | Статус |
 |---|---:|---:|---:|---:|---:|---|
 | Исходная генерация `small-ce-001` | **10 008** | 0 | 0 | — | — | CI SUCCESS; это данные, не качество модели |
 | Расширение объёма для следующего сравнения | **20 016 всего** | 0 | 0 | — | — | CI SUCCESS; прежние10 008 + новые10 008, не дважды посчитанные20k |
-| RuModernBERT-small, CE → gold/replay → threshold, исходный длинный fit | 10 008 доступно | ожидается aggregate | ожидается aggregate | **ещё нет** | **ещё нет** | Прямой CI47697645977 выполняется |
+| Длинный CE tokens, первое реальное OOF | 10 008-pool | **5896** pretrain; **5945** с replay | **330–331unique/fold** | **0.027386** | **0.340997** | CI47697645977 SUCCESS; Span TP/FP/FN **33/2164/180** |
+| Длинный CE + lexical50:50 | тот же10k-pool | те же5896/5945 | те же330–331/fold | **0.051068** | **0.358408** | Тот же CI; Span TP/FP/FN **49/1657/164** |
 | **TOY — не оценка парадигмы**: CE, prefix32synthetic/8gold updates на fold | 10 008-pool | **256** pretrain; **275** с replay | **45–48 unique/fold** | **0.002435** | **0.068824** | CI47698467058 SUCCESS; полное5-fold OOF,256-pair fit; **конвейерное число, не вывод о парадигме** |
 | **TOY — не оценка парадигмы**: тот же DL + lexical/DL50:50 | те же данные | те же256/275 | те же45–48/fold | **0.029412** | **0.354688** | Тот же CI; fresh lexical/IDF на A330–331пар/fold; **конвейерное число, не вывод о парадигме** |
 
 `tokenFPR` — FP/(FP+TN) по контрактной токенизации, **не pairFPR**.
 Ни ноль вместо неизвестного качества, ни infrastructure PASS в этой таблице
 не являются результатом DL. Слабые и частичные результаты сохраняются.
+
+### Длинный CE — факт OOF, без интерпретации «рано/поздно»
+
+[Run47697645977](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47697645977),
+attempt1, source `28415a7ee5626c0d69ff1f6d17c0ab654a8f8bb8`, SUCCESS.
+По API создан2026-12-06T20:26:25Z, завершён23:03:58Z: **2h37m33s**;
+ETA сейчас0 — запуск закончен, горизонт больше суток не подтвердился.
+Законченный numerical track не обрезается и не перезапускается.
+ZIP job logs в этой среде вернулEOF; значения ниже получены не из
+выдуманного live-log, а из authenticated CI fit/OOF aggregates и API metadata.
+
+| Гипотеза | SpanF1 [conditional95%CI] | tokenFPR [conditional95%CI] | Span TP/FP/FN | Token TP/FP/FN/TN |
+|---|---:|---:|---:|---:|
+| CE tokens | **.027386** [.016575;.039707] | **.340997** [.291947;.388492] | **33/2164/180** | **4026/4583/3370/8857** |
+| CE + fixed lexical50:50 | **.051068** [.034969;.069705] | **.358408** [.304365;.410900] | **49/1657/164** | **4277/4817/3119/8623** |
+
+Отдельный pairFPR: tokens.407303, blend.348315; это **не** tokenFPR.
+Полное5-fold OOF,551pairs/213spans. Synthetic pretrain: **737updates,
+5896unique/presentations**, training7204.998307099s, complete_schedule=false.
+Полный10k-epoch этим не объявляется. Cycle synthetic union с replay5945.
+
+| Fold | A/C/T | Gold unique | Gold presentations | Replay presentations | Updates | Complete gold/replay schedule |
+|---|---|---:|---:|---:|---:|---|
+|0|330/110/111|330|848|292|144|нет|
+|1|331/110/110|331|993|360|171|да|
+|2|331/110/110|331|990|360|170|нет|
+|3|331/110/110|331|993|360|171|да|
+|4|330/111/110|330|867|305|148|нет|
+
+[OOF aggregate](v7-evidence/learning-small-ce-001/OOF.json),
+[synthetic pretrain](v7-evidence/learning-small-ce-001/pretrain.json),
+[receipt:7authenticated aggregates, jobs, raw artifact IDs/SHA](../../data/v7_learning_small_ce_001_receipt.json).
+Raw matrices/weights/predictions остаются в CI OOF artifact16014526990.
+CI условны на fits/C-calibration,20k source-component bootstrap draws;
+VAL/held закрыты, speed/assets gates этим не измерены.
+
+### Параллельная wave1: общий synthetic CE737, шесть gold-профилей
+
+Принято новое указание: **нет последовательного ожидания и лимита1/day**.
+Существующий synthetic-only artifact **16013445383**,
+`v7-small-ce-001-pretrain`, run47697645977, используется один раз обученным,
+без шести новых synthetic fits. [Source reference](../../data/v7_learning_shared_pretrain_001.json)
+связывает run/SHA/attempt/artifact digest, canonical report и точный model SHA
+`e7ed9827b402fdd870a5c23e0a9d19494d3bd471a6f518d87d22223253bab65e`.
+Gold labels при synthetic fit не использовались; весь gold551 был исключён
+из синтетики по source isolation. Каждый consumer повторно проверяет точный
+registry/source и скачивает модель **только в CI**.
+
+Первая волна — **6из12factorial cells**, не заявление полного12-cell grid:
+
+| Профиль | Gold loss | Gold weight | Полных declared epochs | Synthetic fit в новом run |
+|---|---|---:|---:|---|
+| `wave1-ce-w2-e3` |CE|×2|3|нет, общийCE737|
+| `wave1-ce-w2-e4` |CE|×2|4|нет, общийCE737|
+| `wave1-ce-w2-e5` |CE|×2|5|нет, общийCE737|
+| `wave1-ce-w4-e4` |CE|×4|4|нет, общийCE737|
+| `wave1-focal-w2-e4` |focalγ2|×2|4|нет, общийCE737|
+| `wave1-focal-w4-e4` |focalγ2|×4|4|нет, общийCE737|
+
+Это four-cell CE/focal×weight contrast на4epochs плюс CE×2curve3/4/5epochs.
+**Focal здесь — только gold/replay loss**, не новый focal-synthetic pretrain.
+Каждый профиль — отдельный manual CI run, до5изолированных outer jobs,
+у каждого свои A/C/T, access journal, свежий gold optimizer и C-policy.
+Артефакт общего pretrain — не перенос AdamW/RNG между разными CPU для resume.
+Существующие проверки checkpoint/resume gold fit не отменены.
+
+Полные gold epochs без8-update/time-prefix cap; batch8, окна1024/full coverage
+не уменьшались: завершённый длинный cycle уже занял часы, а не сутки.
+Lexical обязателен; raw/calibrated DL и blend дают по4OOF-arm на профиль.
+Никаких новых infrastructure/admission stages. Регрессии встроены в прежний
+pretrain step; для wave1 этот step проверяет общий артефакт, **не переобучает** его.
+Скорость волны ограничивается фактическими доступными Actions runners;
+queued не выдаётся за работающий CPU. После dispatch будут записаны все6runIDs
+и наблюдаемая job concurrency, затем строки SpanF1/tokenFPR/counts по факту.
+Ритм — каждая завершённая волна→таблица, дневной отчёт→новые численные строки.
+20k-pool comparison требует другого pretrain и не маскируется этими10k lanes.
+Semantic review обоих96-row packets по-прежнему не завершён; утверждения
+«clean/zero-noise» из готовности структурного QC не следуют.
 
 ### TOY OOF — конвейер, не оценка парадигмы:551пар/213spans
 
@@ -106,9 +185,8 @@ artifacts, перечисленных в receipt. Размер training ZIP с o
 Локально получены только aggregate/API metadata; task corpus/model/raw
 matrices не скачивались и numerical execution здесь не выполнялся.
 
-**Продолжение:** исходный длинный10k-pool CE cycle47697645977 остаётся
-`in_progress` по последней API-проверке; consumption/OOF ещё не опубликованы,
-не подставляются нули. Его не отменяют ради более удобного short результата.
+**Обновление:** длинный cycle47697645977 завершён; его фактические
+OOF/counts приведены выше. Toy не заменяет этот baseline.
 20k-vs10k, focal-vsCE и decoder/CRF/span-pooling остаются отдельными
 **неизмеренными** гипотезами. Lexical blend теперь имеет собственную честную
 OOF-строку выше. Toy не оценивает парадигму; устойчивый small recipe пока не выбран,
@@ -162,11 +240,12 @@ SHA `898b503714df84f3a2ee2cfd7afb745dcb86e4fafa2ac2885d73c9c2cf9a5fba`.
 обучение должно дать отдельную строку влияния объёма. Ни расширение, ни его
 проверка не являются выполненным обучением.48часов были дедлайном, а не ожиданием; ошибочная задержка отменена.
 
-## Дальше — код подготовлен, НОВЫХ ЗАПУСКОВ НЕТ
+## История подготовки386bac8 — ограничение «без запусков» отменено для wave1
 
-Длинный run47697645977 остаётся первым реальным числом кампании. Его
-исходный SHA28415a7и выполняющийся код **не меняются** этими подготовительными
-правками. Новый train/test/expand dispatch, retry, cron или таймер не создан.
+Следующий раздел описывает прежнюю подготовку на386bac8, а не актуальное
+ограничение: пользователь теперь разрешил конкурентные wave1 dispatch.
+Длинный47697645977 уже завершён и остаётся первым реальным числом кампании;
+его исходный SHA28415a7и evidence не меняются. Cron/таймер не создан.
 При появлении aggregate длинного цикла добавляется фактическая строка
 **гипотеза → OOF SpanF1 → tokenFPR → counts**, без интерпретаций «рано/поздно».
 Counts включают spanTP/FP/FN, tokenTP/FP/FN/TN, OOF n/fold coverage,
@@ -261,10 +340,11 @@ FP-fragmentation toy мотивирует эту проверку, но не о�
 
 ### Ритм и состояние проверки
 
-После первого длинного OOF — **одна измеряемая итерация в день с OOF-числом**;
+Прежний ритм «одна итерация в день» **отменён новым указанием**; теперь
+конкурентные волны по3–6профилей с отдельными OOF-строками;
 таблица фактов растёт, слабые числа/частичные покрытия остаются. Это рабочий
-ритм кампании, не автоматический scheduler. В этом изменении запусков нет;
-следующие manual dispatch не отложены таймером и не выполняются фоном.
+ритм кампании, не автоматический scheduler. В386bac8запусков не было; новая wave1 запускается прямыми manual dispatch,
+не таймером и не из отложенного фонового скрипта.
 CI/provenance/raw matrices сохраняются. VAL один раз по фазе после freeze,
 held закрыт; base после устойчивого small, speed после winner.
 
@@ -366,8 +446,8 @@ raw fold artifacts. Отдельной загрузки/проверки эти�
 
 Статус/identity прямых dispatch: [metadata](../../data/v7_learning_direct_runs.json).
 OOF-таблица и counts выше заполнены только из фактического CI aggregate;
-`running` длинного run не означает ни качество, ни даже подтверждённое
-количество commits.
+числа длинного run взяты из его terminal authenticated aggregate,
+не из одного статуса Actions.
 Первое полное5fold OOF из частично обученных fits не будет названо partial
 OOF: incomplete *training* и missing *evaluation folds* — разные ограничения.
 

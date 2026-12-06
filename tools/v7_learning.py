@@ -64,7 +64,8 @@ def source_inventory():
         ".github/workflows/v7-pilot-log-diagnostic.yml", "LICENSE-V7",
         "tools/v7_learning_recipes.py", "spanver/v7_decoding.py", "tests/test_v7_learning.py",
         "tests/test_v7_decoding.py", "tests/test_v7_learning_recipes.py",
-        "data/v7_learning_extension_receipt.json", "docs/reports/v7-evidence/learning-generation-20k.json"}
+        "data/v7_learning_extension_receipt.json", "docs/reports/v7-evidence/learning-generation-20k.json",
+        "data/v7_learning_shared_pretrain_001.json", "docs/reports/v7-evidence/learning-small-ce-001/pretrain.json"}
     return {name: sha256(ROOT / name) for name in sorted(paths)}
 
 
@@ -378,7 +379,71 @@ def provision_small():
     return build_token_classifier(encoder).train(), tokenizer, {"source": identity, "loading": loading}
 
 
+def shared_pretrain_source():
+    """Exact existing artifact authentication; no new admission stage or fit.
+
+    Source CE fit excluded ALL gold551 labels; current gold/folds are still
+    independently authenticated in each consumer. No local/legacy weights and
+    no arbitrary external run input are admitted by this task-specific reuse.
+    """
+    reference = read(ROOT / RECIPE["shared_pretrain_receipt"])
+    source, expected = reference["run"], reference["artifact"]
+    run = gh(f"actions/runs/{source['id']}")
+    artifact = gh(f"actions/artifacts/{expected['id']}")
+    if (any(run[k] != source[k] for k in ("id", "head_sha", "head_branch", "path", "run_attempt", "event"))
+            or run["status"] != "completed" or run["conclusion"] != "success"
+            or artifact["digest"] != expected["digest"] or artifact["expired"]
+            or artifact["workflow_run"]["id"] != source["id"]
+            or artifact["workflow_run"]["head_sha"] != source["head_sha"]):
+        raise ValueError("exact successful shared synthetic artifact differs")
+    pre = read(ROOT / reference["report_path"])
+    if (digest(pre) != reference["report_canonical_sha256"]
+            or pre["model_file"] != reference["model_file"] or pre["gold_labels_used_for_synthetic_fit"] is not False
+            or pre["VAL_or_held_opened"] is not False or pre["inputs"]["gold"]["contract"] != GOLD_CONTRACT
+            or pre["generated_train_pairs"] != RECIPE["synthetic_train_pairs"]
+            or any(pre["recipe"][k] != RECIPE[k] for k in ("model", "seed", "window", "effective_batch_size"))
+            or pre["recipe"]["gamma"] != 0.):
+        raise ValueError("pinned synthetic-only CE initialization or gold-exclusion contract differs")
+    return reference
+
+
+def verified_pretrain():
+    pre = read(OUT / "pretrain/pretrain.json")
+    if RECIPE.get("shared_pretrain_receipt"):
+        reference = shared_pretrain_source()
+        if digest(pre) != reference["report_canonical_sha256"]:
+            raise ValueError("downloaded shared pretrain report differs from authenticated upstream aggregate")
+    elif (pre["provenance"]["run_id"] != os.environ["GITHUB_RUN_ID"]
+            or pre["provenance"]["sha"] != os.environ["GITHUB_SHA"] or pre["recipe"] != RECIPE):
+        raise ValueError("same-run authenticated synthetic-only initial task state required")
+    if sha256(OUT / "pretrain/model.safetensors") != pre["model_file"]["sha256"]:
+        raise ValueError("exact initial model asset SHA required")
+    return pre
+
+
+def reuse_pretrain():
+    directory = OUT / "pretrain"
+    directory.mkdir(parents=True, exist_ok=False)
+    reference = shared_pretrain_source()
+    report = {"schema": "v7-learning-pretrain-reuse-v1", "iteration": ITERATION, "provenance": provenance(),
+        "source_sha256": source_inventory(), "recipe": RECIPE, "shared_source": reference,
+        "pretrain_fit_performed_in_this_run": False, "new_synthetic_optimizer_updates": 0,
+        "upstream_actual_synthetic_updates": reference["actual_fit"]["optimizer_updates"],
+        "upstream_actual_synthetic_unique": reference["actual_fit"]["consumed_unique_synthetic_pairs"],
+        "consumers_download_exact_upstream_artifact_in_CI": True,
+        "fresh_gold_optimizer_per_fold": True, "optimizer_resume_across_runners_claimed": False,
+        "VAL_or_held_opened": False, "all_pass": True}
+    write_json(directory / "shared-pretrain-reference.json", report)
+    public(report, "pretrain-reuse")
+    print(json.dumps({"shared_pretrain_run": reference["run"]["id"], "artifact_id": reference["artifact"]["id"],
+        "synthetic_updates_reused": reference["actual_fit"]["optimizer_updates"],
+        "new_synthetic_updates": 0}), flush=True)
+    return report
+
+
 def pretrain():
+    if RECIPE.get("shared_pretrain_receipt"):
+        return reuse_pretrain()
     from safetensors.torch import save_file
     from tools.v7_engineering_pilot import offline
     directory = OUT / "pretrain"
@@ -552,11 +617,7 @@ def fold(fold_index):
     graph = nested_graph(gold)
     chain = graph["chains"][fold_index]
     write_json(directory / "proposed-DAG.json", graph)
-    pre = read(OUT / "pretrain/pretrain.json")
-    if (pre["provenance"]["run_id"] != os.environ["GITHUB_RUN_ID"]
-            or pre["provenance"]["sha"] != os.environ["GITHUB_SHA"] or pre["recipe"] != RECIPE
-            or sha256(OUT / "pretrain/model.safetensors") != pre["model_file"]["sha256"]):
-        raise ValueError("same-run authenticated synthetic-only initial task state required")
+    pre = verified_pretrain()
     by_id = {r["pair_id"]: r for r in gold}
     fitting = [by_id[i] for i in chain["A_fit_ids"]]
     calibration = [by_id[i] for i in chain["C_calibration_ids"]]
@@ -610,6 +671,9 @@ def fold(fold_index):
         "node": node, "gold_fit": trained, "lexical": lex_info, "arms": results,
         "used_synthetic_ids": sorted(pid for pid, source in consumed.items() if source == "synthetic"),
         "pretrain_unique_synthetic_pairs": pre["fit"]["consumed_unique_synthetic_pairs"],
+        "synthetic_initialization_source": {"run_id": pre["provenance"]["run_id"],
+            "sha": pre["provenance"]["sha"], "model_file": pre["model_file"]},
+        "gold_loss_scope": RECIPE.get("loss_scope", "own synthetic and gold fit"),
         "proposed_inner_OOF_nodes_executed": 0, "encoder_gold_fit_nodes_executed": 1,
         "fixed_blend_uses_no_fitted_meta_head": True, "semantic_review_completed": False,
         "VAL_or_held_opened": False, "runtime_promoted": False, "all_pass": True}
@@ -634,6 +698,7 @@ def collect():
     directory.mkdir(parents=True, exist_ok=False)
     gold, gold_info = load_gold(OUT / "inputs-gold")
     graph = nested_graph(gold)
+    pre = verified_pretrain()
     predictions = {arm: {} for arm in ARMS}
     folds, fit_counts, used_synthetic = [], [], set(read(OUT / "pretrain/fit/consumed-ids.json"))
     for path in sorted((OUT / "downloaded-folds").rglob("fold-result.json")):
@@ -683,12 +748,15 @@ def collect():
         np.savez_compressed(directory / "source-component-bootstrap-weights.npz", weights=draws)
     write_json(directory / "row-order.json", {"pair_ids": [r["pair_id"] for r in evaluated], "source_components": groups})
     write_json(directory / "OOF-predictions.json", predictions)
-    pre = read(OUT / "pretrain/pretrain.json")
     report = {"schema": "v7-learning-OOF-v1", "iteration": ITERATION, "provenance": provenance(),
         "recipe": RECIPE, "source_sha256": source_inventory(), "gold_source": gold_info,
         "measurement_scope": RECIPE["measurement_scope"], "toy_result": ITERATION == "small-ce-prefix-001",
         "pretrain_optimizer_updates": pre["fit"]["optimizer_updates"],
         "pretrain_complete_schedule": pre["fit"]["complete_schedule"],
+        "synthetic_initialization_source": {"run_id": pre["provenance"]["run_id"],
+            "sha": pre["provenance"]["sha"], "model_file": pre["model_file"]},
+        "gold_loss_scope": RECIPE.get("loss_scope", "own synthetic and gold fit"),
+        "new_synthetic_pretrain_fit_performed": not bool(RECIPE.get("shared_pretrain_receipt")),
         "lexical_required_in_final_ensemble": True,
         "generated_train_pairs": pre["generated_train_pairs"], "pretrain_unique_synthetic_pairs": pre["fit"]["consumed_unique_synthetic_pairs"],
         "pretrain_presentations": pre["fit"]["committed_counts"]["synthetic_pairs"],

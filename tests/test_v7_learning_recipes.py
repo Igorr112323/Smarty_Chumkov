@@ -66,3 +66,19 @@ def test_recipe_values_are_not_mutated_by_another_iteration():
     assert m.recipe_for("small-ce-10k-gold4e-w2")["window"]["max_length"] == 1024
     with pytest.raises(ValueError):
         m.recipe_for("unregistered-accidental-toy")
+
+
+def test_first_wave_is_six_independent_profiles_with_one_shared_synthetic_CE_source():
+    assert len(m.WAVE1) == 6
+    recipes = [m.recipe_for(name) for name in m.WAVE1]
+    assert {recipe["shared_pretrain_receipt"] for recipe in recipes} == {"data/v7_learning_shared_pretrain_001.json"}
+    assert {recipe["synthetic_pretrain_gamma"] for recipe in recipes} == {0.}
+    assert {recipe["gold_replay_epochs"] for recipe in recipes} == {3, 4, 5}
+    assert {recipe["gold_weight"] for recipe in recipes} == {2., 4.}
+    assert {recipe["gamma"] for recipe in recipes} == {0., 2.}
+    assert all(recipe["gold_max_updates"] is None and recipe["gold_training_seconds"] is None for recipe in recipes)
+    assert all(recipe["loss_scope"].startswith("gold_replay_only") for recipe in recipes)
+    ce = m.recipe_for("wave1-ce-w2-e4")
+    focal = m.recipe_for("wave1-focal-w2-e4")
+    assert differences(ce, focal) == {"gamma", "loss"}
+    assert differences(ce, m.recipe_for("wave1-ce-w4-e4")) == {"gold_weight"}

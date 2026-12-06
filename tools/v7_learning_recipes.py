@@ -5,7 +5,7 @@
 Legacy recipe identities remain explicit. Prepared comparisons change one
 training knob relative to the same 10k/CE/4-epoch/gold-x2 control; decoding
 ablations share its fitted emissions. None is launched by importing this file.
-The first campaign result is the already-running long CE, NOT the toy prefix.
+The first campaign result is the archived long CE, NOT the toy prefix.
 """
 from copy import deepcopy
 
@@ -43,8 +43,31 @@ PREPARED = {
 }
 LEGACY = ("small-ce-001", "small-ce-prefix-001")
 
+# First concurrent six-cell wave: four CE/focal x weight cells at4epochs,
+# plus CE-x2 epoch3/5 curve. Six of the twelve factorial cells, NOT all12.
+# Synthetic CE is fixed to ONE already trained artifact; focal varies GOLD
+# loss only in this wave. Other prepared profiles retain their old semantics.
+WAVE1 = {
+    "wave1-ce-w2-e3": ("small-ce-10k-gold3e-w2", {}),
+    "wave1-ce-w2-e4": ("small-ce-10k-gold4e-w2", {}),
+    "wave1-ce-w2-e5": ("small-ce-10k-gold5e-w2", {}),
+    "wave1-ce-w4-e4": ("small-ce-10k-gold4e-w4", {}),
+    "wave1-focal-w2-e4": ("small-focal-10k-gold4e-w2", {}),
+    "wave1-focal-w4-e4": ("small-focal-10k-gold4e-w2", {"gold_weight": 4.}),
+}
+
 
 def recipe_for(iteration):
+    if iteration in WAVE1:
+        parent, overrides = WAVE1[iteration]
+        recipe = recipe_for(parent)
+        recipe.update(deepcopy(overrides))
+        recipe.update({"shared_pretrain_receipt": "data/v7_learning_shared_pretrain_001.json",
+            "synthetic_pretrain_gamma": 0., "pretrain_training_seconds": 7200,
+            "loss_scope": "gold_replay_only; synthetic_CE_shared_from_run47697645977",
+            "measurement_scope": "parallel_wave1_shared_CE737_full_declared_gold_epochs",
+            "budget_note": "no new synthetic fit; exact shared CE737 initialization; full declared gold epochs, no8-update or internal gold time cap"})
+        return recipe
     recipe = deepcopy(BASE)
     recipe.update({"synthetic_train_pairs": 10008, "decoder_search": False,
                    "lexical_required_in_final_ensemble": True})

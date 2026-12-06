@@ -11,7 +11,7 @@ on:
         options: [train, test, expand]
         default: train
       cycle:
-        description: 'Explicit task recipe; prepared comparisons are code only until manual dispatch'
+        description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
         type: choice
         options:
           - small-ce-001
@@ -22,6 +22,12 @@ on:
           - small-ce-10k-gold4e-w4
           - small-ce-10k-gold3e-w2
           - small-ce-10k-gold5e-w2
+          - wave1-ce-w2-e3
+          - wave1-ce-w2-e4
+          - wave1-ce-w2-e5
+          - wave1-ce-w4-e4
+          - wave1-focal-w2-e4
+          - wave1-focal-w4-e4
         default: small-ce-10k-gold4e-w2
 permissions:
   contents: read
@@ -90,7 +96,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: python -m pip install -r requirements-stage1-modern.txt
-      - name: Task-driver regression on authored inputs, then real native CE immediately
+      - name: Authored task regression; wave1 reuses pinned CE737, other cycles fit synthetic
         run: |
           python -m pytest -q tests/test_v7_learning.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py
           python tools/v7_train.py --stage pretrain
@@ -129,7 +135,9 @@ jobs:
       - run: python -m pip install -r requirements-stage1-modern.txt
       - uses: actions/download-artifact@v4
         with:
-          name: v7-${{ env.SPANVER_V7_CYCLE }}-pretrain
+          name: ${{ startsWith(inputs.cycle, 'wave1-') && 'v7-small-ce-001-pretrain' || format('v7-{0}-pretrain', env.SPANVER_V7_CYCLE) }}
+          run-id: ${{ startsWith(inputs.cycle, 'wave1-') && '47697645977' || github.run_id }}
+          github-token: ${{ github.token }}
           path: out/v7-learning/pretrain/
       - name: A-only gold+replay fit, separate C calibration, excluded T predictions
         run: python tools/v7_train.py --stage fold --fold ${{ matrix.fold }}
@@ -164,7 +172,9 @@ jobs:
       - run: python -m pip install -r requirements-train-lexical.txt
       - uses: actions/download-artifact@v4
         with:
-          name: v7-${{ env.SPANVER_V7_CYCLE }}-pretrain
+          name: ${{ startsWith(inputs.cycle, 'wave1-') && 'v7-small-ce-001-pretrain' || format('v7-{0}-pretrain', env.SPANVER_V7_CYCLE) }}
+          run-id: ${{ startsWith(inputs.cycle, 'wave1-') && '47697645977' || github.run_id }}
+          github-token: ${{ github.token }}
           path: out/v7-learning/pretrain/
       - uses: actions/download-artifact@v4
         with:

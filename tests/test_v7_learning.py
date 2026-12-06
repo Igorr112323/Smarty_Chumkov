@@ -202,3 +202,31 @@ def test_extension_loader_reads_only_exact_train_member_with_its_own_count_schem
     assert loaded == rows and source == report
     event = json.loads((tmp_path / "input-access.jsonl").read_text().splitlines()[0])
     assert event["member"] == "synthetic_train_20016.jsonl" and event["expected_pairs"] == 2
+
+
+def test_shared_initialization_path_performs_no_new_synthetic_fit(tmp_path, monkeypatch):
+    reference = {"run": {"id": 123}, "artifact": {"id": 456},
+        "actual_fit": {"optimizer_updates": 25, "consumed_unique_synthetic_pairs": 200}}
+    monkeypatch.setattr(m, "OUT", tmp_path)
+    monkeypatch.setitem(m.RECIPE, "shared_pretrain_receipt", "authored-only")
+    monkeypatch.setattr(m, "shared_pretrain_source", lambda: reference)
+    monkeypatch.setattr(m, "source_inventory", lambda: {"authored-only": "a" * 64})
+    published = []
+    monkeypatch.setattr(m, "public", lambda report, name: published.append((report, name)))
+    def no_fit(*args, **kwargs):
+        pytest.fail("shared initialization must not provision a model or fit synthetic again")
+    monkeypatch.setattr(m, "fit", no_fit)
+    monkeypatch.setattr(m, "provision_small", no_fit)
+    result = m.pretrain()
+    assert not result["pretrain_fit_performed_in_this_run"] and result["new_synthetic_optimizer_updates"] == 0
+    assert result["upstream_actual_synthetic_updates"] == 25 and result["upstream_actual_synthetic_unique"] == 200
+    assert published[0][1] == "pretrain-reuse" and (tmp_path / "pretrain/shared-pretrain-reference.json").is_file()
+
+
+def test_changed_shared_report_is_rejected_before_model_asset_is_read(monkeypatch):
+    monkeypatch.setitem(m.RECIPE, "shared_pretrain_receipt", "authored-only")
+    monkeypatch.setattr(m, "read", lambda _: {"authored": "changed"})
+    monkeypatch.setattr(m, "shared_pretrain_source", lambda: {"report_canonical_sha256": "0" * 64})
+    monkeypatch.setattr(m, "sha256", lambda _: pytest.fail("changed parent report must stop before model asset read"))
+    with pytest.raises(ValueError, match="downloaded shared pretrain report differs"):
+        m.verified_pretrain()
