@@ -70,14 +70,30 @@ registry/source и скачивает модель **только в CI**.
 
 Первая волна — **6из12factorial cells**, не заявление полного12-cell grid:
 
-| Профиль | Gold loss | Gold weight | Полных declared epochs | Synthetic fit в новом run |
+| Профиль | Gold loss | Gold weight | Declared epochs | Direct CI run, attempt1 |
 |---|---|---:|---:|---|
-| `wave1-ce-w2-e3` |CE|×2|3|нет, общийCE737|
-| `wave1-ce-w2-e4` |CE|×2|4|нет, общийCE737|
-| `wave1-ce-w2-e5` |CE|×2|5|нет, общийCE737|
-| `wave1-ce-w4-e4` |CE|×4|4|нет, общийCE737|
-| `wave1-focal-w2-e4` |focalγ2|×2|4|нет, общийCE737|
-| `wave1-focal-w4-e4` |focalγ2|×4|4|нет, общийCE737|
+| `wave1-ce-w2-e3` |CE|×2|3|[47715996293](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47715996293)|
+| `wave1-ce-w2-e4` |CE|×2|4|[47715996347](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47715996347)|
+| `wave1-ce-w2-e5` |CE|×2|5|[47715996454](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47715996454)|
+| `wave1-ce-w4-e4` |CE|×4|4|[47715996786](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47715996786)|
+| `wave1-focal-w2-e4` |focalγ2|×2|4|[47715996248](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47715996248)|
+| `wave1-focal-w4-e4` |focalγ2|×4|4|[47715996519](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47715996519)|
+
+Все6dispatch приняты API **2026-12-06T23:24:10Z**, один и тот же source
+`17bf6e9b6483cbed808fa888ff7619017d0a0704`. **Все6reuse jobs завершились
+SUCCESS**, включая существующий authored task-regression step. Authenticated
+reuse aggregates каждого профиля подтверждают **0новых synthetic-updates**,
+общие737updates/5896unique из source artifact. Это не шесть новых pretrain.
+
+На следующем наблюдении: **30outer jobs, из них20in_progress /10queued**.
+В13jobs уже активен A-only gold/replay fit + C calibration/T prediction step;
+ещё5устанавливали dependencies,2скачивали shared artifact. Это API-наблюдение,
+не утверждение о завершённых batches или о гарантированной платформенной квоте.
+Два профиля временно queued из-за доступности runners, не из-за зависимости
+от длинного CE. Никакого искусственного ожидания между профилями нет.
+[Run/job metadata +6authenticated reuse reports](../../data/v7_learning_parallel_wave_001.json).
+OOF и actual gold counts новых профилей пока неизвестны, не подставлены нули.
+
 
 Это four-cell CE/focal×weight contrast на4epochs плюс CE×2curve3/4/5epochs.
 **Focal здесь — только gold/replay loss**, не новый focal-synthetic pretrain.
@@ -92,8 +108,8 @@ Lexical обязателен; raw/calibrated DL и blend дают по4OOF-arm �
 Никаких новых infrastructure/admission stages. Регрессии встроены в прежний
 pretrain step; для wave1 этот step проверяет общий артефакт, **не переобучает** его.
 Скорость волны ограничивается фактическими доступными Actions runners;
-queued не выдаётся за работающий CPU. После dispatch будут записаны все6runIDs
-и наблюдаемая job concurrency, затем строки SpanF1/tokenFPR/counts по факту.
+queued не выдаётся за работающий CPU. Все6runIDs уже записаны выше;
+наблюдаемая job concurrency и SpanF1/tokenFPR/counts дополняются по факту.
 Ритм — каждая завершённая волна→таблица, дневной отчёт→новые численные строки.
 20k-pool comparison требует другого pretrain и не маскируется этими10k lanes.
 Semantic review обоих96-row packets по-прежнему не завершён; утверждения
@@ -348,10 +364,11 @@ FP-fragmentation toy мотивирует эту проверку, но не о�
 CI/provenance/raw matrices сохраняются. VAL один раз по фазе после freeze,
 held закрыт; base после устойчивого small, speed после winner.
 
-Добавлены authored-only regression tests для decoder, C-grid, выбора exact
-20k member, изоляции A/C/T, recipe contrasts, epochs и CE/focal driver.
-**Эти новые тесты не запускались** ни локально, ни отдельным CI: поручение
-сейчас — подготовить код без запусков. Сделаны только Python AST/YAML/source
+На386bac8добавлены authored-only regression tests для decoder, C-grid,
+exact20k member, A/C/T, contrasts, epochs и CE/focal driver. На том срезе
+тесты **ещё не запускались**: поручение было подготовить код без запусков.
+Теперь эти task tests исполняются в wave1 CI; локального numerical запуска
+не было, итог тестов не утверждается до получения CI evidence. Сделаны только Python AST/YAML/source
 и report/metadata проверки; прежний toy CI PASS не распространяется на новые
 правки. Проверка этих task tests встроена в существующий pretrain step
 будущей разрешённой итерации, нового CI/admission stage нет.
