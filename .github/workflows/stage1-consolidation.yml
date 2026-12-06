@@ -1,6 +1,9 @@
 name: stage1-consolidation
-run-name: Stage1 consolidation / ${{ inputs.stage }}
+run-name: Stage1 consolidation / ${{ inputs.stage || 'curve-fixtures' }}
 on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/stage1-consolidation.yml]
   workflow_dispatch:
     inputs:
       stage:
@@ -13,7 +16,7 @@ permissions:
   actions: read
 env:
   SPANVER_SOURCE_SHA: ${{ github.sha }}
-  SPANVER_CONSOLIDATION_STAGE: ${{ inputs.stage }}
+  SPANVER_CONSOLIDATION_STAGE: ${{ inputs.stage || 'curve-fixtures' }}
   GH_TOKEN: ${{ github.token }}
   PYTHONHASHSEED: '0'
   OMP_NUM_THREADS: '1'

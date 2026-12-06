@@ -57,7 +57,8 @@ def checked_plan(root=ROOT):
 
 
 def context(stage):
-    if (os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch'
+    events = {'push', 'workflow_dispatch'} if stage == 'curve-fixtures' else {'workflow_dispatch'}
+    if (stage not in {'curve-fixtures', 'curve'} or os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('GITHUB_EVENT_NAME') not in events
             or os.environ.get('GITHUB_RUN_ATTEMPT') != '1' or os.environ.get('GITHUB_REPOSITORY') != archive.REPO
             or os.environ.get('GITHUB_REF') != 'refs/heads/' + BRANCH or os.environ.get('SPANVER_ACCEPTANCE')
             or os.environ.get('SPANVER_CONSOLIDATION_STAGE') != stage

@@ -100,3 +100,13 @@ independent refits, minimum +.005 absolute F1, actual int8 weight budget530MB.
 и все timers/scenarios/gates сохраняются. #25 — **ждёт permissions**, без попытки
 публикации/ретрая 403. Подготовка release notes/checklist не является разрешением
 изменить Release, tag, published assets или закрыть issue.
+
+### Техническая регистрация workflow (без численных операций)
+
+Первый dispatch `curve-fixtures` с b3078c8 вернул404: новый YAML ещё не был
+зарегистрирован GitHub. Никакой run/корпусный расчёт не начался. Добавлен
+push-trigger **только corpus-free fixtures**, чтобы GitHub зарегистрировал
+workflow; curve остаётся manual-only. Параметры/сетка/CIs/sources не изменены.
+Начальная регистрация сохраняется в Git b3078c8; source pins обновлены до
+первого CI-теста/корпусного расчёта. Legacy automatic PR jobs на этой
+регистрационной отправке отменяются отдельно, не используются как evidence.
