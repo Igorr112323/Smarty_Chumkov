@@ -121,7 +121,7 @@ currently available file. Sealed/admitted AI labels remain0.
 [Explicit resource incident](../../data/v6_qc_target_completion_transport_blocker.json).
 No key was regenerated/replaced/transmitted, no source was reconstructed or
 substituted, and no target-aware TRAIN keys or datasets were opened. Live API
-history confirms **0 manual dispatches** of the new target-completion workflow.
+history confirms **0 manual preflight/OOF dispatches** of the new target-completion workflow.
 Do not launch a recipient that cannot receive its approved source keys.
 
 The read-only repository Actions-secrets public-key query returned **403,
@@ -129,12 +129,28 @@ The read-only repository Actions-secrets public-key query returned **403,
 this is a protected-secret permission limit, not evidence of a broken model or
 QC failure. No password/token/private key is requested in chat.
 
-Restore the **exact original** key through protected storage (never chat or
-Git) to continue this same registered plan. If that is impossible, key rotation,
-source replay/reconstruction and a durable protected transport/escrow scheme
-would require **separate explicit scope/identity/source-SHA proofs**; they are
-not authorized by the predicate-only decision and have not been attempted.
-A new key alone cannot open ciphertext encrypted for the missing original.
+The curator subsequently granted **`authorize_transport_recovery_feasibility_plan`**,
+not recovery execution. [Read-only feasibility audit](v6-qc-transport-feasibility.md)
+**47631491433/job146024836781@0d6c585 SUCCESS62zero-skip tests** reverified four
+retained artifact metadata/digests without downloading source packets. Session
+and CI-token secret metadata403 are separate; environments count0. The initial
+new audit's authored59test/1failure CI47631032568 and saved-JUnit-only diagnosis
+47631239538 are preserved with a before/after/reason ledger; no corpus retry.
+
+**Recovery readiness remains false.** External original-key backup existence,
+durable protected escrow/cold-restore proof and exact TRAIN-only four-payload
+reconstruction are unestablished. Closed prepare loaders consume VAL and cannot
+be reused. C1U/P1 provenance fields alone do not prove lossless reproduction.
+The frozen raw-output sealer also targets the missing original key, so an input-
+only rekey would not solve evidence accessibility. [Storage-first protocol
+proposal](../protocol/v6-qc-transport-recovery-proposal.md) requires separate
+storage/execution approval, all-four exact original payloadSHA/byte identity,
+and any explicit input **and output** transport overlay; no old pins/PEM changed.
+Restoring the exact original key through an approved protected mechanism is the
+preferred route if a backup exists. A new key alone cannot decrypt old packets.
+No key generation/retrieval, secret write, packet reconstruction, QCprepare,
+preflight or model operation was performed by this audit. No recipient dispatch
+until usable approved transport and the required separate approvals exist.
 QC ΔF1/CI and the rest of the sequential campaign remain unmeasured, not zero,
 negative, exhausted or completed. Stage1 complete19arm result
 is unaffected. No new QC fit/quality/bootstrap has started; silver A/B and

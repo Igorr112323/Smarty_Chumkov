@@ -54,9 +54,18 @@ Historical private-transfer/A-draft statements below describe prior activity,
 not currently available private files; final sealed/admitted AI labels remain0.
 [Resource incident](../../data/v6_qc_target_completion_transport_blocker.json).
 The key was not regenerated and no source packet was substituted/reconstructed.
-A protected-secret metadata request returned403; exact original-key restoration
-or a separately authorized transport-recovery feasibility plan is needed.
-No new target preflight was dispatched, no QC OOF/model fit occurred. Silver
+The curator then authorized **feasibility/design only**, not recovery.
+[Read-only audit47631491433 SUCCESS62zero-skip tests](v6-qc-transport-feasibility.md)
+reverified exact retained artifact metadata without source downloads; both
+session/CI Secrets-metadata probes return403, environments count0. Protected
+original-key backup existence, durable escrow/cold-restore proof and exact
+TRAIN-only reproduction remain unestablished. Closed prepare consumes VAL;
+the frozen new-raw-evidence sealer also needs the original key, so input-only
+rekey is insufficient. [Storage-first protocol proposal](../protocol/v6-qc-transport-recovery-proposal.md)
+is not execution authority. Initial audit authored FAIL47631032568/59tests/1failure
+and saved-JUnit-only diagnosis47631239538 are preserved, not erased by the
+separate62PASS audit. No key generation/retrieval, secret write, reconstruction,
+QCprepare repeat or new target preflight/OOF/model fit occurred. Silver
 annotation cannot resume merely to work around this stage2 resource blocker.
 
 The new `v6_auto_label_qc_plan.json` registers only proof-rule fixtures followed
@@ -78,7 +87,7 @@ unresolved natural labels.
 | Full generator consistency audit and residual mismatch remeasurement | CI47551713243 SUCCESS; proof-only counts below; no model-quality effects measured |
 | Exact locked250 prediction-free input transfer | Encrypted export SUCCESS; opened only under ignored private workspace, no labels/predictions/lineage in input |
 | AI-assisted A/B strategy passes and arbitration | A private draft started; no complete A/B seal or arbitration, final0/250; not human |
-| Mandatory isolated1300synthetic-fix QC OOF ablation | [Registered](v6-qc-ablation.md); both previous FAILs preserved. Authorized target-aware authored CI47625684995 SUCCESS235zero-skip tests. New no-fit preflight not dispatched: original private transport key/current private directory unavailable; Actions-secrets metadata403. No regeneration/source substitution/OOF, numerical work blocked pending protected key recovery or separately authorized transport plan |
+| Mandatory isolated1300synthetic-fix QC OOF ablation | [Registered](v6-qc-ablation.md); both previous FAILs preserved. Target-aware authored CI47625684995 PASS235. Separate read-only transport feasibility CI47631491433 PASS62, **not recovery readiness**: Secrets metadata403, escrow/backup/exact TRAIN-only reproduction unproved. [Storage-first proposal](../protocol/v6-qc-transport-recovery-proposal.md) needs separate execution authority. No new preflight/rekey/reconstruction/OOF |
 | Separate downweighted silver TRAIN arm, OOF increment+CI | Not registered/run |
 | Honest nested bagging/logistic/GBM stacking points+CI | Not registered/run |
 | All historical candidate/cut-layer rebaseline | Incomplete:42 rows,18 mappings,24 unmeasured |

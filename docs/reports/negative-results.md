@@ -784,10 +784,21 @@ Before any manual target preflight, the required original private transport key
 and private campaign directory were found absent in the current workspace;
 [resource incident](../../data/v6_qc_target_completion_transport_blocker.json).
 No key regeneration, packet substitution or source reconstruction was attempted.
-Repository Actions-secret public-key metadata returned403; a protected original-
-key restore or separately authorized transport feasibility/recovery plan is
-required. This is a resource blocker, not a third failed preflight or measured
-negative QC effect. New workflow manual dispatch count0. Previously local blind
+Repository Actions-secret public-key metadata returned403. The curator then
+authorized **`authorize_transport_recovery_feasibility_plan`**, not execution.
+[Read-only audit47631491433@0d6c585 SUCCESS62zero-skip tests](v6-qc-transport-feasibility.md)
+reverified four retained artifact metadata/digests without source downloads;
+session and CI-token403 remain separate, environments count0. Initial authored
+FAIL47631032568/59tests/1failure and saved-JUnit-only diagnosis47631239538 are
+preserved in the linked formal repair ledger. Original-key backup existence,
+protected escrow/cold-restore proof and exact TRAIN-only payload reconstruction
+remain unestablished. Closed prepare consumes VAL; raw-output evidence sealing
+also targets the old key, so input-only rekey cannot solve the blocker. The
+[storage-first protocol](../protocol/v6-qc-transport-recovery-proposal.md) remains
+a proposal needing separate storage/execution approvals; no key generation/
+retrieval, secret writes, reconstruction, prepare repeat or model run occurred.
+This is a resource blocker, not a third failed preflight or measured
+negative QC effect. New target workflow manual preflight dispatch count0. Previously local blind
 inputs/unsealed A drafts are not currently available; sealed/admitted AI labels0.
 Zero new fits/inference/OOF metrics/bootstrap/full-TRAIN/VAL/held; both FAILs and
 all old pins are preserved. Numerical QC OOF remains blocked.1300fix ΔF1 remains
