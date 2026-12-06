@@ -11,7 +11,9 @@
 > **Actual no-fit 47637490851 SUCCESS**: all18 populations, independent6000/1300 oracle,
 > ordinary raw artifact15983450862; 0 binary-label changes,15400 IoU-quality changes,
 > consumed vectors/labels/weights identical. [Receipt](../../data/v6_qc_ablation_target_preflight_receipt.json).
-> This is an interface no-op, not a measured OOF null; mandatory18fresh+18exact QC fits are next.
+> This is an interface no-op, not a measured OOF null. Mandatory18fresh+18exact QC
+> [run47638961113](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47638961113)
+> is **in progress / outcome pending**; no completed-fit count or quality result yet.
 
 ## Current evidence boundary
 
