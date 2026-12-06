@@ -7,8 +7,9 @@
 |---|---:|---:|---:|---:|---:|---|
 | Исходная генерация `small-ce-001` | **10 008** | 0 | 0 | — | — | CI SUCCESS; это данные, не качество модели |
 | Расширение объёма для следующего сравнения | **20 016 всего** | 0 | 0 | — | — | CI SUCCESS; прежние10 008 + новые10 008, не дважды посчитанные20k |
-| RuModernBERT-small, CE → gold/replay → threshold | 10 008 доступно | **0 пока** | **0 пока** | **ещё нет** | **ещё нет** | Код первого цикла подготовлен; обучение ещё не запускалось |
-| Тот же DL + фиксированный lexical/DL 50:50 | те же данные | **0 пока** | **0 пока** | **ещё нет** | **ещё нет** | Отдельная OOF-строка после первого цикла; не обученный stacker |
+| RuModernBERT-small, CE → gold/replay → threshold, исходный длинный fit | 10 008 доступно | ожидается aggregate | ожидается aggregate | **ещё нет** | **ещё нет** | Прямой CI47697645977 выполняется |
+| Тот же CE-рецепт, короткий compute prefix32synthetic/8gold updates | тот же10 008-pool | ожидается aggregate | ожидается aggregate | **ещё нет** | **ещё нет** | Прямой CI47698467058; отдельный fit для первого числа, не checkpoint длинного run |
+| Тот же DL + фиксированный lexical/DL50:50 | те же данные | ожидается aggregate | ожидается aggregate | **ещё нет** | **ещё нет** | Отдельная OOF-строка тех же fits; не обученный stacker |
 
 `tokenFPR` — FP/(FP+TN) по контрактной токенизации, **не pairFPR**.
 Ни ноль вместо неизвестного качества, ни infrastructure PASS в этой таблице
@@ -59,7 +60,7 @@ SHA `898b503714df84f3a2ee2cfd7afb745dcb86e4fafa2ac2885d73c9c2cf9a5fba`.
 
 Первый CE-рецепт по-прежнему использует исходный10k-pool: последующее20k
 обучение должно дать отдельную строку влияния объёма. Ни расширение, ни его
-проверка не сбрасывают48-hour clock и не изображают уже выполненное обучение.
+проверка не являются выполненным обучением.48часов были дедлайном, а не ожиданием; ошибочная задержка отменена.
 
 ## Первый измеряемый рецепт
 
@@ -109,37 +110,47 @@ winner. Далее отдельно измеряются CE/focal, decoder/head 
 **SpanF1≥.50 / tokenFPR≤.40**, inference assets≤530000000B и прежние
 model-mode timers не ослаблены.
 
-## Время запуска и закрытые данные
+## Прямой запуск, отмена ошибочного таймера
 
-Пользователь указал первый старт **через48часов после старта генерации**.
-Отсчёт от опубликованного CI step-start даёт:
-**2026-12-08 19:54:39 UTC**. Это целевой dispatch time, не гарантия точного
-optimizer-start: очередь Actions, установка зависимостей и provision занимают
-дополнительное время. Фактический первый batch-intent будет в fit journal.
+**Исправление интерпретации:** +48часов — deadline «не позже», не время
+ожидания. Отложенный процесс `v7-first-training-48h-aa90d6e9` остановлен
+(`stop_process`: stopped), скрипт в ignored workspace отключён, metadata
+помечена `cancelled_by_user_before_dispatch`. **Отложенных dispatch нет.**
+Таймеров/cron/новых инфраструктурных этапов не добавляется.
 
-Train dispatch **ещё не выполнен**, первый optimizer batch ещё не был запущен.
-Отложенный процесс **реально поставлен и наблюдался running**:
-`v7-first-training-48h-aa90d6e9` (PID852931). Он ждёт указанный абсолютный UTC
-и один раз вызывает manual workflow на текущей ветке с `stage=train`;
-автоматических повторных dispatch нет. Состояние:
-`out/v7-learning/delayed-start.json` (ignored, только metadata).
+Уже выполнены прямые manual-CI dispatch, attempt1:
 
-**Ограничение:** процесс работает только пока жива эта Arena-среда. Это не
-внешний отказоустойчивый scheduler и не обещание гарантированного запуска
-после пересоздания sandbox. Default-branch cron/permissions не менялись.
-При утрате процесса ровно тот же запуск доступен вручную после целевого срока:
+- [47697645977](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47697645977),
+  source `28415a7ee5626c0d69ff1f6d17c0ab654a8f8bb8`,
+  создан по CI API2026-12-06T20:26:25Z: исходный longer small/CE cycle.
+- [47698467058](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47698467058),
+  source `441d5096f08431a78e700746aa7747fd9080bee9`,
+  создан по CI API2026-12-06T20:34:23Z: отдельный short CE prefix — до32
+  synthetic optimizer updates и до8gold/replay updates на outer fold.
+  Это максимум256synthetic presentations и64mixed presentations/fold,
+  **не** заявление обучения на всём10k. Реальные unique/presentations будут
+  взяты из committed fit journal/report. Whole10k входит в исходный pool,
+  full schedule и fit-local class weighting, но forward/backward охватывают
+  только честно указанный prefix.
 
-```sh
-gh workflow run v7-pilot-log-diagnostic.yml --ref arena/a09b0669-smarty-chumkov -f stage=train
-```
+Длинный run не отменяется ради более удобной цифры. Оба результата, в том
+числе слабые/нулевые, сохраняются как разные compute budgets. Short fit не
+выдаётся за checkpoint длинного fit и не заменяет его evidence.
 
-[CI47695943507](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47695943507)
-на source `2d635ccb75776a446d677a241ff955e5c4148c62` проверил новый task driver
-на tiny authored bytes/random ModernBERT и прежний byte reader: SUCCESS.
-Это проверка кода, **не** запуск на gold551/pretrained data и не OOF-метрика.
-Последующие изменения —20k-extension и вывод реальной OOF-таблицы в Actions
-summary; fit/loss/window/calibration recipe не менялся. При завершении train
-таблица фактических объёмов/SpanF1/tokenFPR появится также в OOF job summary.
+В task driver441d509 готовые `save_checkpoint`/`load_checkpoint` используются
+на реальном committed boundary: новый optimizer/scheduler lifecycle, загрузка
+полного model/AdamW/scheduler/RNG/cursor через authenticated manifest и
+`weights_only=True`, затем следующий batch. Никакого нового engine/protocol.
+Это same-runner continuation; переносимость между произвольными CICPU не
+заявляется. В коротком цикле boundary16synthetic /4gold updates; факт
+успешного восстановления будет указан в `checkpoint_continuations` каждого
+реального fit, а не выдан заранее за измеренный.
+
+Статус/identity прямых dispatch: [metadata](../../data/v7_learning_direct_runs.json).
+OOF-таблица и counts заполняются только из фактического CI aggregate; running
+не означает ни качество, ни даже подтверждённое количество commits.
+Первое полное5fold OOF из частично обученных fits не будет названо partial
+OOF: incomplete *training* и missing *evaluation folds* — разные ограничения.
 
 VAL остаётся закрытым до выбора и freeze лучшей OOF-конфигурации, затем один
 финальный VAL(point+CI) за фазу. Held требует отдельного дальнейшего указания.
