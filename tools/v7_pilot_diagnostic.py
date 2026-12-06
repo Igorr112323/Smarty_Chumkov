@@ -75,11 +75,11 @@ def collect(*, api=gh, logs=None, output="out/v7-pilot-diagnostic"):
         if len(failed) != 1 or failed[0]["number"] != 6:
             raise ValueError("expected sole failed engineering step differs")
         raw = (logs(ident) if logs else subprocess.check_output(["gh", "api", f"repos/{REPOSITORY}/actions/jobs/{ident}/logs"]))
+        (folder / (slot + "-source-job-log.txt")).write_bytes(raw)
         segment = diagnostic_segment(raw)
         details[slot] = {"source_job_id": ident, "source_job_conclusion": "failure",
                          "complete_job_log_sha256": hashlib.sha256(raw).hexdigest(), "complete_job_log_bytes": len(raw),
                          "original_failed_step_diagnostic": segment}
-        (folder / (slot + "-source-job-log.txt")).write_bytes(raw)
     report = {"schema": "v7-engineering-pilot-existing-log-diagnostic-v1", "provenance": provenance(),
               "source_run_id": SOURCE_RUN, "source_head_sha": SOURCE_HEAD, "details": details,
               "corpora_or_pretrained_models_opened": False, "tests_or_models_rerun": False,

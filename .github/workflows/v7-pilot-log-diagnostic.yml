@@ -24,7 +24,23 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - name: Transport two fixed existing corpus-free failure traces; never run tests or models
-        run: python tools/v7_pilot_diagnostic.py
+        run: |
+          python - <<'PY'
+          import traceback
+          from tools.v7_pilot_diagnostic import collect, SOURCE_RUN, SOURCE_HEAD
+          from tools.protocol_common import provenance, write_json
+          from tools.stage1_evidence import publish
+          try:
+              collect()
+          except Exception as error:
+              report={'schema':'v7-engineering-pilot-log-transport-failure-v1','provenance':provenance(),
+                      'source_run_id':SOURCE_RUN,'source_head_sha':SOURCE_HEAD,'all_pass':False,
+                      'transport_exception_type':type(error).__name__,'transport_traceback':traceback.format_exc()[-18000:],
+                      'models_or_tests_rerun':False,'source_pilot_success':False,'task_or_speed_acceptance_claimed':False}
+              write_json('out/v7-pilot-diagnostic/transport-failure.json',report)
+              publish(report)
+              raise
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
