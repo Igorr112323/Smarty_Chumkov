@@ -145,7 +145,9 @@ def metadata_probe(endpoint, projection):
     match = re.search(r'HTTP (\d+)', p.stderr)
     status = int(match.group(1)) if match else 200 if p.returncode == 0 else None
     if p.returncode:
-        value = {'message': 'Resource not accessible by integration' if status == 403
+        message = value.get('message') if isinstance(value, dict) else None
+        value = {'message': 'Resource not accessible by integration'
+                 if status == 403 and message == 'Resource not accessible by integration'
                  else 'metadata request failed; no permissions inferred'}
     return {'endpoint': endpoint, 'http_status': status, 'returncode': p.returncode,
             'metadata': value, 'read_only': True, 'secret_value_requested': False}
@@ -163,6 +165,7 @@ def source_artifacts(*, root=ROOT):
         if (not expected or run['status'] != 'completed' or run['conclusion'] != r['conclusion']
                 or run['head_sha'] != r['head_sha'] or run['run_attempt'] != 1 or run['event'] != r['event']
                 or artifact['expired'] or artifact['workflow_run']['id'] != r['run_id']
+                or artifact['workflow_run']['head_sha'] != r['head_sha']
                 or artifact['name'] != r['artifact_name'] or artifact['digest'] != expected):
             raise ValueError('exact retained source/fixture artifact metadata differs')
         result.append({'receipt': name, 'run_id': r['run_id'], 'head_sha': run['head_sha'], 'artifact_id': artifact['id'],
@@ -217,7 +220,7 @@ def build_report(*, root=ROOT):
 def check_run(run, *, completed=False):
     if (run.get('path') != WORKFLOW or run.get('run_attempt') != 1 or run.get('event') != 'push'
             or run.get('head_branch') != BRANCH or run.get('repository', {}).get('full_name') != t.REPO
-            or not t.valid_sha(run.get('head_sha', '') + '0' * 24)
+            or not re.fullmatch('[0-9a-f]{40}', run.get('head_sha', ''))
             or (completed and (run['status'] != 'completed' or run['conclusion'] != 'success'))):
         raise ValueError('exact first-attempt branch push metadata-only workflow required')
 
@@ -228,6 +231,8 @@ def fetch(run_id, out):
     jobs = t.gh('actions/runs/' + str(run_id) + '/jobs?per_page=100')
     if (artifacts['total_count'] != 1 or artifacts['artifacts'][0]['name'] != ARTIFACT
             or artifacts['artifacts'][0]['expired'] or artifacts['artifacts'][0]['workflow_run']['id'] != run_id
+            or artifacts['artifacts'][0]['workflow_run']['head_sha'] != run['head_sha']
+            or not re.fullmatch('sha256:[0-9a-f]{64}', artifacts['artifacts'][0].get('digest', ''))
             or jobs['total_count'] != 1 or jobs['jobs'][0]['name'] != JOB or jobs['jobs'][0]['conclusion'] != 'success'):
         raise ValueError('one exact successful authored/metadata job and public evidence artifact required')
     page, found = 1, []

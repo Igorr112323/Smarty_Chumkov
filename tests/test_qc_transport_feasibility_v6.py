@@ -118,6 +118,13 @@ def test_secret_metadata_403_is_reported_without_dumping_stderr_or_inferring_acc
     assert calls[0][:2] == ['gh', 'api'] and '--method' not in calls[0] and '--include' not in calls[0]
 
 
+def test_other_403_is_not_mislabeled_as_the_observed_integration_error(monkeypatch):
+    monkeypatch.setattr(a.subprocess, 'run', lambda *args, **kw: SimpleNamespace(
+        returncode=1, stdout='{"message":"AUTHORED-other-permission-error"}', stderr='HTTP 403'))
+    value = a.metadata_probe('repos/' + t.REPO + '/actions/secrets/public-key', '{key_id,public_key_available:(.key!=null)}')
+    assert value['metadata']['message'] == 'metadata request failed; no permissions inferred'
+
+
 @pytest.mark.parametrize('endpoint,projection', [('actions/secrets', '.'),
     ('repos/' + t.REPO + '/actions/secrets/public-key', '.'),
     ('repos/' + t.REPO + '/actions/artifacts/123/zip', '.')])
@@ -135,7 +142,7 @@ def source_api():
         values['actions/runs/' + str(r['run_id'])] = {'status': 'completed', 'conclusion': r['conclusion'],
             'head_sha': r['head_sha'], 'event': r['event'], 'run_attempt': 1}
         values['actions/artifacts/' + str(r['artifact_id'])] = {'id': r['artifact_id'], 'name': r['artifact_name'],
-            'expired': False, 'workflow_run': {'id': r['run_id']}, 'expires_at': 'AUTHORED-not-real-expiry',
+            'expired': False, 'workflow_run': {'id': r['run_id'], 'head_sha': r['head_sha']}, 'expires_at': 'AUTHORED-not-real-expiry',
             'digest': r.get('artifact_digest_from_GitHub') or plan['source_artifact_digests'].get(str(r['artifact_id']))}
     return values
 
@@ -150,13 +157,14 @@ def test_source_availability_checks_exact_metadata_but_downloads_nothing(monkeyp
     assert not any('/zip' in path or '/contents' in path for path in calls)
 
 
-@pytest.mark.parametrize('case', ['expired', 'digest', 'source-run', 'head', 'attempt', 'event'])
+@pytest.mark.parametrize('case', ['expired', 'digest', 'source-run', 'head', 'artifact-head', 'attempt', 'event'])
 def test_missing_expired_or_substituted_source_artifact_metadata_refused(case, monkeypatch):
     values = source_api()
     artifact = values['actions/artifacts/15945932359']; run = values['actions/runs/47551713243']
     if case == 'expired': artifact['expired'] = True
     if case == 'digest': artifact['digest'] = 'sha256:' + 'f' * 64
     if case == 'source-run': artifact['workflow_run']['id'] = 123
+    if case == 'artifact-head': artifact['workflow_run']['head_sha'] = 'f' * 40
     if case == 'head': run['head_sha'] = 'f' * 40
     if case == 'attempt': run['run_attempt'] = 2
     if case == 'event': run['event'] = 'pull_request'
@@ -248,12 +256,13 @@ def test_only_successful_source_bound_public_audit_can_be_fetched(tmp_path, monk
     assert result['execution_ready'] is False and all('/zip' not in p for p in calls)
 
 
-@pytest.mark.parametrize('case', ['failed-job', 'artifact-head', 'untrusted-author', 'duplicate-report', 'head-frame'])
+@pytest.mark.parametrize('case', ['failed-job', 'artifact-head', 'artifact-digest', 'untrusted-author', 'duplicate-report', 'head-frame'])
 def test_failed_ambiguous_or_forged_public_evidence_cannot_be_fetched(case, tmp_path, monkeypatch):
     values = fetch_api(123)
     comments = values['issues/28/comments?since=AUTHORED-created-time&per_page=100&page=1']
     if case == 'failed-job': values['actions/runs/123/jobs?per_page=100']['jobs'][0]['conclusion'] = 'failure'
     if case == 'artifact-head': values['actions/runs/123/artifacts']['artifacts'][0]['workflow_run']['head_sha'] = 'f' * 40
+    if case == 'artifact-digest': values['actions/runs/123/artifacts']['artifacts'][0]['digest'] = 'AUTHORED-not-SHA'
     if case == 'untrusted-author': comments[0]['user']['login'] = 'AUTHORED-not-CI-bot'
     if case == 'duplicate-report': comments.append(copy.deepcopy(comments[0]))
     if case == 'head-frame': comments[0]['body'] = comments[0]['body'].replace('a' * 40, 'f' * 40)
