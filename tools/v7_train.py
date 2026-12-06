@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Original orchestration; see LICENSE-V7 and docs/reports/v7-learning-cycles.md.
 """V7 short numerical cycles: original synthetic data -> small token DL -> OOF.
 
 The user explicitly waived the research/semantic-admission waiting barrier.
@@ -86,7 +88,8 @@ def generate():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("generate",))
+    parser.add_argument("--stage", required=True, choices=("generate", "pretrain", "fold", "collect"))
+    parser.add_argument("--fold", type=int, choices=range(5))
     args = parser.parse_args()
     require_acceptance("User-directed V7 numerical cycles: original synthesis and approved TRAIN only; VAL/held closed")
     if args.stage == "generate":
@@ -94,6 +97,9 @@ def main():
         (OUT / "public").mkdir(parents=True, exist_ok=True)
         write_json(OUT / "public/generation.json", report)
         publish(report)
+    else:
+        from tools.v7_learning import run
+        run(args.stage, args.fold)
 
 
 if __name__ == "__main__": main()

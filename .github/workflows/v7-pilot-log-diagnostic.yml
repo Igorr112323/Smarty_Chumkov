@@ -1,13 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Original learning-cycle wiring; LICENSE-V7. Existing historical runs stay immutable.
 name: v7-learning-cycles
 run-name: V7 learning / ${{ inputs.stage }} / small-ce-001
 on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'Numerical V7 cycles: generator-known 10k pairs or first small-model OOF'
+        description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [generate]
-        default: generate
+        options: [train, test]
+        default: train
 permissions:
   contents: read
   actions: read
@@ -27,28 +29,116 @@ concurrency:
   group: v7-learning-${{ inputs.stage }}-small-ce-001
   cancel-in-progress: false
 jobs:
-  generate:
-    if: inputs.stage == 'generate'
+  task-code-tests:
+    if: inputs.stage == 'test'
     runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - name: Generate10008 TRAIN and1008 synthetic-development pairs; exact coordinates and known-truth QC
-        run: python tools/v7_train.py --stage generate
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: New task-driver tests on authored tiny bytes and random model only
+        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py
+  pretrain:
+    if: inputs.stage == 'train'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Full generated TRAIN role, small native token CE; honest committed-prefix counts
+        run: python tools/v7_train.py --stage pretrain
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-synthetic-10k
-          path: out/v7-learning/generation/
+          name: v7-small-ce-001-pretrain
+          path: out/v7-learning/pretrain/
+          compression-level: 1
           retention-days: 90
-          if-no-files-found: error
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-generation-summary
-          path: out/v7-learning/public/
+          name: v7-small-ce-001-pretrain-provenance
+          path: |
+            out/v7-learning/inputs-gold/gold-access.jsonl
+            out/v7-learning/input-access.jsonl
+            out/v7-learning/public/
+          retention-days: 90
+          if-no-files-found: warn
+  outer:
+    needs: pretrain
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        fold: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: v7-small-ce-001-pretrain
+          path: out/v7-learning/pretrain/
+      - name: A-only gold+replay fit, separate C calibration, excluded T predictions
+        run: python tools/v7_train.py --stage fold --fold ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-small-ce-001-outer-${{ matrix.fold }}
+          path: out/v7-learning/folds/
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-small-ce-001-fold-${{ matrix.fold }}-provenance
+          path: |
+            out/v7-learning/inputs-gold/gold-access.jsonl
+            out/v7-learning/input-access.jsonl
+            out/v7-learning/public/
+          retention-days: 90
+          if-no-files-found: warn
+  OOF:
+    needs: [pretrain, outer]
+    if: always() && inputs.stage == 'train' && needs.pretrain.result == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: v7-small-ce-001-pretrain
+          path: out/v7-learning/pretrain/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v7-small-ce-001-outer-*
+          path: out/v7-learning/downloaded-folds/
+          merge-multiple: true
+      - name: Contractual SpanF1, tokenFPR and distinct pairFPR; keep weak/partial outcomes
+        run: python tools/v7_train.py --stage collect
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-small-ce-001-OOF
+          path: |
+            out/v7-learning/OOF/
+            out/v7-learning/inputs-gold/gold-access.jsonl
+            out/v7-learning/public/
           retention-days: 90
           if-no-files-found: warn

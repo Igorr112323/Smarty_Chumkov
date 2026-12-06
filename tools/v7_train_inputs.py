@@ -106,7 +106,9 @@ def authenticate_source(*, api=gh):
             "artifact_digest": artifact["digest"], "artifact_name": artifact["name"]}
 
 
-def _read_gold_bytes(path, journal, *, source_pins):
+def _read_gold_bytes(path, journal, *, source_pins,
+                     reason="V7 separately registered unchanged TRAIN gold551 input preflight only",
+                     operation="v7-gold551-read-no-fit"):
     """Reuse durable journal primitives, NOT the legacy broad source_manifest.
 
     That legacy inventory also hashes shipped learned weight files. Here only
@@ -114,11 +116,10 @@ def _read_gold_bytes(path, journal, *, source_pins):
     model/other-packet bytes are opened for a supposedly TRAIN-only intent.
     No global SPANVER_LOGGED_DATASETS grant is left for legacy loaders to reuse.
     """
-    reason = "V7 separately registered unchanged TRAIN gold551 input preflight only"
     protocol.require_acceptance(reason)
     path = regular(path)
     common = {"schema": "v7-TRAIN-only-access-v1", **protocol.provenance(), "access_id": uuid.uuid4().hex,
-              "reason": reason, "operation": "v7-gold551-read-no-fit", "source_sha256": dict(source_pins),
+              "reason": reason, "operation": operation, "source_sha256": dict(source_pins),
               "expected_datasets_sha256": {str(path): GOLD_CONTRACT["sha256"]}}
     intent = {**common, "phase": "intent", "datasets": [{"path": str(path)}]}
     protocol._append_access_record(journal, intent)  # Failure here MUST prevent even opening gold.

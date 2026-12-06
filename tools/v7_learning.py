@@ -1,0 +1,591 @@
+# SPDX-License-Identifier: MIT
+# Original V7 task orchestration; see LICENSE-V7 and docs/reports/v7-learning-cycles.md.
+"""Short manual-CI small-model cycles using the already accepted V7 components.
+
+No research/admission waiting stage, new training engine, VAL, held, old task
+weights, or product promotion. The first two arms share one genuine encoder
+fit: native token CE, and an explicitly FIXED equal lexical/token blend. No
+learned stacking head is claimed. Its later introduction needs inner OOF fits;
+the proposed inner DAG is saved but is NOT executed in this baseline cycle.
+"""
+from collections import OrderedDict
+from dataclasses import asdict
+import gc
+import gzip
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import time
+import zipfile
+
+from spanver.v7_inputs import canonical, decode_gold, digest, isolate_fit, nested_graph, opaque_isolation, strict_json
+from tools.auto_v6_evidence import gh, regular
+from tools.protocol_common import _append_access_record, provenance, sha256, write_json
+from tools.v7_checkpoint import append_fit_event, save_checkpoint
+from tools.v7_train_inputs import GOLD_CONTRACT, GOLD_SOURCE, _read_gold_bytes, authenticate_source
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "out/v7-learning"
+ITERATION = "small-ce-001"
+SEED = 20261203
+GENERATION_RECEIPT = "data/v7_learning_generation_receipt.json"
+GENERATION_REPORT = "docs/reports/v7-evidence/learning-generation-10k.json"
+MODEL_AUDIT = "data/v7_engineering_pilot_002_plan.json"
+ARMS = ("small_ce_tokens", "small_ce_fixed_lexical_half")
+# An empty endpoint remains available even when fp32 sigmoid rounds to exactly1.
+THRESHOLDS = tuple(i / 100 for i in range(101)) + (None,)
+RECIPE = {
+    "model": "small", "seed": SEED, "loss": "answer_only_pair_normalized_CE", "gamma": 0.,
+    "encoder_lr": 2e-5, "token_head_lr": 1e-3, "weight_decay": .01, "effective_batch_size": 8,
+    "max_grad_norm": 1., "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+    "synthetic_epochs": 1, "gold_replay_epochs": 3, "gold_weight": 8., "synthetic_replay_weight": 1.,
+    "replay_worlds": 10, "pretrain_training_seconds": 7200, "gold_training_seconds": 1800,
+    "budget_note": "label-blind wall-time stop only after a committed batch; actual prefix is reported, not called a complete epoch",
+    "window": {"max_length": 1024, "context_capacity": 768, "answer_capacity": 253,
+               "context_overlap": 128, "answer_overlap": 32},
+    "CPU": {"cpu_cores": 2, "torch_threads": 2, "interop_threads": 1, "seed": SEED},
+    "outer_folds": 5, "gold_roles": "A=three folds; C=next fold; T=outer fold",
+    "calibration_tokenFPR_budget": .35, "outer_contract_tokenFPR_limit": .40,
+    "target_SpanF1": .50, "lexical_blend": .5, "learned_meta_head": False,
+    "lexical_parameters": {"max_iter": 120, "max_leaf_nodes": 15, "min_samples_leaf": 10,
+                           "l2_regularization": 1., "learning_rate": .05},
+    "resamples": 20000,
+}
+
+
+def read(path):
+    return strict_json(regular(path).read_bytes())
+
+
+def source_inventory():
+    from tools.v7_train import source_files
+    paths = set(source_files()) | {"tools/v7_learning.py", "spanver/lexical_v6.py", "spanver/fresh_ranker.py",
+        "spanver/claims.py", "spanver/claim_evidence.py", "spanver/ranker.py", "spanver/module.py",
+        "spanver/precision.py", "spanver/local_ranker.py", "spanver/exact_forests.py",
+        "tools/levers_learning_v6.py", "tools/train_detector_ranker.py", "tools/v7_engineering_pilot.py",
+        "tools/bootstrap_v6.py", GENERATION_RECEIPT, GENERATION_REPORT, MODEL_AUDIT,
+        "data/protected_fingerprints.json", "tools/protocol_common.py", "tools/auto_v6_evidence.py",
+        "tools/stage1_evidence.py", "requirements-train-lexical.txt", "requirements-ci.txt",
+        ".github/workflows/v7-pilot-log-diagnostic.yml", "LICENSE-V7"}
+    return {name: sha256(ROOT / name) for name in sorted(paths)}
+
+
+def generation_source():
+    """Reuse original CI identity and payload hashes; never regenerate on fit."""
+    receipt = read(ROOT / GENERATION_RECEIPT)
+    report = read(ROOT / GENERATION_REPORT)
+    run = gh(f"actions/runs/{receipt['run_id']}")
+    artifact_spec = next(a for a in receipt["all_artifacts"] if a["name"] == "v7-synthetic-10k")
+    artifact = gh(f"actions/artifacts/{artifact_spec['id']}")
+    if (sha256(ROOT / GENERATION_REPORT) != receipt["report_sha256"]
+            or run["head_sha"] != receipt["head_sha"] or run["conclusion"] != "success"
+            or run["status"] != "completed" or run["run_attempt"] != 1
+            or run["event"] != "workflow_dispatch" or run["head_branch"] != "arena/a09b0669-smarty-chumkov"
+            or run["path"] != ".github/workflows/v7-pilot-log-diagnostic.yml"
+            or artifact["digest"] != artifact_spec["digest"] or artifact["expired"]
+            or artifact["workflow_run"]["id"] != run["id"]
+            or artifact["workflow_run"]["head_sha"] != run["head_sha"]):
+        raise ValueError("original successful generation source differs")
+    return receipt, report, artifact
+
+
+def load_gold(directory):
+    """Open only registry/gold-qc.json from the approved TRAIN ZIP, once.
+
+    The historical no-fit admission controller is intentionally NOT called:
+    the user now authorizes the curriculum. Its accepted byte reader is reused
+    with an accurate operation/reason; no broad legacy dataset grant is made.
+    """
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    journal = directory / "gold-access.jsonl"
+    source = authenticate_source()
+    _append_access_record(journal, {"phase": "artifact_intent_before_download", **provenance(),
+        "operation": "v7-user-authorized-synthetic-gold-curriculum", "source": source,
+        "member": "registry/gold-qc.json", "other_TRAIN_members_to_be_parsed": False,
+        "VAL_or_held_to_be_opened": False, "source_sha256": source_inventory()})
+    archive = directory / "approved-TRAIN.zip"
+    with archive.open("xb") as handle:
+        subprocess.run(["gh", "api", f"repos/Igorr112323/Smarty_Chumkov/actions/artifacts/{GOLD_SOURCE['artifact_id']}/zip"],
+                       stdout=handle, check=True)
+    path = directory / "registry/gold-qc.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive) as packet:
+        entries = [i for i in packet.infolist() if i.filename == "registry/gold-qc.json"]
+        if len(entries) != 1 or entries[0].file_size != GOLD_CONTRACT["bytes"]:
+            raise ValueError("one exact approved TRAIN member required")
+        # No extractall(), no decoding/hash pass on sibling TRAIN packets.
+        with packet.open(entries[0]) as incoming, path.open("xb") as target:
+            raw = incoming.read(GOLD_CONTRACT["bytes"] + 1)
+            target.write(raw)
+    del raw
+    archive.unlink()  # Transport ZIP is not a new corpus artifact.
+    raw = _read_gold_bytes(path, journal, source_pins=source_inventory(),
+        reason="User-directed V7 short synthetic->gold551->OOF cycle; TRAIN only, VAL/held closed",
+        operation="v7-gold551-curriculum-and-disjoint-OOF-read")
+    gold, qc = decode_gold(raw, GOLD_CONTRACT)
+    isolation = opaque_isolation(gold, read(ROOT / "data/protected_fingerprints.json"))
+    aggregate_qc = {key: value for key, value in qc.items() if key not in {"examples", "repeated_pair_ids"}}
+    return gold, {"source": source, "contract": GOLD_CONTRACT, "QC": aggregate_qc, "isolation": isolation}
+
+
+def load_synthetic(directory, *, download):
+    receipt, report, artifact = generation_source()
+    directory = Path(directory)
+    _append_access_record(OUT / "input-access.jsonl", {"phase": "synthetic_intent", **provenance(),
+        "generation_run_id": receipt["run_id"], "artifact_id": artifact["id"],
+        "expected_sha256": report["outputs"]["synthetic_train.jsonl"]["sha256"]})
+    if download:
+        subprocess.run(["gh", "run", "download", str(receipt["run_id"]), "--name", artifact["name"],
+                        "--dir", str(directory)], check=True)
+    path = regular(directory / "synthetic_train.jsonl")
+    expected = report["outputs"][path.name]
+    if sha256(path) != expected["sha256"] or path.stat().st_size != expected["bytes"]:
+        raise ValueError("unchanged original generated TRAIN bytes required")
+    with path.open(encoding="utf-8") as handle:
+        rows = [strict_json(line) for line in handle if line.strip()]
+    if len(rows) != report["counts"]["pairs_by_role"]["train"] or any(r["split"] != "train" for r in rows):
+        raise ValueError("complete generated TRAIN role required")
+    return rows, report
+
+
+class Encoded:
+    """Bounded plan cache; actual token/label matrices stay in the CI artifact."""
+    def __init__(self, rows, tokenizer, directory):
+        self.rows = {r["pair_id"]: r for r in rows}
+        if len(self.rows) != len(rows):
+            raise ValueError("unique admitted row IDs required")
+        self.tokenizer, self.cache, self.written = tokenizer, OrderedDict(), set()
+        self.path = Path(directory) / "encoded-inputs.jsonl.gz"
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+
+    def __call__(self, pid):
+        if pid in self.cache:
+            self.cache.move_to_end(pid)
+            return self.cache[pid]
+        import torch
+        from spanver.v7_token_labels import answer_labels
+        from spanver.v7_windows import native_pair_streams, build_window_plan
+        row = self.rows[pid]
+        context, answer, cls, sep = native_pair_streams(self.tokenizer, row["document_text"], row["model_output"])
+        plan = build_window_plan(context, answer, cls_id=cls, sep_id=sep, **RECIPE["window"])
+        labels = answer_labels(row["model_output"], answer.offsets, [1] * len(answer.ids),
+                               [1] * len(answer.ids), row["spans"])["labels"]
+        if pid not in self.written:
+            with gzip.open(self.path, "ab") as handle:
+                handle.write(canonical({"pair_id": pid, "input_sha256": digest([context.text, answer.text]),
+                    "context_ids": list(context.ids), "context_offsets": list(context.offsets),
+                    "answer_ids": list(answer.ids), "answer_offsets": list(answer.offsets),
+                    "labels": labels, "window_accounting": plan.audit()}) + b"\n")
+            self.written.add(pid)
+        result = (plan, torch.tensor(labels, dtype=torch.long))
+        self.cache[pid] = result
+        if len(self.cache) > 32:
+            self.cache.popitem(last=False)
+        return result
+
+
+def tensor_sha(values):
+    result = hashlib.sha256()
+    for name, tensor in sorted(values.items()):
+        result.update(canonical([name, str(tensor.dtype), list(tensor.shape)]))
+        result.update(tensor.detach().cpu().contiguous().numpy().tobytes())
+    return result.hexdigest()
+
+
+def fit(model, encoded, phases, node, directory, *, seconds, input_identity, checkpoint):
+    import torch
+    from spanver.v7_fit_engine import MILFitEngine, build_schedule
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=False)
+    model.train()
+    write_json(directory / "membership.json", {"node": node, "phases": phases})
+    batches, schedule = build_schedule(phases, effective_batch_size=RECIPE["effective_batch_size"], seed=SEED)
+    # ONLY this fit's gold and synthetic members affect class weighting.
+    positive = negative = 0.
+    for phase in phases:
+        for member in phase["members"]:
+            _, labels = encoded(member["pair_id"])
+            n = int((labels != -100).sum())
+            positive += phase["epochs"] * member["weight"] * int((labels == 1).sum()) / n
+            negative += phase["epochs"] * member["weight"] * int((labels == 0).sum()) / n
+    if not positive or not negative:
+        raise ValueError("both fit-local token classes required")
+    positive_weight = min(20., max(1., negative / positive))
+    initial_sha = tensor_sha(model.state_dict())
+    probe_names = [next(n for n, p in model.named_parameters() if n.startswith(prefix) and p.ndim == 2)
+                   for prefix in ("encoder.layers.0.", f"encoder.layers.{len(model.encoder.layers)-1}.", "token_head.")]
+    before = {n: tensor_sha({n: dict(model.named_parameters())[n]}) for n in probe_names}
+    optimizer = torch.optim.AdamW([
+        {"params": list(model.encoder.parameters()), "lr": RECIPE["encoder_lr"]},
+        {"params": list(model.token_head.parameters()), "lr": RECIPE["token_head_lr"]}],
+        weight_decay=RECIPE["weight_decay"], foreach=False, fused=False, capturable=False, differentiable=False)
+    warmup = max(1, math.ceil(len(batches) * .05))
+    scheduler = torch.optim.lr_scheduler.SequentialLR(optimizer, schedulers=[
+        torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=.1, end_factor=1., total_iters=warmup),
+        torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=1., end_factor=.1,
+                                          total_iters=max(1, len(batches) - warmup))], milestones=[warmup])
+    spec = read(ROOT / MODEL_AUDIT)["models"]["small"]
+    binding = {"numerical_plan_sha256": digest(RECIPE), "source_inventory_sha256": digest(source_inventory()),
+        "initial_model_sha256": initial_sha, "tokenizer_sha256": digest({k: v for k, v in spec["files"].items()
+            if k.startswith(("tokenizer", "special_tokens"))}), "data_admission_sha256": digest(input_identity),
+        "fit_membership_sha256": digest(phases), "graph_node_sha256": digest(node)}
+    engine = MILFitEngine(model, optimizer, scheduler, phases, effective_batch_size=RECIPE["effective_batch_size"],
+        seed=SEED, binding=binding, gamma=0., positive_weight=positive_weight, max_grad_norm=RECIPE["max_grad_norm"])
+    first_intent = []
+    def journal(event):
+        stamp = provenance()["created_utc"]
+        append_fit_event(directory / "fit-journal.jsonl", {"created_utc": stamp, **event})
+        if not first_intent and event["phase"] == "batch_intent":
+            first_intent.append(stamp)
+    start, consumed, last = time.monotonic(), {}, None
+    while engine.cursor < len(batches):
+        if engine.cursor and time.monotonic() - start >= seconds:
+            break
+        batch = engine.next_batch()
+        examples = [(m.pair_id, *encoded(m.pair_id)) for m in batch.members]
+        last = engine.step(examples, journal=journal)
+        consumed.update({m.pair_id: m.source for m in batch.members})
+        if engine.cursor == 1 or engine.cursor % 25 == 0 or engine.cursor == len(batches):
+            print(json.dumps({"node": node["name"], "update": engine.cursor, "scheduled_updates": len(batches),
+                "actual_pairs": last["committed_counts"]["pairs"], "loss": last["weighted_pair_loss"],
+                "training_seconds": time.monotonic() - start}), flush=True)
+    if last is None:
+        raise ValueError("no committed DL batch; no task number may be claimed")
+    elapsed = time.monotonic() - start
+    after = {n: tensor_sha({n: dict(model.named_parameters())[n]}) for n in probe_names}
+    if any(before[n] == after[n] for n in before):
+        raise ValueError("first/last encoder blocks and token head must genuinely change")
+    saved = save_checkpoint(engine, directory / "checkpoint") if checkpoint else None
+    report = {"node": node, "provenance": provenance(), "recipe": RECIPE, "binding": binding,
+        "schedule": schedule, "optimizer_updates": engine.cursor, "complete_schedule": engine.cursor == len(batches),
+        "first_batch_intent_utc": first_intent[0], "training_seconds": elapsed,
+        "consumed_unique_gold_pairs": sum(s == "gold" for s in consumed.values()),
+        "consumed_unique_synthetic_pairs": sum(s == "synthetic" for s in consumed.values()),
+        "committed_counts": last["committed_counts"], "positive_weight": positive_weight,
+        "class_weight_fit_mass": {"positive": positive, "negative": negative},
+        "initial_model_sha256": initial_sha, "final_model_sha256": tensor_sha(model.state_dict()),
+        "encoder_and_head_probe_changes": {n: {"before": before[n], "after": after[n]} for n in before},
+        "all_parameters_trainable": all(p.requires_grad for p in model.parameters()), "checkpoint": saved,
+        "checkpoint_selection_on_gold_or_VAL": False, "consumed_identity_sha256": digest(consumed)}
+    write_json(directory / "consumed-ids.json", consumed)
+    write_json(directory / "fit.json", report)
+    del engine, optimizer, scheduler, batches
+    gc.collect()
+    return report
+
+
+def provision_small():
+    from tools.v7_engineering_pilot import configure_cpu, provision, load_native
+    from spanver.v7_token_model import build_token_classifier
+    configure_cpu(RECIPE["CPU"])
+    spec = read(ROOT / MODEL_AUDIT)["models"]["small"]
+    folder = OUT / "upstream-small"
+    identity = provision(spec, folder)
+    encoder, tokenizer, loading = load_native(folder)
+    return build_token_classifier(encoder).train(), tokenizer, {"source": identity, "loading": loading}
+
+
+def pretrain():
+    from safetensors.torch import save_file
+    from tools.v7_engineering_pilot import offline
+    directory = OUT / "pretrain"
+    directory.mkdir(parents=True, exist_ok=False)
+    gold, gold_info = load_gold(OUT / "inputs-gold")
+    synthetic, generation = load_synthetic(OUT / "generation", download=True)
+    retained, isolation = isolate_fit(gold + synthetic, [r["pair_id"] for r in synthetic], [r["pair_id"] for r in gold])
+    model, tokenizer, upstream = provision_small()
+    encoded = Encoded(retained, tokenizer, directory)
+    identity = {"gold": gold_info, "generation_report_sha256": sha256(ROOT / GENERATION_REPORT),
+                "synthetic_isolation_from_all_gold": isolation, "user_waived_old_research_and_semantic_wait": True}
+    phases = [{"phase": "synthetic", "epochs": RECIPE["synthetic_epochs"],
+               "members": [{"pair_id": r["pair_id"], "source": "synthetic", "weight": 1.} for r in retained]}]
+    with offline():
+        result = fit(model, encoded, phases, {"name": "synthetic-pretrain", "gold_fit_ids": []}, directory / "fit",
+            seconds=RECIPE["pretrain_training_seconds"], input_identity=identity, checkpoint=True)
+        save_file({n: t.detach().contiguous() for n, t in model.state_dict().items()}, str(directory / "model.safetensors"))
+    report = {"schema": "v7-learning-pretrain-v1", "iteration": ITERATION, "provenance": provenance(),
+        "source_sha256": source_inventory(), "recipe": RECIPE, "upstream": upstream, "inputs": identity,
+        "generated_train_pairs": generation["counts"]["pairs_by_role"]["train"], "retained_train_pairs": len(retained),
+        "fit": result, "model_file": {"sha256": sha256(directory / "model.safetensors"),
+                                     "bytes": (directory / "model.safetensors").stat().st_size},
+        "gold_labels_used_for_synthetic_fit": False, "training_performed": True, "VAL_or_held_opened": False,
+        "semantic_review_completed": False, "all_pass": True}
+    write_json(directory / "pretrain.json", report)
+    public(report, "pretrain")
+    return report
+
+
+def infer(model, encoded, rows):
+    import torch
+    from spanver.v7_windows import aggregate_support_bags
+    model.eval()
+    result = {}
+    with torch.inference_mode():
+        for row in rows:
+            plan, _ = encoded(row["pair_id"])
+            logits = [model(torch.tensor([w.input_ids], dtype=torch.long),
+                            torch.tensor([w.attention_mask], dtype=torch.long))[0] for w in plan.windows]
+            bag = aggregate_support_bags(plan, logits)
+            result[row["pair_id"]] = {"offsets": list(plan.answer.offsets),
+                "probabilities": torch.softmax(bag, dim=-1)[:, 1].tolist(), "window_accounting": plan.audit()}
+    return result
+
+
+def decode(answer, scored, threshold):
+    from spanver.v7_token_labels import probability_spans
+    if threshold is None:
+        return []
+    n = len(scored["offsets"])
+    return probability_spans(answer, scored["offsets"], [1] * n, [1] * n, scored["probabilities"], threshold=threshold)
+
+
+def seven_counts(row, predicted):
+    from spanver.evaluate import metrics
+    m = metrics([row], lambda _: predicted)
+    return [m["span_level"][k] for k in ("tp", "fp", "fn")] + [m["token_level"][k] for k in ("tp", "fp", "fn", "tn")]
+
+
+def choose_threshold(rows, scores):
+    """C ONLY: no model/meta fitting or outer labels enter this function."""
+    import numpy as np
+    from tools.bootstrap_v6 import rates
+    matrices = np.empty((len(THRESHOLDS), len(rows), 7), dtype=np.int64)
+    for j, row in enumerate(rows):
+        cache = {}
+        for i, threshold in enumerate(THRESHOLDS):
+            predicted = decode(row["model_output"], scores[row["pair_id"]], threshold)
+            key = tuple((s["start"], s["end"]) for s in predicted)
+            if key not in cache:
+                cache[key] = seven_counts(row, predicted)
+            matrices[i, j] = cache[key]
+    points = rates(matrices.sum(axis=1))
+    eligible = [i for i, (_, fpr) in enumerate(points) if fpr <= RECIPE["calibration_tokenFPR_budget"]]
+    winner = max(eligible, key=lambda i: (points[i, 0], -points[i, 1], i))
+    return {"threshold": THRESHOLDS[winner], "all_empty": THRESHOLDS[winner] is None,
+            "calibration_SpanF1": float(points[winner, 0]), "calibration_tokenFPR": float(points[winner, 1]),
+            "budget": RECIPE["calibration_tokenFPR_budget"], "grid_index": winner,
+            "outer_labels_used": False}, matrices
+
+
+def lexical_scores(fit_rows, predict_rows, token_scores, directory, fold_index):
+    """A-only fresh lexical model/IDF; no bundled task scores and no meta fit."""
+    import numpy as np
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    from spanver import lexical_v6, fresh_ranker
+    from spanver.claims import candidate_spans
+    from spanver.exact_forests import compile_forest
+    from tools.levers_learning_v6 import build_pool, candidate_matrix
+    from tools.train_detector_ranker import export
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=False)
+    idf = lexical_v6.fit_idf(fit_rows)
+    pool = build_pool(fit_rows, idf, extended=True)
+    matrix, _ = candidate_matrix([pool], lexical_v6.FAMILIES)
+    x, y, w = (matrix[k] for k in ("vectors", "labels", "weights"))
+    if set(np.unique(y[w > 0])) != {0, 1}:
+        raise ValueError("both lexical fit-local classes required")
+    model = HistGradientBoostingClassifier(**RECIPE["lexical_parameters"], random_state=SEED + fold_index,
+                                          early_stopping=False).fit(x, y, sample_weight=w)
+    forest = export(model)
+    forest["n_features"] = x.shape[1]
+    predict = compile_forest(forest)
+    if np.max(np.abs(model.predict_proba(x)[:, 1] - np.asarray([predict(v) for v in x]))) > 1e-10:
+        raise ValueError("fresh lexical portable probability parity failed")
+    np.savez_compressed(directory / "fit-matrix.npz", **matrix)
+    write_json(directory / "model.json", forest)
+    write_json(directory / "idf.json", idf)
+    write_json(directory / "membership.json", {"fit_gold_ids": [r["pair_id"] for r in fit_rows],
+        "fit_pair_offsets": pool.offsets, "fit_candidate_coordinates": pool.coords.tolist(),
+        "no_neural_feature_substitution": True, "meta_fit_performed": False})
+    result = {}
+    for row in predict_rows:
+        answer, document = row["model_output"], row["document_text"]
+        base, extra = fresh_ranker.Context(answer, document), lexical_v6.Context(answer, document, idf)
+        scored = token_scores[row["pair_id"]]
+        values = [0.] * len(scored["offsets"])
+        for start, end, fragment in candidate_spans(answer):
+            risk = predict(list(base.vector(fragment, start, end)[0]) + extra.vector(fragment, start, end))
+            for i, (a, b) in enumerate(scored["offsets"]):
+                if a <= end and b > start:
+                    values[i] = max(values[i], risk)
+        result[row["pair_id"]] = {"offsets": scored["offsets"], "probabilities": values}
+    return result, {"fit_pairs": len(fit_rows), "fit_candidates": len(x), "idf_documents": idf["documents"],
+        "fit_gold_ids_sha256": digest([r["pair_id"] for r in fit_rows]), "new_model_sha256": sha256(directory / "model.json"),
+        "new_idf_sha256": sha256(directory / "idf.json"), "learned_stacking_head": False}
+
+
+def fold(fold_index):
+    import torch
+    from safetensors.torch import load_file
+    from tools.v7_engineering_pilot import offline
+    from spanver.evaluate import metrics
+    directory = OUT / "folds" / str(fold_index)
+    directory.mkdir(parents=True, exist_ok=False)
+    gold, gold_info = load_gold(OUT / "inputs-gold")
+    synthetic, generation = load_synthetic(OUT / "generation", download=True)
+    graph = nested_graph(gold)
+    chain = graph["chains"][fold_index]
+    write_json(directory / "proposed-DAG.json", graph)
+    pre = read(OUT / "pretrain/pretrain.json")
+    if (pre["provenance"]["run_id"] != os.environ["GITHUB_RUN_ID"]
+            or pre["provenance"]["sha"] != os.environ["GITHUB_SHA"] or pre["recipe"] != RECIPE
+            or sha256(OUT / "pretrain/model.safetensors") != pre["model_file"]["sha256"]):
+        raise ValueError("same-run authenticated synthetic-only initial task state required")
+    by_id = {r["pair_id"]: r for r in gold}
+    fitting = [by_id[i] for i in chain["A_fit_ids"]]
+    calibration = [by_id[i] for i in chain["C_calibration_ids"]]
+    targets = [by_id[i] for i in chain["outer_target_ids"]]
+    retained, isolation = isolate_fit(gold + synthetic, [r["pair_id"] for r in synthetic], [r["pair_id"] for r in gold])
+    worlds = sorted({r["source_group"] for r in retained}, key=lambda g: digest(["v7-replay", SEED, g]))[:RECIPE["replay_worlds"]]
+    replay = [r for r in retained if r["source_group"] in set(worlds)]
+    model, tokenizer, upstream = provision_small()
+    model.load_state_dict(load_file(str(OUT / "pretrain/model.safetensors"), device="cpu"), strict=True)
+    torch.manual_seed(SEED + fold_index)
+    encoded = Encoded(gold + retained, tokenizer, directory)
+    members = [{"pair_id": r["pair_id"], "source": "gold", "weight": RECIPE["gold_weight"]} for r in fitting]
+    members += [{"pair_id": r["pair_id"], "source": "synthetic", "weight": RECIPE["synthetic_replay_weight"]} for r in replay]
+    phases = [{"phase": "high_weight_gold_with_synthetic_replay", "epochs": RECIPE["gold_replay_epochs"], "members": members}]
+    node = {"name": f"outer-{fold_index}-refit-A", **chain["refit_A"]}
+    with offline():
+        trained = fit(model, encoded, phases, node, directory / "fit", seconds=RECIPE["gold_training_seconds"],
+            input_identity={"gold": gold_info, "pretrain_model": pre["model_file"], "synthetic_isolation": isolation,
+                            "explicit_user_authorized_before_sample_review": True}, checkpoint=True)
+        scores = infer(model, encoded, calibration + targets)
+        lexical, lex_info = lexical_scores(fitting, calibration + targets, scores, directory / "lexical", fold_index)
+    blended = {pid: {"offsets": source["offsets"], "probabilities": [
+        (1. - RECIPE["lexical_blend"]) * a + RECIPE["lexical_blend"] * b
+        for a, b in zip(source["probabilities"], lexical[pid]["probabilities"])]} for pid, source in scores.items()}
+    results, predictions = {}, {}
+    for arm, scored in zip(ARMS, (scores, blended)):
+        policy, matrices = choose_threshold(calibration, scored)
+        np = __import__("numpy")
+        np.savez_compressed(directory / f"{arm}-calibration-counts.npz", counts=matrices)
+        predictions[arm] = {r["pair_id"]: decode(r["model_output"], scored[r["pair_id"]], policy["threshold"]) for r in targets}
+        results[arm] = {"policy": policy, "outer_metrics": metrics(targets, lambda r: predictions[arm][r["pair_id"]])}
+    write_json(directory / "scores.json", {"encoder": scores, "lexical": lexical, "fixed_blend": blended})
+    write_json(directory / "predictions.json", predictions)
+    consumed = read(directory / "fit/consumed-ids.json")
+    report = {"schema": "v7-learning-fold-v1", "iteration": ITERATION, "provenance": provenance(),
+        "source_sha256": source_inventory(), "recipe": RECIPE, "outer_fold": fold_index,
+        "gold_pairs": len(gold), "gold_spans": GOLD_CONTRACT["spans"], "fold_summary": graph["outer_summary"],
+        "role_counts": {"A": len(fitting), "C": len(calibration), "T": len(targets)},
+        "node": node, "gold_fit": trained, "lexical": lex_info, "arms": results,
+        "used_synthetic_ids": sorted(pid for pid, source in consumed.items() if source == "synthetic"),
+        "pretrain_unique_synthetic_pairs": pre["fit"]["consumed_unique_synthetic_pairs"],
+        "proposed_inner_OOF_nodes_executed": 0, "encoder_gold_fit_nodes_executed": 1,
+        "fixed_blend_uses_no_fitted_meta_head": True, "semantic_review_completed": False,
+        "VAL_or_held_opened": False, "runtime_promoted": False, "all_pass": True}
+    write_json(directory / "fold-result.json", report)
+    # Strip source identities/membership before the aggregate-only transport.
+    public({k: v for k, v in report.items() if k not in {"node", "used_synthetic_ids", "gold_fit"}}, f"outer-{fold_index}")
+    return report
+
+
+def public(report, name):
+    from tools.stage1_evidence import publish
+    write_json(OUT / "public" / f"{name}.json", report)
+    publish(report)
+
+
+def collect():
+    import numpy as np
+    from spanver.evaluate import metrics
+    from spanver.v7_inputs import components
+    from tools.bootstrap_v6 import rates, weights
+    directory = OUT / "OOF"
+    directory.mkdir(parents=True, exist_ok=False)
+    gold, gold_info = load_gold(OUT / "inputs-gold")
+    graph = nested_graph(gold)
+    predictions = {arm: {} for arm in ARMS}
+    folds, fit_counts, used_synthetic = [], [], set(read(OUT / "pretrain/fit/consumed-ids.json"))
+    for path in sorted((OUT / "downloaded-folds").rglob("fold-result.json")):
+        own = read(path)
+        index = own["outer_fold"]
+        if (index in folds or own["provenance"]["run_id"] != os.environ["GITHUB_RUN_ID"]
+                or own["provenance"]["sha"] != os.environ["GITHUB_SHA"] or own["recipe"] != RECIPE
+                or own["VAL_or_held_opened"] is not False):
+            raise ValueError("unique same-run source-matched OOF folds required")
+        scored = read(path.parent / "predictions.json")
+        for arm in ARMS:
+            if set(scored[arm]) != set(graph["chains"][index]["outer_target_ids"]):
+                raise ValueError("unchanged complete outer targets required for each reported fold")
+            predictions[arm].update(scored[arm])
+        used_synthetic.update(own["used_synthetic_ids"])
+        fit_counts.append({"outer_fold": index, "roles": own["role_counts"],
+            "DL_unique_gold_fit_pairs": own["gold_fit"]["consumed_unique_gold_pairs"],
+            "DL_gold_presentations": own["gold_fit"]["committed_counts"]["gold_pairs"],
+            "DL_synthetic_presentations": own["gold_fit"]["committed_counts"]["synthetic_pairs"],
+            "optimizer_updates": own["gold_fit"]["optimizer_updates"],
+            "complete_schedule": own["gold_fit"]["complete_schedule"]})
+        folds.append(index)
+    evaluated = [r for r in gold if r["pair_id"] in predictions[ARMS[0]]]
+    if not evaluated:
+        raise ValueError("no completed task fold; no numerical result exists")
+    groups = components(evaluated)
+    draws = weights(len(groups), RECIPE["resamples"], SEED) if len(groups) > 1 else None
+    arms, matrices = {}, {}
+    for arm in ARMS:
+        raw = metrics(evaluated, lambda r: predictions[arm][r["pair_id"]])
+        counts = np.asarray([seven_counts(r, predictions[arm][r["pair_id"]]) for r in evaluated], dtype=np.int64)
+        matrices[arm] = counts
+        ci = None
+        if draws is not None:
+            grouped = np.asarray([counts[g].sum(axis=0) for g in groups])
+            interval = np.quantile(rates(draws @ grouped), [.025, .975], axis=0, method="linear")
+            ci = {key: interval[:, i].tolist() for i, key in enumerate(("SpanF1", "tokenFPR"))}
+        arms[arm] = {"metrics": raw, "SpanF1": raw["span_level"]["f1"], "tokenFPR": raw["token_level"]["fpr"],
+            "pairFPR_distinct_metric": raw["pair_existence"]["fpr"], "CI95_source_component_conditional": ci,
+            "contract_quality_met_on_this_OOF": raw["span_level"]["f1"] >= .50 and raw["token_level"]["fpr"] <= .40}
+    np.savez_compressed(directory / "OOF-seven-counts.npz", **matrices)
+    if draws is not None:
+        np.savez_compressed(directory / "source-component-bootstrap-weights.npz", weights=draws)
+    write_json(directory / "row-order.json", {"pair_ids": [r["pair_id"] for r in evaluated], "source_components": groups})
+    write_json(directory / "OOF-predictions.json", predictions)
+    pre = read(OUT / "pretrain/pretrain.json")
+    report = {"schema": "v7-learning-OOF-v1", "iteration": ITERATION, "provenance": provenance(),
+        "recipe": RECIPE, "source_sha256": source_inventory(), "gold_source": gold_info,
+        "generated_train_pairs": pre["generated_train_pairs"], "pretrain_unique_synthetic_pairs": pre["fit"]["consumed_unique_synthetic_pairs"],
+        "pretrain_presentations": pre["fit"]["committed_counts"]["synthetic_pairs"],
+        "cycle_unique_synthetic_pairs_including_gold_replay": len(used_synthetic), "gold_reference_pool_pairs": len(gold),
+        "OOF_evaluated_pairs": len(evaluated), "OOF_evaluated_spans": sum(len(r["spans"]) for r in evaluated),
+        "completed_outer_folds": sorted(folds), "complete_five_fold_OOF": set(folds) == set(range(5)),
+        "fit_actual_counts": fit_counts, "arms": arms, "resamples": RECIPE["resamples"],
+        "CI_limits": "conditional on trained fits/calibration choices; not a full retraining/model-selection bootstrap",
+        "comparison_is_development_not_new_independent_test": True, "proposed_inner_DAG_executed": False,
+        "learned_meta_model_fitted": False, "semantic_review_completed": False,
+        "VAL_or_held_opened": False, "runtime_promoted": False, "all_pass": True,
+        "PASS_means": "honest completed fold results archived, including weak metrics; NOT product or speed acceptance"}
+    write_json(directory / "result.json", report)
+    public(report, "OOF")
+    print(json.dumps({"OOF_pairs": len(evaluated), "actual_synthetic": len(used_synthetic),
+                      "results": {a: {k: arms[a][k] for k in ("SpanF1", "tokenFPR", "pairFPR_distinct_metric")} for a in ARMS}}), flush=True)
+    return report
+
+
+def run(stage, fold_index=None):
+    try:
+        if stage == "pretrain":
+            return pretrain()
+        if stage == "fold" and fold_index in range(5):
+            return fold(fold_index)
+        if stage == "collect":
+            return collect()
+        raise ValueError("explicit numerical stage and valid outer fold required")
+    except BaseException as error:
+        import traceback
+        target = OUT / ("pretrain" if stage == "pretrain" else f"folds/{fold_index}" if stage == "fold" else "OOF")
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "failure-traceback.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        failure = {"schema": "v7-learning-failure-v1", "iteration": ITERATION, "provenance": provenance(),
+            "stage": stage, "fold": fold_index, "error_type": type(error).__name__, "all_pass": False,
+            "quality_result": None, "no_favorable_retry_or_substitute_number": True}
+        write_json(target / "failure.json", failure)
+        try:
+            public(failure, f"failure-{stage}-{fold_index}")
+        except Exception:
+            pass  # Keep the original error; full private traceback stays in CI.
+        raise
