@@ -8,7 +8,10 @@
 > All original encrypted blobs and historical FAILs remain unchanged.
 > [Automatic legacy PR scope incident](../../data/v6_automatic_legacy_PR_scope_incident.json):
 > a PR-triggered old TRAIN/VAL check was cancelled; its outputs are not campaign evidence.
-> No successful actual new target-aware no-fit or QC OOF quality result exists yet.
+> **Actual no-fit 47637490851 SUCCESS**: all18 populations, independent6000/1300 oracle,
+> ordinary raw artifact15983450862; 0 binary-label changes,15400 IoU-quality changes,
+> consumed vectors/labels/weights identical. [Receipt](../../data/v6_qc_ablation_target_preflight_receipt.json).
+> This is an interface no-op, not a measured OOF null; mandatory18fresh+18exact QC fits are next.
 
 ## Current evidence boundary
 

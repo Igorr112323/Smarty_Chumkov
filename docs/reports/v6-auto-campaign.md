@@ -2,8 +2,9 @@
 
 > **Действующее решение:** транспорт TRAIN/QC отменён, обычные файлы и CI artifacts
 > разрешены. Нижние описания storage-only и приватного ресурса — история, не gate.
-> [Сейчас: точное TRAIN-only восстановление](v6-qc-plaintext.md), затем actual no-fit →
-> QC → silver250 → nested stacking → final freeze → final VAL → обязательные таблицы.
+> [Exact TRAIN-only replay](v6-qc-plaintext.md) **47636261727 SUCCESS, 4/4 full SHA/bytes**;
+> actual no-fit **47637490851 SUCCESS, all18 populations, all6000/1300 independent oracle**.
+> Теперь QC18fresh+18exact → silver250 → nested stacking → final freeze → final VAL → таблицы.
 > Полный исходный plaintext SHA/bytes обязателен; mismatch означает STOP/report.
 > [Scope-инцидент автоматического legacy PR CI](../../data/v6_automatic_legacy_PR_scope_incident.json)
 > сохранён отдельно: старый TRAIN/VAL check отменён, его outputs не используются для

@@ -56,4 +56,19 @@ Authored CI `47635608231` завершился FAIL (84 теста, 5 failures, 
 
 Ordinary adapter authored CI **`47637373224` SUCCESS, 121 selected tests / 0 failures / 0 errors / 0 skipped**; [receipt](../../data/v6_qc_ordinary_fixtures_receipt.json). Единственный прежний ciphertext-only exporter test явно deselected как отменённая policy; его старый source/history сохранён, обычный raw export проверяется новым тестом. Предыдущий authored FAIL `47637202773` (два authored draws20 ниже frozen minimum1000 и один retired optional skip) не переписан: [before/after/reason](../../data/v6_qc_ordinary_authored_incident.json). В реальной QC остаются исходные 20000 draws. [Registration PR guard](../../data/v6_ordinary_registration_PR_guard_receipt.json) отменил новый автоматический legacy metrics до structural corpus step, в отличие от ранее раскрытого инцидента.
 
-Успешного actual no-fit, результатов QC, silver250, stacking, final freeze/VAL ещё нет. Следующий запуск — actual no-fit, не storage. Никакой прирост качества не заявлен.
+### Actual target-aware no-fit закрыт: CI `47637490851` SUCCESS
+
+[Receipt](../../data/v6_qc_ablation_target_preflight_receipt.json), [весь report/signatures](v6-qc-evidence/ordinary-actual-target-preflight.json). Все 18 populations проверены до любого нового QC fit; membership/weights/folds/learner не менялись. Сохранены 32 ordinary raw файла (64 737 055 bytes; 26 content-addressed pre-fit matrix files плюс oracle actual/expected и row order), artifact **`15983450862`**, digest `sha256:585e3201a24ae1a0dc9e8aa154663310ded814977d2f5b4d19b0c7be263d365f`.
+
+| Независимая проверка all6000 / 1300 corrections | Actual CI |
+|---|---:|
+| Candidate rows | 221 300 |
+| Binary-label changed rows / pairs | **0 / 0** |
+| IoU-quality changed rows / pairs | **15 400 / 1300** |
+| Vectors / numerical weights / coordinates / offsets / order | Exact BEFORE=AFTER |
+| Actual arrays vs independently derived binary/quality/BEFORE-weight oracle | Exact, обе arms |
+| Consumed pretraining channels | vectors, labels, weights; **quality не потребляется** |
+| Effective frozen-classifier interface | **Идентичен**; genuine no-op допустим, targets/learner не менялись |
+| Fits / inference / detector metrics / bootstrap в actual no-fit | **0** |
+
+Это **не OOF null-effect и не прирост F1**. Обязательная QC ablation остаётся: retained SELECT winner без refit, endpoint-QC и matched6000 BEFORE/AFTER, **18 fresh + 18 exact refits**, исходные six TRAIN contrasts против одной фиксированной QC reference. Отдельно будут same-prediction label-only reference effects с теми же bootstrap draws. Silver250/stacking/final freeze/VAL ещё не начинались. Оба старых preflight FAIL и authored FAIL сохранены.
