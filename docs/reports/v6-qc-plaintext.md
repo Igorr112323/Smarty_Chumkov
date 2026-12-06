@@ -54,4 +54,6 @@ Authored CI `47635608231` завершился FAIL (84 теста, 5 failures, 
 
 Дальше обычный TRAIN-only adapter `run_qc_ordinary_v6.py`: те же target-aware preflight / fit / selection AST; меняются только input admission, subprocess routing и raw evidence export. Ни один старый plan/source hash не repin-ится. Даже исторический комментарий `.gitignore` возвращён к исходным pinned bytes; он не отменяет последнюю явную авторизацию обычных TRAIN files.
 
-Успешного actual no-fit, результатов QC, silver250, stacking, final freeze/VAL ещё нет. Следующий gate — actual no-fit, не storage. Никакой прирост качества не заявлен.
+Ordinary adapter authored CI **`47637373224` SUCCESS, 121 selected tests / 0 failures / 0 errors / 0 skipped**; [receipt](../../data/v6_qc_ordinary_fixtures_receipt.json). Единственный прежний ciphertext-only exporter test явно deselected как отменённая policy; его старый source/history сохранён, обычный raw export проверяется новым тестом. Предыдущий authored FAIL `47637202773` (два authored draws20 ниже frozen minimum1000 и один retired optional skip) не переписан: [before/after/reason](../../data/v6_qc_ordinary_authored_incident.json). В реальной QC остаются исходные 20000 draws. [Registration PR guard](../../data/v6_ordinary_registration_PR_guard_receipt.json) отменил новый автоматический legacy metrics до structural corpus step, в отличие от ранее раскрытого инцидента.
+
+Успешного actual no-fit, результатов QC, silver250, stacking, final freeze/VAL ещё нет. Следующий запуск — actual no-fit, не storage. Никакой прирост качества не заявлен.
