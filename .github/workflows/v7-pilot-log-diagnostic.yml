@@ -8,7 +8,7 @@ on:
       stage:
         description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [train, test]
+        options: [train, test, expand]
         default: train
 permissions:
   contents: read
@@ -29,6 +29,31 @@ concurrency:
   group: v7-learning-${{ inputs.stage }}-small-ce-001
   cancel-in-progress: false
 jobs:
+  expand:
+    if: inputs.stage == 'expand'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Extend to20016 TRAIN pairs; preserve original10008 and all development worlds
+        run: python tools/v7_train.py --stage expand
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-synthetic-20k
+          path: out/v7-learning/expanded-generation/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-synthetic-20k-summary
+          path: out/v7-learning/public/
+          retention-days: 90
+          if-no-files-found: warn
   task-code-tests:
     if: inputs.stage == 'test'
     runs-on: ubuntu-22.04

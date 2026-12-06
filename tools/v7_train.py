@@ -88,7 +88,7 @@ def generate():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("generate", "pretrain", "fold", "collect"))
+    parser.add_argument("--stage", required=True, choices=("generate", "expand", "pretrain", "fold", "collect"))
     parser.add_argument("--fold", type=int, choices=range(5))
     args = parser.parse_args()
     require_acceptance("User-directed V7 numerical cycles: original synthesis and approved TRAIN only; VAL/held closed")

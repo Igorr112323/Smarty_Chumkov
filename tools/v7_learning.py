@@ -152,6 +152,65 @@ def load_synthetic(directory, *, download):
     return rows, report
 
 
+def expand():
+    """A real data-volume extension, NOT a rerun/replacement of the first10k."""
+    from spanver import v7_synthetic as synthetic_generator
+    from tools.v7_prepare_synthetic import _jsonl, check_opaque_isolation
+    from tools.data_quality import inspect_strict, split_integrity
+    directory = OUT / "expanded-generation"
+    directory.mkdir(parents=True, exist_ok=False)
+    started = provenance()
+    _append_access_record(directory / "generation-access.jsonl", {"phase": "intent_before_extension", **started,
+        "original_10k_and_dev_must_remain_unchanged": True, "extra_worlds": 834})
+    train, original = load_synthetic(OUT / "generation", download=True)
+    dev_path = regular(OUT / "generation/synthetic_dev.jsonl")
+    expected = original["outputs"][dev_path.name]
+    if sha256(dev_path) != expected["sha256"] or dev_path.stat().st_size != expected["bytes"]:
+        raise ValueError("unchanged original synthetic-development role required")
+    with dev_path.open(encoding="utf-8") as handle:
+        development = [strict_json(line) for line in handle if line.strip()]
+    first_index = max(r["provenance"]["world_index"] for r in train + development) + 1
+    extra = [r for i in range(first_index, first_index + 834)
+             for r in synthetic_generator.world_pairs(SEED, i, split="train")]
+    expanded = train + extra
+    constructed = synthetic_generator.validate_collection(expanded + development, expected_worlds=1752)
+    qc = {"train": inspect_strict(expanded), "synthetic_dev": inspect_strict(development)}
+    split = split_integrity({"train": expanded, "synthetic_dev": development})
+    isolation = check_opaque_isolation(expanded + development, read(ROOT / "data/protected_fingerprints.json"))
+    if len(expanded) != 20016 or len(development) != 1008 or not split["ok"] or not all(q["ok"] for q in qc.values()):
+        raise ValueError("full extension/role/coordinate checks failed; no repair or changed development membership")
+    path = directory / "synthetic_train_20016.jsonl"
+    _jsonl(path, expanded)
+    with path.open("rb") as handle:
+        prefix_sha = hashlib.sha256(handle.read(original["outputs"]["synthetic_train.jsonl"]["bytes"])).hexdigest()
+    if prefix_sha != original["outputs"]["synthetic_train.jsonl"]["sha256"]:
+        raise ValueError("original10008 byte prefix must stay unchanged")
+    write_json(directory / "structural-QC.json", {"constructed": constructed, "repository": qc,
+        "split_integrity": split, "opaque_isolation": isolation})
+    blind, key = synthetic_generator.sample_packet(extra)
+    _jsonl(directory / "extension-semantic-review-blind.jsonl", blind)
+    _jsonl(directory / "extension-semantic-review-key.jsonl", key)
+    names = ["synthetic_train_20016.jsonl", "structural-QC.json", "extension-semantic-review-blind.jsonl", "extension-semantic-review-key.jsonl"]
+    report = {"schema": "v7-learning-generation-extension-v1", "provenance": provenance(),
+        "generation_started_utc": started["created_utc"], "source_sha256": source_inventory(),
+        "original_generation_run_id": int(original["provenance"]["run_id"]), "original_train_pairs": len(train),
+        "new_train_pairs": len(extra), "total_train_pairs": len(expanded), "unchanged_synthetic_dev_pairs": len(development),
+        "total_worlds_including_development": constructed["source_worlds"], "total_spans_including_development": constructed["spans"],
+        "span_types_including_development": constructed["span_types"], "extension_review_pairs": len(blind),
+        "original_10008_byte_prefix_unchanged": True, "synthetic_development_membership_unchanged": True,
+        "outputs": {name: {"bytes": (directory / name).stat().st_size, "sha256": sha256(directory / name)} for name in names},
+        "structural_and_constructed_truth_QC_pass": True, "semantic_review_completed": False,
+        "universal_semantic_zero_noise_proven": False, "existing_corpora_opened": False,
+        "pretrained_models_opened": False, "training_performed": False, "VAL_or_held_opened": False,
+        "first_training_clock_still_uses_original_generation": True,
+        "first_CE_recipe_still_uses_original_10k_so_volume_is_separate_hypothesis": True, "all_pass": True}
+    write_json(directory / "generation-extension.json", report)
+    public(report, "generation-extension")
+    print(json.dumps({"actual_total_train_pairs": len(expanded), "extra_pairs": len(extra),
+                      "unchanged_synthetic_development_pairs": len(development)}), flush=True)
+    return report
+
+
 class Encoded:
     """Bounded plan cache; actual token/label matrices stay in the CI artifact."""
     def __init__(self, rows, tokenizer, directory):
@@ -568,6 +627,8 @@ def collect():
 
 def run(stage, fold_index=None):
     try:
+        if stage == "expand":
+            return expand()
         if stage == "pretrain":
             return pretrain()
         if stage == "fold" and fold_index in range(5):
@@ -577,7 +638,7 @@ def run(stage, fold_index=None):
         raise ValueError("explicit numerical stage and valid outer fold required")
     except BaseException as error:
         import traceback
-        target = OUT / ("pretrain" if stage == "pretrain" else f"folds/{fold_index}" if stage == "fold" else "OOF")
+        target = OUT / ("expanded-generation" if stage == "expand" else "pretrain" if stage == "pretrain" else f"folds/{fold_index}" if stage == "fold" else "OOF")
         target.mkdir(parents=True, exist_ok=True)
         (target / "failure-traceback.txt").write_text(traceback.format_exc(), encoding="utf-8")
         failure = {"schema": "v7-learning-failure-v1", "iteration": ITERATION, "provenance": provenance(),
