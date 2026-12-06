@@ -1,19 +1,19 @@
-# V6 · mandatory QC OOF ablation — preregistered, not yet measured
+# V6 · mandatory QC OOF ablation — completed, including the zero result
 
 > **Active decision supersedes the historical transport/storage paragraphs below:**
 > curator cancelled encrypted TRAIN/QC transport and authorized ordinary files/CI artifacts.
 > [Exact original-byte TRAIN replay](v6-qc-plaintext.md) **47636261727 SUCCESS, 4/4 full SHA/bytes**;
-> actual ordinary-file no-fit is next, not a backend/key gate.
-> Full original plaintext SHA/bytes mismatch means STOP/report, no substitution.
-> All original encrypted blobs and historical FAILs remain unchanged.
-> [Automatic legacy PR scope incident](../../data/v6_automatic_legacy_PR_scope_incident.json):
-> a PR-triggered old TRAIN/VAL check was cancelled; its outputs are not campaign evidence.
-> **Actual no-fit 47637490851 SUCCESS**: all18 populations, independent6000/1300 oracle,
-> ordinary raw artifact15983450862; 0 binary-label changes,15400 IoU-quality changes,
-> consumed vectors/labels/weights identical. [Receipt](../../data/v6_qc_ablation_target_preflight_receipt.json).
-> This is an interface no-op, not a measured OOF null. Mandatory18fresh+18exact QC
-> [run47638961113](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47638961113)
-> is **in progress / outcome pending**; no completed-fit count or quality result yet.
+> actual no-fit47637490851 **SUCCESS**, all18 populations/all6000 independent oracle.
+> QC OOF **47638961113 SUCCESS**, **18fresh+18exact**, retained0refits.
+> **1300-fix isolated training ΔF1=0 [0;0], ΔtokenFPR=0 [0;0]**; this is a measured
+> frozen-interface no-op, not a failed experiment. The synthetic IoU-quality channel is not consumed.
+> Separate same-prediction gold-reference ΔF1 for retained winner is **−.004545 [−.014286;0]**
+> (nine endpoint fixes), not a synthetic-training gain.
+> [All4 points, six TRAIN contrasts, four separate label-only contrasts and raw provenance](v6-qc-evidence/ordinary-completed-selection-results.md).
+> [Terminal receipt](../../data/v6_qc_ablation_receipt.json). Silver250 is now next.
+> Full original plaintext mismatch still means STOP; encrypted history/FAILs and the legacy scope incident remain preserved.
+
+## Historical registration and failures — not active storage gates
 
 ## Current evidence boundary
 
@@ -180,15 +180,15 @@ stacking remain paused. No full-TRAIN fit, new-campaign VAL or held.
 [Source-pinned numerical registration](../../data/v6_qc_ablation_plan.json),
 [complete prospective protocol](../protocol/v6-qc-ablation.md).
 
-## Required principal contribution (fill from CI only)
+## Principal contribution — closed by CI47638961113
 
-| Quantity | Point /95%CI | Status |
+| Quantity | Point /component95%CI | Status |
 |---|---|---|
-| all6000old-label model, same QC gold reference | — | not measured |
-| all6000corrected-label model, same QC gold reference | — | not measured |
-| **1300synthetic-fix isolated paired ΔF1 /ΔtokenFPR** | — | **principal requested QC result, pending** |
-| retained winner vs9endpoint-QC training/calibration, same reference | — | not measured |
-| frozen predictions on old vsQC reference, not another fit | — | not measured |
+| all6000 BEFORE, fixed QC gold | F1 .324051 [.261728;.387097]; tokenFPR .367188 [.304829;.427486] | measured; diagnostic only |
+| all6000 AFTER, fixed QC gold | F1 .324051 [.261728;.387097]; tokenFPR .367188 [.304829;.427486] | measured |
+| **1300synthetic-fix isolated training effect** | **ΔF1 0 [0;0], ΔtokenFPR 0 [0;0], Holm6 p=1** | **honest expected no-op; exact fits still executed** |
+| nine endpoint-QC training effect vs retained, fixed reference | ΔF1 −.011887 [−.045983;.021401]; ΔFPR −.021131 [−.064521;.020446] | measured, no confirmed gain |
+| same frozen retained predictions, QC vs old gold-reference | ΔF1 −.004545 [−.014286;0]; ΔFPR −.001762 [−.006213;.000980] | label-only, separate family4 |
 
 The matched6000contrast holds inputs/order/feature vectors/**numerical row
 weights**/learner/curriculum fixed. Only proof-bound labels and IoU quality
@@ -197,8 +197,7 @@ the requested1300. Before is a diagnostic faulty-label counterfactual, never a
 new deployment candidate. Endpoint changes and their reference/training effects
 are disclosed separately rather than attributed to the synthetic correction.
 
-The eventual session/NTO contribution must report this Δ with CI, including a
-zero/negative result. Until then there is no measured QC uplift to claim.
+The session/NTO contribution now reports the measured zero training effect and the separate reference-only effect; **no QC quality uplift is claimed**. Detailed raw count matrices and all conditional/simultaneous CIs are linked above.
 
 ## Non-negotiable residuals
 

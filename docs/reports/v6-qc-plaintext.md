@@ -71,4 +71,13 @@ Ordinary adapter authored CI **`47637373224` SUCCESS, 121 selected tests / 0 fai
 | Effective frozen-classifier interface | **Идентичен**; genuine no-op допустим, targets/learner не менялись |
 | Fits / inference / detector metrics / bootstrap в actual no-fit | **0** |
 
-Это **не OOF null-effect и не прирост F1**. Единственная обязательная QC ablation уже отправлена: **[CI `47638961113`](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47638961113), outcome pending**, [execution marker](../../data/v6_qc_ablation_execution.json). Retained SELECT winner без refit, endpoint-QC и matched6000 BEFORE/AFTER, зарегистрированы **18 fresh + 18 exact refits**, исходные six TRAIN contrasts против одной фиксированной QC reference. Это пока план числа fits, не подтверждённый completed count. Отдельно будут same-prediction label-only reference effects с теми же bootstrap draws. Не redispatch и не параллельная кампания. Silver250/stacking/final freeze/VAL ещё не начинались. Оба старых preflight FAIL и authored FAIL сохранены.
+### QC OOF закрыт: CI47638961113 SUCCESS
+
+**18 fresh +18 exact refits выполнены**, all exact; retained SELECT models0refits. [Полная таблица](v6-qc-evidence/ordinary-completed-selection-results.md), [receipt](../../data/v6_qc_ablation_receipt.json).
+
+- Principal1300 training contrast: **ΔF1=0 [0;0], ΔtokenFPR=0 [0;0]**, Holm6p=1. Теперь это измеренный замороженный no-op, а не только статический прогноз.
+- Отдельный same-prediction label-only эффект nine gold endpoint fixes для retained winner: **ΔF1−.004545 [−.014286;0]**; не приписывается1300synthetic fixes.
+- Retained winner на общей QC-reference: **F1 .368182 [.306604;.429908]**, **tokenFPR .397024 [.335399;.457462]**. Это point-winner, не proof цели.50/.40 и не promotion.
+- Ordinary raw artifact15984849400,258files/261055800bytes; no fullTRAIN/VAL/held/AI/stacking by that QC run. All old FAILs and scope disclosure stay permanent.
+
+Следующий разрешённый этап — точный prediction-free250, A→seal→B→seal→арбитраж, ai_assisted silver(.2) и отдельный honest OOF increment; затем nested stacking, single final retrain/freeze/VAL и обязательный доклад. [Последняя команда куратора](../../data/v6_final_campaign_authorization.json). Новых согласований не требуется; held остаётся закрытым.

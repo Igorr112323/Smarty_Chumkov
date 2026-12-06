@@ -4,13 +4,20 @@
 > разрешены. Нижние описания storage-only и приватного ресурса — история, не gate.
 > [Exact TRAIN-only replay](v6-qc-plaintext.md) **47636261727 SUCCESS, 4/4 full SHA/bytes**;
 > actual no-fit **47637490851 SUCCESS, all18 populations, all6000/1300 independent oracle**.
-> Теперь QC18fresh+18exact → silver250 → nested stacking → final freeze → final VAL → таблицы.
+> QC47638961113 **SUCCESS,18fresh+18exact**, isolated1300 ΔF1=0 [0;0]; [results](v6-qc-evidence/ordinary-completed-selection-results.md).
+> Теперь silver250 → nested stacking → final freeze → single final VAL → таблицы, без новых согласований.
 > Полный исходный plaintext SHA/bytes обязателен; mismatch означает STOP/report.
 > [Scope-инцидент автоматического legacy PR CI](../../data/v6_automatic_legacy_PR_scope_incident.json)
 > сохранён отдельно: старый TRAIN/VAL check отменён, его outputs не используются для
 > выбора. Нулевой доступ к VAL за этот интервал не заявляется.
 
-## Краткий статус
+## Актуальное продолжение после QC
+
+QC OOF закрыт: [receipt](../../data/v6_qc_ablation_receipt.json), все4points/six TRAIN contrasts/four separate reference-only effects опубликованы. Retained winner F1.368182 [.306604;.429908] / tokenFPR.397024 [.335399;.457462] на QC gold. Изолированный1300 training effect0 [0;0]; same-prediction nine-endpoint reference effect−.004545 [−.014286;0]. Это валидный нулевой результат, не технический FAIL. Silver250 A/B/seal/arbitration и отдельный OOF silver(.2) теперь в работе; final labels пока0. Held закрыт, single final VAL ещё не потрачен.
+
+## Исторический ход кампании (нижние storage gates отменены)
+
+## Краткий статус до ordinary continuation
 
 **Закрыты registered SELECT (через отдельно разрешённое technical completion)
 и proof-only QC, не вся кампания.** Completion47558515498 **SUCCESS**:19arms,

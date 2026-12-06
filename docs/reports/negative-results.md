@@ -2,7 +2,9 @@
 
 > **Актуальное продолжение V6:** [обычные TRAIN/QC files и точный replay](v6-qc-plaintext.md).
 > Шифрованный транспорт отменён куратором; прежние storage-ограничения ниже исторические.
-> QC/silver/stacking gains ещё не измерены; coverage **42 исторических / 18 mapped /
+> QC **47638961113 SUCCESS**: isolated1300 training ΔF1=0 [0;0]; separate
+> retained-prediction gold-reference ΔF1−.004545 [−.014286;0]. [All QC results](v6-qc-evidence/ordinary-completed-selection-results.md).
+> Silver/stacking gains ещё не измерены; coverage **42 исторических / 18 mapped /
 > 24 unmeasured** и donor-lineage ограничения сохраняются. [Автоматический legacy PR
 > scope-инцидент](../../data/v6_automatic_legacy_PR_scope_incident.json) раскрыт отдельно;
 > его outputs не являются новыми campaign evidence.
