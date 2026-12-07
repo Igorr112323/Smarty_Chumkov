@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT; original report scope: LICENSE-V7. -->
 # V7 — wave2 по завершённой диагностике
 
-**Статус: код и восемь профилей подготовлены; dispatch ещё не выполнен.** Новых результатов качества wave2 пока нет. Эта запись будет дополнена точным run/source/attempt после запуска. [Полная wave1 и диагностика](v7-wave1-full-and-diagnosis.md) · [Регистрация wave2](../../data/v7_learning_wave2_001_plan.json).
+**Wave2 запущена один раз: CI regression SUCCESS (204/204, zero skips); первый shared-pretrain update фактически выполнен.** [Run47789657418](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47789657418), attempt1, source `f10d5c12bdd82c9bc0de9fb0f1ca3296bc16c37d`; создан2026-12-07 09:24:39Z. Новых результатов качества wave2 пока нет. Gold lanes ждут единственный общий full20k initializer, не обучают его повторно. [Точный status snapshot](../../data/v7_learning_wave2_001_status.json) / [authenticated CI evidence](../../data/v7_learning_wave2_001_observation.json). [Полная wave1 и диагностика](v7-wave1-full-and-diagnosis.md) · [Регистрация wave2](../../data/v7_learning_wave2_001_plan.json).
 
 ## Почему выбрана эта ветка
 
@@ -74,6 +74,6 @@ Same-answer/opposite-context counterfactuals сохранены. Source/donor ID
 
 ## Проверки перед запуском
 
-Локально: **101passed /3deselected** — только authored small bytes/probabilities и fresh lexical fixture fits. Три ModernBERT tests и новый stateful-resume regression требуют точного CPU PyTorch/Transformers CI environment; они не заменены другим локальным torch build. Полный CI regression, включая новый handoff/strict-checkpoint tests, стоит **до первого нового campaign fit**.
+Локально: **101passed /3deselected** — только authored small bytes/probabilities и fresh lexical fixture fits. Три ModernBERT tests и новый stateful-resume regression требуют точного CPU PyTorch/Transformers CI environment; они не заменены другим локальным torch build. Полный CI regression, включая новый handoff/strict-checkpoint tests, **выполнен до первого нового campaign fit: 204passed,0failures,0errors,0skips**, job146528466960 SUCCESS. [Неизменённый original aggregate](v7-evidence/learning-wave2-001/authored-tests.json).
 
-Real completion gate повторно проверен через GitHub metadata:6full profiles /30fits +exact1008dev +full gold FP/blend diagnostics — PASS. Source/plan hashes, точный run и актуальный первый progress добавляются после dispatch. Raw corpus/model payloads локально не скачивались.
+Real completion gate повторно проверен через GitHub metadata:6full profiles /30fits +exact1008dev +full gold FP/blend diagnostics — PASS. 72source pins и plan SHA проверены. **Первый committed progress подтверждён:** update1/5004,8synthetic pairs,0gold,8.58s первого batch; [неизменённый original](v7-evidence/learning-wave2-001/shared-section-0-progress-0001.json). Это последняя полученная observation, не live counter и не полный epoch. Линейная оценка по одному batch≈11.9h оставшегося pretrain, без setup/checkpoint overhead и gold lanes; пока очень предварительная, не обещание срока. Реальных cross-job handoffs пока0 — они проверяются при переходах между секциями, а не выдаются за уже случившиеся. Полный5-fold отчёт собирается существующим dispatched CI-DAG, не таймером. Raw corpus/model payloads локально не скачивались.
