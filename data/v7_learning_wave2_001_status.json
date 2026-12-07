@@ -305,6 +305,17 @@
     "additional_code_gate_dispatched": false,
     "first_resumed_batch_seconds": 10.568555840000016,
     "first_batch_linear_remaining_pretrain_seconds": 26431.95815584004,
-    "ETA_excludes_gold_and_transfer_setup_not_completion_promise": true
+    "ETA_excludes_gold_and_transfer_setup_not_completion_promise": true,
+    "gold_start_observation": {
+      "required_after_pretrain_update": 5004,
+      "required_gold_fold_jobs": 40,
+      "evidence_required": "actual first committed train-update in each gold-fold training log; queued/running/DAG-success alone is insufficient",
+      "confirmed_first_train_updates": 0,
+      "scope": "awaiting completed common pretrain; no gold-start claim yet",
+      "unavailable_log_transport_is_not_start_confirmation": true,
+      "read_only_observer": true,
+      "training_or_workflow_changes": false,
+      "additional_CI_launches_for_this_observation": 0
+    }
   }
 }

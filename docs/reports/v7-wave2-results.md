@@ -7,10 +7,13 @@
 | Общий pretrain, optimizer updates |2503|5004|
 | Полные synthetic epochs |1|2|
 | Synthetic presentations |20024|40032|
-| Gold outer folds |0|40|
+| Gold first train-update подтверждены по логам |0|40|
+| Gold outer folds завершены |0|40|
 | Полные OOF-профили |0|8|
 
 [Текущее продолжение волны2](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47914936641): старт с сохранённого cursor2502, подтверждён новый шаг2503. Выполненные префиксы не повторяются.
+
+Старт каждого gold-fold подтверждается фактической записью первого train-update, не статусом DAG/очереди. Проверка ожидает завершения общего pretrain5004; отсутствие доступного лога не считается подтверждением старта.
 
 ## Полные OOF волны2
 
