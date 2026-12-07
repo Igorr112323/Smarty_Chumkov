@@ -168,10 +168,15 @@ def test_pinned_predecessor_bytes_verified_before_any_JSON_parse(tmp_path,monkey
     with pytest.raises(ValueError,match="externally pinned"):w.pinned_file(tmp_path,"parent.json","0"*64)
 
 
-def test_local_campaign_scope_refuses_before_api_or_payload(monkeypatch):
+@pytest.mark.parametrize("explicit_recovery",[False,True])
+def test_local_campaign_scope_refuses_before_api_or_payload(monkeypatch,explicit_recovery):
+    from tools.v7_wave2_recovery import REVISION
+    # Explicitly exercise BOTH routes, independent of the parent CI job env.
+    monkeypatch.setenv("SPANVER_V7_WAVE2_REVISION",REVISION if explicit_recovery else "")
     monkeypatch.delenv("GITHUB_ACTIONS",raising=False)
     monkeypatch.setattr(w.l,"gh",lambda _:pytest.fail("local execution reached network"))
-    with pytest.raises(ValueError,match="manual CI required before campaign IO"):w.ci_scope()
+    message="first-attempt explicit recovery CI before any campaign IO required" if explicit_recovery else "manual CI required before campaign IO"
+    with pytest.raises(ValueError,match=message):w.ci_scope()
 
 
 def test_workflow_eight_way_parallelism_and_four_stateful_sections_not_eight_pretrains():

@@ -22,7 +22,7 @@
   "prior_wave1_completed_outer_folds": 30,
   "mandatory_diagnostics_complete": true,
   "local_authored_tests": {
-    "passed": 136,
+    "passed": 137,
     "deselected": 3,
     "torch_suites_not_run_locally": true,
     "campaign_quality": false
@@ -87,21 +87,65 @@
   "handoff_diagnostic_conclusion": "success",
   "handoff_diagnostic_receipt": "data/v7_learning_wave2_001_handoff_diagnostic_receipt.json",
   "failure_gate_confirmed": "runtime-compatibility metadata BEFORE restore/train; exact failed-host differing fields unavailable",
-  "recovery_dispatched": false,
+  "recovery_dispatched": true,
   "exact_modern_full_regression_source": "f10d5c12bdd82c9bc0de9fb0f1ca3296bc16c37d",
   "revised_execution": {
-    "revision": "wave2-domain-001-recovery-001",
-    "plan_path": "data/v7_learning_wave2_002_plan.json",
-    "plan_sha256": "7e233604467a51760713fe499626e4ce80b1198b439a79afb6ce6f71ba33ce1e",
-    "source_inventory_files": 85,
-    "code_pins_excluding_plan": 84,
-    "source_compatibility_original_unchanged_pins": 61,
-    "unchanged_common_numerical_module_AST": true,
-    "unchanged_shared_recipe": true,
+    "revision": "wave2-domain-001-recovery-002",
+    "plan_path": "data/v7_learning_wave2_003_plan.json",
+    "plan_sha256": "e76cbd7b9b856eedc88040907a0605346266f55ece0669cdbb5252fe90d3ac80",
+    "source_inventory_files": 88,
+    "code_pins_excluding_plan": 87,
     "separate_code_only_CI_status": "not_dispatched",
     "recovery_dispatched": false,
     "style_preflight_actual_views_completed": 0,
     "new_optimizer_updates": 0,
-    "measured_gold_OOF": null
-  }
+    "measured_gold_OOF": null,
+    "unchanged_common_numerical_module_AST": true,
+    "unchanged_shared_recipe": true,
+    "local_authored_tests": {
+      "passed": 137,
+      "deselected": 3,
+      "explicit_recovery_environment": true
+    }
+  },
+  "explicit_recovery_attempts": [
+    {
+      "revision": "wave2-domain-001-recovery-001",
+      "plan_path": "data/v7_learning_wave2_002_plan.json",
+      "plan_sha256": "7e233604467a51760713fe499626e4ce80b1198b439a79afb6ce6f71ba33ce1e",
+      "source_inventory_files": 85,
+      "code_pins_excluding_plan": 84,
+      "source_compatibility_original_unchanged_pins": 61,
+      "unchanged_common_numerical_module_AST": true,
+      "unchanged_shared_recipe": true,
+      "separate_code_only_CI_status": "success",
+      "recovery_dispatched": true,
+      "style_preflight_actual_views_completed": 0,
+      "new_optimizer_updates": 0,
+      "measured_gold_OOF": null,
+      "source_commit": "e4d2d89fb4554214603e027b83d9dbfb26a8f80c",
+      "code_only_run_id": 47870503151,
+      "code_only_actual_totals": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 240
+      },
+      "code_only_receipt": "data/v7_learning_wave2_002_code_receipt.json",
+      "recovery_run_id": 47870977648,
+      "recovery_run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47870977648",
+      "recovery_status": "completed",
+      "shared_section0_repeated": false,
+      "recovery_conclusion": "failure",
+      "code_tests_actual_totals": {
+        "tests": 240,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "restore_started": false,
+      "campaign_IO_started": false,
+      "failure_receipt": "data/v7_learning_wave2_002_zero_IO_failure_receipt.json"
+    }
+  ]
 }

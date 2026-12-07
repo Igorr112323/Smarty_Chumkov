@@ -8,7 +8,7 @@ on:
       stage:
         description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery]
+        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-002]
         default: train
       cycle:
         description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
@@ -84,7 +84,7 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
   wave2_recovery:
-    if: inputs.stage == 'wave2-recovery' && inputs.cycle == 'wave2-domain-001'
+    if: inputs.stage == 'wave2-recovery-002' && inputs.cycle == 'wave2-domain-001'
     uses: ./.github/workflows/v7-wave2.yml
     with:
       recover_prefix: true
@@ -123,6 +123,7 @@ jobs:
     timeout-minutes: 20
     env:
       SPANVER_V7_CYCLE: small-ce-001
+      SPANVER_V7_WAVE2_REVISION: wave2-domain-001-recovery-002
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
@@ -142,7 +143,10 @@ jobs:
           path=Path('out/v7-wave2/authored-tests.xml')
           suites=list(ET.parse(path).getroot().iter('testsuite')) if path.is_file() else []
           counts={k:sum(int(s.attrib.get(k,0)) for s in suites) for k in ('tests','failures','errors','skipped')}
+          failed=[{'classname':c.attrib.get('classname'),'name':c.attrib.get('name')}
+                  for suite in suites for c in suite.findall('testcase') if c.find('failure') is not None or c.find('error') is not None]
           report={'schema':'v7-wave2-authored-tests-v1','provenance':provenance(),'actual_totals':counts if suites else None,
+                  'failed_authored_cases':failed,
                   'pretrained_models_or_campaign_corpora_opened':False,'authored_random_model_optimizer_steps_only':True,
                   'VAL_or_held_opened':False,'campaign_quality_result':None,
                   'all_pass':bool(suites) and counts['failures']==counts['errors']==counts['skipped']==0}

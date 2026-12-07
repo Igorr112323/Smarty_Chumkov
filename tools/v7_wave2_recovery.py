@@ -19,10 +19,11 @@ from spanver.v7_inputs import digest
 from tools.protocol_common import sha256,write_json,_append_access_record,provenance
 
 ROOT=Path(__file__).resolve().parent.parent
-PLAN='data/v7_learning_wave2_002_plan.json'
+PLAN='data/v7_learning_wave2_003_plan.json'
 PREFIX='data/v7_learning_wave2_001_prefix_receipt.json'
 DIAGNOSIS='data/v7_learning_wave2_001_handoff_diagnostic_receipt.json'
-REVISION='wave2-domain-001-recovery-001'
+ZERO_IO_FAILURE='data/v7_learning_wave2_002_zero_IO_failure_receipt.json'
+REVISION='wave2-domain-001-recovery-002'
 BRANCH='arena/a09b0669-smarty-chumkov'
 PARENT_RUN=47789657418
 PARENT_SOURCE='f10d5c12bdd82c9bc0de9fb0f1ca3296bc16c37d'
@@ -130,7 +131,7 @@ def ci_scope(l,current_inventory):
         raise ValueError('first-attempt explicit recovery CI before any campaign IO required')
     require_acceptance('Continue SAME V7 shared fit from committed1251, new pre-gold style/decoder revision; no prefix restart, VAL or held')
     current=l.gh('actions/runs/'+os.environ['GITHUB_RUN_ID'])
-    title='V7 learning / wave2-recovery / wave2-domain-001'
+    title='V7 learning / wave2-recovery-002 / wave2-domain-001'
     history=l.gh('actions/workflows/v7-pilot-log-diagnostic.yml/runs?event=workflow_dispatch&per_page=100')
     own=[r for r in history['workflow_runs'] if r['head_branch']==BRANCH and r['display_title']==title]
     if (history['total_count']>100 or len(own)!=1 or own[0]['id']!=current['id'] or current['display_title']!=title
@@ -142,12 +143,22 @@ def ci_scope(l,current_inventory):
     if (plan['schema']!='v7-wave2-explicit-recovery-and-goldstyle-plan-v1' or plan['revision']!=REVISION
             or plan['code_sha256']!={k:v for k,v in current_inventory.items() if k!=PLAN}
             or plan['prefix_receipt_sha256']!=sha256(ROOT/PREFIX) or plan['diagnostic_receipt_sha256']!=sha256(ROOT/DIAGNOSIS)
+            or plan['prior_zero_IO_failure_receipt_sha256']!=sha256(ROOT/ZERO_IO_FAILURE)
             or plan['start_optimizer_update']!=1251 or plan['remaining_optimizer_updates']!=3753
             or plan['required_separate_code_gate']!='same-source test/small-ce-001 success before recovery dispatch'
             or plan['required_style_preflight_views_before_resumed_updates']!=20
             or plan['repeat_section0_allowed'] or plan['optimizer_restart_allowed']
             or plan['VAL_or_held_authorized'] or plan['runtime_promotion_authorized']):
         raise ValueError('exact new source-pinned recovery/style plan required')
+    previous=l.read(ROOT/ZERO_IO_FAILURE);prior=l.gh('actions/runs/'+str(previous['run']['id']))
+    prior_jobs=l.gh('actions/runs/'+str(previous['run']['id'])+'/jobs?per_page=100')
+    downstream=[j for j in prior_jobs['jobs'] if j['name'].startswith('wave2_recovery / ') and 'Authored regression' not in j['name']]
+    if (prior['id']!=47870977648 or prior['head_sha']!=previous['run']['head_sha'] or prior['status']!='completed'
+            or prior['conclusion']!='failure' or prior['run_attempt']!=1 or len(downstream)!=8
+            or any(j['conclusion']!='skipped' for j in downstream)
+            or previous['new_campaign_optimizer_updates']!=0 or previous['checkpoint_restore_started']
+            or sha256(ROOT/previous['report']['path'])!=previous['report']['sha256']):
+        raise ValueError('previous recovery must be a retained CODE-ONLY failure with every campaign job skipped; no numerical prefix retry')
     diagnostic=l.read(ROOT/DIAGNOSIS);run=l.gh('actions/runs/'+str(diagnostic['run']['id']))
     if (run['head_sha']!=diagnostic['run']['head_sha'] or run['status']!='completed' or run['conclusion']!='success'
             or run['run_attempt']!=1 or sha256(ROOT/diagnostic['report']['path'])!=diagnostic['report']['sha256']):
