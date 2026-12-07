@@ -137,3 +137,36 @@ def test_tiny_authored_modernbert_driver_sections_use_one_schedule_and_exact_cur
     assert continuous["final_model_sha256"]==second["final_model_sha256"]
     assert continuous["committed_counts"]==second["committed_counts"]
     assert continuous["schedule"]==first["schedule"]==second["schedule"]
+
+
+def test_explicit_source_revision_and_CPU_dispatch_metadata_preserve_every_numerical_state(tmp_path,monkeypatch):
+    from spanver import v7_fit_engine as e
+    runtime_fixture(monkeypatch);parent=make_engine();advance(parent,3)
+    pinned=save_checkpoint(parent,tmp_path/'source-parent');old=parent.snapshot()
+    expected_draws=advance(parent);expected=parent.snapshot()
+    # Authored metadata simulation ONLY, not a heterogeneous-CPU numerical
+    # equivalence claim. Model/AdamW/scheduler/RNG/cursor MUST still be exact.
+    new=deepcopy(old['signature']['runtime']);cap=new['torch_cpu_capability']
+    other='AVX2' if cap!='AVX2' else 'AVX512'
+    new['torch_build']=new['torch_build'].replace('  - CPU capability usage: '+cap,'  - CPU capability usage: '+other)
+    new['torch_cpu_capability']=other
+    monkeypatch.setattr(e,'runtime_fingerprint',lambda:deepcopy(new))
+    binding=deepcopy(old['signature']['binding']);binding['source_inventory_sha256']='a'*64
+    proof={'schema':'v7-explicit-unchanged-pretrain-source-transition-v1',
+        'parent_source_inventory_sha256':old['signature']['binding']['source_inventory_sha256'],
+        'child_source_inventory_sha256':'a'*64,'unchanged_fit_numerical_AST_sha256':'b'*64,
+        'source_compatibility_proof_sha256':'c'*64}
+    strict=make_engine(binding=binding)
+    with pytest.raises(ValueError):load_checkpoint(strict,tmp_path/'source-parent',expected_manifest_sha256=pinned['manifest_sha256'])
+    child=make_engine(seed=123,binding=binding)
+    got=r.resume(child,tmp_path/'source-parent',expected_manifest_sha256=pinned['manifest_sha256'],
+        expected_parent_signature_sha256=old['signature_sha256'],source_transition=proof)
+    assert got['explicit_source_only_transition']==proof and got['restored_next_batch']==3
+    assert got['all_numerical_state_unchanged'] and got['handoff_has_no_optimizer_step']
+    assert 'torch_build' in got['changed_runtime_fields']
+    assert r.numerical_state_sha(old)==r.numerical_state_sha(child.snapshot())
+    assert advance(child)==expected_draws
+    current=child.snapshot()
+    for field in ('model','optimizer','scheduler','rng','committed_counts'):
+        assert_tree_equal(expected[field],current[field])
+    assert not got['heterogeneous_CPU_bitwise_uninterrupted_equivalence_claimed']

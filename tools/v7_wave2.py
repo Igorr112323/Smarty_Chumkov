@@ -43,6 +43,8 @@ def activate(cycle):
 
 def ci_scope():
     """First-attempt same-source manual CI only; not a new admission wait."""
+    from tools import v7_wave2_recovery as recovery
+    if recovery.active():return recovery.ci_scope(l,l.source_inventory())
     if (os.environ.get("GITHUB_ACTIONS")!="true" or os.environ.get("GITHUB_EVENT_NAME")!="workflow_dispatch"
             or os.environ.get("GITHUB_REPOSITORY")!=REPOSITORY or os.environ.get("GITHUB_RUN_ATTEMPT")!="1"
             or os.environ.get("GITHUB_REF")!="refs/heads/"+BRANCH or not os.environ.get("GITHUB_RUN_ID")
@@ -163,16 +165,28 @@ def pretrain_section(section):
     from tools.v7_engineering_pilot import offline
     if section not in range(CHUNKS) or l.ITERATION!=SHARED:raise ValueError("explicit common pretrain section0..3")
     directory=OUT/"shared"/f"section-{section}";directory.mkdir(parents=True,exist_ok=False)
-    parent=None;parents=[]
+    from tools import v7_wave2_recovery as recovery
+    if recovery.active() and section==0:raise ValueError("recovery MUST start at1251, never repeat section0")
+    parent=None;parents=[];source_transition=None;source_proof=None
     if section:
-        previous=OUT/"parent-section";meta=download(f"v7-wave2-shared-section-{section-1}",previous)
-        parent=pinned_file(previous,"section-result.json",os.environ.get("SPANVER_V7_PARENT_SHA256"))
-        same_run_report(parent)
-        if (parent["schema"]!="v7-wave2-pretrain-section-v1" or parent["section"]!=section-1
-                or parent["source_sha256"]!=l.source_inventory() or parent["recipe"]!=l.RECIPE
-                or parent["fit"]["optimizer_updates"]!=section*CHUNK_UPDATES
-                or not parent["fit"]["section_budget_completed"]):
-            raise ValueError("preceding complete committed section of SAME global fit required")
+        previous=OUT/"parent-section"
+        if recovery.active() and section==1:
+            parent,meta,source_transition,source_proof=recovery.admit_original_prefix(l,previous,l.source_inventory())
+            if (parent["schema"]!="v7-wave2-pretrain-section-v1" or parent["section"]!=0 or not parent["all_pass"]
+                    or parent["recipe"]!=l.RECIPE or parent["fit"]["optimizer_updates"]!=1251
+                    or not parent["fit"]["section_budget_completed"] or parent["gold_labels_used_for_synthetic_fit"]):
+                raise ValueError("exact original committed1251 parent and unchanged recipe required")
+            write_json(directory/"source-compatibility-proof.json",source_proof)
+            write_json(directory/"explicit-source-transition.json",source_transition)
+        else:
+            meta=download(f"v7-wave2-shared-section-{section-1}",previous)
+            parent=pinned_file(previous,"section-result.json",os.environ.get("SPANVER_V7_PARENT_SHA256"))
+            same_run_report(parent)
+            if (parent["schema"]!="v7-wave2-pretrain-section-v1" or parent["section"]!=section-1
+                    or parent["source_sha256"]!=l.source_inventory() or parent["recipe"]!=l.RECIPE
+                    or parent["fit"]["optimizer_updates"]!=section*CHUNK_UPDATES
+                    or not parent["fit"]["section_budget_completed"]):
+                raise ValueError("preceding complete committed section of SAME global fit required")
         if sha256(previous/"fit/fit.json")!=parent["fit_file_sha256"] or l.read(previous/"fit/fit.json")!=parent["fit"]:
             raise ValueError("exact parent fit report bytes required")
         parents=parent["parent_sections"]+[{"section":section-1,"artifact":meta,
@@ -202,6 +216,21 @@ def pretrain_section(section):
     resume=None if parent is None else {"fit_report":parent["fit"],"consumed_path":previous/"fit/consumed-ids.json",
                                       "checkpoint_directory":previous/"fit/checkpoint"}
     def progress(point):
+        if point["section_start_batch"] and point["optimizer_updates"]==point["section_start_batch"]+1:
+            # The already-fsynced resume event contains ONLY metadata/digests,
+            # not corpus rows or state tensors. Publish the actual no-step proof
+            # on first progress, rather than making users wait another3hours.
+            events=(json.loads(line) for line in (directory/"fit/fit-journal.jsonl").read_text().splitlines())
+            handoffs=[event for event in events if event.get("phase")=="cross_job_resumed_committed_state"]
+            if len(handoffs)!=1:raise ValueError("one actual preserved-state handoff receipt required before continuing telemetry")
+            receipt={"schema":"v7-wave2-stateful-handoff-v1","wave":WAVE,"iteration":SHARED,
+                "section":section,"provenance":provenance(),"actual_handoff":handoffs[0],
+                "source_transition":source_transition,"source_compatibility_proof_sha256":digest(source_proof) if source_proof else None,
+                "committed_update_after_handoff":point["optimizer_updates"],"quality_result":None,
+                "VAL_or_held_opened":False,"all_pass":True}
+            write_json(directory/"handoff-receipt.json",receipt)
+            try:l.public(receipt,f"wave2-shared-{section}-handoff")
+            except (subprocess.SubprocessError,OSError):pass # already durable; transport cannot reset the fit
         seconds=point["section_training_seconds"];updates=point["optimizer_updates"]-point["section_start_batch"]
         point={**point,"section_remaining_seconds_linear_estimate":seconds/updates*(point["section_target_batch"]-point["optimizer_updates"]),
                "global_remaining_seconds_linear_estimate":seconds/updates*(5004-point["optimizer_updates"]),
@@ -223,7 +252,7 @@ def pretrain_section(section):
     with offline():
         trained=l.fit(model,encoded,phases,{"name":"synthetic-pretrain","gold_fit_ids":[]},directory/"fit",
             seconds=None,input_identity=identity,checkpoint=True,resume_from=resume,
-            max_new_updates=CHUNK_UPDATES,progress=progress)
+            max_new_updates=CHUNK_UPDATES,progress=progress,source_transition=source_transition)
     if (trained["optimizer_updates"]!=(section+1)*CHUNK_UPDATES or not trained["section_budget_completed"]
             or trained["committed_counts"]["gold_pairs"]!=0 or trained["consumed_unique_gold_pairs"]!=0
             or trained["complete_schedule"]!=(section==CHUNKS-1)):
@@ -234,11 +263,12 @@ def pretrain_section(section):
         "fit_file_sha256":sha256(directory/"fit/fit.json"),"parent_sections":parents,"input_journal_sha256":copy_provenance(directory),
         "initial_model_file_sha256":sha256(initial),
         "shared_pretrain_is_one_stateful_fit":True,"gold_style_statistics_in_common_pretrain":False,
+        "explicit_source_transition":source_transition,"source_compatibility_proof_sha256":digest(source_proof) if source_proof else None,
         "gold_labels_used_for_synthetic_fit":False,"VAL_or_held_opened":False,"runtime_promoted":False,"all_pass":True}
     write_json(directory/"section-result.json",report);output("report_sha256",sha256(directory/"section-result.json"))
     if section==CHUNKS-1:
         if (trained["consumed_unique_synthetic_pairs"]!=20016 or trained["committed_counts"]["synthetic_pairs"]!=40032
-                or trained["completed_epochs_by_phase"]!={"synthetic":2} or len(trained["cross_job_continuations"])!=3):
+                or trained["completed_epochs_by_phase"]!={"synthetic":2} or not verify_handoff_chain(trained,parents)):
             raise ValueError("full20,016x2epochs with3actual state handoffs required")
         final=OUT/"shared-pretrain";final.mkdir(parents=True,exist_ok=False)
         save_file({n:t.detach().contiguous() for n,t in model.state_dict().items()},str(final/"model.safetensors"))
@@ -264,6 +294,19 @@ def pretrain_section(section):
     return report
 
 
+def verify_handoff_chain(actual,parents):
+    transitions=actual.get("cross_job_continuations",[])
+    if len(transitions)!=3 or len(parents)!=3:return False
+    for i,(handoff,parent) in enumerate(zip(transitions,parents)):
+        if (handoff.get("restored_next_batch")!=(i+1)*CHUNK_UPDATES
+                or handoff.get("parent_manifest_sha256")!=parent.get("manifest_sha256")
+                or parent.get("section")!=i or not valid_sha(parent.get("manifest_sha256"))
+                or not all(handoff.get(key) is True for key in ("handoff_has_no_optimizer_step",
+                    "all_numerical_state_unchanged","stateful_continuation_NOT_optimizer_restart"))
+                or handoff.get("heterogeneous_CPU_bitwise_uninterrupted_equivalence_claimed") is not False):return False
+    return True
+
+
 def verify_shared():
     """All lane recipes consume SAME independently pinned gold-free initializer."""
     directory=OUT/"pretrain";meta=download(MODEL_ARTIFACT,directory)
@@ -276,10 +319,11 @@ def verify_shared():
             or pre["recipe"]!=recipe_for(SHARED) or pre["iteration"]!=SHARED
             or pre["gold_labels_used_for_synthetic_fit"] or pre["gold_style_statistics_in_common_pretrain"]
             or receipt["shared_fit_count"]!=1 or receipt["shared_by_profiles"]!=list(PROFILES)
+            or receipt.get("stateful_cross_job_handoffs")!=actual.get("cross_job_continuations")
             or not actual["complete_schedule"] or actual["optimizer_updates"]!=5004
             or actual["completed_epochs_by_phase"]!={"synthetic":2} or actual["consumed_unique_synthetic_pairs"]!=20016
             or actual["committed_counts"]["synthetic_pairs"]!=40032 or actual["committed_counts"]["gold_pairs"]!=0
-            or actual["consumed_unique_gold_pairs"]!=0 or len(actual["cross_job_continuations"])!=3
+            or actual["consumed_unique_gold_pairs"]!=0 or not verify_handoff_chain(actual,pre.get("parent_sections",[]))
             or pre["model_file"]!=receipt["model_file"] or sha256(directory/"model.safetensors")!=receipt["model_file"]["sha256"]
             or (directory/"model.safetensors").stat().st_size!=receipt["model_file"]["bytes"]
             or sha256(directory/"fit/consumed-ids.json")!=receipt["consumed_file_sha256"]):
@@ -305,7 +349,45 @@ def replay_for(gold,retained,fitting,excluded):
     return replay,style
 
 
-def fit_base(gold,retained,chain,node,pre,tokenizer,directory,*,inner=None):
+def style_preflight():
+    if l.ITERATION!="wave2-ce-w2-e5-goldstyle":raise ValueError("fixed no-model own-A style preflight profile required")
+    directory=OUT/"style-preflight";directory.mkdir(parents=True,exist_ok=False)
+    gold,gold_info=l.load_gold(OUT/"inputs-gold");retained,_=l.load_synthetic(OUT/"generation",download=True,pairs=20016)
+    retained,_=isolate_fit(gold+retained,[r["pair_id"] for r in retained],[r["pair_id"] for r in gold])
+    if len(retained)!=20016:raise ValueError("unchanged20k source required for style preflight")
+    graph=nested_graph(gold);views=[]
+    (directory/"raw-views").mkdir()
+    for chain in graph["chains"]:
+        for inner,node in [(None,chain["refit_A"]),*[(n["inner_fold"],n) for n in chain["inner_OOF"]]]:
+            fitting,_=isolate_fit(gold,node["fit_gold_ids"],node["excluded_gold_ids"])
+            replay,audit=replay_for(gold,retained,fitting,node["excluded_gold_ids"])
+            name="raw-views/"+f"outer-{chain['outer_fold']}-"+("refit-A" if inner is None else f"inner-{inner}")+".json"
+            write_json(directory/name,replay)
+            views.append({"outer_fold":chain["outer_fold"],"inner_fold":inner,"fit_A_pairs":len(fitting),"style":audit,
+                "style_audit_sha256":digest(audit),"raw_replay_view_file":name,"raw_replay_view_sha256":sha256(directory/name)})
+    if len(views)!=20 or not all(v["style"]["length_acceptance_pass"] for v in views):
+        raise ValueError("all20own-A/inner-A generator views must pass explicit histogram and support-mode criteria")
+    report={"schema":"v7-wave2-own-A-style-preflight-v1","wave":WAVE,"iteration":l.ITERATION,
+        "provenance":provenance(),"source_sha256":l.source_inventory(),"gold_source":gold_info,"style_views":views,
+        "style_views_fitted_independently":20,"own_A_only_not_global551_or_C_T":True,"new_optimizer_updates":0,
+        "model_or_tokenizer_opened":False,"quality_result":None,"semantic_review_completed":False,
+        "input_journal_sha256":copy_provenance(directory),"VAL_or_held_opened":False,"runtime_promoted":False,"all_pass":True}
+    write_json(directory/"result.json",report);output("report_sha256",sha256(directory/"result.json"))
+    l.public(report,"wave2-own-A-style-preflight")
+    return report
+
+
+def verify_style_preflight():
+    directory=OUT/"admitted-style-preflight";download("v7-wave2-own-A-style-preflight",directory)
+    report=pinned_file(directory,"result.json",os.environ.get("SPANVER_V7_STYLE_PREFLIGHT_SHA256"));same_run_report(report)
+    if (report["schema"]!="v7-wave2-own-A-style-preflight-v1" or report["source_sha256"]!=l.source_inventory()
+            or report["style_views_fitted_independently"]!=20 or report["new_optimizer_updates"]!=0
+            or not report["own_A_only_not_global551_or_C_T"] or len(report["style_views"])!=20):
+        raise ValueError("exact same-source no-fit all20own-A histogram/style admission required")
+    return report
+
+
+def fit_base(gold,retained,chain,node,pre,tokenizer,directory,*,inner=None,style_admission=None):
     """One real encoder+lexical+IDF fit with exact same exclusion membership."""
     import torch
     from safetensors.torch import load_file, save_file
@@ -317,6 +399,10 @@ def fit_base(gold,retained,chain,node,pre,tokenizer,directory,*,inner=None):
     if [r["pair_id"] for r in fitting]!=node["fit_gold_ids"]:raise ValueError("frozen graph membership changed")
     targets=[by_id[pid] for pid in node["predict_ids"]]
     replay,style=replay_for(gold,retained,fitting,node["excluded_gold_ids"])
+    if l.RECIPE["goldstyle"]:
+        own=[v for v in style_admission["style_views"] if v["outer_fold"]==chain["outer_fold"] and v["inner_fold"]==inner] if style_admission else []
+        if len(own)!=1 or own[0]["style_audit_sha256"]!=digest(style) or own[0]["fit_A_pairs"]!=len(fitting):
+            raise ValueError("every goldstyle base must reproduce its OWN preflight view before any new gold update")
     write_json(directory/"style-audit.json",style);write_json(directory/"actual-replay-rows.json",replay)
     encoded=l.Encoded(gold+replay,tokenizer,directory)
     with offline():
@@ -368,15 +454,20 @@ def arm_specs():
         for objective in ("fpr_budget","max_span_f1"):
             result[source+"__"+objective]={"source":source,"geometry":geometry,"objective":objective,"category":category,
                 "eligible_for_final_ensemble":objective=="fpr_budget"}
+    for source in ("stack_token_inner_OOF","blend_lexical95_DL05","DL"):
+        for objective in ("fpr_budget","max_span_f1"):
+            control=dict(result[source+"__"+objective])
+            control.update(category="short-error-control",decoder_family="short_error_control")
+            result[source+"__short_error_control__"+objective]=control
     return result
 
 
-def native_choose(rows,scores,directory):
+def native_choose(rows,scores,directory,*,configs=None,families=None):
     import numpy as np
     from spanver.v7_candidate_stacking import policy_candidates,decode_policy
     from tools.v7_diagnostics import fast_counts
     from tools.bootstrap_v6 import rates
-    candidates=policy_candidates(l.THRESHOLDS);counts=np.empty((len(candidates),len(rows),7),dtype=np.int64)
+    candidates=policy_candidates(l.THRESHOLDS,configs=configs);counts=np.empty((len(candidates),len(rows),7),dtype=np.int64)
     for j,row in enumerate(rows):
         cache={}
         for i,policy in enumerate(candidates):
@@ -385,17 +476,93 @@ def native_choose(rows,scores,directory):
             if key not in cache:cache[key]=fast_counts(row,predicted)
             counts[i,j]=cache[key]
     points=rates(counts.sum(axis=1));selected={}
-    for objective in ("fpr_budget","max_span_f1"):
-        eligible=[i for i,(_,fpr) in enumerate(points) if objective=="max_span_f1" or fpr<=.35]
-        winner=max(eligible,key=lambda i:(points[i,0],-points[i,1],candidates[i]["threshold"] is None,-i))
-        selected[objective]={**candidates[winner],"grid_index":winner,"grid_sha256":digest(candidates),
-            "calibration_SpanF1":float(points[winner,0]),"calibration_tokenFPR":float(points[winner,1]),
-            "calibration_budget":.35 if objective=="fpr_budget" else None,"objective":objective,
-            "target_labels_used_for_policy":False,"per_type_thresholds":False}
+    for family,accepted_configs in ({"joint":None} if families is None else families).items():
+        accepted=[i for i,p in enumerate(candidates) if accepted_configs is None or p["decoder"] in accepted_configs or p["threshold"] is None]
+        choices={}
+        for objective in ("fpr_budget","max_span_f1"):
+            eligible=[i for i in accepted if objective=="max_span_f1" or points[i,1]<=.35]
+            winner=max(eligible,key=lambda i:(points[i,0],-points[i,1],candidates[i]["threshold"] is None,-i))
+            choices[objective]={**candidates[winner],"grid_index":winner,"grid_sha256":digest(candidates),
+                "calibration_SpanF1":float(points[winner,0]),"calibration_tokenFPR":float(points[winner,1]),
+                "calibration_budget":.35 if objective=="fpr_budget" else None,"objective":objective,"family":family,
+                "target_labels_used_for_policy":False,"per_type_thresholds":False}
+        selected[family]=choices
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=False)
     np.savez_compressed(directory/"C-counts.npz",counts=counts)
     write_json(directory/"C-grid.json",candidates);write_json(directory/"C-row-order.json",[r["pair_id"] for r in rows])
-    return selected
+    return selected["joint"] if families is None else selected
+
+
+def fragmentation_diagnostic(rows,predictions,raw_controls,*,own_A_style=None):
+    """After frozen C selection: lengths/FP fragments AND quality tradeoffs.
+
+    A smaller FP-fragment count from predicting nothing is NOT a success. Both
+    F1/FPR/counts and genuine-short-gold recall are always adjacent. T lengths
+    are diagnostic only and can NEVER feed back into a selected policy.
+    """
+    from spanver.v7_span_style import span_statistics,compare_statistics
+    from spanver.evaluate import metrics,match_spans,token_positions
+    selected=span_statistics(rows,predictions);raw=span_statistics(rows,raw_controls);gold=span_statistics(rows)
+    def short_recall(predicted):
+        hits=total=0
+        for row in rows:
+            positions=token_positions(row["model_output"])
+            short={i for i,s in enumerate(row["spans"]) if sum(a<=s["end"] and b>=s["start"] for a,b in positions)<=2}
+            total+=len(short);hits+=len(match_spans(predicted[row["pair_id"]],row["spans"])[1]&short)
+        return {"matched":hits,"gold_short_spans":total,"recall":hits/total if total else None}
+    ms=metrics(rows,lambda r:predictions[r["pair_id"]]);mr=metrics(rows,lambda r:raw_controls[r["pair_id"]])
+    sfp=selected["FP"]["word_tokens_touched"]["one_two_word_count"];rfp=raw["FP"]["word_tokens_touched"]["one_two_word_count"]
+    result={"selected":selected,"raw_min1_C_selected_control":raw,
+        "gold_for_post_selection_diagnosis_only":gold,"short_FP_count_selected":sfp,"short_FP_count_raw_control":rfp,
+        "short_FP_count_delta_selected_minus_raw":sfp-rfp,"short_FP_count_reduced":sfp<rfp,
+        "short_FP_reduction_fraction":(rfp-sfp)/rfp if rfp else None,
+        "selected_metrics":ms,"raw_control_metrics":mr,
+        "SpanF1_delta_selected_minus_raw":ms["span_level"]["f1"]-mr["span_level"]["f1"],
+        "tokenFPR_delta_selected_minus_raw":ms["token_level"]["fpr"]-mr["token_level"]["fpr"],
+        "genuine_short_gold_selected":short_recall(predictions),"genuine_short_gold_raw_control":short_recall(raw_controls),
+        "selected_vs_T_gold_diagnostic_only":compare_statistics(selected["all"]["word_tokens_touched"],gold["all"]["word_tokens_touched"]),
+        "T_labels_used_for_policy_or_histogram_fit":False,"count_reduction_alone_is_NOT_quality_success":True}
+    if own_A_style is not None:
+        result["selected_vs_permitted_own_A_gold_style"]=compare_statistics(selected["all"]["word_tokens_touched"],own_A_style)
+    return result
+
+
+def calibrate_and_measure(fitting,calibration,targets,sources,encoder_geometry,directory):
+    """C-only family/threshold selection, then frozen T diagnosis; no fitting."""
+    from spanver.evaluate import metrics
+    from spanver import v7_candidate_stacking as native
+    from spanver.v7_decoding import decode_policy,goldstyle_decoder_grid,BASE_DECODER
+    from spanver.v7_span_style import span_statistics
+    from tools.v7_diagnostics import choose,length_histograms
+    directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    specs=arm_specs()
+    configs,decoder_style=goldstyle_decoder_grid(fitting)
+    native_configs,native_style=native.goldstyle_decoder_grid(fitting)
+    short_configs=(dict(BASE_DECODER),{**BASE_DECODER,"pooling":"word_mean"})
+    short_native=tuple(c for c in native.CONFIGS if c["min_span_tokens"]==1)
+    own_A_style=span_statistics(fitting)["all"]["word_tokens_touched"]
+    policies={};predictions={};arms={};histograms={};raw_controls={};fragmentation={}
+    for name,scored in sources.items():
+        geometry=next(s["geometry"] for s in specs.values() if s["source"]==name)
+        policies[name]=(choose(calibration,scored,directory/"calibration",name,configs=configs,
+                            families={"joint":None,"short_error_control":short_configs}) if geometry=="token" else
+                        native_choose(calibration,scored,directory/"calibration"/name,configs=native_configs,
+                            families={"joint":None,"short_error_control":short_native}))
+    for arm,spec in specs.items():
+        scored=sources[spec["source"]]
+        policy=policies[spec["source"]][spec.get("decoder_family","joint")][spec["objective"]]
+        raw_policy=policies[spec["source"]]["short_error_control"][spec["objective"]]
+        decoder=decode_policy if spec["geometry"]=="token" else native.decode_policy
+        predictions[arm]={r["pair_id"]:decoder(r["model_output"],scored[r["pair_id"]],policy) for r in targets}
+        raw_controls[arm]={r["pair_id"]:decoder(r["model_output"],scored[r["pair_id"]],raw_policy) for r in targets}
+        arms[arm]={"specification":spec,"policy":policy,"raw_short_error_control_policy":raw_policy,
+            "outer_metrics":metrics(targets,lambda r:predictions[arm][r["pair_id"]])}
+        histograms[arm]=length_histograms(targets,encoder_geometry,predictions[arm])
+        fragmentation[arm]=fragmentation_diagnostic(targets,predictions[arm],raw_controls[arm],own_A_style=own_A_style)
+    write_json(directory/"C-T-all-arm-emissions.json",sources);write_json(directory/"T-predictions.json",predictions)
+    write_json(directory/"T-raw-short-error-controls.json",raw_controls)
+    return {"arms":arms,"predicted_span_length_histograms":histograms,"fragmentation_diagnostics":fragmentation,
+        "decoder_A_style_fit":decoder_style,"native_decoder_A_style_fit":native_style,"policies":policies}
 
 
 def gold_fold(fold):
@@ -403,7 +570,8 @@ def gold_fold(fold):
     from spanver.evaluate import metrics
     from spanver.v7_stacking import validate_exclusions,fit_meta,apply_meta
     from spanver import v7_candidate_stacking as native
-    from spanver.v7_decoding import decode_policy
+    from spanver.v7_decoding import decode_policy,goldstyle_decoder_grid,BASE_DECODER
+    from spanver.v7_span_style import span_statistics
     from tools.v7_diagnostics import choose,length_histograms
     from tools.v7_engineering_pilot import offline
     if l.ITERATION not in PROFILES or fold not in range(5):raise ValueError("one explicit profile/outer fold")
@@ -411,16 +579,16 @@ def gold_fold(fold):
     gold,gold_info=l.load_gold(OUT/"inputs-gold");retained,_=l.load_synthetic(OUT/"generation",download=True,pairs=20016)
     retained,isolation=isolate_fit(gold+retained,[r["pair_id"] for r in retained],[r["pair_id"] for r in gold])
     if len(retained)!=20016:raise ValueError("unchanged original20k replay source required")
-    pre,initialization=verify_shared()
+    pre,initialization=verify_shared();style_admission=verify_style_preflight()
     graph=nested_graph(gold);chain=graph["chains"][fold];by_id={r["pair_id"]:r for r in gold}
     write_json(directory/"executed-DAG.json",chain)
     # Provision/configure runtime ONCE. Later nodes load native local bytes;
     # none resets global interop thread configuration or imports task weights.
     unused,tokenizer,_=l.provision_small();del unused;gc.collect()
-    refit,refit_info=fit_base(gold,retained,chain,chain["refit_A"],pre,tokenizer,directory/"refit-A")
+    refit,refit_info=fit_base(gold,retained,chain,chain["refit_A"],pre,tokenizer,directory/"refit-A",style_admission=style_admission)
     records,inner_info=[],[]
     for node in chain["inner_OOF"]:
-        record,info=fit_base(gold,retained,chain,node,pre,tokenizer,directory/f"inner-{node['inner_fold']}",inner=node["inner_fold"])
+        record,info=fit_base(gold,retained,chain,node,pre,tokenizer,directory/f"inner-{node['inner_fold']}",inner=node["inner_fold"],style_admission=style_admission)
         records.append(record);inner_info.append(info)
     validation=validate_exclusions(gold,chain,records,{k:v for k,v in refit.items() if k in ("fit_gold_ids","shared_pretrain_gold_labels_used","scores")})
     fitting=[by_id[i] for i in chain["A_fit_ids"]];calibration=[by_id[i] for i in chain["C_calibration_ids"]]
@@ -440,18 +608,10 @@ def gold_fold(fold):
         weight=spec["lexical_weight"]
         sources[source]={pid:{"offsets":scored["offsets"],"probabilities":[(1-weight)*a+weight*b for a,b in
             zip(scored["probabilities"],refit["scores"]["lexical"][pid]["probabilities"])]} for pid,scored in refit["scores"]["encoder"].items()}
-    policies={};predictions={};arms={};histograms={}
-    for name,scored in sources.items():
-        geometry=next(s["geometry"] for s in specs.values() if s["source"]==name)
-        policies[name]=(choose(calibration,scored,directory/"calibration",name) if geometry=="token" else
-                        native_choose(calibration,scored,directory/"calibration"/name))
-    for arm,spec in specs.items():
-        scored=sources[spec["source"]];policy=policies[spec["source"]][spec["objective"]]
-        decoder=decode_policy if spec["geometry"]=="token" else native.decode_policy
-        predictions[arm]={r["pair_id"]:decoder(r["model_output"],scored[r["pair_id"]],policy) for r in targets}
-        arms[arm]={"specification":spec,"policy":policy,"outer_metrics":metrics(targets,lambda r:predictions[arm][r["pair_id"]])}
-        histograms[arm]=length_histograms(targets,refit["scores"]["encoder"],predictions[arm])
-    write_json(directory/"C-T-all-arm-emissions.json",sources);write_json(directory/"T-predictions.json",predictions)
+    measured=calibrate_and_measure(fitting,calibration,targets,sources,refit["scores"]["encoder"],directory)
+    arms=measured["arms"];histograms=measured["predicted_span_length_histograms"]
+    fragmentation=measured["fragmentation_diagnostics"]
+    decoder_style=measured["decoder_A_style_fit"];native_style=measured["native_decoder_A_style_fit"]
     write_json(directory/"graph-validation.json",validation)
     access=copy_provenance(directory)
     # Memberships, learned heads and model tensors are CI-only; public evidence
@@ -459,12 +619,14 @@ def gold_fold(fold):
     report={"schema":"v7-wave2-gold-fold-v1","wave":WAVE,"iteration":l.ITERATION,"outer_fold":fold,
         "provenance":provenance(),"source_sha256":l.source_inventory(),"recipe":l.RECIPE,"gold_contract":l.GOLD_CONTRACT,
         "gold_source":gold_info,"role_counts":{"A":len(fitting),"C":len(calibration),"T":len(targets)},
-        "synthetic_initialization":initialization,"refit_actual_counts":refit_info,"inner_actual_counts":inner_info,
+        "synthetic_initialization":initialization,"style_preflight_report_sha256":os.environ["SPANVER_V7_STYLE_PREFLIGHT_SHA256"],"refit_actual_counts":refit_info,"inner_actual_counts":inner_info,
         "graph_validation":validation,"real_encoder_nodes":4,"real_lexical_IDF_nodes":4,
         "real_meta_nodes":3,"meta_only_A_inner_OOF":True,"goldstyle_only_own_A_per_base":True,
-        "arms":arms,"predicted_span_length_histograms":histograms,
+        "arms":arms,"predicted_span_length_histograms":histograms,"fragmentation_diagnostics":fragmentation,
+        "decoder_A_style_fit":decoder_style,"native_decoder_A_style_fit":native_style,
         "gold_span_length_histograms":length_histograms(targets,refit["scores"]["encoder"]),
         "raw_files":{"T-predictions.json":sha256(directory/"T-predictions.json"),
+            "T-raw-short-error-controls.json":sha256(directory/"T-raw-short-error-controls.json"),
             "C-T-all-arm-emissions.json":sha256(directory/"C-T-all-arm-emissions.json"),
             "executed-DAG.json":sha256(directory/"executed-DAG.json"),**access},
         "semantic_review_completed":False,"VAL_or_held_opened":False,"runtime_promoted":False,"all_pass":True}
@@ -481,7 +643,7 @@ def collect():
     if l.ITERATION not in PROFILES:raise ValueError("one fixed gold profile")
     directory=OUT/"OOF"/l.ITERATION;directory.mkdir(parents=True,exist_ok=False)
     gold,gold_info=l.load_gold(OUT/"inputs-gold");graph=nested_graph(gold)
-    pre,initialization=verify_shared();specs=arm_specs();predictions={a:{} for a in specs}
+    pre,initialization=verify_shared();specs=arm_specs();predictions={a:{} for a in specs};raw_controls={a:{} for a in specs}
     folds={};sources=[];histograms={a:[] for a in specs};gold_hist=[];policies={a:[] for a in specs}
     available=l.gh(f"actions/runs/{os.environ['GITHUB_RUN_ID']}/artifacts?per_page=100")
     if available["total_count"]>100:raise ValueError("bounded whole wave2 artifact list")
@@ -505,10 +667,12 @@ def collect():
         for name,expected in own["raw_files"].items():
             if sha256(own_dir/name)!=expected:raise ValueError("unchanged raw fold evidence required")
         if l.read(own_dir/"executed-DAG.json")!=graph["chains"][fold]:raise ValueError("same frozen5x3 membership required")
-        scored=l.read(own_dir/"T-predictions.json")
-        if set(scored)!=set(specs):raise ValueError("all preregistered arms including weak outcomes required")
+        scored=l.read(own_dir/"T-predictions.json");raw=l.read(own_dir/"T-raw-short-error-controls.json")
+        if set(scored)!=set(specs) or set(raw)!=set(specs):raise ValueError("all preregistered arms including weak outcomes and short controls required")
         for arm in specs:
             if set(scored[arm])!=set(graph["chains"][fold]["outer_target_ids"]):raise ValueError("complete excluded T in each fold")
+            if set(raw[arm])!=set(scored[arm]):raise ValueError("matched complete raw min1 controls required")
+            raw_controls[arm].update(raw[arm])
             predictions[arm].update(scored[arm]);histograms[arm].append(own["predicted_span_length_histograms"][arm])
             policies[arm].append({"outer_fold":fold,**own["arms"][arm]["policy"]})
         folds[fold]=own;sources.append(source);gold_hist.append(own["gold_span_length_histograms"])
@@ -547,7 +711,11 @@ def collect():
         "scope":"FULL5-FOLD" if len(folds)==5 else "PARTIAL_NOT_FULL5FOLD","input_journal_sha256":copy_provenance(directory),
         "fold_actual_counts":[{"outer_fold":i,"roles":f["role_counts"],"refit":f["refit_actual_counts"],"inner":f["inner_actual_counts"]} for i,f in folds.items()],
         "real_encoder_nodes":4*len(folds),"real_lexical_IDF_nodes":4*len(folds),"real_meta_nodes":3*len(folds),
-        "arms":arms,"arm_categories":["stacking","blend-grid","lexical-only","DL-diagnostic","lexical-only-meta-ablation"],
+        "arms":arms,"arm_categories":["stacking","blend-grid","lexical-only","DL-diagnostic","lexical-only-meta-ablation","short-error-control"],
+        "main_breakthrough_candidate":"honest A-inner-OOF stacking, lexical mandatory",
+        "fragmentation_diagnostics":{a:fragmentation_diagnostic(evaluated,predictions[a],raw_controls[a]) for a in specs},
+        "decoder_style_by_outer_fold":[{"outer_fold":i,"token":f["decoder_A_style_fit"],"native":f["native_decoder_A_style_fit"]} for i,f in folds.items()],
+        "conditional_next_wave_target_if_goldstyle_merge_jump":.45,
         "GBM_historical_reference":historical_reference(),"policies_by_outer_fold":policies,
         "predicted_span_length_histograms":{a:add_histograms(h) for a,h in histograms.items()},
         "gold_span_length_histograms":add_histograms(gold_hist),"raw_fold_artifacts":sources,
@@ -557,6 +725,7 @@ def collect():
         "VAL_or_held_opened":False,"runtime_promoted":False,"all_pass":True,
         "PASS_means":"measurement integrity including weak/partial outcomes; NOT quality acceptance"}
     write_json(directory/"OOF-predictions.json",predictions)
+    write_json(directory/"OOF-raw-short-error-controls.json",raw_controls)
     write_json(directory/"row-order.json",{"pair_ids":[r["pair_id"] for r in evaluated],"source_components":groups})
     write_json(directory/"result.json",report)
     render_rows(report,directory/"RESULTS.md")
@@ -567,14 +736,31 @@ def collect():
 def render_rows(report,path):
     ref=report["GBM_historical_reference"]
     lines=["# V7 wave2 — "+report["iteration"],"",f"**{report['scope']}**: {report['OOF_pairs']}pairs / {report['OOF_spans']}spans; folds {report['completed_outer_folds']}.","",
-        "Same-protocol lexical controls are NOT the historical multi-base GBM. Unrestricted maxSpanF1 does not waive .50/.40. Added-value bar: >.372 at FPR<=.40.","",
-        "| Arm | Category | SpanF1 | GBM F1 | tokenFPR | GBM FPR | Span TP/FP/FN | Token TP/FP/FN/TN |",
-        "|---|---|---:|---:|---:|---:|---|---|"]
-    for arm,point in report["arms"].items():
-        span,token=point["metrics"]["span_level"],point["metrics"]["token_level"]
+        "Main candidate: honest A-inner-OOF STACKING, lexical input mandatory. Blend-grid and lexical-only are separate controls.",
+        "Historical GBM uses a different procedure, NOT a paired test. Unrestricted maxSpanF1 never waives .50/.40. Added-value >.372 at actual FPR<=.40; conditional next-wave goal .45+.","",
+        "| Arm | Category | SpanF1 | tokenFPR | Span TP/FP/FN | Token TP/FP/FN/TN |",
+        "|---|---|---:|---:|---|---|",
+        f"| historical stack_gbm | **GBM-anchor** | {ref['SpanF1']:.6f} | {ref['tokenFPR']:.6f} | "+"/".join(map(str,ref["span_TP_FP_FN"]))+" | "+"/".join(map(str,ref["token_TP_FP_FN_TN"]))+" |"]
+    priority={"stacking":0,"blend-grid":1,"lexical-only":2,"lexical-only-meta-ablation":3,"short-error-control":4,"DL-diagnostic":5}
+    ordered=sorted(report["arms"],key=lambda a:(priority[report["arms"][a]["specification"]["category"]],a))
+    for arm in ordered:
+        point=report["arms"][arm];span,token=point["metrics"]["span_level"],point["metrics"]["token_level"]
         counts="/".join(str(span[k]) for k in ("tp","fp","fn"));tokens="/".join(str(token[k]) for k in ("tp","fp","fn","tn"))
-        lines.append(f"| {arm} | {point['specification']['category']} | {point['SpanF1']:.6f} | {ref['SpanF1']:.6f} | {point['tokenFPR']:.6f} | {ref['tokenFPR']:.6f} | {counts} | {tokens} |")
-    lines += ["","Raw matrices, fixed/learned heads, memberships, journals, paired conditional deltas and histograms are CI artifacts. VAL/held closed; no runtime promotion."]
+        lines.append(f"| {arm} | {point['specification']['category']} | {point['SpanF1']:.6f} | {point['tokenFPR']:.6f} | {counts} | {tokens} |")
+    lines += ["","## Fragmentation — measured, not assumed","",
+        "Word-touch lengths below are NOT BPE counts. The raw min1 control has its OWN C-selected threshold, same score source/objective.",
+        "Fewer1–2word FP alone is not a win: F1/FPR and genuine-short-gold recall remain adjacent in JSON. An empty decoder is not credited as successful style adaptation.","",
+        "| Arm | selected p50/p90/p95 words | raw min1 p50/p90/p95 | T-gold p50/p90/p95 (diagnosis only) | FP1–2 selected/raw | ΔSpanF1 / ΔtokenFPR |",
+        "|---|---|---|---|---|---|"]
+    def q(summary):return "/".join("—" if summary["quantiles"][key] is None else f"{summary['quantiles'][key]:.1f}" for key in ("p50","p90","p95"))
+    for arm in ordered:
+        d=report["fragmentation_diagnostics"][arm]
+        selected=d["selected"]["all"]["word_tokens_touched"];raw=d["raw_min1_C_selected_control"]["all"]["word_tokens_touched"]
+        gold=d["gold_for_post_selection_diagnosis_only"]["all"]["word_tokens_touched"]
+        lines.append(f"| {arm} | {q(selected)} | {q(raw)} | {q(gold)} | {d['short_FP_count_selected']}/{d['short_FP_count_raw_control']} | {d['SpanF1_delta_selected_minus_raw']:+.6f} / {d['tokenFPR_delta_selected_minus_raw']:+.6f} |")
+    lines += ["","A-local generator acceptance includes exact integer length-histogram quotas and exact assigned donor lengths, not a cap. Every inner base uses only its own inner-A.",
+        "If the domain gap remains, the next permitted lever is more gold-span adaptation/epochs and hand-tuned own-A synthetic length matching, NOT an architecture change.",
+        "Raw matrices, all C grids, min1 controls, A-inner emissions, heads, memberships, journals and paired conditional deltas stay in CI. No T-derived policy, VAL/held or runtime promotion."]
     Path(path).write_text("\n".join(lines)+"\n",encoding="utf-8")
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
@@ -600,7 +786,18 @@ def wave_report():
     if not reports:raise ValueError("no completed OOF collector; no wave-quality score exists")
     initializers={r["synthetic_initialization"]["receipt_sha256"] for r in reports}
     if len(initializers)!=1:raise ValueError("one common initializer across ALL profiles, not8duplicated fits")
+    full_candidates=[{"profile":r["iteration"],"arm":a,"SpanF1":p["SpanF1"],"tokenFPR":p["tokenFPR"],
+        "span_counts":p["metrics"]["span_level"],"token_counts":p["metrics"]["token_level"]}
+        for r in reports if r["complete_five_fold_OOF"] for a,p in r["arms"].items()
+        if p["eligible_for_final_ensemble"] and p["tokenFPR"]<=.40]
+    best=max(full_candidates,key=lambda p:(p["SpanF1"],-p["tokenFPR"],p["profile"],p["arm"])) if full_candidates else None
     report={"schema":"v7-wave2-all-profiles-v1","wave":WAVE,"provenance":provenance(),"source_sha256":l.source_inventory(),
+        "best_full_wave_eligible_arm_at_actual_FPR_le_0_40":best,
+        "best_full_arm_exceeds_user_0_372":best is not None and best["SpanF1"]>.372,
+        "conditional_next_wave_goal_if_goldstyle_merge_jump":.45,
+        "standing_contract_unchanged":{"SpanF1_min":.50,"tokenFPR_max":.40},
+        "next_levers_if_gap_remains":["more gold-span adaptation/epochs","hand-tuned own-A synthetic histogram acceptance"],
+        "architecture_change_authorized":False,
         "registered_profiles":list(PROFILES),"available_profile_reports":[r["iteration"] for r in reports],
         "complete_profile_reports":[r["iteration"] for r in reports if r["complete_five_fold_OOF"]],
         "all8profiles_full5fold":len(reports)==8 and all(r["complete_five_fold_OOF"] for r in reports),
@@ -615,13 +812,16 @@ def wave_report():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage",choices=("pretrain-section","gold-fold","collect","wave-report"),required=True)
+    parser.add_argument("--stage",choices=("pretrain-section","style-preflight","gold-fold","collect","wave-report"),required=True)
     parser.add_argument("--section",type=int,choices=range(4));parser.add_argument("--fold",type=int,choices=range(5))
     args=parser.parse_args();activate(os.environ.get("SPANVER_V7_CYCLE",SHARED))
     try:
-        ci_scope();prerequisites=require_completed_wave1()
+        admission=ci_scope();prerequisites=require_completed_wave1()
+        if "separate_source_matched_code_gate" in admission:
+            prerequisites["separate_source_matched_code_gate"]=admission["separate_source_matched_code_gate"]
         write_json(OUT/"prerequisites.json",prerequisites)
         if args.stage=="pretrain-section":return pretrain_section(args.section)
+        if args.stage=="style-preflight":return style_preflight()
         if args.stage=="gold-fold":return gold_fold(args.fold)
         if args.stage=="collect":return collect()
         return wave_report()
@@ -629,12 +829,14 @@ def main():
         # Retain errors/prefixes under the artifact selected by this exact job;
         # never manufacture predictions for a missing numerical fit.
         directory=(OUT/"shared"/f"section-{args.section}" if args.stage=="pretrain-section" else
+            OUT/"style-preflight" if args.stage=="style-preflight" else
             OUT/"folds"/l.ITERATION/str(args.fold) if args.stage=="gold-fold" else
             OUT/"OOF"/l.ITERATION if args.stage=="collect" else OUT/"wave-report")
         directory.mkdir(parents=True,exist_ok=True)
         (directory/"failure-traceback.txt").write_text(traceback.format_exc(),encoding="utf-8")
         report={"schema":"v7-wave2-failure-v1","wave":WAVE,"iteration":l.ITERATION,"provenance":provenance(),
             "stage":args.stage,"section":args.section,"fold":args.fold,"error_type":type(error).__name__,
+            "safe_trace":__import__("tools.v7_wave2_handoff_diagnostic",fromlist=["safe_trace"]).safe_trace(traceback.format_exc().encode()),
             "quality_result":None,"no_favorable_retry_or_substitute_score":True,"VAL_or_held_opened":False,"all_pass":False}
         copy_provenance(directory);write_json(directory/"failure.json",report)
         try:l.public(report,f"wave2-failure-{args.stage}-{l.ITERATION}-{args.fold}-{args.section}")

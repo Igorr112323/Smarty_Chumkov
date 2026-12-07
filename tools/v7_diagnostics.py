@@ -144,7 +144,7 @@ def policy_predictions(row, scored, candidates):
     Equality against decode_policy for every grid point is regression-tested.
     Avoid recomputing token validation/character pooling six times per tau.
     """
-    from spanver.v7_decoding import _merge
+    from spanver.v7_decoding import postprocess_spans
     raw, merged = {}, {}
     words = [match.span() for match in re.finditer(r"\S+", row["model_output"])]
     for policy in candidates:
@@ -156,9 +156,10 @@ def policy_predictions(row, scored, candidates):
         if key not in raw:
             raw[key] = decode_policy(row["model_output"], scored,
                 {"threshold": threshold, "decoder": {**BASE_DECODER, "pooling": config["pooling"]}})
-        merge_key = key + (config["merge_gap_tokens"],)
+        geometry_config={**config,"min_span_tokens":1}
+        merge_key = key + (digest(geometry_config),)
         if merge_key not in merged:
-            spans = _merge(row["model_output"], raw[key], config["merge_gap_tokens"])
+            spans = postprocess_spans(row["model_output"],raw[key],geometry_config)
             merged[merge_key] = [(span, sum(a <= span["end"] and b > span["start"] for a, b in words)) for span in spans]
         yield [span for span, length in merged[merge_key] if length >= config["min_span_tokens"]]
 

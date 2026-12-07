@@ -60,8 +60,8 @@ def test_eight_profiles_share_full20k2e_CE_and_explicit5_to6_gold_epochs():
 
 
 def test_arm_groups_do_not_hide_lexical_or_replace_stack_by_blend():
-    arms=w.arm_specs();assert len(arms)==20
-    assert {s["category"] for s in arms.values()}=={"stacking","blend-grid","lexical-only","DL-diagnostic","lexical-only-meta-ablation"}
+    arms=w.arm_specs();assert len(arms)==26
+    assert {s["category"] for s in arms.values()}=={"stacking","blend-grid","lexical-only","DL-diagnostic","lexical-only-meta-ablation","short-error-control"}
     assert {s["lexical_weight"] for s in arms.values() if "lexical_weight" in s}=={0.,.5,.8,.9,.95,1.}
     assert "stack_token_inner_OOF__fpr_budget" in arms and "stack_native_inner_OOF_GBM__fpr_budget" in arms
     for arm,spec in arms.items():
@@ -72,7 +72,11 @@ def test_arm_groups_do_not_hide_lexical_or_replace_stack_by_blend():
 
 def test_gold_style_is_fitted_on_own_A_only_and_counterfactual_answers_remain_equal():
     from spanver.v7_synthetic import world_pairs
-    rows=population();chain=nested_graph(rows)["chains"][0];by_id={r["pair_id"]:r for r in rows}
+    rows=population()
+    for row in rows:
+        text=" ".join(["Авторская" for _ in range(48)])
+        row["model_output"]=text;row["spans"]=[{"start":0,"end":len(text)-1,"text":text,"type":"contradiction"}]
+    chain=nested_graph(rows)["chains"][0];by_id={r["pair_id"]:r for r in rows}
     base=world_pairs(771,0,split="train")
     for node in [chain["refit_A"],*chain["inner_OOF"]]:
         fitting=[by_id[i] for i in node["fit_gold_ids"]]
@@ -178,15 +182,21 @@ def test_workflow_eight_way_parallelism_and_four_stateful_sections_not_eight_pre
     assert jobs["outer"]["strategy"]["max-parallel"]==8
     assert jobs["outer"]["strategy"]["matrix"]["profile"]==list(PROFILES)
     assert jobs["outer"]["strategy"]["matrix"]["fold"]==list(range(5))
-    assert [jobs[f"shared_{i}"]["needs"] for i in range(4)]==["wave2_code_tests","shared_0","shared_1","shared_2"]
-    assert jobs["outer"]["needs"]=="shared_3"
+    assert [jobs[f"shared_{i}"]["needs"] for i in range(4)]==["wave2_code_tests",["wave2_code_tests","shared_0","style_preflight"],"shared_1","shared_2"]
+    assert "!inputs.recover_prefix" in jobs["shared_0"]["if"]
+    assert "inputs.recover_prefix ||" in jobs["shared_1"]["if"]
+    assert "needs.style_preflight.result == 'success'" in jobs["shared_1"]["if"]
+    assert jobs["shared_1"]["steps"][0]["with"]["fetch-depth"]==0
+    assert jobs["outer"]["needs"]==["shared_3","style_preflight"]
+    assert jobs["style_preflight"]["needs"]=="wave2_code_tests"
     assert all(jobs[f"shared_{i}"]["timeout-minutes"]<360 for i in range(4))
     assert "receipt_sha256" in jobs["shared_3"]["outputs"]
     parent=yaml.safe_load((root/".github/workflows/v7-pilot-log-diagnostic.yml").read_text())
     assert parent["jobs"]["wave2"]["uses"]=="./.github/workflows/v7-wave2.yml"
+    assert parent["jobs"]["wave2_recovery"]["with"]=={"recover_prefix":True}
 
 
-@pytest.mark.parametrize("fault",[None,"prefix","focal-pretrain","wrong-model-bytes","gold-style-common"])
+@pytest.mark.parametrize("fault",[None,"prefix","focal-pretrain","wrong-model-bytes","gold-style-common","empty-handoffs","restarted-cursor"])
 def test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again(tmp_path,monkeypatch,fault):
     from tools.protocol_common import write_json,sha256
     from tools import v7_learning as l
@@ -196,18 +206,24 @@ def test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again
     source={"AUTHORED-SOURCE":"a"*64};provenance={"run_id":"123","sha":"c"*40,"run_attempt":"1"}
     actual={"complete_schedule":True,"optimizer_updates":5004,"completed_epochs_by_phase":{"synthetic":2},
         "consumed_unique_synthetic_pairs":20016,"consumed_unique_gold_pairs":0,
-        "committed_counts":{"synthetic_pairs":40032,"gold_pairs":0},"cross_job_continuations":[{},{},{}]}
+        "committed_counts":{"synthetic_pairs":40032,"gold_pairs":0},"cross_job_continuations":[
+            {"restored_next_batch":(i+1)*1251,"parent_manifest_sha256":str(i+1)*64,
+             "handoff_has_no_optimizer_step":True,"all_numerical_state_unchanged":True,
+             "stateful_continuation_NOT_optimizer_restart":True,"heterogeneous_CPU_bitwise_uninterrupted_equivalence_claimed":False} for i in range(3)]}
     pre={"schema":"v7-wave2-shared-pretrain-v1","provenance":provenance,"source_sha256":source,
         "recipe":recipe_for(SHARED),"iteration":SHARED,"fit":actual,"gold_labels_used_for_synthetic_fit":False,
+        "parent_sections":[{"section":i,"manifest_sha256":str(i+1)*64} for i in range(3)],
         "gold_style_statistics_in_common_pretrain":False,"VAL_or_held_opened":False,"all_pass":True,
         "model_file":{"sha256":sha256(model),"bytes":model.stat().st_size}}
     if fault=="prefix":actual["optimizer_updates"]=737
     elif fault=="focal-pretrain":pre["recipe"]["gamma"]=2.
     elif fault=="gold-style-common":pre["gold_style_statistics_in_common_pretrain"]=True
+    elif fault=="empty-handoffs":actual["cross_job_continuations"]=[{},{},{}]
+    elif fault=="restarted-cursor":actual["cross_job_continuations"][0]["restored_next_batch"]=0
     write_json(pre_dir/"pretrain.json",pre)
     receipt={"schema":"v7-wave2-shared-pretrain-receipt-v1","wave":w.WAVE,"provenance":provenance,
         "pretrain_report_sha256":sha256(pre_dir/"pretrain.json"),"source_sha256":source,"shared_fit_count":1,
-        "shared_by_profiles":list(PROFILES),"model_file":pre["model_file"],
+        "shared_by_profiles":list(PROFILES),"model_file":pre["model_file"],"stateful_cross_job_handoffs":actual["cross_job_continuations"],
         "consumed_file_sha256":sha256(pre_dir/"fit/consumed-ids.json"),"VAL_or_held_opened":False,"all_pass":True}
     write_json(pre_dir/"shared-receipt.json",receipt)
     monkeypatch.setattr(w,"OUT",tmp_path);monkeypatch.setattr(w.l,"source_inventory",lambda:source)
@@ -222,3 +238,67 @@ def test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again
     else:
         with pytest.raises(ValueError,match="complete common20k/2epoch initializer/receipt required"):
             w.verify_shared()
+
+
+def test_complete_authored_score_to_C_policy_to_T_diagnostics_keeps_all26_arms_and_T_out(tmp_path,monkeypatch):
+    from spanver.claims import candidate_spans
+    from tools.auto_v6_evidence import no_plaintext
+    A=population()[:3]
+    for r in A:
+        text=' '.join(['Авторское']*48)
+        r['model_output']=text;r['spans']=[{'start':0,'end':len(text)-1,'text':text,'type':'contradiction'}]
+    C=deepcopy(population()[:2]);T=deepcopy(population()[2:4])
+    all_rows=C+T;encoder={};candidates={}
+    for r in all_rows:encoder[r['pair_id']],candidates[r['pair_id']]=scores(r)
+    sources={}
+    for spec in w.arm_specs().values():sources[spec['source']]=encoder if spec['geometry']=='token' else candidates
+    monkeypatch.setattr(w.l,'THRESHOLDS',(.2,.5,.8,None))
+    first=w.calibrate_and_measure(A,C,T,sources,encoder,tmp_path/'first')
+    assert len(first['arms'])==26
+    assert first['decoder_A_style_fit']['input_unit_size_cap_words']==48
+    assert (tmp_path/'first/T-raw-short-error-controls.json').is_file()
+    assert (tmp_path/'first/T-predictions.json').is_file()
+    for arm,spec in w.arm_specs().items():
+        policy=first['arms'][arm]['policy']
+        assert policy['family']==spec.get('decoder_family','joint')
+        assert not policy['target_labels_used_for_policy']
+        if spec['objective']=='fpr_budget':assert policy['calibration_tokenFPR']<=.35
+        diag=first['fragmentation_diagnostics'][arm]
+        assert diag['count_reduction_alone_is_NOT_quality_success']
+        assert not diag['T_labels_used_for_policy_or_histogram_fit']
+        assert diag['selected_metrics']==first['arms'][arm]['outer_metrics']
+    no_plaintext({k:v for k,v in first.items() if k!='policies'})
+    changed=deepcopy(T)
+    for row in changed:row['spans']=[]
+    second=w.calibrate_and_measure(A,C,changed,sources,encoder,tmp_path/'changed-T')
+    assert first['policies']==second['policies']
+    assert first['decoder_A_style_fit']==second['decoder_A_style_fit']
+
+
+def test_reduced_fragment_counts_from_predicting_nothing_are_not_quality_success():
+    row=population()[0];pid=row['pair_id']
+    raw={pid:[{'start':15,'end':18,'text':row['model_output'][15:19],'type':'unsupported_addition'}]}
+    # Select an actual in-word interval: coordinate validation, not a label snap.
+    got=w.fragmentation_diagnostic([row],{pid:[]},raw)
+    assert got['short_FP_count_reduced']
+    assert got['selected_metrics']['span_level']['f1']==0
+    assert got['count_reduction_alone_is_NOT_quality_success']
+    assert got['selected']['all']['word_tokens_touched']['quantiles']['p50'] is None
+
+
+def test_report_keeps_GBM_anchor_separate_and_stacking_first_with_quantile_FP_table(tmp_path,monkeypatch):
+    from spanver.evaluate import metrics
+    row=population()[0];pid=row['pair_id'];pred={pid:[]}
+    metric=metrics([row],lambda r:[]);diag=w.fragmentation_diagnostic([row],pred,pred)
+    specs=w.arm_specs();names=['blend_lexical95_DL05__fpr_budget','stack_token_inner_OOF__fpr_budget']
+    report={'iteration':'AUTHORED-REPORT-NOT-CAMPAIGN','scope':'PARTIAL_NOT_FULL5FOLD','OOF_pairs':1,'OOF_spans':1,
+        'completed_outer_folds':[0],'GBM_historical_reference':{'SpanF1':.371559633,'tokenFPR':.376339286,
+            'span_TP_FP_FN':[81,142,132],'token_TP_FP_FN_TN':[4298,5058,3098,8382]},
+        'arms':{a:{'SpanF1':0.,'tokenFPR':0.,'metrics':metric,'specification':specs[a]} for a in names},
+        'fragmentation_diagnostics':{a:diag for a in names}}
+    monkeypatch.delenv('GITHUB_STEP_SUMMARY',raising=False)
+    path=tmp_path/'AUTHORED.md';w.render_rows(report,path);text=path.read_text()
+    assert '**GBM-anchor**' in text
+    assert text.index('| stack_token_inner_OOF')<text.index('| blend_lexical95')
+    assert 'p50/p90/p95' in text and 'FP1–2 selected/raw' in text
+    assert '.45+' in text and 'NOT an architecture change' in text

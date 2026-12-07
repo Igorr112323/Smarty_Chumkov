@@ -115,8 +115,8 @@ def apply_meta(rows, encoder, native, head):
             candidate_features(r,encoder[r["pair_id"]],native[r["pair_id"]],include_DL=head["includes_DL"])]} for r in rows}
 
 
-def policy_candidates(thresholds):
-    return [{"threshold":t,"decoder":dict(config)} for config in CONFIGS for t in thresholds if t is not None]+[
+def policy_candidates(thresholds,*,configs=None):
+    return [{"threshold":t,"decoder":dict(config)} for config in (CONFIGS if configs is None else configs) for t in thresholds if t is not None]+[
         {"threshold":None,"decoder":dict(CONFIGS[0])}]
 
 
@@ -124,7 +124,13 @@ def decode_policy(answer, native, policy):
     """Original candidate boundaries, greedy probability NMS, no gold snapping."""
     from spanver.evaluate import iou
     threshold,config=policy["threshold"],policy["decoder"]
-    if config not in CONFIGS:raise ValueError("fixed native NMS/minimum/count candidate required")
+    extended=set(config)=={"max_spans","nms_iou","min_span_tokens","unit_decoder"}
+    if extended:
+        from spanver.v7_decoding import _config
+        _config(config["unit_decoder"])
+        if (config["max_spans"]!=3 or config["nms_iou"]!=.5 or config["min_span_tokens"]!=1
+                or "merge_scope" not in config["unit_decoder"]):raise ValueError("fixed native unit-postprocessing candidate required")
+    elif config not in CONFIGS:raise ValueError("fixed native NMS/minimum/count candidate required")
     if threshold is None:return []
     if type(threshold) not in (int,float) or not 0<=threshold<=1:raise ValueError("finite native threshold")
     if len(native["coordinates"])!=len(native["probabilities"]):raise ValueError("aligned native scores required")
@@ -136,4 +142,24 @@ def decode_policy(answer, native, policy):
         if any(iou(a,b,s["start"],s["end"])>config["nms_iou"] for s in selected):continue
         selected.append({"start":a,"end":b,"text":answer[a:b+1],"type":"unsupported_addition","risk":p})
         if config["max_spans"] is not None and len(selected)>=config["max_spans"]:break
+    if extended:
+        from spanver.v7_decoding import postprocess_spans,word_offsets
+        selected=postprocess_spans(answer,selected,config["unit_decoder"])
+        words=word_offsets(answer)
+        selected=[span for span in selected if sum(a<=span["end"] and b>span["start"] for a,b in words)
+                  >=config["unit_decoder"]["min_span_tokens"]]
     return selected
+
+
+def goldstyle_decoder_grid(rows_A):
+    """Same A-derived unit/length candidates, after native probability NMS.
+
+    The original12configs remain unchanged. New long-unit candidates use a
+    fixed3-candidate/.5NMS gate; min length is deliberately AFTER merging.
+    """
+    from spanver.v7_decoding import goldstyle_decoder_grid as token_grid
+    configs,audit=token_grid(rows_A)
+    extra=[{"max_spans":3,"nms_iou":.5,"min_span_tokens":1,"unit_decoder":dict(config)} for config in configs
+           if "merge_scope" in config and (config["merge_gap_tokens"]==8 or config["boundary_scope"]!="none")]
+    return tuple(dict(c) for c in CONFIGS)+tuple(extra),{**audit,"geometry":"native-candidates plus input-only postprocessing",
+        "original_native_NMS_grid_retained":True,"candidate_count":len(CONFIGS)+len(extra)}

@@ -30,7 +30,8 @@ def safe_trace(raw,source_root=ROOT):
     text=raw.decode('utf-8');last=text.rstrip().splitlines()[-1]
     messages=set()
     for name in ('tools/v7_learning.py','tools/v7_wave2.py','tools/v7_runtime_continuation.py',
-                 'tools/v7_checkpoint.py','spanver/v7_fit_engine.py'):
+                 'tools/v7_checkpoint.py','spanver/v7_fit_engine.py','tools/v7_wave2_recovery.py',
+                 'spanver/v7_goldstyle.py','spanver/v7_decoding.py','spanver/v7_candidate_stacking.py','spanver/v7_span_style.py'):
         tree=ast.parse((Path(source_root)/name).read_text())
         for node in ast.walk(tree):
             if isinstance(node,ast.Raise) and isinstance(node.exc,ast.Call):

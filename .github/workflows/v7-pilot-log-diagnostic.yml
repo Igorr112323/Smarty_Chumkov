@@ -8,7 +8,7 @@ on:
       stage:
         description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic]
+        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery]
         default: train
       cycle:
         description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
@@ -83,6 +83,11 @@ jobs:
             out/v7-wave2-handoff-diagnostic-tests.xml
           retention-days: 90
           if-no-files-found: warn
+  wave2_recovery:
+    if: inputs.stage == 'wave2-recovery' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave2.yml
+    with:
+      recover_prefix: true
   wave2:
     if: inputs.stage == 'wave2' && inputs.cycle == 'wave2-domain-001'
     uses: ./.github/workflows/v7-wave2.yml
@@ -113,16 +118,47 @@ jobs:
           if-no-files-found: warn
   task-code-tests:
     if: inputs.stage == 'test'
+    name: Source-matched recovery code gate (zero campaign IO)
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      SPANVER_V7_CYCLE: small-ce-001
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
+        with: {python-version: '3.11.18'}
       - run: python -m pip install -r requirements-stage1-modern.txt
-      - name: New task-driver tests on authored tiny bytes and random model only
-        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_diagnostics.py tests/test_v7_stacking.py
+      - name: Strict and explicit cross-job state, isolation, goldstyle, native and token OOF meta
+        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_diagnostics.py tests/test_v7_stacking.py tests/test_v7_fit_engine.py tests/test_v7_checkpoint.py tests/test_v7_runtime_continuation.py tests/test_v7_wave2.py tests/test_v7_wave2_handoff_diagnostic.py tests/test_v7_wave2_recovery.py tests/test_v7_goldstyle_histogram.py tests/test_v7_clause_decoding.py --junitxml=out/v7-wave2/authored-tests.xml
+      - name: Aggregate actual authored regression totals; no campaign task quality claim
+        if: always()
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          from tools.protocol_common import provenance, write_json
+          from tools.stage1_evidence import publish
+          path=Path('out/v7-wave2/authored-tests.xml')
+          suites=list(ET.parse(path).getroot().iter('testsuite')) if path.is_file() else []
+          counts={k:sum(int(s.attrib.get(k,0)) for s in suites) for k in ('tests','failures','errors','skipped')}
+          report={'schema':'v7-wave2-authored-tests-v1','provenance':provenance(),'actual_totals':counts if suites else None,
+                  'pretrained_models_or_campaign_corpora_opened':False,'authored_random_model_optimizer_steps_only':True,
+                  'VAL_or_held_opened':False,'campaign_quality_result':None,
+                  'all_pass':bool(suites) and counts['failures']==counts['errors']==counts['skipped']==0}
+          write_json('out/v7-wave2/authored-test-summary.json',report)
+          publish(report)
+          if not report['all_pass']:raise ValueError('all authored regression tests must pass with zero skips before wave2')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave2-authored-tests
+          path: |
+            out/v7-wave2/authored-tests.xml
+            out/v7-wave2/authored-test-summary.json
+          retention-days: 90
+          if-no-files-found: warn
   pretrain:
     if: inputs.stage == 'train'
     runs-on: ubuntu-22.04

@@ -1,91 +1,111 @@
 <!-- SPDX-License-Identifier: MIT; original report scope: LICENSE-V7. -->
-# V7 — wave2 по завершённой диагностике
+# V7 — wave2: goldstyle, clause-scale decoder и честный stacking
 
-> **Новый terminal status:** run47789657418 FAILED на переходе к section1. Section0 SUCCESS:1251updates /10008unique synthetic,0полных epochs; checkpoint сохранён. Gold-fits не стартовали, метрик wave2 нет. [Prefix+failure originals и receipts](../../data/v7_learning_wave2_001_prefix_receipt.json). Ниже сохранён предыдущий стартовый snapshot; его ETA больше не действует. Восстановление — только с cursor1251, не повторная section0.
+## Фактическое состояние
 
-## Исторический стартовый snapshot (не live status)
+**Качество новой wave2 ещё не измерено.** Исходный [run47789657418](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47789657418), attempt1, source `f10d5c12bdd82c9bc0de9fb0f1ca3296bc16c37d` завершился **FAILURE** на handoff к section1. Section0 завершена **SUCCESS:1251/5004updates,10008unique synthetic,0gold,0полных epochs**. Это половина первого synthetic epoch, не полный pretrain. Осталось **3753updates**; checkpoint, initialization и consumed ledger сохранены. [Prefix receipt](../../data/v7_learning_wave2_001_prefix_receipt.json) · [Исходный plan — не изменён](../../data/v7_learning_wave2_001_plan.json).
 
-**Wave2 запущена один раз: CI regression SUCCESS (204/204, zero skips); первый shared-pretrain update фактически выполнен.** [Run47789657418](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47789657418), attempt1, source `f10d5c12bdd82c9bc0de9fb0f1ca3296bc16c37d`; создан2026-12-07 09:24:39Z. Новых результатов качества wave2 пока нет. Gold lanes ждут единственный общий full20k initializer, не обучают его повторно. [Точный status snapshot](../../data/v7_learning_wave2_001_status.json) / [authenticated CI evidence](../../data/v7_learning_wave2_001_observation.json). [Полная wave1 и диагностика](v7-wave1-full-and-diagnosis.md) · [Регистрация wave2](../../data/v7_learning_wave2_001_plan.json).
+Отдельный [zero-fit diagnostic47859989057](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47859989057) завершён **SUCCESS**, без новых updates/inference/corpus decoding. Он подтвердил точную исходную ошибку: `ValueError: identical pinned versions, dtype, deterministic/thread controls required` — **до restore/train**. `runtime_differences:{}` относится к **новому инспектору**, а не к упавшему section1-host. Какое поле отличалось на том host, неизвестно. [Оригинальный aggregate](v7-evidence/learning-wave2-001/handoff-diagnostic.json) · [Diagnostic receipt](../../data/v7_learning_wave2_001_handoff_diagnostic_receipt.json).
 
-## Почему выбрана эта ветка
+Подготовлена отдельная исполняемая ревизия **`wave2-domain-001-recovery-001`**, [84source pins + recovery/style plan](../../data/v7_learning_wave2_002_plan.json). Она не переименовывает failed run в успешный, не меняет исходный plan и **не повторяет1251шаг**. На момент этого snapshot новые code-only CI/recovery **ещё не dispatch-нуты**; actual20-view preflight, handoff и gold OOF не выполнены. [Машиночитаемый статус](../../data/v7_learning_wave2_001_status.json).
 
-Все **6 runs /30outer fits /6OOF collectors** wave1 и оба обязательных диагностических блока завершены SUCCESS. Повторные запуски этих runs не нужны и не выполняются.
+## Основание: измеренная диагностика, не смена архитектуры
 
-| Измерение, полный объём | SpanF1 | tokenFPR | Область вывода |
+Все **6runs /30outer fits /6full5foldOOF** wave1 и оба обязательных диагностических блока завершены. Их не перезапускаем. [Полные таблицы, counts, слабые arms и ограничения](v7-wave1-full-and-diagnosis.md).
+
+| Измерение | SpanF1 | tokenFPR | Область вывода |
 |---|---:|---:|---|
-| Исторический **GBM, gold551** | **0.371560** | **0.376339** | Сохраняется как benchmark; другая fold/procedure, не paired test |
-| Лучший full wave1: CE×2,5epochs, lexical50:50 | 0.214905 | 0.327381 | Ниже пользовательской планки .372 |
-| Diagnostic same-protocol lexical projection-only, gold551 | 0.306849 | 0.329464 | Контроль, **не замена историческому GBM** |
-| Exact CE737, synthetic-dev1008, fixedτ.5 | **0.978495** | 0.000494 | Высокий synthetic-dev без подбора порога |
-| Exact CE737, synthetic-dev1008, world-crosscal | **0.995305** | 0.000055 | Отдельная cross-calibrated проверка |
+| Исторический **GBM,551pairs/213spans** | **.371560** | **.376339** | Отдельный GBM-anchor; другая fold/procedure, не paired comparison |
+| Лучший full wave1: CE×2/e5, lexical50:50 | .214905 | .327381 | Пользовательская планка .372 не достигнута |
+| Diagnostic fresh lexical projection-only, gold551 | .306849 | .329464 | Same-protocol контроль, не замена историческому GBM |
+| Frozen exact CE737, synthetic-dev1008, fixedτ.5 | **.978495** | .000494 | Высокий synthetic-dev без подбора порога |
+| Тот же frozen CE737, world-crosscal | **.995305** | .000055 | Отдельная cross-calibrated диагностика |
 
-Synthetic gold: все638spans касаются1–2слов; gold551:178/213spans длиннее10слов. Среди FP исходного long CE1360/2164=62.85% касаются1–2слов. Это согласуется с **domain/target-style gap**, не доказывает единственную причину. Unrestricted DL raw .353403 при tokenFPR1.0 не является рабочим улучшением. Все слабые arms и counts сохранены в full report.
+В synthetic-dev все638gold spans касаются1–2слов; в gold551178/213spans длиннее10слов. Среди FP исходного long CE1360/2164=62.85% касаются1–2слов. Это поддерживает рабочую гипотезу **domain/target-span-style gap**, но не доказывает единственную причину. Unrestricted DL .353403 при tokenFPR1.0 не считается рабочим улучшением.
 
-## Общий pretrain — один, полный, gold-free
+## Продолжение общего fit: строго с1251
 
-- **20 016 TRAIN pairs ×2полных epochs =40 032presentations /5 004optimizer updates**. Начало с ранее принятого immutable upstream small encoder, не с task-weights V6 или CE737. Старый CE737 остаётся prefix-сравнением, не final pretrain.
-- Hosted-CI limit обходится **четырьмя последовательными секциями по1 251update**, а не четырьмя повторными fits. Весь двухэпоховый schedule и LR warmup заданы до первой секции.
-- Между секциями сохраняются/проверяются **model +все AdamW moments +scheduler +CPU/Python/numpy RNG +cursor +consumed-ID ledger +history**. Parent report SHA приходит через job output, manifest/tensor bytes проверяются до `weights_only=True` загрузки. Исходная initialization asset тоже передаётся без изменения.
-- Старый strict loader не разрешает смену runtime. Отдельный явный adapter допускает только CPU identity/capability при одинаковых source/data/schedule/loss/versions/dtype/thread settings. Полный numerical-state digest до/после handoff должен совпасть. **Bitwise-эквивалентность дальнейшего обучения на разных CPU непрерывному homogeneous fit не заявляется.** Сброс optimizer/scheduler или скрытый restart не разрешён.
-- Receipt допускается к gold lanes только при фактических5 004updates /20 016unique /40 032presentations /2epochs /0gold и трёх успешных stateful handoffs. В каждом gold consumer — **0новых synthetic-pretrain updates**.
-- Common pretrain не использует gold style statistics. Synthetic-dev не становится train; VAL/held закрыты.
+- Сохраняется исходный numerical recipe: **20016TRAIN×2epochs=40032presentations /5004updates**, CE. Common pretrain не использует gold-style statistics. CE737 — старое неполное сравнение, не новый initializer.
+- Ревизия начинает с original committed1251; `shared_0` в recovery-DAG **SKIPPED**. Оставшиеся три секции по1251 продолжают тот же глобальный schedule/LR warmup.
+- До десериализации проверяются original run/source, успешный section0-job, artifact archive digest/size, aggregate, initialization, checkpoint manifest/state и consumed ledger. Читается только известный committed parent, не failed scratch.
+- Проверка совместимости последнего дерева с original source прошла: **61original file pin неизменён;12изменённых pins относятся к отдельно рассмотренным gold/orchestration/resume/test/legal файлам**. Полный AST численного модуля/fit совпадает после удаления только inventory body и точного optional resume-admission shim. Recipe/input/window/label/optimizer/scheduler/step/save зависимости не меняются. Полный85-file inventory и доказательство сохраняются в CI.
+- Handoff сохраняет **model,все AdamW moments,scheduler,Python/numpy/torch CPU RNG,cursor,counts,consumed-ID/source ledger,hash-linked history**. Source-only compatibility proof привязывается к новой history; старое происхождение не стирается. Численный digest до/после no-step handoff обязан совпасть.
+- Нормализуется только точная CPU-capability строка внутри `torch.__config__.show`, согласованная с отдельным runtime capability. Остальные версии/static build/dtype/determinism/thread controls остаются строгими. Python закреплён на3.11.18. Причина original failure **не объявлена доказанно исправленной** до фактического restore.
+- Strict checkpoint loader не ослаблен. Новая явная source-only admission не разрешает менять данные, loss, schedule или optimizer. **Bitwise-эквивалентность последующего heterogeneous-CPU fit непрерывному homogeneous fit не заявляется.**
+- Final initializer допускается только при actual5004updates/20016unique/40032presentations/2epochs/0gold и **трёх настоящих no-step preserved-state handoffs на1251/2502/3753**. Пустые handoff dictionaries и restarted cursor отвергаются тестами.
 
-## Восемь фиксированных gold-профилей
+### Ворота перед новым update
 
-После общего initializer — матрица8profiles ×5outer folds, **max-parallel8**. В каждом fold: refit-A и3настоящих inner encoder+lexical+IDF fits. Итого при полном выполнении —160gold encoder nodes и160lexical/IDF nodes; это не160synthetic pretrains.
+1. Отдельный manual **code-only CI на том же commit**, завершённый SUCCESS до recovery dispatch. Это новый regression gate для изменённого кода, не повтор training/diagnostic runs. Recovery отвергнет старый или несовпадающий source, skips/failures, попытку2 и отсутствующий gate.
+2. Повторная authored regression внутри recovery-DAG — тоже до campaign IO.
+3. **Все20own-A/inner-A style views** в отдельном job: без model/tokenizer и optimizer updates. Проверяются quota/support/coordinates/lineage; raw views и агрегат загружаются раздельно. Только после SUCCESS стартует shared section1.
+4. Каждый goldstyle base до собственного gold update заново воспроизводит digest **своего** preflight audit, а не общего outer-A/global551.
 
-| Profile | Gold loss/weight | Gold+replay epochs | Synthetic replay style |
+## Goldstyle: явные критерии приёмки, не donor cap
+
+Гистограмма, тип-условный выбор donor, границы и длины оцениваются **заново на собственном A каждого base**. Для inner fit — только inner-A. Все участвовавшие в статистическом fit IDs входят в transitive lineage, не только выбранный donor. C/T/global551 и outer-A statistics для inner base запрещены.
+
+В прежних120replay rows/epoch присутствуют **оба масштаба**:
+
+- короткие подстановки значения/слова; отдельный control stratum примерно5% positive span slots;
+- длинные10+word annotation units: целиком unsupported и partially unsupported clause/sentence/multiple-sentence blocks. В partial unit намеренно остаются supported assertions; это отдельная декларация единицы разметки, не утверждение о ложности каждого токена.
+
+Для matched stratum используются bins **1 /2 /3–5 /6–10 /11–20 /21–40 /41–80 /81–160 /161+words**. Приёмка требует:
+
+1. **Точного** равенства фактических bin counts own-A largest-remainder integer quotas.
+2. **Точного** равенства длины каждого constructed span назначенной stratified donor length.
+3. Точных объявленных quotas и для **всей смеси matched+short-control**; pure-gold matching всей смеси не заявляется.
+4. Наличия short substitution и обоих10+word support modes; independent atom-truth recomputation, same-answer/opposite-context contrasts, strict coordinate QC и полной source/donor isolation.
+
+Сохраняются exact-length frequencies, p10/p25/p50/p75/p90/p95/p99, histogram TV и quantile deltas к своему A — отдельно matched, control и overall. **96word cap удалён**;4096word resource guard завершает генерацию ошибкой, не клиппирует tail и не перераспределяет его молча. Long units строятся из полных restricted-world assertions, не произвольного word padding.
+
+Нет копирования gold text, exact gold type-frequency claim или universal semantic-zero-noise claim. Composite unit имеет primary error kind; atom kinds и независимо пересчитанные support statuses учитываются отдельно. Augmentation добавляет независимые wrong facts, поэтому minimal/goldstyle — **не чистый length-only causal ablation**. Human semantic review не объявлен выполненным.
+
+## Clause-scale decoder и проверка fragmentation
+
+Сохраняется полный прежний token/native grid, включая **genuine one-token/min1** и word pooling/min≥2/adjacent merge. Дополнительные C-кандидаты:
+
+- input-only approximate **clause /sentence /paragraph** merge, gap4/8negative words;
+- postmerge minimum3/6/10 и bounded half-own-A-p25 hypothesis;
+- input-only clause/sentence boundary expansion;
+- own-A-p95 guard32…256words для **новых** unions/expansions, без обрезки уже длинного model prediction.
+
+Это пунктуационные эвристики, не новый parser/архитектура. Любой включённый negative gap оплачивается actual C/T tokenFPR. Статистика grid — только A; family/threshold выбираются только C. Сохраняются два раздельных objectives: Cbudget.35 и **unrestricted maxSpanF1 без FPR eligibility**, всегда с actual tokenFPR. Per-type thresholds не добавлены.
+
+Для всех26arms сохраняются selected predictions и отдельный **C-selected raw min1 control**. Диагностика показывает selected/raw/gold p50/p90/p95, FP1–2word count/fraction, F1/FPR/count deltas и genuine-short-gold recall. Сравнение с T-gold lengths — только после заморозки C-policy, не обратная настройка. Тест с empty prediction прямо проверяет: коротких FP меньше, **F1=0**, успех качества не засчитывается. **Реальное снижение fragmentation на campaign пока не измерено.**
+
+## Восемь профилей и честный stacking
+
+| Profile | Gold loss/weight | Epochs | Replay |
 |---|---|---:|---|
-| `wave2-ce-w2-e5-minimal` | CE×2 | 5 | Исходные минимальные value spans |
-| `wave2-ce-w2-e5-goldstyle` | CE×2 | 5 | Own-A assertion/boundary/length style |
-| `wave2-ce-w4-e5-minimal` | CE×4 | 5 | Исходный style |
+| `wave2-ce-w2-e5-minimal` | CE×2 | 5 | Original minimal value spans |
+| `wave2-ce-w2-e5-goldstyle` | CE×2 | 5 | Own-A histogram style |
+| `wave2-ce-w4-e5-minimal` | CE×4 | 5 | Minimal |
 | `wave2-ce-w4-e5-goldstyle` | CE×4 | 5 | Own-A style |
-| `wave2-ce-w4-e6-minimal` | CE×4 | **6** | Исходный style |
-| `wave2-ce-w4-e6-goldstyle` | CE×4 | **6** | Own-A style |
-| `wave2-ce-w2-e6-goldstyle` | CE×2 | **6** | Own-A style |
-| `wave2-focal-w4-e5-goldstyle` | focalγ2×4 | 5 | Own-A style; один exploratory slot |
+| `wave2-ce-w4-e6-minimal` | CE×4 | 6 | Minimal |
+| `wave2-ce-w4-e6-goldstyle` | CE×4 | 6 | Own-A style |
+| `wave2-ce-w2-e6-goldstyle` | CE×2 | 6 | Own-A style |
+| `wave2-focal-w4-e5-goldstyle` | focalγ2×4 | 5 | Own-A style; exploratory |
 
-Focal — по полному point wave1, не по доказанной статистической победе. Во всех lanes общий synthetic pretrain — CE. Минимальный и goldstyle arms внутри matched-пар имеют одинаковые gold schedules/weights и120replay pairs/epoch; меняется rendering, а не presentation budget.
+Full5fold каждого профиля, **max-parallel8outer jobs**. A/C/T=330–331/110–111/110–111;≈440пар не означает разрешения обучаться на C. Каждый outer выполняет refit-A и3реальных inner encoder+lexical+IDF fits: при полном выполнении160gold encoder nodes и160lexical/IDF nodes, но **один synthetic pretrain**.
 
-### Goldstyle не должен обучиться на T даже через гистограмму
+**Stacking — основной кандидат**, не переименованный blend:
 
-Каждый base fit строит style только на **собственном A**; inner base — только на **inner-A**. Общая gold551 длина/тип/границы не используются как train statistics. A/C/T остаются330–331 /110–111 /110–111, C не добавляется в fit ради≈440пар.
+- token logistic head на lexical+DL logits из полных A-inner-OOF;
+- native-candidate GBM на lexical/geometry+DL evidence из A-inner-OOF;
+- отдельный native lexical/geometry meta **без DL**;
+- отдельный blend-grid lexical:DL **50:50/80:20/90:10/95:5**;
+- отдельные lexical-only native/projection и pure-DL diagnostics;
+- шесть явно выделенных short-error controls.
 
-Adapter строит более длинные явно false/unmentioned assertion blocks в прежних restricted fact-world contexts. Длина, тип-условный donor и начало/конец блока берутся из own-A; literal gold text не копируется. Настоящий тип сконструированной ошибки не переименовывается в произвольный gold type. **Точное совпадение частот типов не заявлено**: donor fallbacks и обе type histograms публикуются. Длина donor ограничена96словами; фактические длины/overshoot целого assertion учитываются. Это проверяемая target-style гипотеза, не human-verified zero-noise корпус.
+Всего **26arms/profile**, каждый с двумя соответствующими objective-ветками и contractual counts. В таблице исторический **GBM-anchor .371560/.376339** — отдельная строка; слабый fresh lexical не подменяет его. Lexical обязателен в финальном ансамбле. Raw matrices, all C grids, A-inner emissions/membership, heads, journals, raw controls/predictions и provenance остаются в CI. Paired source-component deltas к same-protocol controls — условные, без full retraining/selection bootstrap.
 
-Same-answer/opposite-context counterfactuals сохранены. Source/donor IDs входят в transitive lineage; исключения проверяются заново, coordinates проходят strict QC. Никаких C/T-derived style fits или per-type threshold routing.
+## Приёмка и следующие действия
 
-## Stacking — отдельная основная проверка, не переименованный blend
-
-**20arms/profile**, каждый с отдельными contractual counts и actual T tokenFPR:
-
-1. **Token stacking**: logistic head на lexical logit +DL logit. Только полные A-inner-OOF base emissions; pair-normalized weights; затем refit-A bases для C/T. Коэффициенты не являются convex blend percentages.
-2. **Native-candidate stacking**: фиксированный GBM meta на native lexical risk, геометрии candidates и DL evidence. Native boundaries не размываются max-проекцией на все BPE. Meta labels — IoU≥.5 только на A-inner-OOF. Отдельный **тот же native head без DL features** показывает, не объясняется ли прибавка одной геометрией/lexical recalibration.
-3. **Blend-grid**: lexical:DL **50:50 /80:20 /90:10 /95:5**; веса зафиксированы до T. Отдельно pure DL diagnostic и lexical projection-only.
-4. **Lexical-only**: native lexical decoder и token-projection decoder, плюс native lexical/geometry meta ablation. Это свежие same-protocol controls, **не исторический multi-base stack_gbm**.
-
-Для каждого источника — C-only joint decoding и **два раздельных objectives**: maxSpanF1 при C-tokenFPR≤.35 и exploratory unrestricted maxSpanF1. Raw/word pooling, min1/2/3 и merge candidates сохранены; genuine short errors не запрещаются глобально. Native decoder выбирает NMS/count/minimum только на C. Никакие T labels не выбирают head, blend weight или decoder.
-
-Полные raw matrices, A-inner emissions, membership/exclusions, fit journals, learned heads, C grids и T predictions остаются в CI. Paired source-component bootstrap deltas к same-protocol lexical controls показываются отдельно от historical anchor; uncertainty **условная**, без full retraining/selection bootstrap.
-
-## Приёмка и публикация
-
-- **Пользовательская планка пользы DL: >.372**, рядом неизменно показывается historical GBM .371560/.376339.
-- **Контракт не смягчён: SpanF1≥.50 /tokenFPR≤.40.** Unrestricted arm не становится eligible из-за высокого F1.
-- Full5-fold и partial обозначаются явно. Отсутствующие/failed folds не получают подставных scores. Failed/prefix artifacts и все слабые arms сохраняются.
-- Это development OOF, не новый независимый held test. Ни runtime/release promotion, ни чтение VAL/held не разрешены.
-- Нет таймера, deferred launcher, нового synthetic fit на каждый lane или повторного запуска завершённых runs.
-
-## Проверки перед запуском
-
-Локально: **101passed /3deselected** — только authored small bytes/probabilities и fresh lexical fixture fits. Три ModernBERT tests и новый stateful-resume regression требуют точного CPU PyTorch/Transformers CI environment; они не заменены другим локальным torch build. Полный CI regression, включая новый handoff/strict-checkpoint tests, **выполнен до первого нового campaign fit: 204passed,0failures,0errors,0skips**, job146528466960 SUCCESS. [Неизменённый original aggregate](v7-evidence/learning-wave2-001/authored-tests.json).
-
-Real completion gate повторно проверен через GitHub metadata:6full profiles /30fits +exact1008dev +full gold FP/blend diagnostics — PASS. 72source pins и plan SHA проверены. **Первый committed progress подтверждён:** update1/5004,8synthetic pairs,0gold,8.58s первого batch; [неизменённый original](v7-evidence/learning-wave2-001/shared-section-0-progress-0001.json). Это последняя полученная observation, не live counter и не полный epoch. Линейная оценка по одному batch≈11.9h оставшегося pretrain, без setup/checkpoint overhead и gold lanes; пока очень предварительная, не обещание срока. Реальных cross-job handoffs пока0 — они проверяются при переходах между секциями, а не выдаются за уже случившиеся. Полный5-fold отчёт собирается существующим dispatched CI-DAG, не таймером. Raw corpus/model payloads локально не скачивались.
-
-## Handoff failure — диагностика без повторного обучения
-
-- Section0 job146529233572 завершён SUCCESS; итоговый fit:1251updates,10008unique/presentations,0gold,**0полных epochs**; training10539.095s (последняя progress point10538.444s).
-- Section1 job146630810693 завершён FAILURE до нового committed update; downstream gold/collectors skipped. Публичный original failure aggregate содержит только `ValueError`, **точная причина ещё не установлена**. EOF загрузки лога — транспортная ошибка, не диагноз обучения.
-- Сохранены externally pinned checkpoint manifest/signature/tensor SHA, completed/failed job metadata и artifact identities. Model/corpus/raw matrices локально не скачаны.
-- Добавлен отдельный `stage=wave2-handoff-diagnostic`: в CI читает только original traceback и pinned checkpoint metadata; **0новых optimizer updates**, без декодирования corpus members. Публичны лишь source-allowlisted constant error message и runtime metadata; неизвестный текст ошибки остаётся hash-only.
-- Frozen source `f10d5c12…` и исходный plan SHA `9be78e5c…` не переписываются. Новые требования пользователя к explicit length histogram /long partially unsupported clauses и clause-scale decoder будут отдельной source-pinned ревизией **до первого gold fit**, не мнимым изменением уже завершённого failed run. Восстановление разрешается только с1251, с model/moments/scheduler/RNG/cursor/ledger/history, без restart секции0.
+- Лучший **full5fold eligible arm должен превысить .372** при actual tokenFPR≤.40. Если goldstyle+merge дают скачок, условная следующая цель **.45+**.
+- Исходный контракт **SpanF1≥.50/tokenFPR≤.40** не смягчается. Unrestricted arm не получает final eligibility за высокий F1.
+- Если gap остаётся: **больше gold-span adaptation/epochs и ручное уточнение own-A synthetic length-histogram matching, не архитектура**.
+- Каждая волна публикует full5fold либо явный PARTIAL, SpanF1→tokenFPR→TP/FP/FN и token counts; слабые/failed arms не исчезают. Нет fabricated missing folds.
+- Последняя локальная проверка: **136passed/3deselected**; исключены требующие ModernBERT tests, а numerical checkpoint/continuation suites требуют точного CPU-PyTorch CI. Старые204CI PASS относятся к `f10d5c12`, **не к текущей ревизии**. Новый полный gate ещё не выполнен.
+- Первый1251prefix занял10539.095s numerical training. Прежний ETA failed run недействителен; новая оценка появится только после actual resumed batches. Progress/ETA и первый metadata-only handoff receipt публикуются отдельно, не после ожидания всей секции.
+- VAL/held закрыты; runtime/release promotion запрещены. Нет таймера, deferred launcher, повторного запуска завершённых wave1/diagnostic runs или нового общего fit на каждый lane.

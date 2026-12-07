@@ -70,6 +70,12 @@ def source_inventory():
         "tools/v7_wave2.py", "spanver/v7_goldstyle.py", "spanver/v7_candidate_stacking.py",
         "tests/test_v7_wave2.py", "tests/test_v7_runtime_continuation.py",
         ".github/workflows/v7-wave2.yml", "data/v7_learning_wave2_001_plan.json",
+        "spanver/v7_span_style.py", "tools/v7_wave2_recovery.py", "data/v7_learning_wave2_002_plan.json",
+        "tools/v7_wave2_handoff_diagnostic.py", "tests/test_v7_wave2_handoff_diagnostic.py",
+        "tests/test_v7_wave2_recovery.py", "tests/test_v7_clause_decoding.py", "tests/test_v7_goldstyle_histogram.py",
+        "data/v7_learning_wave2_001_prefix_receipt.json", "data/v7_learning_wave2_001_handoff_diagnostic_receipt.json",
+        "docs/reports/v7-evidence/learning-wave2-001/shared-section-0.json",
+        "docs/reports/v7-evidence/learning-wave2-001/handoff-diagnostic.json",
         "tools/data_quality.py", "tools/v7_prepare_synthetic.py",
         "tests/v7_authored_training.py", "tests/test_v7_fit_engine.py", "tests/test_v7_checkpoint.py",
         "tests/conftest.py", "tests/isolation/unit_data_guard.py", "tests/isolation/sitecustomize.py",
@@ -276,7 +282,7 @@ def tensor_sha(values):
 
 
 def fit(model, encoded, phases, node, directory, *, seconds, input_identity, checkpoint,
-        resume_from=None, max_new_updates=None, progress=None):
+        resume_from=None, max_new_updates=None, progress=None, source_transition=None):
     import torch
     from spanver.v7_fit_engine import MILFitEngine, build_schedule
     directory = Path(directory)
@@ -322,8 +328,10 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
         # Caller authenticates exact CI parent artifact/report/manifest first.
         from tools.v7_runtime_continuation import resume as resume_runtime
         parent_report = resume_from["fit_report"]
-        if parent_report["binding"] != binding or parent_report["schedule"] != schedule:
+        if parent_report["schedule"] != schedule:
             raise ValueError("continuation must retain complete source/data/schedule/model binding")
+        from tools.v7_runtime_continuation import validate_binding_transition
+        validate_binding_transition(parent_report["binding"],binding,source_transition)
         path = Path(resume_from["consumed_path"])
         if sha256(path) != parent_report["consumed_file_sha256"]:
             raise ValueError("authenticated parent consumed-ID bytes differ")
@@ -332,7 +340,8 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
             raise ValueError("parent consumed identity differs")
         continuation = resume_runtime(engine, resume_from["checkpoint_directory"],
             expected_manifest_sha256=parent_report["checkpoint"]["manifest_sha256"],
-            expected_parent_signature_sha256=parent_report["checkpoint"]["manifest"]["signature_sha256"])
+            expected_parent_signature_sha256=parent_report["checkpoint"]["manifest"]["signature_sha256"],
+            source_transition=source_transition)
         if engine.cursor != parent_report["optimizer_updates"]:
             raise ValueError("parent report and restored committed cursor differ")
         expected_consumed = {m.pair_id: m.source for b in batches[:engine.cursor] for m in b.members}
