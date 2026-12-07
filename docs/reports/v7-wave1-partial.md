@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: MIT; aggregate/report metadata: LICENSE-V7. -->
 # Wave1 — первые частичные OOF counts (НЕ полное5-fold OOF)
 
+> **Обновление: prerequisite gate закрыт реальными результатами.** Все6profiles завершили полное5-fold OOF, диагностика1008dev/FP/unrestricted/blends завершена SUCCESS. [Полный актуальный отчёт и выбор domain-gap ветки](v7-wave1-full-and-diagnosis.md). Ниже сохранена история предыдущих snapshots; формулировки «queued / частично / ещё нет scores» относятся к тому моменту, не к текущему статусу.
+
+
 Получено **8authenticated numeric fold reports** @ `17bf6e9b6483cbed808fa888ff7619017d0a0704`.
 Это точная арифметика сумм span/token counts из CI aggregates; модели, тексты, scores, predictions и per-row matrices локально не открывались.
 У каждого профиля — своё явно указанное неполное T-подмножество. Межпрофильного победителя по ним не выбираем. CI для этих partial sums отсутствуют: bootstrap этих subsets не запускался.

@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: MIT; original report/aggregate metadata: LICENSE-V7. -->
 # V7 — короткие циклы данных и DL
 
+> **Обновление: prerequisite gate закрыт реальными результатами.** Все6profiles завершили полное5-fold OOF, диагностика1008dev/FP/unrestricted/blends завершена SUCCESS. [Полный актуальный отчёт и выбор domain-gap ветки](v7-wave1-full-and-diagnosis.md). Ниже сохранена история предыдущих snapshots; формулировки «queued / частично / ещё нет scores» относятся к тому моменту, не к текущему статусу.
+
+
 ## Фактические результаты
 
 **Новая численная часть wave1:** получено8authenticated fold reports;

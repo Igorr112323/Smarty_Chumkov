@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: MIT; original diagnostic/report scope: LICENSE-V7. -->
 # V7 — обязательная диагностика до следующей training wave
 
+> **Обновление: prerequisite gate закрыт реальными результатами.** Все6profiles завершили полное5-fold OOF, диагностика1008dev/FP/unrestricted/blends завершена SUCCESS. [Полный актуальный отчёт и выбор domain-gap ветки](v7-wave1-full-and-diagnosis.md). Ниже сохранена история предыдущих snapshots; формулировки «queued / частично / ещё нет scores» относятся к тому моменту, не к текущему статусу.
+
+
 **CI отправлен ровно один раз:**
 [47718824366](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47718824366),
 attempt1, source `3ced59ec96c561e207e8c6b1e42f3249d0e9e9fc`. Последнее API

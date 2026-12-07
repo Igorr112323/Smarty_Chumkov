@@ -11,7 +11,7 @@
   "gold_loss_only_comparison": true,
   "six_of_twelve_factorial_cells": true,
   "job_isolation": "Per profile5source-disjoint outer jobs; per-job authenticated approved gold551, A-only fit/lexical/IDF, C-only calibration, excluded T; raw matrices in CI",
-  "last_observation": "Authenticated 8 numeric fold reports; outer job snapshot {'completed/success': 7, 'in_progress': 20, 'queued': 3}. A numeric report can precede artifact upload/terminal job success. Partial count sums are explicitly derived, not full5fold OOF collector reports. Existing profiles not restarted.",
+  "last_observation": "All6runs completed SUCCESS; all30outer jobs and6OOF collectors SUCCESS. Six complete5fold OOF reports, each551pairs/213spans. Full declared3/4/5gold epochs measured, no profile restarted. Prior partial sums retained as historical snapshots only.",
   "profiles": [
     {
       "cycle": "wave1-ce-w2-e3",
@@ -25,9 +25,9 @@
         "run_attempt": 1,
         "event": "workflow_dispatch",
         "created_at": "2026-12-06T23:24:10Z",
-        "status": "in_progress",
-        "conclusion": null,
-        "updated_at": "2026-12-06T23:25:15Z"
+        "status": "completed",
+        "conclusion": "success",
+        "updated_at": "2026-12-07T00:12:12Z"
       },
       "last_observed_jobs": [
         {
@@ -65,10 +65,10 @@
         {
           "id": 146292583379,
           "name": "outer (0)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:14Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:07:08Z"
         },
         {
           "id": 146292583389,
@@ -93,12 +93,179 @@
           "conclusion": "success",
           "started_at": "2026-12-06T23:25:15Z",
           "completed_at": "2026-12-07T00:05:16Z"
+        },
+        {
+          "id": 146306012529,
+          "name": "OOF",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-07T00:11:03Z",
+          "completed_at": "2026-12-07T00:12:11Z"
         }
       ],
-      "OOF_report": null,
-      "OOF_SpanF1": null,
-      "OOF_tokenFPR": null,
-      "actual_gold_fit_counts": null,
+      "OOF_report": {
+        "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-ce-w2-e3-OOF.json",
+        "sha256": "3d3ec1f40597fe783c95712130799d4b18596cee9e80935e94c60183e30c0837",
+        "schema": "v7-learning-OOF-v1",
+        "outer_fold": null,
+        "local_report_file": "v7-learning-OOF-v1.json",
+        "wrapper_sha256": "4f602181c5073b3bfa69d4d45039d1b2a78331fbd29d326a5c03c1e69b76aedd",
+        "wrapper_bytes": 20584,
+        "parts": 1,
+        "comments": [
+          {
+            "comment_id": 7467688947,
+            "html_url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7467688947",
+            "author": "github-actions[bot]",
+            "created_at": "2026-12-07T00:12:08Z",
+            "part": 1
+          }
+        ]
+      },
+      "OOF_SpanF1": {
+        "small_ce_calibrated_spans": 0.09470124013528748,
+        "small_ce_calibrated_spans_lexical_half": 0.15629522431259044,
+        "small_ce_fixed_lexical_half": 0.04293193717277487,
+        "small_ce_tokens": 0.024661893396976928
+      },
+      "OOF_tokenFPR": {
+        "small_ce_calibrated_spans": 0.3263392857142857,
+        "small_ce_calibrated_spans_lexical_half": 0.33638392857142857,
+        "small_ce_fixed_lexical_half": 0.3216517857142857,
+        "small_ce_tokens": 0.3365327380952381
+      },
+      "actual_gold_fit_counts": [
+        {
+          "DL_gold_presentations": 990,
+          "DL_synthetic_presentations": 360,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "421e7d9cc3219f1cafbfdfbfbd0d88f92fc262a2267699cf9b4447fdefa5d447",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 3
+          },
+          "optimizer_updates": 171,
+          "outer_fold": 0,
+          "positive_weight": 2.9081854271530294,
+          "roles": {
+            "A": 330,
+            "C": 110,
+            "T": 111
+          }
+        },
+        {
+          "DL_gold_presentations": 993,
+          "DL_synthetic_presentations": 360,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "7823b48307b3627648c5ec817cc3c4a6d1453ee739ded6623561bf298af8eac9",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 3
+          },
+          "optimizer_updates": 171,
+          "outer_fold": 1,
+          "positive_weight": 2.986420865169617,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 993,
+          "DL_synthetic_presentations": 360,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "d621d3f69a734f8037301d5fb1bf808c726da67599606f631c058517b7f39a44",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 3
+          },
+          "optimizer_updates": 171,
+          "outer_fold": 2,
+          "positive_weight": 3.148219665782783,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 993,
+          "DL_synthetic_presentations": 360,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "e46e7d274e6246d81d084be0c16d9f8c31f38bfa1f3120cba71398bfb52583da",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 3
+          },
+          "optimizer_updates": 171,
+          "outer_fold": 3,
+          "positive_weight": 3.399979981267064,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 990,
+          "DL_synthetic_presentations": 360,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "8e0283cb2224ede59d91f973a925a782d061a86973b42433181e27fb90fb3208",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 3
+          },
+          "optimizer_updates": 171,
+          "outer_fold": 4,
+          "positive_weight": 3.5839642224430874,
+          "roles": {
+            "A": 330,
+            "C": 111,
+            "T": 110
+          }
+        }
+      ],
       "reuse_evidence": {
         "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-ce-w2-e3-reuse.json",
         "sha256": "24a86333a4081500efe33e3083ff1878bbde4976cfa710f4e1aa8692220394a6",
@@ -378,7 +545,8 @@
             "CI95": null
           }
         }
-      }
+      },
+      "complete_five_fold_OOF": true
     },
     {
       "cycle": "wave1-ce-w2-e4",
@@ -392,9 +560,9 @@
         "run_attempt": 1,
         "event": "workflow_dispatch",
         "created_at": "2026-12-06T23:24:10Z",
-        "status": "queued",
-        "conclusion": null,
-        "updated_at": "2026-12-06T23:25:44Z"
+        "status": "completed",
+        "conclusion": "success",
+        "updated_at": "2026-12-07T00:54:12Z"
       },
       "last_observed_jobs": [
         {
@@ -424,48 +592,215 @@
         {
           "id": 146292747085,
           "name": "outer (2)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-07T00:05:17Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:50:47Z"
         },
         {
           "id": 146292747097,
           "name": "outer (4)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-07T00:04:20Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:43:26Z"
         },
         {
           "id": 146292747141,
           "name": "outer (1)",
-          "status": "queued",
-          "conclusion": null,
-          "started_at": "2026-12-06T23:25:44Z",
-          "completed_at": null
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-07T00:07:10Z",
+          "completed_at": "2026-12-07T00:52:56Z"
         },
         {
           "id": 146292747158,
           "name": "outer (3)",
-          "status": "queued",
-          "conclusion": null,
-          "started_at": "2026-12-06T23:25:44Z",
-          "completed_at": null
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-07T00:08:38Z",
+          "completed_at": "2026-12-07T00:51:53Z"
         },
         {
           "id": 146292747187,
           "name": "outer (0)",
-          "status": "queued",
-          "conclusion": null,
-          "started_at": "2026-12-06T23:25:44Z",
-          "completed_at": null
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-07T00:08:51Z",
+          "completed_at": "2026-12-07T00:44:08Z"
+        },
+        {
+          "id": 146322141264,
+          "name": "OOF",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-07T00:52:58Z",
+          "completed_at": "2026-12-07T00:54:12Z"
         }
       ],
-      "OOF_report": null,
-      "OOF_SpanF1": null,
-      "OOF_tokenFPR": null,
-      "actual_gold_fit_counts": null,
+      "OOF_report": {
+        "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-ce-w2-e4-OOF.json",
+        "sha256": "0524b65f5601f05c980ed75aef0dc25ebe26abeeafdbd2a00e0b061b0720fa77",
+        "schema": "v7-learning-OOF-v1",
+        "outer_fold": null,
+        "local_report_file": "v7-learning-OOF-v1.json",
+        "wrapper_sha256": "2bc564b03ce92187032978800927560a1b1403322c5f2c17d7412594e1abb4dd",
+        "wrapper_bytes": 20577,
+        "parts": 1,
+        "comments": [
+          {
+            "comment_id": 7468367925,
+            "html_url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7468367925",
+            "author": "github-actions[bot]",
+            "created_at": "2026-12-07T00:54:08Z",
+            "part": 1
+          }
+        ]
+      },
+      "OOF_SpanF1": {
+        "small_ce_calibrated_spans": 0.14634146341463414,
+        "small_ce_calibrated_spans_lexical_half": 0.19808306709265175,
+        "small_ce_fixed_lexical_half": 0.056022408963585436,
+        "small_ce_tokens": 0.04214963119072708
+      },
+      "OOF_tokenFPR": {
+        "small_ce_calibrated_spans": 0.3209821428571429,
+        "small_ce_calibrated_spans_lexical_half": 0.3189732142857143,
+        "small_ce_fixed_lexical_half": 0.30714285714285716,
+        "small_ce_tokens": 0.33035714285714285
+      },
+      "actual_gold_fit_counts": [
+        {
+          "DL_gold_presentations": 1320,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "e0bc01d368f93ee4c215f057836393bddf77dd7ea06360ac91dd3ee58ef9b5e8",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 0,
+          "positive_weight": 2.9081854271530294,
+          "roles": {
+            "A": 330,
+            "C": 110,
+            "T": 111
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "6e5a62c93ca0acff0026c58c0059948d9e9514ef01e762ec2922220a658baba8",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 1,
+          "positive_weight": 2.9864208651696162,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "e90596f9dfc1834b93189a5753b65d2cb572c4454dd62fcd57828298497e5aed",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 2,
+          "positive_weight": 3.1482196657827823,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "35b0aaa911ae63b2689aac3998ea148f27b1a3c889a8f9d20e79b7c7ab991a82",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 3,
+          "positive_weight": 3.3999799812670637,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1320,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "5d56898c88d71529b39f94f98a4d66937a12e434f79a7f4a52a39414ea996128",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 4,
+          "positive_weight": 3.583964222443088,
+          "roles": {
+            "A": 330,
+            "C": 111,
+            "T": 110
+          }
+        }
+      ],
       "reuse_evidence": {
         "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-ce-w2-e4-reuse.json",
         "sha256": "a2b9943c044de697150f59d264e4aab61a64c0c3578e08c8b4c2dfb3ecbf998a",
@@ -494,7 +829,8 @@
         "no_raw_rows_scores_or_matrices_read_locally": true,
         "no_local_bootstrap_or_fits": true,
         "arms": {}
-      }
+      },
+      "complete_five_fold_OOF": true
     },
     {
       "cycle": "wave1-ce-w2-e5",
@@ -508,9 +844,9 @@
         "run_attempt": 1,
         "event": "workflow_dispatch",
         "created_at": "2026-12-06T23:24:10Z",
-        "status": "in_progress",
-        "conclusion": null,
-        "updated_at": "2026-12-06T23:25:27Z"
+        "status": "completed",
+        "conclusion": "success",
+        "updated_at": "2026-12-07T00:32:05Z"
       },
       "last_observed_jobs": [
         {
@@ -540,48 +876,215 @@
         {
           "id": 146292648113,
           "name": "outer (0)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:27Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:30:47Z"
         },
         {
           "id": 146292648154,
           "name": "outer (4)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:27Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:28:24Z"
         },
         {
           "id": 146292648169,
           "name": "outer (3)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:26Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:25:43Z"
         },
         {
           "id": 146292648180,
           "name": "outer (2)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:26Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:28:29Z"
         },
         {
           "id": 146292648201,
           "name": "outer (1)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:27Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:15:36Z"
+        },
+        {
+          "id": 146314391710,
+          "name": "OOF",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-07T00:30:49Z",
+          "completed_at": "2026-12-07T00:32:04Z"
         }
       ],
-      "OOF_report": null,
-      "OOF_SpanF1": null,
-      "OOF_tokenFPR": null,
-      "actual_gold_fit_counts": null,
+      "OOF_report": {
+        "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-ce-w2-e5-OOF.json",
+        "sha256": "72ac6c4fbf1bd96ecf5370ea70209f7465e9457a915c2e4c9dbd5b6a5e126f85",
+        "schema": "v7-learning-OOF-v1",
+        "outer_fold": null,
+        "local_report_file": "v7-learning-OOF-v1.json",
+        "wrapper_sha256": "4f128e2496c6db6e57cf890a4fae96c017fe9aa2e5da2fd9c5ddbb36868ba442",
+        "wrapper_bytes": 20512,
+        "parts": 1,
+        "comments": [
+          {
+            "comment_id": 7468024329,
+            "html_url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7468024329",
+            "author": "github-actions[bot]",
+            "created_at": "2026-12-07T00:32:01Z",
+            "part": 1
+          }
+        ]
+      },
+      "OOF_SpanF1": {
+        "small_ce_calibrated_spans": 0.18553459119496854,
+        "small_ce_calibrated_spans_lexical_half": 0.21490467937608318,
+        "small_ce_fixed_lexical_half": 0.0757314974182444,
+        "small_ce_tokens": 0.059574468085106386
+      },
+      "OOF_tokenFPR": {
+        "small_ce_calibrated_spans": 0.3288690476190476,
+        "small_ce_calibrated_spans_lexical_half": 0.3273809523809524,
+        "small_ce_fixed_lexical_half": 0.3314732142857143,
+        "small_ce_tokens": 0.3404761904761905
+      },
+      "actual_gold_fit_counts": [
+        {
+          "DL_gold_presentations": 1650,
+          "DL_synthetic_presentations": 600,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "5748ac778d36a3c204ea8b12e2a69a48cb5f39fd0e20229a4c598555aedc8289",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 5
+          },
+          "optimizer_updates": 285,
+          "outer_fold": 0,
+          "positive_weight": 2.9081854271530325,
+          "roles": {
+            "A": 330,
+            "C": 110,
+            "T": 111
+          }
+        },
+        {
+          "DL_gold_presentations": 1655,
+          "DL_synthetic_presentations": 600,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "46617353ec2632b8ae33654ed6f5ba6afc448f574a7b87f81e36360a9b364cc3",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 5
+          },
+          "optimizer_updates": 285,
+          "outer_fold": 1,
+          "positive_weight": 2.9864208651696202,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1655,
+          "DL_synthetic_presentations": 600,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "650ae88fa4aa2c2b1bc04b6de2131f3c7b4070d9cd05c0ae0a489e14317c6b8b",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 5
+          },
+          "optimizer_updates": 285,
+          "outer_fold": 2,
+          "positive_weight": 3.148219665782787,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1655,
+          "DL_synthetic_presentations": 600,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "67af8d1cd80b90fed05523fdd5fbf8572f2baaadadedd331161edab6488a1f12",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 5
+          },
+          "optimizer_updates": 285,
+          "outer_fold": 3,
+          "positive_weight": 3.3999799812670677,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1650,
+          "DL_synthetic_presentations": 600,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "9451a62be695f049d0fcbbd1dbe96998ecc100fc3135fe9c71d9d13cbfa28585",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 5
+          },
+          "optimizer_updates": 285,
+          "outer_fold": 4,
+          "positive_weight": 3.5839642224430923,
+          "roles": {
+            "A": 330,
+            "C": 111,
+            "T": 110
+          }
+        }
+      ],
       "reuse_evidence": {
         "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-ce-w2-e5-reuse.json",
         "sha256": "241254fd81a0034c70f012c87deb0f1da5f72c7a6ff11022ca12e88794c4f8b3",
@@ -610,7 +1113,8 @@
         "no_raw_rows_scores_or_matrices_read_locally": true,
         "no_local_bootstrap_or_fits": true,
         "arms": {}
-      }
+      },
+      "complete_five_fold_OOF": true
     },
     {
       "cycle": "wave1-ce-w4-e4",
@@ -624,9 +1128,9 @@
         "run_attempt": 1,
         "event": "workflow_dispatch",
         "created_at": "2026-12-06T23:24:10Z",
-        "status": "in_progress",
-        "conclusion": null,
-        "updated_at": "2026-12-06T23:26:01Z"
+        "status": "completed",
+        "conclusion": "success",
+        "updated_at": "2026-12-07T00:23:09Z"
       },
       "last_observed_jobs": [
         {
@@ -656,18 +1160,18 @@
         {
           "id": 146292652449,
           "name": "outer (4)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:28Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:17:41Z"
         },
         {
           "id": 146292652472,
           "name": "outer (1)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:32Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:18:23Z"
         },
         {
           "id": 146292652501,
@@ -680,10 +1184,10 @@
         {
           "id": 146292652553,
           "name": "outer (0)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:45Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:21:40Z"
         },
         {
           "id": 146292652555,
@@ -692,12 +1196,179 @@
           "conclusion": "success",
           "started_at": "2026-12-06T23:26:00Z",
           "completed_at": "2026-12-07T00:01:08Z"
+        },
+        {
+          "id": 146311141298,
+          "name": "OOF",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-07T00:21:42Z",
+          "completed_at": "2026-12-07T00:23:08Z"
         }
       ],
-      "OOF_report": null,
-      "OOF_SpanF1": null,
-      "OOF_tokenFPR": null,
-      "actual_gold_fit_counts": null,
+      "OOF_report": {
+        "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-ce-w4-e4-OOF.json",
+        "sha256": "2285548ff584d97d2603470aeff8c76502ab3fa05167bb28896654a51287d242",
+        "schema": "v7-learning-OOF-v1",
+        "outer_fold": null,
+        "local_report_file": "v7-learning-OOF-v1.json",
+        "wrapper_sha256": "e6b1a7fc7dc97af65cba13f2d7aa1355cc732cb4a6c6860d3d6625dbf37f90ec",
+        "wrapper_bytes": 20563,
+        "parts": 1,
+        "comments": [
+          {
+            "comment_id": 7467874913,
+            "html_url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7467874913",
+            "author": "github-actions[bot]",
+            "created_at": "2026-12-07T00:23:04Z",
+            "part": 1
+          }
+        ]
+      },
+      "OOF_SpanF1": {
+        "small_ce_calibrated_spans": 0.12919896640826872,
+        "small_ce_calibrated_spans_lexical_half": 0.1951219512195122,
+        "small_ce_fixed_lexical_half": 0.05006765899864682,
+        "small_ce_tokens": 0.031424227065382664
+      },
+      "OOF_tokenFPR": {
+        "small_ce_calibrated_spans": 0.28794642857142855,
+        "small_ce_calibrated_spans_lexical_half": 0.2943452380952381,
+        "small_ce_fixed_lexical_half": 0.30885416666666665,
+        "small_ce_tokens": 0.3215029761904762
+      },
+      "actual_gold_fit_counts": [
+        {
+          "DL_gold_presentations": 1320,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "37bee06e83b9ee6f3d7cb5a30eb59d3d7bfc53d650b076440e5fe85e1102b005",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 0,
+          "positive_weight": 2.6394486437041285,
+          "roles": {
+            "A": 330,
+            "C": 110,
+            "T": 111
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "32e7d1d933544e17e21cf6a2d1b0a5d5830ccce5d21124fa8774d0efcb806493",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 1,
+          "positive_weight": 2.7136671865548028,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "31cd31c27a578c051a4d3f4d0fe30a817a3a4a9c76e3e8a4cfd0eaa4a84abb85",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 2,
+          "positive_weight": 2.8658070835563816,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "0dd7c7e42929f9ab7ed58f4a184fd9d61279cacf856ce90219f24770fde4736c",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 3,
+          "positive_weight": 3.1027591978996774,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1320,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "1deed82714e4d601ea75a9c70dfc8c3a409fd971ff22d3d6133ab2e5a292d0d0",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 4,
+          "positive_weight": 3.2752946243871106,
+          "roles": {
+            "A": 330,
+            "C": 111,
+            "T": 110
+          }
+        }
+      ],
       "reuse_evidence": {
         "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-ce-w4-e4-reuse.json",
         "sha256": "e329676357aed52592a206809d58b51f3bafa19ca8a4ac09a8840f6d61b9221b",
@@ -885,7 +1556,8 @@
             "CI95": null
           }
         }
-      }
+      },
+      "complete_five_fold_OOF": true
     },
     {
       "cycle": "wave1-focal-w2-e4",
@@ -899,9 +1571,9 @@
         "run_attempt": 1,
         "event": "workflow_dispatch",
         "created_at": "2026-12-06T23:24:10Z",
-        "status": "in_progress",
-        "conclusion": null,
-        "updated_at": "2026-12-06T23:25:14Z"
+        "status": "completed",
+        "conclusion": "success",
+        "updated_at": "2026-12-07T00:18:47Z"
       },
       "last_observed_jobs": [
         {
@@ -939,40 +1611,207 @@
         {
           "id": 146292577629,
           "name": "outer (3)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:14Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:08:51Z"
         },
         {
           "id": 146292577639,
           "name": "outer (4)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:13Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:10:04Z"
         },
         {
           "id": 146292577645,
           "name": "outer (1)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:14Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:05:46Z"
         },
         {
           "id": 146292577704,
           "name": "outer (2)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:25:13Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:08:36Z"
+        },
+        {
+          "id": 146307031524,
+          "name": "OOF",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-07T00:17:42Z",
+          "completed_at": "2026-12-07T00:18:47Z"
         }
       ],
-      "OOF_report": null,
-      "OOF_SpanF1": null,
-      "OOF_tokenFPR": null,
-      "actual_gold_fit_counts": null,
+      "OOF_report": {
+        "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-focal-w2-e4-OOF.json",
+        "sha256": "b3a93caff5ec192d1ea76d725f97253440f4ae45c742d36a0144448a042f9c95",
+        "schema": "v7-learning-OOF-v1",
+        "outer_fold": null,
+        "local_report_file": "v7-learning-OOF-v1.json",
+        "wrapper_sha256": "6d5b0cfa940f547509ec309dc2134f94c0a4fe85c6e7b147e11f5bad99e8a1a0",
+        "wrapper_bytes": 20581,
+        "parts": 1,
+        "comments": [
+          {
+            "comment_id": 7467801014,
+            "html_url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7467801014",
+            "author": "github-actions[bot]",
+            "created_at": "2026-12-07T00:18:43Z",
+            "part": 1
+          }
+        ]
+      },
+      "OOF_SpanF1": {
+        "small_focal_calibrated_spans": 0.13426573426573427,
+        "small_focal_calibrated_spans_lexical_half": 0.2013888888888889,
+        "small_focal_fixed_lexical_half": 0.05921052631578947,
+        "small_focal_tokens": 0.025796049979846837
+      },
+      "OOF_tokenFPR": {
+        "small_focal_calibrated_spans": 0.28995535714285714,
+        "small_focal_calibrated_spans_lexical_half": 0.3067708333333333,
+        "small_focal_fixed_lexical_half": 0.36034226190476193,
+        "small_focal_tokens": 0.3215029761904762
+      },
+      "actual_gold_fit_counts": [
+        {
+          "DL_gold_presentations": 1320,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "dc5853e230c4c5389399c6a31f8a4013c0212a33c3fbf2037989068280c038cb",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 0,
+          "positive_weight": 2.9081854271530294,
+          "roles": {
+            "A": 330,
+            "C": 110,
+            "T": 111
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "940af7ffe6262d7dd8c0357c08e0731c64bdfc8b0937fee0d245c86bcd2433df",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 1,
+          "positive_weight": 2.9864208651696162,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "5000309ba22b4d9baf753319590f2bf21f3d447238685176017155f168a56b09",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 2,
+          "positive_weight": 3.1482196657827823,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "4489419d0be5de354fdd26688ed1023893773ad151aa2512a3434e52861f8319",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 3,
+          "positive_weight": 3.3999799812670637,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1320,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "acf34e33aa2fc19cedbc2d64161e8d9807a1b5138706e0d4740147b67bf09a41",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 4,
+          "positive_weight": 3.583964222443088,
+          "roles": {
+            "A": 330,
+            "C": 111,
+            "T": 110
+          }
+        }
+      ],
       "reuse_evidence": {
         "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-focal-w2-e4-reuse.json",
         "sha256": "669551978ca9dbf30513766b99ca12a093f49bdf426e54a178d6f7460edd6431",
@@ -1141,7 +1980,8 @@
             "CI95": null
           }
         }
-      }
+      },
+      "complete_five_fold_OOF": true
     },
     {
       "cycle": "wave1-focal-w4-e4",
@@ -1155,9 +1995,9 @@
         "run_attempt": 1,
         "event": "workflow_dispatch",
         "created_at": "2026-12-06T23:24:10Z",
-        "status": "in_progress",
-        "conclusion": null,
-        "updated_at": "2026-12-07T00:01:34Z"
+        "status": "completed",
+        "conclusion": "success",
+        "updated_at": "2026-12-07T00:55:22Z"
       },
       "last_observed_jobs": [
         {
@@ -1187,48 +2027,215 @@
         {
           "id": 146292676943,
           "name": "outer (2)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-07T00:01:33Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:54:07Z"
         },
         {
           "id": 146292676953,
           "name": "outer (0)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-07T00:01:10Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:42:19Z"
         },
         {
           "id": 146292676967,
           "name": "outer (1)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:54:17Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:48:17Z"
         },
         {
           "id": 146292676972,
           "name": "outer (3)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:58:52Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:42:18Z"
         },
         {
           "id": 146292677009,
           "name": "outer (4)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-06T23:59:06Z",
-          "completed_at": null
+          "completed_at": "2026-12-07T00:44:29Z"
+        },
+        {
+          "id": 146322547715,
+          "name": "OOF",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-07T00:54:09Z",
+          "completed_at": "2026-12-07T00:55:21Z"
         }
       ],
-      "OOF_report": null,
-      "OOF_SpanF1": null,
-      "OOF_tokenFPR": null,
-      "actual_gold_fit_counts": null,
+      "OOF_report": {
+        "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-focal-w4-e4-OOF.json",
+        "sha256": "4a46888c0e6194a24341757567231e083f2d2410894e6b337c01e8b361fc2012",
+        "schema": "v7-learning-OOF-v1",
+        "outer_fold": null,
+        "local_report_file": "v7-learning-OOF-v1.json",
+        "wrapper_sha256": "b5f78d74d5cf68463c3234f9ac4913be39ef849d444b3478e787445eca460085",
+        "wrapper_bytes": 20625,
+        "parts": 1,
+        "comments": [
+          {
+            "comment_id": 7468385469,
+            "html_url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7468385469",
+            "author": "github-actions[bot]",
+            "created_at": "2026-12-07T00:55:17Z",
+            "part": 1
+          }
+        ]
+      },
+      "OOF_SpanF1": {
+        "small_focal_calibrated_spans": 0.13866666666666666,
+        "small_focal_calibrated_spans_lexical_half": 0.2054794520547945,
+        "small_focal_fixed_lexical_half": 0.06537691794529686,
+        "small_focal_tokens": 0.02792607802874743
+      },
+      "OOF_tokenFPR": {
+        "small_focal_calibrated_spans": 0.303422619047619,
+        "small_focal_calibrated_spans_lexical_half": 0.3474702380952381,
+        "small_focal_fixed_lexical_half": 0.3561011904761905,
+        "small_focal_tokens": 0.33169642857142856
+      },
+      "actual_gold_fit_counts": [
+        {
+          "DL_gold_presentations": 1320,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "964edd69315c6dab508b684df779ad5dd1ff5fb6339b4859dd0373c3c6d52d44",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 0,
+          "positive_weight": 2.6394486437041285,
+          "roles": {
+            "A": 330,
+            "C": 110,
+            "T": 111
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "74c22eadf47b08ca33053168e408397393d4cfbffc311a8b1835648df1b6fab2",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 1,
+          "positive_weight": 2.7136671865548028,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "e527dbec94ff85785ef1b55fe154ac83f7aa1ddb6271fb812706a9942b26ca34",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 2,
+          "positive_weight": 2.8658070835563816,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1324,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 331,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "328d8bb7038c397aaa168b1a5dd0b8c5f7b22111a4c0eb78d6761d271cdd6fa7",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 3,
+          "positive_weight": 3.1027591978996774,
+          "roles": {
+            "A": 331,
+            "C": 110,
+            "T": 110
+          }
+        },
+        {
+          "DL_gold_presentations": 1320,
+          "DL_synthetic_presentations": 480,
+          "DL_unique_gold_fit_pairs": 330,
+          "checkpoint_continuations": [
+            {
+              "manifest_sha256": "daa31588a31b91c1d9870afab796ef6cf1eacdfc68d8c1ec8df91f631bd222b0",
+              "next_batch": 128,
+              "restored_next_batch": 128,
+              "same_runner": true,
+              "same_signature_after_restore": true
+            }
+          ],
+          "complete_schedule": true,
+          "completed_epochs_by_phase": {
+            "high_weight_gold_with_synthetic_replay": 4
+          },
+          "optimizer_updates": 228,
+          "outer_fold": 4,
+          "positive_weight": 3.2752946243871106,
+          "roles": {
+            "A": 330,
+            "C": 111,
+            "T": 110
+          }
+        }
+      ],
       "reuse_evidence": {
         "path": "docs/reports/v7-evidence/learning-parallel-wave-001/wave1-focal-w4-e4-reuse.json",
         "sha256": "63522fb651235c605bf1f38e07456be54b348c8690cb51e736d771ef61789e9f",
@@ -1257,7 +2264,8 @@
         "no_raw_rows_scores_or_matrices_read_locally": true,
         "no_local_bootstrap_or_fits": true,
         "arms": {}
-      }
+      },
+      "complete_five_fold_OOF": true
     }
   ],
   "VAL_or_held_authorized": false,
@@ -1277,9 +2285,8 @@
   "successful_shared_initialization_jobs": 6,
   "new_synthetic_updates_in_six_runs": 0,
   "last_observed_outer_job_counts": {
-    "completed/success": 7,
-    "in_progress": 20,
-    "queued": 3
+    "completed/success": 30
   },
-  "partial_aggregate_interpretation": "All available folds retained. Different target subsets across profiles; no cross-profile winner or causal comparison. Same-profile raw/decoder arms share target rows. No per-row CI locally."
+  "partial_aggregate_interpretation": "All available folds retained. Different target subsets across profiles; no cross-profile winner or causal comparison. Same-profile raw/decoder arms share target rows. No per-row CI locally.",
+  "full_OOF_receipt": "data/v7_learning_wave1_001_receipt.json"
 }
