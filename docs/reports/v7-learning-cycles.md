@@ -16,8 +16,8 @@ synthetic-dev парах и FP/length + C-only **unrestricted maxSpanF1** диа
 на2–3epochs — только после этого результата, один общий artifact.
 [Точный diagnostic protocol, lexical-heavy80/90/95% и статус stacking](v7-diagnostics.md).
 Diagnostic CI[47718824366](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47718824366)
-отправлен один раз на source3ced59e; последний API status **queued**,
-новых scores пока нет. Честный3inner-per-A stacking реализован отдельным
+отправлен один раз на source3ced59e; authored-regression job **SUCCESS**,
+1008dev +5gold evaluation jobs queued, новых mandatory diagnostic scores пока нет. Честный3inner-per-A stacking реализован отдельным
 opt-in, не исполнялся и защищён completion gate; исходные6profiles не изменены.
 
 GBM reference закреплён по [архивному report](stage1-evidence/tradeoff.json),

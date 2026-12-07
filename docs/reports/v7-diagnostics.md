@@ -4,7 +4,8 @@
 **CI отправлен ровно один раз:**
 [47718824366](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47718824366),
 attempt1, source `3ced59ec96c561e207e8c6b1e42f3249d0e9e9fc`. Последнее API
-наблюдение: **queued**, `diagnostic-tests` job146301382542 ждёт runner;
+наблюдение: `diagnostic-tests` job146301382542 **SUCCESS**;
+шесть evaluation jobs (1008dev +5gold folds) **queued**, ждут runners;
 это **не измеренный результат**. [Dispatch/status metadata](../../data/v7_learning_diagnostic_001_status.json)
 не является completion receipt.
 
@@ -103,7 +104,7 @@ exact diagnostic run и receipt с обоими полными aggregates1008dev
 Отдельный code-only CI[test47719951971](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47719951971)
 на source `ca569a38f17ac925829795612a72dd2e75f61aeb` отправлен только для authored
 fixtures/random tiny encoders, включая3реальных tiny inner encoder fits;
-его последний status queued. Это не новый campaign fit и не training wave.
+его последний status **in_progress**. Это не новый campaign fit и не training wave.
 
 ## Сохраняемый GBM≈.37 reference
 
@@ -141,7 +142,8 @@ checks; никакие реальные corpora/weights/prediction matrices не
 (два random-ModernBERT fit tests и новый tiny nested-driver test требуют torch CI environment;
 они не заменены mock-числами). Использованы точные lexical/CI dependency pins.
 В отправленном source3ced59e diagnostic stage предусмотрены45authored tests;
-новое stacking wiring добавлено позже, diagnostic source не подменён и run
+authored-regression job диагностического CI уже SUCCESS.
+Новое stacking wiring добавлено позже, diagnostic source не подменён и run
 не перезапущен. На последней API проверке **новых mandatory diagnostic scores ещё нет**.
 Отдельно уже поступили8fold reports текущей wave1 и их [partial OOF counts](v7-wave1-partial.md).
 Они не заменяют1008synthetic-dev, FP length histograms и unrestricted calibration.
