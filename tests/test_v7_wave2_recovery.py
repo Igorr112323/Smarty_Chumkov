@@ -122,3 +122,20 @@ def test_separate_full_dependency_code_gate_requires_exact_source_and_precedes_r
     if fault is None:assert recovery.source_matched_code_gate(history,current)['id']==123
     else:
         with pytest.raises(ValueError,match='BEFORE recovery dispatch'):recovery.source_matched_code_gate(history,current)
+
+
+def test_original_archive_report_and_public_canonical_transport_need_content_not_reserialized_byte_equality():
+    import json,hashlib
+    original={'schema':'AUTHORED','ordered-first':{'z':1,'a':2.0},'ordered-last':True}
+    raw=json.dumps(original,ensure_ascii=False,indent=2).encode()+b'\n'
+    public=json.loads(json.dumps(original,sort_keys=True))
+    public_bytes=(json.dumps(public,ensure_ascii=False,indent=2)+'\n').encode()
+    assert hashlib.sha256(raw).digest()!=hashlib.sha256(public_bytes).digest()
+    proof=recovery.verify_original_report_representation(raw,public)
+    assert proof['typed_content_equal'] and proof['original_member_bytes_authenticated_by_exact_outer_archive_SHA']
+    assert not proof['public_reserialization_byte_SHA_used_as_original_member_pin']
+    for value in [3,True,1.0]:
+        altered=deepcopy(public);altered['ordered-first']['z']=value
+        with pytest.raises(ValueError,match='CONTENT differs'):recovery.verify_original_report_representation(raw,altered)
+    with pytest.raises(ValueError,match='duplicate'):
+        recovery.verify_original_report_representation(b'{"x":1,"x":1}',{'x':1})

@@ -8,7 +8,7 @@ on:
       stage:
         description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-002]
+        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003]
         default: train
       cycle:
         description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
@@ -84,7 +84,7 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
   wave2_recovery:
-    if: inputs.stage == 'wave2-recovery-002' && inputs.cycle == 'wave2-domain-001'
+    if: inputs.stage == 'wave2-recovery-003' && inputs.cycle == 'wave2-domain-001'
     uses: ./.github/workflows/v7-wave2.yml
     with:
       recover_prefix: true
@@ -123,7 +123,7 @@ jobs:
     timeout-minutes: 20
     env:
       SPANVER_V7_CYCLE: small-ce-001
-      SPANVER_V7_WAVE2_REVISION: wave2-domain-001-recovery-002
+      SPANVER_V7_WAVE2_REVISION: wave2-domain-001-recovery-003
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}

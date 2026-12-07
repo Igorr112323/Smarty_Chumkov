@@ -249,6 +249,19 @@ def pretrain_section(section):
             write_json(directory/f"telemetry-error-{point['optimizer_updates']}.json",{
                 "error_type":type(error).__name__,"optimizer_updates":point["optimizer_updates"],
                 "fit_continues_from_committed_cursor_no_restart":True})
+    if source_transition is not None:
+        from spanver.v7_fit_engine import runtime_fingerprint
+        diagnostic=l.read(ROOT/l.read(ROOT/recovery.DIAGNOSIS)["report"]["path"])
+        old_runtime=diagnostic["parent_runtime"];current_runtime=runtime_fingerprint()
+        preview={"schema":"v7-wave2-runtime-admission-preview-v1","provenance":provenance(),
+            "parent_next_batch":1251,"parent_runtime":old_runtime,"current_runtime":current_runtime,
+            "differing_runtime_fields":[k for k in sorted(set(old_runtime)|set(current_runtime)) if old_runtime.get(k)!=current_runtime.get(k)],
+            "source_compatibility_proof_sha256":digest(source_proof),"new_optimizer_updates":0,
+            "restore_performed":False,"runtime_compatibility_waiver":False,"quality_result":None,
+            "VAL_or_held_opened":False,"all_pass":True,"PASS_means":"metadata observation only; actual strict restore still required"}
+        write_json(directory/"runtime-admission-preview.json",preview)
+        try:l.public(preview,"wave2-first-recovery-runtime-preview")
+        except (subprocess.SubprocessError,OSError):pass
     with offline():
         trained=l.fit(model,encoded,phases,{"name":"synthetic-pretrain","gold_fit_ids":[]},directory/"fit",
             seconds=None,input_identity=identity,checkpoint=True,resume_from=resume,

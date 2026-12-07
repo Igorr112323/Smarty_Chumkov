@@ -15,15 +15,16 @@ import hashlib
 import os
 from pathlib import Path
 import subprocess
-from spanver.v7_inputs import digest
+from spanver.v7_inputs import digest,strict_json
 from tools.protocol_common import sha256,write_json,_append_access_record,provenance
 
 ROOT=Path(__file__).resolve().parent.parent
-PLAN='data/v7_learning_wave2_003_plan.json'
+PLAN='data/v7_learning_wave2_004_plan.json'
 PREFIX='data/v7_learning_wave2_001_prefix_receipt.json'
 DIAGNOSIS='data/v7_learning_wave2_001_handoff_diagnostic_receipt.json'
 ZERO_IO_FAILURE='data/v7_learning_wave2_002_zero_IO_failure_receipt.json'
-REVISION='wave2-domain-001-recovery-002'
+PRE_RESTORE_FAILURE='data/v7_learning_wave2_003_pre_restore_failure_receipt.json'
+REVISION='wave2-domain-001-recovery-003'
 BRANCH='arena/a09b0669-smarty-chumkov'
 PARENT_RUN=47789657418
 PARENT_SOURCE='f10d5c12bdd82c9bc0de9fb0f1ca3296bc16c37d'
@@ -131,7 +132,7 @@ def ci_scope(l,current_inventory):
         raise ValueError('first-attempt explicit recovery CI before any campaign IO required')
     require_acceptance('Continue SAME V7 shared fit from committed1251, new pre-gold style/decoder revision; no prefix restart, VAL or held')
     current=l.gh('actions/runs/'+os.environ['GITHUB_RUN_ID'])
-    title='V7 learning / wave2-recovery-002 / wave2-domain-001'
+    title='V7 learning / wave2-recovery-003 / wave2-domain-001'
     history=l.gh('actions/workflows/v7-pilot-log-diagnostic.yml/runs?event=workflow_dispatch&per_page=100')
     own=[r for r in history['workflow_runs'] if r['head_branch']==BRANCH and r['display_title']==title]
     if (history['total_count']>100 or len(own)!=1 or own[0]['id']!=current['id'] or current['display_title']!=title
@@ -144,6 +145,7 @@ def ci_scope(l,current_inventory):
             or plan['code_sha256']!={k:v for k,v in current_inventory.items() if k!=PLAN}
             or plan['prefix_receipt_sha256']!=sha256(ROOT/PREFIX) or plan['diagnostic_receipt_sha256']!=sha256(ROOT/DIAGNOSIS)
             or plan['prior_zero_IO_failure_receipt_sha256']!=sha256(ROOT/ZERO_IO_FAILURE)
+            or plan['prior_pre_restore_failure_receipt_sha256']!=sha256(ROOT/PRE_RESTORE_FAILURE)
             or plan['start_optimizer_update']!=1251 or plan['remaining_optimizer_updates']!=3753
             or plan['required_separate_code_gate']!='same-source test/small-ce-001 success before recovery dispatch'
             or plan['required_style_preflight_views_before_resumed_updates']!=20
@@ -159,11 +161,38 @@ def ci_scope(l,current_inventory):
             or previous['new_campaign_optimizer_updates']!=0 or previous['checkpoint_restore_started']
             or sha256(ROOT/previous['report']['path'])!=previous['report']['sha256']):
         raise ValueError('previous recovery must be a retained CODE-ONLY failure with every campaign job skipped; no numerical prefix retry')
+    stopped=l.read(ROOT/PRE_RESTORE_FAILURE);stopped_run=l.gh('actions/runs/'+str(stopped['run']['id']))
+    stopped_report=l.read(ROOT/stopped['report']['path'])
+    if (stopped_run['id']!=47872663364 or stopped_run['head_sha']!=stopped['run']['head_sha']
+            or stopped_run['conclusion']!='failure' or stopped_run['status']!='completed' or stopped_run['run_attempt']!=1
+            or sha256(ROOT/stopped['report']['path'])!=stopped['report']['sha256']
+            or stopped['new_campaign_optimizer_updates']!=0 or stopped['checkpoint_restore_started']
+            or stopped_report['safe_trace']['known_constant_error_message']!='original saved section report differs from authenticated public bytes'):
+        raise ValueError('retained exact pre-restore report-representation failure required; no already-consumed prefix retry')
     diagnostic=l.read(ROOT/DIAGNOSIS);run=l.gh('actions/runs/'+str(diagnostic['run']['id']))
     if (run['head_sha']!=diagnostic['run']['head_sha'] or run['status']!='completed' or run['conclusion']!='success'
             or run['run_attempt']!=1 or sha256(ROOT/diagnostic['report']['path'])!=diagnostic['report']['sha256']):
         raise ValueError('completed exact no-fit handoff diagnosis required before recovery')
     return {**current,'separate_source_matched_code_gate':code_gate}
+
+
+def verify_original_report_representation(raw,public):
+    """Caller authenticates the WHOLE original ZIP SHA/size before this parse.
+
+    Public transport canonicalizes/sorts JSON keys, while original artifact
+    files preserve insertion order. Never compare a reserialization byte SHA
+    to the original file SHA. Require exact typed canonical JSON content; the
+    archive authenticates original member bytes. Tensor/ledger/initialization
+    and fit-file SHA checks below remain byte-exact against literal pins.
+    """
+    parsed=strict_json(raw)
+    if digest(parsed)!=digest(public):
+        raise ValueError('original authenticated archive report CONTENT differs from authenticated public report')
+    return {'schema':'v7-original-report-serialization-equivalence-v1',
+        'original_artifact_member_sha256':hashlib.sha256(raw).hexdigest(),
+        'canonical_typed_content_sha256':digest(public),
+        'original_member_bytes_authenticated_by_exact_outer_archive_SHA':True,
+        'typed_content_equal':True,'public_reserialization_byte_SHA_used_as_original_member_pin':False}
 
 
 def admit_original_prefix(l,directory,current_inventory):
@@ -191,8 +220,8 @@ def admit_original_prefix(l,directory,current_inventory):
         'fit/checkpoint/manifest.json':32768,'fit/checkpoint/state.pt':4_000_000_000,'initial-model.safetensors':1_000_000_000}
     for name,limit in members.items():
         target=directory/name;target.parent.mkdir(parents=True,exist_ok=True);extract_one(archive,name,target,limit=limit)
-    if sha256(directory/'section-result.json')!=receipt['prefix_report_sha256'] or l.read(directory/'section-result.json')!=public:
-        raise ValueError('original saved section report differs from authenticated public bytes')
+    representation=verify_original_report_representation((directory/'section-result.json').read_bytes(),public)
+    write_json(directory/'original-report-representation.json',representation)
     if (sha256(directory/'fit/fit.json')!=public['fit_file_sha256'] or l.read(directory/'fit/fit.json')!=public['fit']
             or sha256(directory/'initial-model.safetensors')!=public['initial_model_file_sha256']
             or sha256(directory/'fit/consumed-ids.json')!=public['fit']['consumed_file_sha256']
@@ -206,5 +235,6 @@ def admit_original_prefix(l,directory,current_inventory):
         'unchanged_fit_numerical_AST_sha256':proof['unchanged_fit_numerical_AST_sha256'],
         'source_compatibility_proof_sha256':digest(proof),'parent_run_id':PARENT_RUN,
         'parent_source_sha':PARENT_SOURCE,'child_run_id':os.environ['GITHUB_RUN_ID'],
-        'child_source_sha':os.environ['GITHUB_SHA'],'start_optimizer_update':1251,'new_execution_revision':REVISION}
+        'child_source_sha':os.environ['GITHUB_SHA'],'start_optimizer_update':1251,'new_execution_revision':REVISION,
+        'original_report_representation':representation}
     return public,{k:receipt['prefix_artifact'][k] for k in ('id','name','digest','size_in_bytes','created_at','workflow_run')},transition,proof

@@ -13,6 +13,22 @@
 
 Подготовлена отдельная ревизия **`wave2-domain-001-recovery-002`**, [87source pins + plan003](../../data/v7_learning_wave2_003_plan.json), `stage=wave2-recovery-002`. [Plan002](../../data/v7_learning_wave2_002_plan.json) и failed run остаются неизменёнными. Это не retry старого fit: до следующего restore дополнительно проверяется, что в предыдущем recovery все campaign jobs были skipped. На момент snapshot новый source-matched code gate/recovery002 ещё не dispatch-нуты. Actual20-view preflight, handoff и gold OOF ещё не выполнены. [Статус](../../data/v7_learning_wave2_001_status.json).
 
+## Actual20-view preflight и дополнительный pre-restore blocker
+
+Ревизия002 прошла отдельный и встроенный CPU CI: **241/241,0skips**. Реальный preflight run47872663364 завершил **20/20views**, без model/tokenizer и новых updates:5refit-A (330–331pairs),15inner-A (220–221pairs). Все exact quotas/length/support-mode/lineage/strict-QC gates прошли. Matched histogram TV к своему A: **.00982–.01786**; по3short-control slots/view. [Оригинальный aggregate](v7-evidence/learning-wave2-003/style-preflight.json) · [Receipt](../../data/v7_learning_wave2_003_style_preflight_receipt.json). Это приёмка генератора, не измеренное качество модели.
+
+| Outer refit | A gold p50 / matched p50 words | A gold p95 / matched p95 | Matched histogram TV |
+|---|---|---|---:|
+| 0 |23.5 /23.5 |100.0 /98.9 |.01508|
+| 1 |24.0 /23.5 |105.1 /101.6 |.01411|
+| 2 |21.0 /20.5 |103.0 /104.35 |.01664|
+| 3 |18.0 /18.0 |99.85 /99.45 |.01344|
+| 4 |18.0 /16.5 |98.1 /96.8 |.01455|
+
+Однако section1 остановилась **до restore/fit** на exact known message `original saved section report differs from authenticated public bytes`. [Pre-restore failure receipt](../../data/v7_learning_wave2_003_pre_restore_failure_receipt.json). **0новых updates; prefix1251 не повторялся.** Был ошибочно сравнён SHA original insertion-order JSON с SHA sorted-key публичной сериализации. SHA всего original ZIP уже проверен. Исправление оставляет этот внешний byte pin и все literal checkpoint/fit/initialization/ledger hashes, а отчёты сравнивает по **typed canonical JSON content**; duplicate keys и даже подмена integer1→float1.0 отвергаются regression test. Original-member byte SHA и canonical-content SHA сохраняются раздельно.
+
+Для этой конкретной правки подготовлена **`wave2-domain-001-recovery-003` /stage=wave2-recovery-003**, [plan004/90code pins](../../data/v7_learning_wave2_004_plan.json); предыдущие plans/runs не переписаны. Full91-file inventory по-прежнему проходит исходный numerical-AST/recipe proof. Добавлено metadata-only runtime preview до restore, без отмены strict checks. Новый source-matched code CI/recovery003 на момент snapshot ещё не запущен; фактического successful handoff/gold OOF пока нет.
+
 ## Основание: измеренная диагностика, не смена архитектуры
 
 Все **6runs /30outer fits /6full5foldOOF** wave1 и оба обязательных диагностических блока завершены. Их не перезапускаем. [Полные таблицы, counts, слабые arms и ограничения](v7-wave1-full-and-diagnosis.md).
@@ -32,7 +48,7 @@
 - Сохраняется исходный numerical recipe: **20016TRAIN×2epochs=40032presentations /5004updates**, CE. Common pretrain не использует gold-style statistics. CE737 — старое неполное сравнение, не новый initializer.
 - Ревизия начинает с original committed1251; `shared_0` в recovery-DAG **SKIPPED**. Оставшиеся три секции по1251 продолжают тот же глобальный schedule/LR warmup.
 - До десериализации проверяются original run/source, успешный section0-job, artifact archive digest/size, aggregate, initialization, checkpoint manifest/state и consumed ledger. Читается только известный committed parent, не failed scratch.
-- Проверка совместимости последнего дерева с original source прошла: **61original file pin неизменён;12изменённых pins относятся к отдельно рассмотренным gold/orchestration/resume/test/legal файлам**. Полный AST численного модуля/fit совпадает после удаления только inventory body и точного optional resume-admission shim. Recipe/input/window/label/optimizer/scheduler/step/save зависимости не меняются. Полный88-file inventory и доказательство сохраняются в CI.
+- Проверка совместимости последнего дерева с original source прошла: **61original file pin неизменён;12изменённых pins относятся к отдельно рассмотренным gold/orchestration/resume/test/legal файлам**. Полный AST численного модуля/fit совпадает после удаления только inventory body и точного optional resume-admission shim. Recipe/input/window/label/optimizer/scheduler/step/save зависимости не меняются. Полный91-file inventory и доказательство сохраняются в CI.
 - Handoff сохраняет **model,все AdamW moments,scheduler,Python/numpy/torch CPU RNG,cursor,counts,consumed-ID/source ledger,hash-linked history**. Source-only compatibility proof привязывается к новой history; старое происхождение не стирается. Численный digest до/после no-step handoff обязан совпасть.
 - Нормализуется только точная CPU-capability строка внутри `torch.__config__.show`, согласованная с отдельным runtime capability. Остальные версии/static build/dtype/determinism/thread controls остаются строгими. Python закреплён на3.11.18. Причина original failure **не объявлена доказанно исправленной** до фактического restore.
 - Strict checkpoint loader не ослаблен. Новая явная source-only admission не разрешает менять данные, loss, schedule или optimizer. **Bitwise-эквивалентность последующего heterogeneous-CPU fit непрерывному homogeneous fit не заявляется.**
@@ -110,6 +126,6 @@ Full5fold каждого профиля, **max-parallel8outer jobs**. A/C/T=330�
 - Исходный контракт **SpanF1≥.50/tokenFPR≤.40** не смягчается. Unrestricted arm не получает final eligibility за высокий F1.
 - Если gap остаётся: **больше gold-span adaptation/epochs и ручное уточнение own-A synthetic length-histogram matching, не архитектура**.
 - Каждая волна публикует full5fold либо явный PARTIAL, SpanF1→tokenFPR→TP/FP/FN и token counts; слабые/failed arms не исчезают. Нет fabricated missing folds.
-- Последняя локальная проверка: **137passed/3deselected**; исключены требующие ModernBERT tests, а numerical checkpoint/continuation suites требуют точного CPU-PyTorch CI. Старые204CI PASS относятся к `f10d5c12`, **не к текущей ревизии**. Gate240/240 на `e4d2d89` выполнен; полный gate исправленной recovery002-ревизии ещё не выполнен.
+- Последняя локальная проверка: **138passed/3deselected**; исключены требующие ModernBERT tests, а numerical checkpoint/continuation suites требуют точного CPU-PyTorch CI. Старые204CI PASS относятся к `f10d5c12`, **не к текущей ревизии**. Gate240/240 на `e4d2d89` выполнен; полный gate исправленной recovery002-ревизии ещё не выполнен.
 - Первый1251prefix занял10539.095s numerical training. Прежний ETA failed run недействителен; новая оценка появится только после actual resumed batches. Progress/ETA и первый metadata-only handoff receipt публикуются отдельно, не после ожидания всей секции.
 - VAL/held закрыты; runtime/release promotion запрещены. Нет таймера, deferred launcher, повторного запуска завершённых wave1/diagnostic runs или нового общего fit на каждый lane.
