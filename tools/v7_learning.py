@@ -5,9 +5,10 @@
 No research/admission waiting stage, new training engine, VAL, held, old task
 weights, or product promotion. The first two arms share one genuine encoder
 fit: native token CE/focal, and an explicitly FIXED equal lexical/token blend.
-Prepared full-epoch profiles also compare C-only span postprocessing. No
-learned stacking head is claimed. Its later introduction needs inner OOF fits;
-the proposed inner DAG is saved but is NOT executed in this baseline cycle.
+Prepared full-epoch profiles also compare C-only span postprocessing.
+Existing recipes keep fixed blends and an UNEXECUTED proposed inner DAG.
+Explicit opt-in inner-OOF recipes execute3A-only fits/base plus A refit and
+meta, gated on completed diagnostics; no in-sample/pooled-outer stacking.
 """
 from collections import OrderedDict
 import gc
@@ -64,8 +65,15 @@ def source_inventory():
         ".github/workflows/v7-pilot-log-diagnostic.yml", "LICENSE-V7",
         "tools/v7_learning_recipes.py", "spanver/v7_decoding.py", "tests/test_v7_learning.py",
         "tests/test_v7_decoding.py", "tests/test_v7_learning_recipes.py",
+        "spanver/v7_stacking.py", "tests/test_v7_stacking.py",
         "data/v7_learning_extension_receipt.json", "docs/reports/v7-evidence/learning-generation-20k.json",
         "data/v7_learning_shared_pretrain_001.json", "docs/reports/v7-evidence/learning-small-ce-001/pretrain.json"}
+    if RECIPE.get("require_completed_diagnostics"):
+        # Receipt/report hashes bind this later fit to the actual completed
+        # diagnosis, not just to the existence of dispatch/status metadata.
+        paths.update({"data/v7_learning_diagnostic_001_receipt.json",
+            "docs/reports/v7-evidence/learning-diagnostic-001/synthetic-dev.json",
+            "docs/reports/v7-evidence/learning-diagnostic-001/gold-OOF.json"})
     return {name: sha256(ROOT / name) for name in sorted(paths)}
 
 
@@ -607,6 +615,116 @@ def lexical_scores(fit_rows, predict_rows, token_scores, directory, fold_index):
         "new_idf_sha256": sha256(directory / "idf.json"), "learned_stacking_head": False}
 
 
+
+def require_completed_diagnostics():
+    """Mandatory measurement gate, not a quality target, timer or scheduler.
+
+    Fail before any new stacking base fit until the exact dispatched diagnosis
+    has completed and both authenticated aggregates have been archived. A weak
+    measured result still counts as diagnosis; it never counts as quality PASS.
+    """
+    path = ROOT / "data/v7_learning_diagnostic_001_receipt.json"
+    receipt = read(path)
+    run = gh("actions/runs/47718824366")
+    if (receipt["schema"] != "v7-learning-diagnostic-receipt-v1"
+            or receipt["run"]["id"] != 47718824366
+            or run["head_sha"] != "3ced59ec96c561e207e8c6b1e42f3249d0e9e9fc"
+            or run["run_attempt"] != 1 or run["status"] != "completed" or run["conclusion"] != "success"
+            or run["head_branch"] != "arena/a09b0669-smarty-chumkov" or run["event"] != "workflow_dispatch"
+            or run["path"] != ".github/workflows/v7-pilot-log-diagnostic.yml"
+            or receipt.get("diagnostics_1_and_2_complete") is not True):
+        raise ValueError("complete exact-source synthetic-dev AND gold FP diagnostics required before next wave")
+    reports = {}
+    for name, schema in (("synthetic-dev", "v7-learning-diagnostic-synthetic-dev-v1"),
+                         ("gold-OOF", "v7-learning-diagnostic-gold-OOF-v1")):
+        spec = receipt["reports"][name]
+        expected = f"docs/reports/v7-evidence/learning-diagnostic-001/{name}.json"
+        if spec["path"] != expected or sha256(ROOT / expected) != spec["sha256"]:
+            raise ValueError("unchanged archived diagnostic aggregate required")
+        report = read(ROOT / expected)
+        if (report["schema"] != schema or report["provenance"]["sha"] != run["head_sha"]
+                or str(report["provenance"]["run_id"]) != str(run["id"])
+                or not report["all_pass"] or report["VAL_or_held_opened"]):
+            raise ValueError("diagnostic aggregate provenance/completion differs")
+        reports[name] = report
+    if (reports["synthetic-dev"]["evaluated_pairs"] != 1008
+            or reports["synthetic-dev"]["new_optimizer_updates"] != 0
+            or reports["gold-OOF"]["completed_outer_folds"] != list(range(5))
+            or reports["gold-OOF"]["OOF_pairs"] != 551 or reports["gold-OOF"]["OOF_spans"] != 213
+            or not reports["gold-OOF"]["original_OOF_exact_prediction_count_parity"]):
+        raise ValueError("whole1008dev and whole5fold551gold diagnostics required, not partial measurement")
+    return {"run_id": run["id"], "head_sha": run["head_sha"], "receipt_sha256": sha256(path),
+            "completed_measurement_not_quality_waiver": True}
+
+
+def nested_stacking(gold, chain, replay, encoded, pre, refit_scores, directory):
+    """Execute BOTH bases' real A-only inner fits; no saved-outer substitution.
+
+    Called ONLY by explicit opt-in recipes, after the diagnostic gate. The
+    already performed A refit supplies C/T;3fresh encoder+lexical/IDF nodes
+    supply every A meta row. All raw nodes, matrices and journals stay in CI.
+    """
+    import torch
+    import numpy as np
+    from safetensors.torch import load_file
+    from tools.v7_engineering_pilot import offline, load_native
+    from spanver.v7_token_model import build_token_classifier
+    from spanver.v7_stacking import validate_exclusions, fit_meta, apply_meta
+    require_completed_diagnostics()
+    directory = Path(directory); directory.mkdir(parents=True, exist_ok=False)
+    by_id = {r["pair_id"]: r for r in gold}; records, fits = [], []
+    for node in chain["inner_OOF"]:
+        inner = node["inner_fold"]; own_dir = directory / f"inner-{inner}"
+        own_dir.mkdir(parents=True, exist_ok=False)
+        fit_rows = [by_id[i] for i in node["fit_gold_ids"]]
+        targets = [by_id[i] for i in node["predict_ids"]]
+        isolated, isolation = isolate_fit(gold, node["fit_gold_ids"], node["excluded_gold_ids"])
+        if [r["pair_id"] for r in isolated] != node["fit_gold_ids"]:
+            raise ValueError("unchanged whole-source A-inner partition required")
+        # CPU/provision were configured ONCE by the A refit. Repeatedly calling
+        # configure_cpu would illegally reset PyTorch interop threads mid-run.
+        with offline():
+            base, _, _ = load_native(OUT / "upstream-small")
+            model = build_token_classifier(base).train()
+            model.load_state_dict(load_file(str(OUT / "pretrain/model.safetensors"), device="cpu"), strict=True)
+            if tensor_sha(model.state_dict()) != pre["fit"]["final_model_sha256"]:
+                raise ValueError("every inner base must start from the SAME synthetic-only state")
+            torch.manual_seed(SEED + 100 * chain["outer_fold"] + inner + 1)
+            trained = fit(model, encoded, gold_phases(fit_rows, replay, RECIPE),
+                {"name": f"outer-{chain['outer_fold']}-inner-{inner}", **node}, own_dir / "fit",
+                seconds=RECIPE["gold_training_seconds"],
+                input_identity={"pretrain_model": pre["model_file"], "gold_inner_isolation": isolation,
+                                "replay_already_excluded_from_ALL_gold": True}, checkpoint=True)
+            encoder = infer(model, encoded, targets)
+            lexical, lex_info = lexical_scores(fit_rows, targets, encoder, own_dir / "lexical", 10 * chain["outer_fold"] + inner + 1)
+        record = {"inner_fold": inner, "node": node,
+            "fit_gold_ids": {base: node["fit_gold_ids"] for base in ("encoder", "lexical", "idf")},
+            "shared_pretrain_gold_labels_used": False, "scores": {"encoder": encoder, "lexical": lexical}}
+        records.append(record); write_json(own_dir / "inner-emissions-and-membership.json", record)
+        fits.append({"inner_fold": inner, "A_inner_fit_pairs": len(fit_rows), "meta_target_pairs": len(targets),
+            **{k: trained[k] for k in ("optimizer_updates", "complete_schedule", "completed_epochs_by_phase",
+                 "consumed_unique_gold_pairs", "consumed_unique_synthetic_pairs", "committed_counts")},
+            "new_lexical_model_sha256": lex_info["new_model_sha256"], "new_IDF_sha256": lex_info["new_idf_sha256"],
+            "encoder_membership_sha256": sha256(own_dir / "fit/membership.json"),
+            "lexical_membership_sha256": sha256(own_dir / "lexical/membership.json"),
+            "inner_emission_sha256": sha256(own_dir / "inner-emissions-and-membership.json")})
+        del model, base; gc.collect()
+    refit = {"fit_gold_ids": {base: chain["A_fit_ids"] for base in ("encoder", "lexical", "idf")},
+             "shared_pretrain_gold_labels_used": False, "scores": refit_scores}
+    validation = validate_exclusions(gold, chain, records, refit)
+    meta, matrix = fit_meta([by_id[i] for i in chain["A_fit_ids"]], records)
+    scored = apply_meta(refit_scores["encoder"], refit_scores["lexical"], meta)
+    np.savez_compressed(directory / "A-inner-OOF-meta-matrix.npz", **matrix)
+    write_json(directory / "meta-head.json", meta); write_json(directory / "C-T-meta-emissions.json", scored)
+    write_json(directory / "graph-validation.json", validation)
+    return scored, {"executed_inner_encoder_nodes": 3, "executed_inner_lexical_IDF_nodes": 3,
+        "meta_fitted_on_A_inner_OOF_only": True, "validation": validation,
+        "meta_fit_summary": {k: meta[k] for k in ("fit_A_pairs", "fit_tokens", "token_positive", "iterations",
+                            "pair_normalized_total_weight", "C_or_T_used_for_meta_fit", "lexical_is_explicit_input")},
+        "learned_weights_and_intercept_remain_in_CI_artifact": True,
+        "meta_head_sha256": sha256(directory / "meta-head.json"), "inner_actual_counts": fits,
+        "C_used_only_for_policy": True, "T_never_used_for_training_or_policy": True}
+
 def fold(fold_index):
     import torch
     from safetensors.torch import load_file
@@ -644,6 +762,11 @@ def fold(fold_index):
         for a, b in zip(source["probabilities"], lexical[pid]["probabilities"])]} for pid, source in scores.items()}
     results, predictions = {}, {}
     score_sets = {"encoder": scores, "fixed_blend": blended}
+    stack_info = None
+    if RECIPE.get("learned_meta_head"):
+        del model; gc.collect()
+        score_sets["nested_stack"], stack_info = nested_stacking(gold, chain, replay, encoded, pre,
+            {"encoder": scores, "lexical": lexical}, directory / "nested-stacking")
     for arm, spec in ARM_SPECS.items():
         scored = score_sets[spec["score_source"]]
         if spec["decoder_search"]:
@@ -659,7 +782,8 @@ def fold(fold_index):
         predictions[arm] = {r["pair_id"]: predicted(r) for r in targets}
         results[arm] = {"policy": policy, "outer_metrics": metrics(targets, lambda r: predictions[arm][r["pair_id"]]),
                         "eligible_for_final_ensemble": spec["eligible_for_final_ensemble"]}
-    write_json(directory / "scores.json", {"encoder": scores, "lexical": lexical, "fixed_blend": blended})
+    write_json(directory / "scores.json", {"encoder": scores, "lexical": lexical, "fixed_blend": blended,
+        **({"nested_stack": score_sets["nested_stack"]} if stack_info else {})})
     write_json(directory / "predictions.json", predictions)
     consumed = read(directory / "fit/consumed-ids.json")
     report = {"schema": "v7-learning-fold-v1", "iteration": ITERATION, "provenance": provenance(),
@@ -676,7 +800,10 @@ def fold(fold_index):
         "synthetic_initialization_source": {"run_id": pre["provenance"]["run_id"],
             "sha": pre["provenance"]["sha"], "model_file": pre["model_file"]},
         "gold_loss_scope": RECIPE.get("loss_scope", "own synthetic and gold fit"),
-        "proposed_inner_OOF_nodes_executed": 0, "encoder_gold_fit_nodes_executed": 1,
+        "proposed_inner_OOF_nodes_executed": 3 if stack_info else 0,
+        "encoder_gold_fit_nodes_executed": 4 if stack_info else 1,
+        "lexical_gold_fit_nodes_executed": 4 if stack_info else 1,
+        "nested_stacking": stack_info, "learned_meta_model_fitted": bool(stack_info),
         "fixed_blend_uses_no_fitted_meta_head": True, "semantic_review_completed": False,
         "VAL_or_held_opened": False, "runtime_promoted": False, "all_pass": True}
     write_json(directory / "fold-result.json", report)
@@ -724,7 +851,8 @@ def collect():
             "complete_schedule": own["gold_fit"]["complete_schedule"],
             "completed_epochs_by_phase": own["gold_fit"]["completed_epochs_by_phase"],
             "positive_weight": own["gold_fit"]["positive_weight"],
-            "checkpoint_continuations": own["gold_fit"]["checkpoint_continuations"]})
+            "checkpoint_continuations": own["gold_fit"]["checkpoint_continuations"],
+            "nested_inner_actual_counts": own.get("nested_stacking", {}).get("inner_actual_counts", []) if own.get("nested_stacking") else []})
         folds.append(index)
     evaluated = [r for r in gold if r["pair_id"] in predictions[ARMS[0]]]
     if not evaluated:
@@ -767,8 +895,13 @@ def collect():
         "completed_outer_folds": sorted(folds), "complete_five_fold_OOF": set(folds) == set(range(5)),
         "fit_actual_counts": fit_counts, "arms": arms, "resamples": RECIPE["resamples"],
         "CI_limits": "conditional on trained fits/calibration choices; not a full retraining/model-selection bootstrap",
-        "comparison_is_development_not_new_independent_test": True, "proposed_inner_DAG_executed": False,
-        "learned_meta_model_fitted": False, "semantic_review_completed": False,
+        "comparison_is_development_not_new_independent_test": True,
+        "proposed_inner_DAG_executed": bool(RECIPE.get("learned_meta_head")),
+        "learned_meta_model_fitted": bool(RECIPE.get("learned_meta_head")),
+        "executed_inner_encoder_nodes": 3 * len(folds) if RECIPE.get("learned_meta_head") else 0,
+        "executed_inner_lexical_IDF_nodes": 3 * len(folds) if RECIPE.get("learned_meta_head") else 0,
+        "executed_meta_fit_nodes": len(folds) if RECIPE.get("learned_meta_head") else 0,
+        "semantic_review_completed": False,
         "VAL_or_held_opened": False, "runtime_promoted": False, "all_pass": True,
         "PASS_means": "honest completed fold results archived, including weak metrics; NOT product or speed acceptance"}
     write_json(directory / "result.json", report)
@@ -797,6 +930,8 @@ def collect():
 
 def run(stage, fold_index=None):
     try:
+        if RECIPE.get("require_completed_diagnostics"):
+            require_completed_diagnostics()
         if stage == "expand":
             return expand()
         if stage == "pretrain":

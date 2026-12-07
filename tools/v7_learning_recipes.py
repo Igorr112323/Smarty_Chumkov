@@ -57,7 +57,18 @@ WAVE1 = {
 }
 
 
+# Optional honest stacking COMPARISON recipes. Not dispatched; CE737 remains
+# an adaptation initializer, NOT final pretraining. The same implementation
+# can be enabled for the later full20k recipe after measured diagnosis.
+STACKED = {name + "-inner-oof-stack": name for name in WAVE1}
+
+
 def recipe_for(iteration):
+    if iteration in STACKED:
+        recipe = recipe_for(STACKED[iteration])
+        recipe.update({"learned_meta_head": True, "require_completed_diagnostics": True,
+            "measurement_scope": "nested_A_inner_OOF_gold_adaptation_shared_CE737_NOT_final_pretrain"})
+        return recipe
     if iteration in WAVE1:
         parent, overrides = WAVE1[iteration]
         recipe = recipe_for(parent)
@@ -101,6 +112,11 @@ def arm_specs(recipe):
                                              "eligible_for_final_ensemble": False}
         arms[prefix + "_calibrated_spans_lexical_half"] = {
             "score_source": "fixed_blend", "decoder_search": True, "eligible_for_final_ensemble": True}
+    if recipe.get("learned_meta_head"):
+        arms[prefix + "_inner_OOF_stack"] = {"score_source": "nested_stack", "decoder_search": False,
+                                             "eligible_for_final_ensemble": True}
+        arms[prefix + "_inner_OOF_stack_calibrated_spans"] = {"score_source": "nested_stack", "decoder_search": True,
+                                                              "eligible_for_final_ensemble": True}
     return arms
 
 

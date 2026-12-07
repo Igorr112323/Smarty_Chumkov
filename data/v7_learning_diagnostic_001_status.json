@@ -1,0 +1,135 @@
+{
+  "schema": "v7-learning-diagnostic-dispatch-status-v1",
+  "license": "MIT original aggregate/run metadata; LICENSE-V7",
+  "run": {
+    "id": 47718824366,
+    "html_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47718824366",
+    "head_sha": "3ced59ec96c561e207e8c6b1e42f3249d0e9e9fc",
+    "head_branch": "arena/a09b0669-smarty-chumkov",
+    "path": ".github/workflows/v7-pilot-log-diagnostic.yml",
+    "event": "workflow_dispatch",
+    "run_attempt": 1,
+    "status": "queued",
+    "conclusion": null,
+    "created_at": "2026-12-06T23:52:53Z",
+    "updated_at": "2026-12-06T23:52:53Z"
+  },
+  "dispatches": 1,
+  "no_restart_or_duplicate_of_six_profiles": true,
+  "last_observed_jobs": [
+    {
+      "id": 146301382542,
+      "name": "diagnostic-tests",
+      "status": "queued",
+      "conclusion": null,
+      "started_at": "2026-12-06T23:52:54Z",
+      "completed_at": null
+    },
+    {
+      "id": 146301384159,
+      "name": "outer",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-06T23:52:55Z",
+      "completed_at": "2026-12-06T23:52:54Z"
+    },
+    {
+      "id": 146301384202,
+      "name": "OOF",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-06T23:52:55Z",
+      "completed_at": "2026-12-06T23:52:54Z"
+    },
+    {
+      "id": 146301384248,
+      "name": "pretrain",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-06T23:52:55Z",
+      "completed_at": "2026-12-06T23:52:54Z"
+    },
+    {
+      "id": 146301384258,
+      "name": "task-code-tests",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-06T23:52:55Z",
+      "completed_at": "2026-12-06T23:52:54Z"
+    },
+    {
+      "id": 146301384337,
+      "name": "expand",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-06T23:52:55Z",
+      "completed_at": "2026-12-06T23:52:54Z"
+    }
+  ],
+  "diagnostics_1_and_2_complete": false,
+  "synthetic_dev_result": null,
+  "gold_FP_length_histograms": null,
+  "gold_diagnostic_OOF": null,
+  "score_sources_fixed_lexical_weights": {
+    "DL": 0.0,
+    "lexical50_DL50": 0.5,
+    "lexical80_DL20": 0.8,
+    "lexical90_DL10": 0.9,
+    "lexical95_DL05": 0.95,
+    "lexical_projection_only": 1.0
+  },
+  "policy_objectives": [
+    "unrestricted max_C_SpanF1",
+    "max_C_SpanF1_subject_to_tokenFPR<=.35"
+  ],
+  "diagnostic_gate_completion_receipt_path": "data/v7_learning_diagnostic_001_receipt.json",
+  "completion_receipt_exists": false,
+  "dispatch_status_is_not_completion_or_quality_evidence": true,
+  "current_six_training_runs_source": "data/v7_learning_parallel_wave_001.json",
+  "new_encoder_fits_dispatched": 0,
+  "new_lexical_fits_dispatched": 0,
+  "optional_honest_stacking_implementation": [
+    "spanver/v7_stacking.py",
+    "tools/v7_learning.py:nested_stacking"
+  ],
+  "optional_stacking_inner_nodes_executed": 0,
+  "learned_stacking_result": null,
+  "stacking_requires_completed_diagnostics": true,
+  "following_training_wave": {
+    "status": "not_dispatched_diagnostics_first",
+    "synthetic_train_pairs": 20016,
+    "full_synthetic_epochs": "2–3",
+    "one_shared_pretrain_fit": true,
+    "gold_profiles": "best_measured_current_wave_profiles_not_yet_selected",
+    "CE737_is_final_pretrain": false
+  },
+  "GBM_historical_anchor": {
+    "report_path": "docs/reports/stage1-evidence/tradeoff.json",
+    "report_sha256": "b05ea6a53e1e247b9dac520a4da4c56d93ecdd1048b85a2867a738dae8e406d5",
+    "run_id": 47667187734,
+    "SpanF1": 0.37155963302752293,
+    "tokenFPR": 0.3763392857142857,
+    "span_TP_FP_FN": [
+      81,
+      142,
+      132
+    ],
+    "token_TP_FP_FN_TN": [
+      4298,
+      5058,
+      3098,
+      8382
+    ],
+    "same_gold_reference_different_fold_procedure": true
+  },
+  "local_test_scope": "Only authored tiny strings/probabilities, matching pinned lexical/CI dependencies. No real task inference/training locally.",
+  "local_lightweight_tests": {
+    "passed": 58,
+    "deselected_random_torch_model_tests": 3,
+    "new_diagnostic_source_3ced59e_tests": 45
+  },
+  "real_datasets_or_model_weights_downloaded_locally": false,
+  "VAL_or_held_opened": false,
+  "runtime_promoted": false,
+  "future_dispatch_scheduled": false
+}

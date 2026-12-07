@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: MIT; original diagnostic/report scope: LICENSE-V7. -->
 # V7 — обязательная диагностика до следующей training wave
 
+**CI отправлен ровно один раз:**
+[47718824366](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47718824366),
+attempt1, source `3ced59ec96c561e207e8c6b1e42f3249d0e9e9fc`. Последнее API
+наблюдение: **queued**, `diagnostic-tests` job146301382542 ждёт runner;
+это **не измеренный результат**. [Dispatch/status metadata](../../data/v7_learning_diagnostic_001_status.json)
+не является completion receipt.
+
 Существующие шесть `wave1-*` runs продолжаются без перезапуска. Новая волна
 обучения, включая full20k pretrain, **не запускается до получения диагностики
 1–2**. Это не таймер и не лимит «один запуск в сутки».
@@ -75,6 +82,25 @@ folds, ни обучение meta на in-sample A/C/T emissions не являю
 refit bases только на A, отдельный C decoder и исключённый T. До исполнения
 таких nodes `learned_stacking_performed=false`, а не подставное OOF число.
 
+**Исполнение stacking теперь реализовано, но не запускалось:**
+`spanver/v7_stacking.py` + `tools/v7_learning.py:nested_stacking()`.
+Три действительно свежих encoder и lexical/IDF fit на A-inner подмножествах;
+каждый начинается с того же synthetic-only checkpoint и исключает свой target,
+outer C/T и source closure. Только их A-inner-OOF logits обучают фиксированно
+регуляризованный logistic meta-head с pair-normalized token weights; C/T
+features — от отдельного refit-A. Ни pooling других outer fits, ни A-in-sample
+base features не принимаются validator. Lexical — обязательный отдельный input;
+бесполезный DL не получает принудительный50%вес. Коэффициенты logits **не**
+выдаются за convex blend проценты; сам learned head остаётся в CI artifact.
+
+Опциональные `wave1-…-inner-oof-stack` recipes обозначены как **CE737 adaptation
+comparison, не final pretrain**. Они fail-closed до успешного завершения
+exact diagnostic run и receipt с обоими полными aggregates1008dev/551gold.
+Существующие6recipes без suffix не меняют fit/arms и не исполняют inner nodes.
+Этот же nested engine пригоден для следующих full20k initialized fits; новые
+сравнительные либо final-quality training runs сейчас **не отправлены**.
+Ни execution, ни качество честного stacking этим кодом не объявлены измеренными.
+
 ## Сохраняемый GBM≈.37 reference
 
 Точный anchor найден в уже архивированном `stage1-evidence/tradeoff.json`,
@@ -107,7 +133,12 @@ resamples условны на frozen fits и C policies; это не retraining/
 
 Локально допустимы только authored tiny-string/probability tests и static
 checks; никакие реальные corpora/weights/prediction matrices не скачиваются.
-На момент добавления wiring новых diagnostic scores ещё нет.
+Локальная регрессия после добавления stacking: **58passed,3deselected**
+(два random-ModernBERT fit tests и новый tiny nested-driver test требуют torch CI environment;
+они не заменены mock-числами). Использованы точные lexical/CI dependency pins.
+В отправленном source3ced59e diagnostic stage предусмотрены45authored tests;
+новое stacking wiring добавлено позже, diagnostic source не подменён и run
+не перезапущен. На последней API проверке **новых diagnostic scores ещё нет**.
 
 ## Следующая training wave — после результата, не вместо него
 

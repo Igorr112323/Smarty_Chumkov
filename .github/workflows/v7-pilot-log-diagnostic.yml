@@ -28,6 +28,12 @@ on:
           - wave1-ce-w4-e4
           - wave1-focal-w2-e4
           - wave1-focal-w4-e4
+          - wave1-ce-w2-e3-inner-oof-stack
+          - wave1-ce-w2-e4-inner-oof-stack
+          - wave1-ce-w2-e5-inner-oof-stack
+          - wave1-ce-w4-e4-inner-oof-stack
+          - wave1-focal-w2-e4-inner-oof-stack
+          - wave1-focal-w4-e4-inner-oof-stack
         default: small-ce-10k-gold4e-w2
 permissions:
   contents: read
@@ -85,7 +91,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: python -m pip install -r requirements-stage1-modern.txt
       - name: New task-driver tests on authored tiny bytes and random model only
-        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_diagnostics.py
+        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_diagnostics.py tests/test_v7_stacking.py
   pretrain:
     if: inputs.stage == 'train'
     runs-on: ubuntu-22.04
@@ -98,7 +104,7 @@ jobs:
       - run: python -m pip install -r requirements-stage1-modern.txt
       - name: Authored task regression; wave1 reuses pinned CE737, other cycles fit synthetic
         run: |
-          python -m pytest -q tests/test_v7_learning.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py
+          python -m pytest -q tests/test_v7_learning.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_stacking.py
           python tools/v7_train.py --stage pretrain
       - uses: actions/upload-artifact@v4
         if: always()
@@ -205,7 +211,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
       - name: Authored diagnostic parity, exclusions and unrestricted-C objective tests
-        run: python -m pytest -q tests/test_v7_diagnostics.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_learning.py -k "not tiny_authored_modernbert"
+        run: python -m pytest -q tests/test_v7_diagnostics.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_learning.py tests/test_v7_stacking.py -k "not tiny_authored_modernbert and not tiny_authored_nested"
   diagnostic-development:
     needs: diagnostic-tests
     runs-on: ubuntu-22.04
