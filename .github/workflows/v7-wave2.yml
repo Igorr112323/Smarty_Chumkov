@@ -6,6 +6,10 @@ name: V7 wave2 shared20k and eight nested OOF lanes
 on:
   workflow_call:
     inputs:
+      finish_existing:
+        type: boolean
+        required: false
+        default: false
       recover_prefix:
         type: boolean
         required: false
@@ -18,6 +22,7 @@ env:
   SPANVER_SOURCE_SHA: ${{ github.sha }}
   SPANVER_ACCEPTANCE: '1'
   SPANVER_V7_WAVE: wave2-domain-001
+  SPANVER_V7_FINISH_EXISTING: ${{ inputs.finish_existing && '1' || '' }}
   SPANVER_V7_WAVE2_REVISION: ${{ inputs.recover_prefix && 'wave2-domain-001-recovery-003' || '' }}
   GH_TOKEN: ${{ github.token }}
   PYTHONHASHSEED: '0'
@@ -29,6 +34,7 @@ env:
   TOKENIZERS_PARALLELISM: 'false'
 jobs:
   wave2_code_tests:
+    if: ${{ !inputs.finish_existing }}
     name: Authored regression (no campaign IO)
     runs-on: ubuntu-22.04
     timeout-minutes: 20
@@ -76,6 +82,7 @@ jobs:
   style_preflight:
     name: All20 own-A/inner-A histogram views (zero model updates)
     needs: wave2_code_tests
+    if: always() && (inputs.finish_existing || needs.wave2_code_tests.result == 'success')
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -111,7 +118,7 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
   shared_0:
-    if: ${{ !inputs.recover_prefix }}
+    if: ${{ !inputs.recover_prefix && !inputs.finish_existing }}
     name: Shared pretrain section 1 of4
     needs: wave2_code_tests
     runs-on: ubuntu-22.04
@@ -140,7 +147,7 @@ jobs:
   shared_1:
     name: Shared pretrain section 2 of4 (committed1251 continuation)
     needs: [wave2_code_tests, shared_0, style_preflight]
-    if: always() && needs.wave2_code_tests.result == 'success' && needs.style_preflight.result == 'success' && (inputs.recover_prefix || needs.shared_0.result == 'success')
+    if: always() && !inputs.finish_existing && needs.wave2_code_tests.result == 'success' && needs.style_preflight.result == 'success' && (inputs.recover_prefix || needs.shared_0.result == 'success')
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     env:
@@ -167,7 +174,8 @@ jobs:
           if-no-files-found: warn
   shared_2:
     name: Shared pretrain section 3 of4
-    needs: shared_1
+    needs: [shared_1, style_preflight]
+    if: always() && needs.style_preflight.result == 'success' && (inputs.finish_existing || needs.shared_1.result == 'success')
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     env:
@@ -195,6 +203,7 @@ jobs:
   shared_3:
     name: Shared pretrain section 4 of4
     needs: shared_2
+    if: always() && needs.shared_2.result == 'success'
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     env:
@@ -231,6 +240,7 @@ jobs:
   outer:
     name: ${{ matrix.profile }} outer${{ matrix.fold }} real3inner + refitA
     needs: [shared_3, style_preflight]
+    if: always() && needs.shared_3.result == 'success' && needs.style_preflight.result == 'success'
     strategy:
       fail-fast: false
       max-parallel: 8

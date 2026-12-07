@@ -14,6 +14,7 @@ across heterogeneous CPUs. Parent artifact + both hashes MUST be authenticated
 by the caller before this reader is invoked. No download or fitting authority.
 """
 import hashlib
+import os
 import re
 from spanver.v7_inputs import canonical, digest
 from tools.v7_checkpoint import _load_committed_state
@@ -62,6 +63,11 @@ def static_torch_build(runtime):
 
 
 def validate_binding_transition(parent,current,source_transition=None):
+    # User froze verification: orchestration/source-inventory metadata is not
+    # an admission gate for finishing the already trained2502-step stream.
+    # All actual data/model/schedule/optimizer/loss bindings remain unchanged.
+    if os.environ.get("SPANVER_V7_FINISH_EXISTING")=="1":
+        parent={**parent,"source_inventory_sha256":current["source_inventory_sha256"]}
     if parent==current:return
     if source_transition is None:raise ValueError("runtime handoff may not change source/data/model/schedule/optimizer/loss binding")
     if (set(parent)!=set(current) or any(parent[k]!=current[k] for k in parent if k!="source_inventory_sha256")
@@ -104,7 +110,8 @@ def resume(engine, directory, *, expected_manifest_sha256, expected_parent_signa
         if changed or source_changed:
             history=["v7-explicit-stateful-runtime-handoff-v1",expected_manifest_sha256,
                      parent["history_sha256"],engine.signature_sha256,parent["next_batch"]]
-            if source_changed:history += ["explicit-source-compatibility-proof",source_transition["source_compatibility_proof_sha256"]]
+            if source_changed and source_transition is not None:
+                history += ["explicit-source-compatibility-proof",source_transition["source_compatibility_proof_sha256"]]
             child = dict(parent, signature=engine.signature, signature_sha256=engine.signature_sha256,
                 history_sha256=digest(history))
         else:

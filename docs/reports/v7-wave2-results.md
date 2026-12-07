@@ -1,0 +1,40 @@
+# V7 — волна2: числа кампании
+
+**НЕ ПОЛНЫЙ ИТОГ.** Измеренных gold-folds: **0/40**; полных OOF-профилей: **0/8**. Оценки отсутствуют, а не равны нулю.
+
+| Объём | Выполнено | Цель |
+|---|---:|---:|
+| Общий pretrain, optimizer updates |2502|5004|
+| Полные synthetic epochs |1|2|
+| Synthetic presentations |20016|40032|
+| Gold outer folds |0|40|
+| Полные OOF-профили |0|8|
+
+## Полные OOF волны2
+
+Пока отсутствуют. Сравнение arms по порогу .372 ещё невозможно.
+
+| Reference | SpanF1 | actual tokenFPR | Span TP–FP–FN |
+|---|---:|---:|---|
+| Исторический GBM anchor, отдельная процедура |.371560|.376339|81–142–132|
+
+## Неизмеренные профили — не входят в полную OOF-таблицу
+
+| Профиль | Folds | SpanF1 | actual tokenFPR | Span TP–FP–FN |
+|---|---:|---:|---:|---|
+|CE×2/e5 minimal|0/5|—|—|—|
+|CE×2/e5 goldstyle|0/5|—|—|—|
+|CE×4/e5 minimal|0/5|—|—|—|
+|CE×4/e5 goldstyle|0/5|—|—|—|
+|CE×4/e6 minimal|0/5|—|—|—|
+|CE×4/e6 goldstyle|0/5|—|—|—|
+|CE×2/e6 goldstyle|0/5|—|—|—|
+|focal×4/e5 goldstyle|0/5|—|—|—|
+
+Stacking A-inner-OOF, lexical:DL50:50/80:20/90:10/95:5, lexical-only и short-error controls ещё не измерены.
+
+Волна3 не выбрана: отсутствие OOF не означает «все arms≤.372». Сначала завершается текущая волна2.
+
+Правило после полных чисел: лучший arm>.372 →20k×3epochs,лучший профиль,усиленный stacking,цель.45+; иначе отдельные arms: больше gold-эпох/веса, histogram TV≈0, clause-scale merge. Архитектура неизменна. VAL — только после>.372; held закрыт; контракт≥.50/≤.40 сохранён.
+
+[Последний численный срез](v7-evidence/learning-wave2-004/shared-section-1.json).

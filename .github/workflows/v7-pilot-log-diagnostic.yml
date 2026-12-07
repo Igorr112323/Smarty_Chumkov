@@ -8,7 +8,7 @@ on:
       stage:
         description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003]
+        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003, wave2-finish]
         default: train
       cycle:
         description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
@@ -83,6 +83,11 @@ jobs:
             out/v7-wave2-handoff-diagnostic-tests.xml
           retention-days: 90
           if-no-files-found: warn
+  wave2_finish:
+    if: inputs.stage == 'wave2-finish' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave2.yml
+    with:
+      finish_existing: true
   wave2_recovery:
     if: inputs.stage == 'wave2-recovery-003' && inputs.cycle == 'wave2-domain-001'
     uses: ./.github/workflows/v7-wave2.yml

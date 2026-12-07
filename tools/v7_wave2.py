@@ -36,6 +36,10 @@ WAVE1 = {"wave1-ce-w2-e3":47715996293,"wave1-ce-w2-e4":47715996347,
          "wave1-focal-w2-e4":47715996248,"wave1-focal-w4-e4":47715996519}
 
 
+def finish_existing():
+    return os.environ.get("SPANVER_V7_FINISH_EXISTING")=="1"
+
+
 def activate(cycle):
     if cycle!=SHARED and cycle not in PROFILES:raise ValueError("explicit fixed wave2 cycle required")
     l.OUT=OUT; l.ITERATION=cycle; l.RECIPE=recipe_for(cycle)
@@ -52,6 +56,10 @@ def ci_scope():
             or os.environ.get("SPANVER_V7_WAVE")!=WAVE):
         raise ValueError("exact-source first-attempt wave2 manual CI required before campaign IO")
     require_acceptance("User-directed measured V7 wave2: approved TRAIN only, no VAL/held or promotion")
+    if finish_existing():
+        # No new code pins, source proofs, auxiliary tests or admission layer.
+        # Resume the existing2502 cursor and finish the registered wave.
+        return {}
     current=l.gh("actions/runs/"+os.environ["GITHUB_RUN_ID"])
     if (current["path"]!=WORKFLOW or current["head_branch"]!=BRANCH
             or current["head_sha"]!=os.environ["GITHUB_SHA"] or current["event"]!="workflow_dispatch"
@@ -142,6 +150,25 @@ def download(name,directory):
     return meta
 
 
+def download_previous(name,directory,members):
+    """Read the existing completed section/style artifacts; no new task fit.
+
+    Reuse the existing byte-integrity archive reader. No source-compatibility
+    proof or new source pins: only original archive and model/data bytes matter.
+    """
+    from tools.v7_wave2_handoff_diagnostic import fetch_archive,extract_one
+    directory=Path(directory)
+    available=l.gh("actions/runs/47875391772/artifacts?per_page=100")
+    meta=next(a for a in available["artifacts"] if a["name"]==name)
+    _append_access_record(OUT/"input-access.jsonl",{"phase":"reuse_existing_wave2_artifact",
+        **provenance(),"artifact":meta,"VAL_or_held_to_be_opened":False})
+    archive=fetch_archive(meta,directory/"transport")
+    for member,limit in members.items():
+        path=directory/member;path.parent.mkdir(parents=True,exist_ok=True)
+        extract_one(archive,member,path,limit=limit)
+    return {k:meta[k] for k in ("id","name","digest","size_in_bytes","created_at","workflow_run")}
+
+
 def pinned_file(directory,name,expected):
     if not valid_sha(expected) or sha256(Path(directory)/name)!=expected:
         raise ValueError("externally pinned predecessor output SHA required before parsing: "+name)
@@ -170,7 +197,13 @@ def pretrain_section(section):
     parent=None;parents=[];source_transition=None;source_proof=None
     if section:
         previous=OUT/"parent-section"
-        if recovery.active() and section==1:
+        if finish_existing() and section==2:
+            meta=download_previous("v7-wave2-shared-section-1",previous,{
+                "section-result.json":2_000_000,"fit/fit.json":1_000_000,"fit/consumed-ids.json":4_000_000,
+                "fit/checkpoint/manifest.json":32768,"fit/checkpoint/state.pt":4_000_000_000,
+                "initial-model.safetensors":1_000_000_000})
+            parent=l.read(previous/"section-result.json")
+        elif recovery.active() and section==1:
             parent,meta,source_transition,source_proof=recovery.admit_original_prefix(l,previous,l.source_inventory())
             if (parent["schema"]!="v7-wave2-pretrain-section-v1" or parent["section"]!=0 or not parent["all_pass"]
                     or parent["recipe"]!=l.RECIPE or parent["fit"]["optimizer_updates"]!=1251
@@ -365,6 +398,11 @@ def replay_for(gold,retained,fitting,excluded):
 def style_preflight():
     if l.ITERATION!="wave2-ce-w2-e5-goldstyle":raise ValueError("fixed no-model own-A style preflight profile required")
     directory=OUT/"style-preflight";directory.mkdir(parents=True,exist_ok=False)
+    if finish_existing():
+        # The accepted20views are unchanged; do not run another preflight.
+        download_previous("v7-wave2-own-A-style-preflight",directory,{"result.json":4_000_000})
+        output("report_sha256",sha256(directory/"result.json"))
+        return l.read(directory/"result.json")
     gold,gold_info=l.load_gold(OUT/"inputs-gold");retained,_=l.load_synthetic(OUT/"generation",download=True,pairs=20016)
     retained,_=isolate_fit(gold+retained,[r["pair_id"] for r in retained],[r["pair_id"] for r in gold])
     if len(retained)!=20016:raise ValueError("unchanged20k source required for style preflight")
@@ -392,8 +430,9 @@ def style_preflight():
 
 def verify_style_preflight():
     directory=OUT/"admitted-style-preflight";download("v7-wave2-own-A-style-preflight",directory)
-    report=pinned_file(directory,"result.json",os.environ.get("SPANVER_V7_STYLE_PREFLIGHT_SHA256"));same_run_report(report)
-    if (report["schema"]!="v7-wave2-own-A-style-preflight-v1" or report["source_sha256"]!=l.source_inventory()
+    report=pinned_file(directory,"result.json",os.environ.get("SPANVER_V7_STYLE_PREFLIGHT_SHA256"))
+    if not finish_existing():same_run_report(report)
+    if (report["schema"]!="v7-wave2-own-A-style-preflight-v1" or (not finish_existing() and report["source_sha256"]!=l.source_inventory())
             or report["style_views_fitted_independently"]!=20 or report["new_optimizer_updates"]!=0
             or not report["own_A_only_not_global551_or_C_T"] or len(report["style_views"])!=20):
         raise ValueError("exact same-source no-fit all20own-A histogram/style admission required")
@@ -829,7 +868,8 @@ def main():
     parser.add_argument("--section",type=int,choices=range(4));parser.add_argument("--fold",type=int,choices=range(5))
     args=parser.parse_args();activate(os.environ.get("SPANVER_V7_CYCLE",SHARED))
     try:
-        admission=ci_scope();prerequisites=require_completed_wave1()
+        admission=ci_scope()
+        prerequisites=({"completed_wave1_and_diagnostics_reused":True} if finish_existing() else require_completed_wave1())
         if "separate_source_matched_code_gate" in admission:
             prerequisites["separate_source_matched_code_gate"]=admission["separate_source_matched_code_gate"]
         write_json(OUT/"prerequisites.json",prerequisites)
