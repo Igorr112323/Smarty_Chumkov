@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: MIT; original report scope: LICENSE-V7. -->
 # V7 — wave2: goldstyle, clause-scale decoder и честный stacking
 
-## Последнее подтверждённое состояние — RUNNING, не итог качества
+> **Архивный срез1252, не текущий статус.** Последний подтверждённый срез — **2503/5004updates,1полный synthetic epoch,0/40gold folds,0/8fullOOF**. Recovery003 завершил только section1 на2502; downstream jobs были skipped. [Актуальная численная таблица](v7-wave2-results.md). Ниже сохранена история.
+
+## Историческая observation1252 — не текущий статус
 
 **[Recovery003 run47875391772](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47875391772), attempt1, source `1587a233253b034291441882539b5f770e825c2a` действительно продолжает тот же fit.** [Plan004/90pins](../../data/v7_learning_wave2_004_plan.json) · [Authenticated observation receipt](../../data/v7_learning_wave2_004_observation.json) · [Status](../../data/v7_learning_wave2_001_status.json).
 

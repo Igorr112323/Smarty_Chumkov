@@ -4,11 +4,13 @@
 
 | Объём | Выполнено | Цель |
 |---|---:|---:|
-| Общий pretrain, optimizer updates |2502|5004|
+| Общий pretrain, optimizer updates |2503|5004|
 | Полные synthetic epochs |1|2|
-| Synthetic presentations |20016|40032|
+| Synthetic presentations |20024|40032|
 | Gold outer folds |0|40|
 | Полные OOF-профили |0|8|
+
+[Текущее продолжение волны2](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47914936641): старт с сохранённого cursor2502, подтверждён новый шаг2503. Выполненные префиксы не повторяются.
 
 ## Полные OOF волны2
 
@@ -37,4 +39,4 @@ Stacking A-inner-OOF, lexical:DL50:50/80:20/90:10/95:5, lexical-only и short-er
 
 Правило после полных чисел: лучший arm>.372 →20k×3epochs,лучший профиль,усиленный stacking,цель.45+; иначе отдельные arms: больше gold-эпох/веса, histogram TV≈0, clause-scale merge. Архитектура неизменна. VAL — только после>.372; held закрыт; контракт≥.50/≤.40 сохранён.
 
-[Последний численный срез](v7-evidence/learning-wave2-004/shared-section-1.json).
+[Текущий численный срез2503](v7-evidence/learning-wave2-004/shared-section-2-progress-2503.json) · [Завершённый первый epoch2502](v7-evidence/learning-wave2-004/shared-section-1.json).
