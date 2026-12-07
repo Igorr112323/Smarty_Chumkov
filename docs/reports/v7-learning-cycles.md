@@ -3,6 +3,13 @@
 
 ## Фактические результаты
 
+**Новая численная часть wave1:** получено8authenticated fold reports;
+[12строк partial OOF hypothesis→F1→FPR→counts](v7-wave1-partial.md).
+CE×2/3epochs:4/5folds/440пар; CE×4/4epochs:2/5/220; focal×2/4epochs:2/5/221.
+Полных новых5-fold OOF пока0. Subsets профилей различаются — победитель не выбран.
+Это arithmetic на CI aggregate counts, не локальный прогон данных/моделей.
+
+
 **Новое обязательное условие следующей wave:** сначала frozen CE737 на всех1008
 synthetic-dev парах и FP/length + C-only **unrestricted maxSpanF1** диагностика.
 Текущие шесть gold profiles продолжаются без перезапуска. Полный20k pretrain
@@ -76,6 +83,13 @@ CI условны на fits/C-calibration,20k source-component bootstrap draws;
 VAL/held закрыты, speed/assets gates этим не измерены.
 
 ### Параллельная wave1: общий synthetic CE737, шесть gold-профилей
+
+Следующий API snapshot:20outer jobs in_progress,3queued,7terminal SUCCESS;
+при этом8numeric fold reports уже опубликованы (один report до terminal upload
+status). На готовых folds gold schedules **действительно полные3/4epochs**,
+не предположение из настройки. [Все12partial arms и8fit count rows](v7-wave1-partial.md);
+raw T/C matrices остаются в CI. Ни один текущий профиль не перезапускался.
+
 
 Принято новое указание: **нет последовательного ожидания и лимита1/day**.
 Существующий synthetic-only artifact **16013445383**,

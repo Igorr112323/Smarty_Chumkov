@@ -99,7 +99,11 @@ exact diagnostic run и receipt с обоими полными aggregates1008dev
 Существующие6recipes без suffix не меняют fit/arms и не исполняют inner nodes.
 Этот же nested engine пригоден для следующих full20k initialized fits; новые
 сравнительные либо final-quality training runs сейчас **не отправлены**.
-Ни execution, ни качество честного stacking этим кодом не объявлены измеренными.
+Ни execution на реальном gold, ни качество честного stacking этим кодом не объявлены измеренными.
+Отдельный code-only CI[test47719951971](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47719951971)
+на source `ca569a38f17ac925829795612a72dd2e75f61aeb` отправлен только для authored
+fixtures/random tiny encoders, включая3реальных tiny inner encoder fits;
+его последний status queued. Это не новый campaign fit и не training wave.
 
 ## Сохраняемый GBM≈.37 reference
 
@@ -138,7 +142,9 @@ checks; никакие реальные corpora/weights/prediction matrices не
 они не заменены mock-числами). Использованы точные lexical/CI dependency pins.
 В отправленном source3ced59e diagnostic stage предусмотрены45authored tests;
 новое stacking wiring добавлено позже, diagnostic source не подменён и run
-не перезапущен. На последней API проверке **новых diagnostic scores ещё нет**.
+не перезапущен. На последней API проверке **новых mandatory diagnostic scores ещё нет**.
+Отдельно уже поступили8fold reports текущей wave1 и их [partial OOF counts](v7-wave1-partial.md).
+Они не заменяют1008synthetic-dev, FP length histograms и unrestricted calibration.
 
 ## Следующая training wave — после результата, не вместо него
 
