@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT; original V7 aggregate/report scope: LICENSE-V7. -->
 # V7 — wave1 полностью завершена; диагностика и решение для wave2
 
+Реализация следующей волны и её отдельный статус: [wave2](v7-wave2.md). Приведённые ниже результаты относятся только к завершённой wave1/диагностике.
+
 **Все6training runs SUCCESS; все30outer fits и6OOF collectors SUCCESS.** Каждый профиль: **551pairs /213spans**, five-fold A/C/T, полные заявленные3/4/5gold epochs, один общий CE737/5896 initializer. Повторов/рестартов текущей wave не было.
 [42original aggregates + full receipts](../../data/v7_learning_wave1_001_receipt.json) · [7diagnostic originals + receipt](../../data/v7_learning_diagnostic_001_receipt.json). Все исходные reports скопированы без изменения; authenticated bot frames, source/run/job/artifact SHA bindings сохранены. Raw matrices/models/rows остались в CI; никаких локальных task fits/inference.
 

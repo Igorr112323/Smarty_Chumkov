@@ -84,40 +84,54 @@ def save_checkpoint(engine, directory):
         raise
 
 
+def _load_committed_state(directory, *, expected_manifest_sha256, expected_signature_sha256):
+    """Private byte reader: BOTH hashes come from authenticated CI provenance.
+
+    No mutation, runtime adaptation or fitting authorization. Strict callers
+    still check their CURRENT signature before tensor deserialization.
+    """
+    import torch
+    if not valid_sha(expected_signature_sha256):
+        raise ValueError("externally authenticated checkpoint signature SHA required")
+    if not valid_sha(expected_manifest_sha256): raise ValueError("externally authenticated exact checkpoint manifest SHA required")
+    path = _directory(directory); manifest_path = regular(path / "manifest.json")
+    if not 0 < manifest_path.stat().st_size <= 32768: raise ValueError("bounded checkpoint manifest required")
+    raw = manifest_path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_manifest_sha256: raise ValueError("checkpoint manifest SHA differs before deserialization")
+    m = strict_json(raw)
+    if (not isinstance(m, dict) or set(m) != {"schema", "state_file", "signature_sha256", "next_batch", "committed_counts", "history_sha256", "checkpoint_boundary"}
+            or m["schema"] != "v7-streaming-checkpoint-manifest-v1"
+            or m["checkpoint_boundary"] != "after_complete_effective_batch_optimizer_and_scheduler_commit"
+            or m["signature_sha256"] != expected_signature_sha256 or type(m["next_batch"]) is not int
+            or not isinstance(m["state_file"], dict) or set(m["state_file"]) != {"name", "bytes", "sha256"}
+            or m["state_file"]["name"] != "state.pt" or not valid_sha(m["state_file"]["sha256"])
+            or type(m["state_file"]["bytes"]) is not int or not 0 < m["state_file"]["bytes"] <= MAX_STATE_BYTES):
+        raise ValueError("exact contained state-file/binding/commit manifest required")
+    source = regular(path / "state.pt")
+    # Hash and load the SAME opened inode; never follow a replaced final symlink.
+    fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as handle:
+        info = os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != m["state_file"]["bytes"]:
+            raise ValueError("regular exact-size non-hardlinked checkpoint required before tensor read")
+        if _hash_handle(handle) != m["state_file"]["sha256"]:
+            raise ValueError("checkpoint tensor SHA differs before deserialization")
+        handle.seek(0)
+        state = torch.load(handle, map_location="cpu", weights_only=True)
+    if (not isinstance(state, dict) or any(state.get(k) != m[k] for k in
+            ("signature_sha256", "next_batch", "committed_counts", "history_sha256"))):
+        raise ValueError("checkpoint tensors/state differ from pinned committed manifest")
+    return m, state
+
+
 def load_checkpoint(engine, directory, *, expected_manifest_sha256):
     """Verify pinned bytes BEFORE deserialization, CPU weights_only=True ONLY."""
-    import torch
     try:
-        if not valid_sha(expected_manifest_sha256): raise ValueError("externally authenticated exact checkpoint manifest SHA required")
-        path = _directory(directory); manifest_path = regular(path / "manifest.json")
-        if not 0 < manifest_path.stat().st_size <= 32768: raise ValueError("bounded checkpoint manifest required")
-        raw = manifest_path.read_bytes()
-        if hashlib.sha256(raw).hexdigest() != expected_manifest_sha256: raise ValueError("checkpoint manifest SHA differs before deserialization")
-        m = strict_json(raw)
-        if (not isinstance(m, dict) or set(m) != {"schema", "state_file", "signature_sha256", "next_batch", "committed_counts", "history_sha256", "checkpoint_boundary"}
-                or m["schema"] != "v7-streaming-checkpoint-manifest-v1"
-                or m["checkpoint_boundary"] != "after_complete_effective_batch_optimizer_and_scheduler_commit"
-                or m["signature_sha256"] != engine.signature_sha256 or type(m["next_batch"]) is not int
-                or not isinstance(m["state_file"], dict) or set(m["state_file"]) != {"name", "bytes", "sha256"}
-                or m["state_file"]["name"] != "state.pt" or not valid_sha(m["state_file"]["sha256"])
-                or type(m["state_file"]["bytes"]) is not int or not 0 < m["state_file"]["bytes"] <= MAX_STATE_BYTES):
-            raise ValueError("exact contained state-file/binding/commit manifest required")
-        source = regular(path / "state.pt")
-        # Hash and load the SAME opened inode; never follow a replaced final symlink.
-        fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW)
-        with os.fdopen(fd, "rb") as handle:
-            info = os.fstat(handle.fileno())
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != m["state_file"]["bytes"]:
-                raise ValueError("regular exact-size non-hardlinked checkpoint required before tensor read")
-            if _hash_handle(handle) != m["state_file"]["sha256"]:
-                raise ValueError("checkpoint tensor SHA differs before deserialization")
-            handle.seek(0)
-            state = torch.load(handle, map_location="cpu", weights_only=True)
-        if (not isinstance(state, dict) or any(state.get(k) != m[k] for k in
-                ("signature_sha256", "next_batch", "committed_counts", "history_sha256"))):
-            raise ValueError("checkpoint tensors/state differ from pinned committed manifest")
+        manifest, state = _load_committed_state(directory,
+            expected_manifest_sha256=expected_manifest_sha256,
+            expected_signature_sha256=engine.signature_sha256)
         engine.restore(state)
-        return m
+        return manifest
     except BaseException:
         engine.abort()
         raise

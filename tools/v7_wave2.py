@@ -1,0 +1,645 @@
+# SPDX-License-Identifier: MIT
+# Original V7 measured wave2 execution; LICENSE-V7. All campaign IO is CI-only.
+"""One shared full20k/2epoch fit -> eight parallel nested gold profile lanes.
+
+No delayed launcher, automatic retry, VAL/held, legacy V6 task runner or product
+promotion. Four hosted-CI sections retain ONE model/AdamW/scheduler/RNG/cursor
+stream. All profiles use the exact resulting initializer, including focal.
+Gold-style replay is fitted inside each base's own A, including inner-A.
+"""
+import argparse
+import gc
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import traceback
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT))
+from tools import v7_learning as l
+from tools.protocol_common import _append_access_record, provenance, require_acceptance, sha256, write_json
+from tools.v7_learning_recipes import recipe_for, gold_phases
+from tools.v7_wave2_recipes import SHARED, WAVE, PROFILES, CHUNK_UPDATES, CHUNKS, LEXICAL_WEIGHTS, ADDED_VALUE_F1_FLOOR
+from spanver.v7_inputs import digest, isolate_fit, nested_graph, valid_sha
+
+OUT = ROOT / "out/v7-wave2"
+PLAN = "data/v7_learning_wave2_001_plan.json"
+WORKFLOW = ".github/workflows/v7-pilot-log-diagnostic.yml"
+BRANCH = "arena/a09b0669-smarty-chumkov"
+REPOSITORY = "Igorr112323/Smarty_Chumkov"
+MODEL_ARTIFACT = "v7-wave2-shared-pretrain"
+WAVE1 = {"wave1-ce-w2-e3":47715996293,"wave1-ce-w2-e4":47715996347,
+         "wave1-ce-w2-e5":47715996454,"wave1-ce-w4-e4":47715996786,
+         "wave1-focal-w2-e4":47715996248,"wave1-focal-w4-e4":47715996519}
+
+
+def activate(cycle):
+    if cycle!=SHARED and cycle not in PROFILES:raise ValueError("explicit fixed wave2 cycle required")
+    l.OUT=OUT; l.ITERATION=cycle; l.RECIPE=recipe_for(cycle)
+
+
+def ci_scope():
+    """First-attempt same-source manual CI only; not a new admission wait."""
+    if (os.environ.get("GITHUB_ACTIONS")!="true" or os.environ.get("GITHUB_EVENT_NAME")!="workflow_dispatch"
+            or os.environ.get("GITHUB_REPOSITORY")!=REPOSITORY or os.environ.get("GITHUB_RUN_ATTEMPT")!="1"
+            or os.environ.get("GITHUB_REF")!="refs/heads/"+BRANCH or not os.environ.get("GITHUB_RUN_ID")
+            or not os.environ.get("GITHUB_SHA") or os.environ.get("SPANVER_SOURCE_SHA")!=os.environ["GITHUB_SHA"]
+            or os.environ.get("SPANVER_V7_WAVE")!=WAVE):
+        raise ValueError("exact-source first-attempt wave2 manual CI required before campaign IO")
+    require_acceptance("User-directed measured V7 wave2: approved TRAIN only, no VAL/held or promotion")
+    current=l.gh("actions/runs/"+os.environ["GITHUB_RUN_ID"])
+    if (current["path"]!=WORKFLOW or current["head_branch"]!=BRANCH
+            or current["head_sha"]!=os.environ["GITHUB_SHA"] or current["event"]!="workflow_dispatch"
+            or current["run_attempt"]!=1 or current["display_title"]!="V7 learning / wave2 / "+WAVE):
+        raise ValueError("fixed registered wave2 workflow/source/identity required")
+    history=l.gh("actions/workflows/v7-pilot-log-diagnostic.yml/runs?event=workflow_dispatch&per_page=100")
+    own=[r for r in history["workflow_runs"] if r["head_branch"]==BRANCH and r["display_title"]==current["display_title"]]
+    if history["total_count"]>100 or len(own)!=1 or own[0]["id"]!=current["id"]:
+        raise ValueError("one wave2 dispatch only; no duplicate/favorable retry")
+    plan=l.read(ROOT/PLAN)
+    inventory=l.source_inventory()
+    if (plan["schema"]!="v7-learning-wave2-plan-v1" or plan["wave"]!=WAVE or plan["profiles"]!=PROFILES
+            or plan["shared_cycle"]!=SHARED or plan["shared_sections"]!=CHUNKS
+            or plan["shared_section_updates"]!=CHUNK_UPDATES or plan["lexical_weights"]!=list(LEXICAL_WEIGHTS)
+            or plan["code_sha256"]!={k:v for k,v in inventory.items() if k!=PLAN}
+            or plan["VAL_or_held_authorized"] or plan["runtime_promotion_authorized"]):
+        raise ValueError("unchanged fixed wave2 definitions/source pins required")
+    return current
+
+
+def require_completed_wave1():
+    """All six existing full5-fold reports AND mandatory diagnostics, not partial."""
+    diagnostic=l.require_completed_diagnostics()
+    receipt=l.read(ROOT/"data/v7_learning_wave1_001_receipt.json")
+    if (receipt["complete_profile_OOF_reports"]!=6 or receipt["complete_outer_folds"]!=30
+            or not receipt["all_declared_gold_schedules_complete"]
+            or receipt["source_sha"]!="17bf6e9b6483cbed808fa888ff7619017d0a0704"
+            or len(receipt["profiles"])!=6 or {p["cycle"] for p in receipt["profiles"]}!=set(WAVE1)):
+        raise ValueError("all six full wave1 results required before next training wave")
+    for profile in receipt["profiles"]:
+        run=l.gh(f"actions/runs/{WAVE1[profile['cycle']]}")
+        if (run["id"]!=profile["run"]["id"] or run["head_sha"]!=receipt["source_sha"]
+                or run["status"]!="completed" or run["conclusion"]!="success" or run["run_attempt"]!=1
+                or run["head_branch"]!=BRANCH or run["event"]!="workflow_dispatch"
+                or run["path"]!=".github/workflows/v7-pilot-log-diagnostic.yml"):
+            raise ValueError("successful exact original wave1 run required; never redispatch it")
+        reports=[s for s in profile["reports"] if s["schema"]=="v7-learning-OOF-v1"]
+        if len(reports)!=1:raise ValueError("one unchanged complete OOF aggregate per wave1 profile")
+        spec=reports[0]
+        if sha256(ROOT/spec["path"])!=spec["sha256"]:raise ValueError("original wave1 OOF bytes differ")
+        report=l.read(ROOT/spec["path"])
+        if (report["iteration"]!=profile["cycle"] or report["provenance"]["sha"]!=run["head_sha"]
+                or str(report["provenance"]["run_id"])!=str(run["id"])
+                or not report["complete_five_fold_OOF"] or report["completed_outer_folds"]!=list(range(5))
+                or report["OOF_evaluated_pairs"]!=551 or report["OOF_evaluated_spans"]!=213
+                or not report["all_pass"] or report["VAL_or_held_opened"]
+                or not all(f["complete_schedule"] for f in report["fit_actual_counts"])):
+            raise ValueError("full551/213 plus complete schedules required; preliminary leadership is not a gate")
+    return {"diagnostic":diagnostic,"full_wave1_profiles":6,"full_wave1_outer_folds":30,
+            "wave1_receipt_sha256":sha256(ROOT/"data/v7_learning_wave1_001_receipt.json")}
+
+
+def output(name,value):
+    path=os.environ.get("GITHUB_OUTPUT")
+    if not path:raise ValueError("explicit job output channel required for pinned handoff")
+    if "\n" in str(value):raise ValueError("one-line typed handoff output")
+    with Path(path).open("a",encoding="utf-8") as handle:handle.write(f"{name}={value}\n")
+
+
+def same_run_report(report):
+    if (report["provenance"]["sha"]!=os.environ["GITHUB_SHA"]
+            or report["provenance"]["run_id"]!=os.environ["GITHUB_RUN_ID"]
+            or str(report["provenance"]["run_attempt"])!="1" or not report["all_pass"]
+            or report["VAL_or_held_opened"]):
+        raise ValueError("successful first-attempt same-run same-source report required")
+
+
+def artifact_metadata(name):
+    run_id=os.environ["GITHUB_RUN_ID"]
+    payload=l.gh(f"actions/runs/{run_id}/artifacts?per_page=100")
+    if payload["total_count"]>100:raise ValueError("bounded whole wave2 artifact inventory required")
+    own=[a for a in payload["artifacts"] if a["name"]==name]
+    if len(own)!=1:raise ValueError("one exact preceding same-run artifact required: "+name)
+    a=own[0];source=a["workflow_run"]
+    if (a["expired"] or not a["digest"].startswith("sha256:") or not valid_sha(a["digest"][7:])
+            or str(source["id"])!=run_id or source["head_sha"]!=os.environ["GITHUB_SHA"]
+            or source["head_branch"]!=BRANCH):
+        raise ValueError("authenticated unexpired exact-source artifact required")
+    return {k:a[k] for k in ("id","name","digest","size_in_bytes","created_at","workflow_run")}
+
+
+def download(name,directory):
+    meta=artifact_metadata(name);directory=Path(directory)
+    _append_access_record(OUT/"input-access.jsonl",{"phase":"intent_before_same_run_artifact_download",
+        **provenance(),"artifact":meta,"VAL_or_held_to_be_opened":False})
+    subprocess.run(["gh","run","download",os.environ["GITHUB_RUN_ID"],"--name",name,"--dir",str(directory)],check=True)
+    write_json(directory/"downloaded-artifact-identity.json",meta)
+    return meta
+
+
+def pinned_file(directory,name,expected):
+    if not valid_sha(expected) or sha256(Path(directory)/name)!=expected:
+        raise ValueError("externally pinned predecessor output SHA required before parsing: "+name)
+    return l.read(Path(directory)/name)
+
+
+def copy_provenance(directory):
+    """Retain all actual read intents in each job's uploaded artifact root."""
+    directory=Path(directory)/"provenance";directory.mkdir(parents=True,exist_ok=True)
+    result={}
+    for source,name in ((OUT/"inputs-gold/gold-access.jsonl","gold-access.jsonl"),
+            (OUT/"input-access.jsonl","input-access.jsonl"),(OUT/"prerequisites.json","prerequisites.json")):
+        if source.is_file():
+            shutil.copyfile(source,directory/name);result["provenance/"+name]=sha256(directory/name)
+    return result
+
+
+def pretrain_section(section):
+    """One fixed5004-update schedule, no restart or per-section LR warmup."""
+    from safetensors.torch import save_file,load_file
+    from tools.v7_engineering_pilot import offline
+    if section not in range(CHUNKS) or l.ITERATION!=SHARED:raise ValueError("explicit common pretrain section0..3")
+    directory=OUT/"shared"/f"section-{section}";directory.mkdir(parents=True,exist_ok=False)
+    parent=None;parents=[]
+    if section:
+        previous=OUT/"parent-section";meta=download(f"v7-wave2-shared-section-{section-1}",previous)
+        parent=pinned_file(previous,"section-result.json",os.environ.get("SPANVER_V7_PARENT_SHA256"))
+        same_run_report(parent)
+        if (parent["schema"]!="v7-wave2-pretrain-section-v1" or parent["section"]!=section-1
+                or parent["source_sha256"]!=l.source_inventory() or parent["recipe"]!=l.RECIPE
+                or parent["fit"]["optimizer_updates"]!=section*CHUNK_UPDATES
+                or not parent["fit"]["section_budget_completed"]):
+            raise ValueError("preceding complete committed section of SAME global fit required")
+        if sha256(previous/"fit/fit.json")!=parent["fit_file_sha256"] or l.read(previous/"fit/fit.json")!=parent["fit"]:
+            raise ValueError("exact parent fit report bytes required")
+        parents=parent["parent_sections"]+[{"section":section-1,"artifact":meta,
+            "report_sha256":sha256(previous/"section-result.json"),
+            "manifest_sha256":parent["fit"]["checkpoint"]["manifest_sha256"]}]
+    gold,gold_info=l.load_gold(OUT/"inputs-gold")
+    synthetic,_=l.load_synthetic(OUT/"generation",download=True,pairs=20016)
+    retained,isolation=isolate_fit(gold+synthetic,[r["pair_id"] for r in synthetic],[r["pair_id"] for r in gold])
+    if len(retained)!=20016:raise ValueError("all20016 original TRAIN rows required; no prefix selection")
+    model,tokenizer,upstream=l.provision_small()
+    # Also preserve the original initialization asset, so a different CPU's
+    # random head initialization can NEVER change the authenticated fit binding.
+    initial=directory/"initial-model.safetensors"
+    if parent is None:
+        save_file({n:t.detach().contiguous() for n,t in model.state_dict().items()},str(initial))
+    else:
+        if sha256(previous/"initial-model.safetensors")!=parent["initial_model_file_sha256"]:
+            raise ValueError("unchanged original common-fit initialization asset required")
+        shutil.copyfile(previous/"initial-model.safetensors",initial)
+        model.load_state_dict(load_file(str(initial),device="cpu"),strict=True)
+        if l.tensor_sha(model.state_dict())!=parent["fit"]["initial_model_sha256"]:
+            raise ValueError("parent numerical initialization differs; no new random-head substitute")
+    encoded=l.Encoded(retained,tokenizer,directory)
+    identity={"gold":gold_info,"generation_report_sha256":sha256(ROOT/l.SYNTHETIC_SOURCES[20016]["report"]),
+              "synthetic_isolation_from_all_gold":isolation,"user_waived_old_research_and_semantic_wait":True}
+    phases=[{"phase":"synthetic","epochs":2,"members":[{"pair_id":r["pair_id"],"source":"synthetic","weight":1.} for r in retained]}]
+    resume=None if parent is None else {"fit_report":parent["fit"],"consumed_path":previous/"fit/consumed-ids.json",
+                                      "checkpoint_directory":previous/"fit/checkpoint"}
+    def progress(point):
+        seconds=point["section_training_seconds"];updates=point["optimizer_updates"]-point["section_start_batch"]
+        point={**point,"section_remaining_seconds_linear_estimate":seconds/updates*(point["section_target_batch"]-point["optimizer_updates"]),
+               "global_remaining_seconds_linear_estimate":seconds/updates*(5004-point["optimizer_updates"]),
+               "estimate_not_completion_promise":True}
+        write_json(directory/"progress.json",point);print(json.dumps({"pretrain_progress":point}),flush=True)
+        # Only aggregate outbound telemetry, through authenticated gh transport;
+        # no model/corpus/network reader is admitted by the numerical callback.
+        # A transport failure is retained but must not discard committed work.
+        telemetry={"schema":"v7-wave2-pretrain-progress-v1","wave":WAVE,"iteration":SHARED,
+            "provenance":provenance(),"section":section,"optimizer_updates":point["optimizer_updates"],
+            "point":point,"campaign_quality_result":None,"checkpoint_may_lag_committed_journal":True,
+            "VAL_or_held_opened":False,"all_pass":True,
+            "PASS_means":"a committed numerical progress observation, NOT complete pretrain or quality"}
+        try:l.public(telemetry,f"wave2-shared-{section}-progress-{point['optimizer_updates']}")
+        except (subprocess.SubprocessError,OSError) as error:
+            write_json(directory/f"telemetry-error-{point['optimizer_updates']}.json",{
+                "error_type":type(error).__name__,"optimizer_updates":point["optimizer_updates"],
+                "fit_continues_from_committed_cursor_no_restart":True})
+    with offline():
+        trained=l.fit(model,encoded,phases,{"name":"synthetic-pretrain","gold_fit_ids":[]},directory/"fit",
+            seconds=None,input_identity=identity,checkpoint=True,resume_from=resume,
+            max_new_updates=CHUNK_UPDATES,progress=progress)
+    if (trained["optimizer_updates"]!=(section+1)*CHUNK_UPDATES or not trained["section_budget_completed"]
+            or trained["committed_counts"]["gold_pairs"]!=0 or trained["consumed_unique_gold_pairs"]!=0
+            or trained["complete_schedule"]!=(section==CHUNKS-1)):
+        raise ValueError("whole registered section, no reset/skipped batches/gold contamination")
+    report={"schema":"v7-wave2-pretrain-section-v1","wave":WAVE,"iteration":SHARED,"section":section,
+        "provenance":provenance(),"source_sha256":l.source_inventory(),"recipe":l.RECIPE,
+        "generated_train_pairs":20016,"retained_train_pairs":len(retained),"fit":trained,
+        "fit_file_sha256":sha256(directory/"fit/fit.json"),"parent_sections":parents,"input_journal_sha256":copy_provenance(directory),
+        "initial_model_file_sha256":sha256(initial),
+        "shared_pretrain_is_one_stateful_fit":True,"gold_style_statistics_in_common_pretrain":False,
+        "gold_labels_used_for_synthetic_fit":False,"VAL_or_held_opened":False,"runtime_promoted":False,"all_pass":True}
+    write_json(directory/"section-result.json",report);output("report_sha256",sha256(directory/"section-result.json"))
+    if section==CHUNKS-1:
+        if (trained["consumed_unique_synthetic_pairs"]!=20016 or trained["committed_counts"]["synthetic_pairs"]!=40032
+                or trained["completed_epochs_by_phase"]!={"synthetic":2} or len(trained["cross_job_continuations"])!=3):
+            raise ValueError("full20,016x2epochs with3actual state handoffs required")
+        final=OUT/"shared-pretrain";final.mkdir(parents=True,exist_ok=False)
+        save_file({n:t.detach().contiguous() for n,t in model.state_dict().items()},str(final/"model.safetensors"))
+        (final/"fit").mkdir();shutil.copyfile(directory/"fit/consumed-ids.json",final/"fit/consumed-ids.json")
+        pre={"schema":"v7-wave2-shared-pretrain-v1","wave":WAVE,"iteration":SHARED,"provenance":provenance(),
+            "source_sha256":l.source_inventory(),"recipe":l.RECIPE,"upstream":upstream,"inputs":identity,
+            "generated_train_pairs":20016,"retained_train_pairs":len(retained),"fit":trained,
+            "parent_sections":parents,"final_section_report_sha256":sha256(directory/"section-result.json"),
+            "model_file":{"sha256":sha256(final/"model.safetensors"),"bytes":(final/"model.safetensors").stat().st_size},
+            "gold_labels_used_for_synthetic_fit":False,"gold_style_statistics_in_common_pretrain":False,
+            "training_performed":True,"semantic_review_completed":False,"VAL_or_held_opened":False,"all_pass":True}
+        write_json(final/"pretrain.json",pre)
+        receipt={"schema":"v7-wave2-shared-pretrain-receipt-v1","wave":WAVE,"provenance":provenance(),
+            "shared_fit_count":1,"artifact_name":MODEL_ARTIFACT,"pretrain_report_sha256":sha256(final/"pretrain.json"),
+            "model_file":pre["model_file"],"consumed_file_sha256":sha256(final/"fit/consumed-ids.json"),
+            "source_sha256":l.source_inventory(),"actual_updates":5004,"actual_unique_synthetic":20016,
+            "actual_synthetic_presentations":40032,"actual_complete_synthetic_epochs":2,
+            "stateful_cross_job_handoffs":trained["cross_job_continuations"],"shared_by_profiles":list(PROFILES),
+            "VAL_or_held_opened":False,"runtime_promoted":False,"all_pass":True}
+        write_json(final/"shared-receipt.json",receipt);output("receipt_sha256",sha256(final/"shared-receipt.json"))
+        l.public(pre,"wave2-shared-pretrain")
+    l.public(report,f"wave2-shared-section-{section}")
+    return report
+
+
+def verify_shared():
+    """All lane recipes consume SAME independently pinned gold-free initializer."""
+    directory=OUT/"pretrain";meta=download(MODEL_ARTIFACT,directory)
+    receipt=pinned_file(directory,"shared-receipt.json",os.environ.get("SPANVER_V7_PRETRAIN_RECEIPT_SHA256"))
+    same_run_report(receipt)
+    pre=pinned_file(directory,"pretrain.json",receipt["pretrain_report_sha256"]);same_run_report(pre)
+    actual=pre["fit"]
+    if (receipt["schema"]!="v7-wave2-shared-pretrain-receipt-v1" or pre["schema"]!="v7-wave2-shared-pretrain-v1"
+            or receipt["wave"]!=WAVE or receipt["source_sha256"]!=l.source_inventory() or pre["source_sha256"]!=l.source_inventory()
+            or pre["recipe"]!=recipe_for(SHARED) or pre["iteration"]!=SHARED
+            or pre["gold_labels_used_for_synthetic_fit"] or pre["gold_style_statistics_in_common_pretrain"]
+            or receipt["shared_fit_count"]!=1 or receipt["shared_by_profiles"]!=list(PROFILES)
+            or not actual["complete_schedule"] or actual["optimizer_updates"]!=5004
+            or actual["completed_epochs_by_phase"]!={"synthetic":2} or actual["consumed_unique_synthetic_pairs"]!=20016
+            or actual["committed_counts"]["synthetic_pairs"]!=40032 or actual["committed_counts"]["gold_pairs"]!=0
+            or actual["consumed_unique_gold_pairs"]!=0 or len(actual["cross_job_continuations"])!=3
+            or pre["model_file"]!=receipt["model_file"] or sha256(directory/"model.safetensors")!=receipt["model_file"]["sha256"]
+            or (directory/"model.safetensors").stat().st_size!=receipt["model_file"]["bytes"]
+            or sha256(directory/"fit/consumed-ids.json")!=receipt["consumed_file_sha256"]):
+        raise ValueError("complete common20k/2epoch initializer/receipt required, never CE737 or a restarted prefix")
+    return pre,{"artifact":meta,"receipt_sha256":sha256(directory/"shared-receipt.json"),"model_file":pre["model_file"],
+                "new_synthetic_updates_in_consumer":0,"common_pretrain_count":1}
+
+
+def replay_for(gold,retained,fitting,excluded):
+    worlds=sorted({r["source_group"] for r in retained},key=lambda g:digest(["v7-replay",l.SEED,g]))[:l.RECIPE["replay_worlds"]]
+    replay=[r for r in retained if r["source_group"] in set(worlds)]
+    if len(replay)!=120:raise ValueError("same120-row complete-world replay budget required")
+    if l.RECIPE["goldstyle"]:
+        from spanver.v7_goldstyle import adapt_replay
+        replay,style=adapt_replay(replay,fitting,admitted_gold=gold,excluded_ids=excluded)
+        from tools.data_quality import inspect_strict
+        qc=inspect_strict(replay)
+        if not qc["ok"]:raise ValueError("own-A style view failed strict coordinate/TRAIN QC")
+        style["strict_coordinate_QC"]={k:v for k,v in qc.items() if k not in {"examples","repeated_pair_ids"}}
+    else:
+        style={"generator":"unchanged_original_minimal_value_spans","replay_rows":len(replay),
+               "gold_style_statistics_used":False,"C_T_used_for_style_fit":False}
+    return replay,style
+
+
+def fit_base(gold,retained,chain,node,pre,tokenizer,directory,*,inner=None):
+    """One real encoder+lexical+IDF fit with exact same exclusion membership."""
+    import torch
+    from safetensors.torch import load_file, save_file
+    from tools.v7_engineering_pilot import load_native, offline
+    from spanver.v7_token_model import build_token_classifier
+    directory=Path(directory);directory.mkdir(parents=True,exist_ok=False)
+    by_id={r["pair_id"]:r for r in gold}
+    fitting,isolation=isolate_fit(gold,node["fit_gold_ids"],node["excluded_gold_ids"])
+    if [r["pair_id"] for r in fitting]!=node["fit_gold_ids"]:raise ValueError("frozen graph membership changed")
+    targets=[by_id[pid] for pid in node["predict_ids"]]
+    replay,style=replay_for(gold,retained,fitting,node["excluded_gold_ids"])
+    write_json(directory/"style-audit.json",style);write_json(directory/"actual-replay-rows.json",replay)
+    encoded=l.Encoded(gold+replay,tokenizer,directory)
+    with offline():
+        base,_,_=load_native(OUT/"upstream-small");model=build_token_classifier(base).train()
+        model.load_state_dict(load_file(str(OUT/"pretrain/model.safetensors"),device="cpu"),strict=True)
+        if l.tensor_sha(model.state_dict())!=pre["fit"]["final_model_sha256"]:raise ValueError("same full synthetic initializer required for EVERY base")
+        torch.manual_seed(l.SEED+100*chain["outer_fold"]+(0 if inner is None else inner+1))
+        fitted=l.fit(model,encoded,gold_phases(fitting,replay,l.RECIPE),
+            {"name":f"outer-{chain['outer_fold']}-"+("refit-A" if inner is None else f"inner-{inner}"),**node},
+            directory/"fit",seconds=None,input_identity={"pretrain_model":pre["model_file"],"own_A_isolation":isolation,
+                "style_sha256":digest(style),"style_fit_only_own_A":True},checkpoint=False)
+        if (not fitted["complete_schedule"] or fitted["consumed_unique_gold_pairs"]!=len(fitting)
+                or fitted["consumed_unique_synthetic_pairs"]!=120
+                or fitted["completed_epochs_by_phase"]!={"high_weight_gold_with_synthetic_replay":l.RECIPE["gold_replay_epochs"]}):
+            raise ValueError("all registered own-A gold/replay epochs required, no prefix called a full fit")
+        encoder=l.infer(model,encoded,targets)
+        lexical,lex_info,native=l.lexical_scores(fitting,targets,encoder,directory/"lexical",
+            10*chain["outer_fold"]+(0 if inner is None else inner+1),include_native=True)
+        if inner is None:save_file({n:t.detach().contiguous() for n,t in model.state_dict().items()},str(directory/"refit-model.safetensors"))
+    del model,base;gc.collect()
+    scores={"encoder":encoder,"lexical":lexical}
+    record={"inner_fold":inner,"node":node,"fit_gold_ids":{b:node["fit_gold_ids"] for b in ("encoder","lexical","idf")},
+            "shared_pretrain_gold_labels_used":False,"scores":scores,"native_lexical":native}
+    write_json(directory/"base-emissions-and-membership.json",record)
+    summary={k:fitted[k] for k in ("optimizer_updates","complete_schedule","completed_epochs_by_phase",
+        "consumed_unique_gold_pairs","consumed_unique_synthetic_pairs","committed_counts","positive_weight","training_seconds",
+        "initial_model_sha256","final_model_sha256")}
+    summary.update({"inner_fold":inner,"lexical":lex_info,"style":style,"fit_file_sha256":sha256(directory/"fit/fit.json"),
+        "encoder_membership_sha256":sha256(directory/"fit/membership.json"),
+        "lexical_membership_sha256":sha256(directory/"lexical/membership.json"),
+        "emissions_sha256":sha256(directory/"base-emissions-and-membership.json"),
+        "inner_model_weights_retained":False,"refit_model_weights_retained":inner is None,
+        "gold_optimizer_restart_or_cross_job_resume_claimed":False})
+    return record,summary
+
+
+def arm_specs():
+    result={}
+    for weight in LEXICAL_WEIGHTS:
+        key="DL" if weight==0 else "lexical_projection_only" if weight==1 else f"blend_lexical{round(weight*100):02d}_DL{round((1-weight)*100):02d}"
+        for objective in ("fpr_budget","max_span_f1"):
+            result[key+"__"+objective]={"source":key,"geometry":"token","lexical_weight":weight,
+                "objective":objective,"category":"lexical-only" if weight==1 else "DL-diagnostic" if weight==0 else "blend-grid",
+                "eligible_for_final_ensemble":weight>0 and objective=="fpr_budget"}
+    for source,geometry,category in (("stack_token_inner_OOF","token","stacking"),
+            ("stack_native_inner_OOF_GBM","native","stacking"),
+            ("stack_native_lexical_geometry_no_DL","native","lexical-only-meta-ablation"),
+            ("lexical_native_only","native","lexical-only")):
+        for objective in ("fpr_budget","max_span_f1"):
+            result[source+"__"+objective]={"source":source,"geometry":geometry,"objective":objective,"category":category,
+                "eligible_for_final_ensemble":objective=="fpr_budget"}
+    return result
+
+
+def native_choose(rows,scores,directory):
+    import numpy as np
+    from spanver.v7_candidate_stacking import policy_candidates,decode_policy
+    from tools.v7_diagnostics import fast_counts
+    from tools.bootstrap_v6 import rates
+    candidates=policy_candidates(l.THRESHOLDS);counts=np.empty((len(candidates),len(rows),7),dtype=np.int64)
+    for j,row in enumerate(rows):
+        cache={}
+        for i,policy in enumerate(candidates):
+            predicted=decode_policy(row["model_output"],scores[row["pair_id"]],policy)
+            key=tuple((s["start"],s["end"]) for s in predicted)
+            if key not in cache:cache[key]=fast_counts(row,predicted)
+            counts[i,j]=cache[key]
+    points=rates(counts.sum(axis=1));selected={}
+    for objective in ("fpr_budget","max_span_f1"):
+        eligible=[i for i,(_,fpr) in enumerate(points) if objective=="max_span_f1" or fpr<=.35]
+        winner=max(eligible,key=lambda i:(points[i,0],-points[i,1],candidates[i]["threshold"] is None,-i))
+        selected[objective]={**candidates[winner],"grid_index":winner,"grid_sha256":digest(candidates),
+            "calibration_SpanF1":float(points[winner,0]),"calibration_tokenFPR":float(points[winner,1]),
+            "calibration_budget":.35 if objective=="fpr_budget" else None,"objective":objective,
+            "target_labels_used_for_policy":False,"per_type_thresholds":False}
+    directory=Path(directory);directory.mkdir(parents=True,exist_ok=False)
+    np.savez_compressed(directory/"C-counts.npz",counts=counts)
+    write_json(directory/"C-grid.json",candidates);write_json(directory/"C-row-order.json",[r["pair_id"] for r in rows])
+    return selected
+
+
+def gold_fold(fold):
+    import numpy as np
+    from spanver.evaluate import metrics
+    from spanver.v7_stacking import validate_exclusions,fit_meta,apply_meta
+    from spanver import v7_candidate_stacking as native
+    from spanver.v7_decoding import decode_policy
+    from tools.v7_diagnostics import choose,length_histograms
+    from tools.v7_engineering_pilot import offline
+    if l.ITERATION not in PROFILES or fold not in range(5):raise ValueError("one explicit profile/outer fold")
+    directory=OUT/"folds"/l.ITERATION/str(fold);directory.mkdir(parents=True,exist_ok=False)
+    gold,gold_info=l.load_gold(OUT/"inputs-gold");retained,_=l.load_synthetic(OUT/"generation",download=True,pairs=20016)
+    retained,isolation=isolate_fit(gold+retained,[r["pair_id"] for r in retained],[r["pair_id"] for r in gold])
+    if len(retained)!=20016:raise ValueError("unchanged original20k replay source required")
+    pre,initialization=verify_shared()
+    graph=nested_graph(gold);chain=graph["chains"][fold];by_id={r["pair_id"]:r for r in gold}
+    write_json(directory/"executed-DAG.json",chain)
+    # Provision/configure runtime ONCE. Later nodes load native local bytes;
+    # none resets global interop thread configuration or imports task weights.
+    unused,tokenizer,_=l.provision_small();del unused;gc.collect()
+    refit,refit_info=fit_base(gold,retained,chain,chain["refit_A"],pre,tokenizer,directory/"refit-A")
+    records,inner_info=[],[]
+    for node in chain["inner_OOF"]:
+        record,info=fit_base(gold,retained,chain,node,pre,tokenizer,directory/f"inner-{node['inner_fold']}",inner=node["inner_fold"])
+        records.append(record);inner_info.append(info)
+    validation=validate_exclusions(gold,chain,records,{k:v for k,v in refit.items() if k in ("fit_gold_ids","shared_pretrain_gold_labels_used","scores")})
+    fitting=[by_id[i] for i in chain["A_fit_ids"]];calibration=[by_id[i] for i in chain["C_calibration_ids"]]
+    targets=[by_id[i] for i in chain["outer_target_ids"]];predict_rows=[by_id[i] for i in chain["refit_A"]["predict_ids"]]
+    meta,mat=fit_meta(fitting,records);np.savez_compressed(directory/"A-inner-OOF-token-meta-matrix.npz",**mat)
+    write_json(directory/"token-meta-head.json",meta)
+    sources={"stack_token_inner_OOF":apply_meta(refit["scores"]["encoder"],refit["scores"]["lexical"],meta),
+             "lexical_native_only":refit["native_lexical"]}
+    for include_DL,name in ((True,"stack_native_inner_OOF_GBM"),(False,"stack_native_lexical_geometry_no_DL")):
+        head,mat=native.fit_meta(fitting,records,include_DL=include_DL)
+        np.savez_compressed(directory/(name+"-A-meta-matrix.npz"),**mat);write_json(directory/(name+"-meta-head.json"),head)
+        sources[name]=native.apply_meta(predict_rows,refit["scores"]["encoder"],refit["native_lexical"],head)
+    specs=arm_specs()
+    for spec in specs.values():
+        source=spec["source"]
+        if source in sources:continue
+        weight=spec["lexical_weight"]
+        sources[source]={pid:{"offsets":scored["offsets"],"probabilities":[(1-weight)*a+weight*b for a,b in
+            zip(scored["probabilities"],refit["scores"]["lexical"][pid]["probabilities"])]} for pid,scored in refit["scores"]["encoder"].items()}
+    policies={};predictions={};arms={};histograms={}
+    for name,scored in sources.items():
+        geometry=next(s["geometry"] for s in specs.values() if s["source"]==name)
+        policies[name]=(choose(calibration,scored,directory/"calibration",name) if geometry=="token" else
+                        native_choose(calibration,scored,directory/"calibration"/name))
+    for arm,spec in specs.items():
+        scored=sources[spec["source"]];policy=policies[spec["source"]][spec["objective"]]
+        decoder=decode_policy if spec["geometry"]=="token" else native.decode_policy
+        predictions[arm]={r["pair_id"]:decoder(r["model_output"],scored[r["pair_id"]],policy) for r in targets}
+        arms[arm]={"specification":spec,"policy":policy,"outer_metrics":metrics(targets,lambda r:predictions[arm][r["pair_id"]])}
+        histograms[arm]=length_histograms(targets,refit["scores"]["encoder"],predictions[arm])
+    write_json(directory/"C-T-all-arm-emissions.json",sources);write_json(directory/"T-predictions.json",predictions)
+    write_json(directory/"graph-validation.json",validation)
+    access=copy_provenance(directory)
+    # Memberships, learned heads and model tensors are CI-only; public evidence
+    # contains aggregate counts/hashes, not A/T source identities or coefficients.
+    report={"schema":"v7-wave2-gold-fold-v1","wave":WAVE,"iteration":l.ITERATION,"outer_fold":fold,
+        "provenance":provenance(),"source_sha256":l.source_inventory(),"recipe":l.RECIPE,"gold_contract":l.GOLD_CONTRACT,
+        "gold_source":gold_info,"role_counts":{"A":len(fitting),"C":len(calibration),"T":len(targets)},
+        "synthetic_initialization":initialization,"refit_actual_counts":refit_info,"inner_actual_counts":inner_info,
+        "graph_validation":validation,"real_encoder_nodes":4,"real_lexical_IDF_nodes":4,
+        "real_meta_nodes":3,"meta_only_A_inner_OOF":True,"goldstyle_only_own_A_per_base":True,
+        "arms":arms,"predicted_span_length_histograms":histograms,
+        "gold_span_length_histograms":length_histograms(targets,refit["scores"]["encoder"]),
+        "raw_files":{"T-predictions.json":sha256(directory/"T-predictions.json"),
+            "C-T-all-arm-emissions.json":sha256(directory/"C-T-all-arm-emissions.json"),
+            "executed-DAG.json":sha256(directory/"executed-DAG.json"),**access},
+        "semantic_review_completed":False,"VAL_or_held_opened":False,"runtime_promoted":False,"all_pass":True}
+    write_json(directory/"fold-result.json",report)
+    l.public(report,f"wave2-{l.ITERATION}-outer-{fold}")
+    return report
+
+
+def collect():
+    import numpy as np
+    from spanver.v7_inputs import components
+    from tools.bootstrap_v6 import rates,weights
+    from tools.v7_diagnostics import summarize,historical_reference,add_histograms
+    if l.ITERATION not in PROFILES:raise ValueError("one fixed gold profile")
+    directory=OUT/"OOF"/l.ITERATION;directory.mkdir(parents=True,exist_ok=False)
+    gold,gold_info=l.load_gold(OUT/"inputs-gold");graph=nested_graph(gold)
+    pre,initialization=verify_shared();specs=arm_specs();predictions={a:{} for a in specs}
+    folds={};sources=[];histograms={a:[] for a in specs};gold_hist=[];policies={a:[] for a in specs}
+    available=l.gh(f"actions/runs/{os.environ['GITHUB_RUN_ID']}/artifacts?per_page=100")
+    if available["total_count"]>100:raise ValueError("bounded whole wave2 artifact list")
+    names={a["name"] for a in available["artifacts"]}
+    for fold in range(5):
+        name=f"v7-wave2-{l.ITERATION}-outer-{fold}"
+        if name not in names:continue  # Missing/failed fits stay explicitly PARTIAL.
+        own_dir=OUT/"downloaded-folds"/str(fold);source=download(name,own_dir)
+        path=own_dir/"fold-result.json"
+        if not path.is_file():continue  # Failed journal-only artifact is retained, not a numerical fold.
+        own=l.read(path);same_run_report(own)
+        if (own["schema"]!="v7-wave2-gold-fold-v1" or own["iteration"]!=l.ITERATION or own["outer_fold"]!=fold
+                or own["recipe"]!=l.RECIPE or own["source_sha256"]!=l.source_inventory()
+                or own["synthetic_initialization"]["receipt_sha256"]!=initialization["receipt_sha256"]
+                or own["synthetic_initialization"]["model_file"]!=pre["model_file"]
+                or not own["refit_actual_counts"]["complete_schedule"]
+                or not all(i["complete_schedule"] for i in own["inner_actual_counts"])
+                or len(own["inner_actual_counts"])!=3 or not own["meta_only_A_inner_OOF"]
+                or own["graph_validation"]["A_meta_pairs"]!=len(graph["chains"][fold]["A_fit_ids"])):
+            raise ValueError("completed source/initializer-matched genuine nested fold required")
+        for name,expected in own["raw_files"].items():
+            if sha256(own_dir/name)!=expected:raise ValueError("unchanged raw fold evidence required")
+        if l.read(own_dir/"executed-DAG.json")!=graph["chains"][fold]:raise ValueError("same frozen5x3 membership required")
+        scored=l.read(own_dir/"T-predictions.json")
+        if set(scored)!=set(specs):raise ValueError("all preregistered arms including weak outcomes required")
+        for arm in specs:
+            if set(scored[arm])!=set(graph["chains"][fold]["outer_target_ids"]):raise ValueError("complete excluded T in each fold")
+            predictions[arm].update(scored[arm]);histograms[arm].append(own["predicted_span_length_histograms"][arm])
+            policies[arm].append({"outer_fold":fold,**own["arms"][arm]["policy"]})
+        folds[fold]=own;sources.append(source);gold_hist.append(own["gold_span_length_histograms"])
+    evaluated=[r for r in gold if r["pair_id"] in predictions[next(iter(specs))]]
+    if not evaluated:raise ValueError("no completed numerical fold; no synthetic replacement score")
+    arms=summarize(evaluated,predictions,directory/"metrics")
+    # Paired conditional deltas use identical source-component draws, not two
+    # unrelated marginal CIs. They exclude retraining/selection uncertainty.
+    arrays=np.load(directory/"metrics/seven-counts.npz",allow_pickle=False)
+    groups=components(evaluated);draws=np.load(directory/"metrics/bootstrap-weights.npz",allow_pickle=False)["weights"]
+    draw_rates={a:rates(draws@np.asarray([arrays[a][g].sum(axis=0) for g in groups])) for a in specs}
+    for arm,spec in specs.items():
+        point=arms[arm];point["specification"]=spec
+        point["eligible_for_final_ensemble"]=spec["eligible_for_final_ensemble"]
+        point["contract_qualified_complete_full5fold"]=(set(folds)==set(range(5)) and
+            point["contract_point_met"] and spec["eligible_for_final_ensemble"])
+        point["above_user_0_372_at_actual_FPR_le_0_40"]=point["SpanF1"]>ADDED_VALUE_F1_FLOOR and point["tokenFPR"]<=.40
+        point["added_value_complete_full5fold"]=(set(folds)==set(range(5)) and
+            point["above_user_0_372_at_actual_FPR_le_0_40"] and spec["eligible_for_final_ensemble"])
+        objective=spec["objective"]
+        controls=["lexical_projection_only__"+objective,"lexical_native_only__"+objective]
+        if spec["source"]=="stack_native_inner_OOF_GBM":controls.append("stack_native_lexical_geometry_no_DL__"+objective)
+        point["paired_conditional_delta_vs_same_protocol_controls"]={}
+        for control in controls:
+            delta=draw_rates[arm]-draw_rates[control]
+            point["paired_conditional_delta_vs_same_protocol_controls"][control]={
+                "SpanF1_point":point["SpanF1"]-arms[control]["SpanF1"],
+                "tokenFPR_point":point["tokenFPR"]-arms[control]["tokenFPR"],
+                "CI95":dict(zip(("SpanF1","tokenFPR"),np.quantile(delta,[.025,.975],axis=0).T.tolist()))}
+    report={"schema":"v7-wave2-OOF-v1","wave":WAVE,"iteration":l.ITERATION,"provenance":provenance(),
+        "source_sha256":l.source_inventory(),"recipe":l.RECIPE,"gold_source":gold_info,"gold_contract":l.GOLD_CONTRACT,
+        "synthetic_initialization":initialization,"new_synthetic_pretrain_updates_in_this_lane":0,
+        "shared_pretrain_updates":5004,"shared_pretrain_unique_pairs":20016,"shared_pretrain_presentations":40032,
+        "shared_complete_synthetic_epochs":2,"complete_five_fold_OOF":set(folds)==set(range(5)),
+        "completed_outer_folds":sorted(folds),"OOF_pairs":len(evaluated),"OOF_spans":sum(len(r["spans"]) for r in evaluated),
+        "scope":"FULL5-FOLD" if len(folds)==5 else "PARTIAL_NOT_FULL5FOLD","input_journal_sha256":copy_provenance(directory),
+        "fold_actual_counts":[{"outer_fold":i,"roles":f["role_counts"],"refit":f["refit_actual_counts"],"inner":f["inner_actual_counts"]} for i,f in folds.items()],
+        "real_encoder_nodes":4*len(folds),"real_lexical_IDF_nodes":4*len(folds),"real_meta_nodes":3*len(folds),
+        "arms":arms,"arm_categories":["stacking","blend-grid","lexical-only","DL-diagnostic","lexical-only-meta-ablation"],
+        "GBM_historical_reference":historical_reference(),"policies_by_outer_fold":policies,
+        "predicted_span_length_histograms":{a:add_histograms(h) for a,h in histograms.items()},
+        "gold_span_length_histograms":add_histograms(gold_hist),"raw_fold_artifacts":sources,
+        "same_protocol_lexical_controls_do_not_replace_historical_anchor":True,
+        "CI_scope":"source-component conditional on fitted nodes/policies; NOT full retraining/selection uncertainty",
+        "outer_labels_used_for_fit_or_policy":False,"development_comparison_not_new_independent_test":True,
+        "VAL_or_held_opened":False,"runtime_promoted":False,"all_pass":True,
+        "PASS_means":"measurement integrity including weak/partial outcomes; NOT quality acceptance"}
+    write_json(directory/"OOF-predictions.json",predictions)
+    write_json(directory/"row-order.json",{"pair_ids":[r["pair_id"] for r in evaluated],"source_components":groups})
+    write_json(directory/"result.json",report)
+    render_rows(report,directory/"RESULTS.md")
+    l.public(report,"wave2-"+l.ITERATION+"-OOF")
+    return report
+
+
+def render_rows(report,path):
+    ref=report["GBM_historical_reference"]
+    lines=["# V7 wave2 — "+report["iteration"],"",f"**{report['scope']}**: {report['OOF_pairs']}pairs / {report['OOF_spans']}spans; folds {report['completed_outer_folds']}.","",
+        "Same-protocol lexical controls are NOT the historical multi-base GBM. Unrestricted maxSpanF1 does not waive .50/.40. Added-value bar: >.372 at FPR<=.40.","",
+        "| Arm | Category | SpanF1 | GBM F1 | tokenFPR | GBM FPR | Span TP/FP/FN | Token TP/FP/FN/TN |",
+        "|---|---|---:|---:|---:|---:|---|---|"]
+    for arm,point in report["arms"].items():
+        span,token=point["metrics"]["span_level"],point["metrics"]["token_level"]
+        counts="/".join(str(span[k]) for k in ("tp","fp","fn"));tokens="/".join(str(token[k]) for k in ("tp","fp","fn","tn"))
+        lines.append(f"| {arm} | {point['specification']['category']} | {point['SpanF1']:.6f} | {ref['SpanF1']:.6f} | {point['tokenFPR']:.6f} | {ref['tokenFPR']:.6f} | {counts} | {tokens} |")
+    lines += ["","Raw matrices, fixed/learned heads, memberships, journals, paired conditional deltas and histograms are CI artifacts. VAL/held closed; no runtime promotion."]
+    Path(path).write_text("\n".join(lines)+"\n",encoding="utf-8")
+    summary=os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with Path(summary).open("a",encoding="utf-8") as handle:handle.write("\n".join(lines)+"\n")
+
+
+def wave_report():
+    directory=OUT/"wave-report";directory.mkdir(parents=True,exist_ok=False)
+    available=l.gh(f"actions/runs/{os.environ['GITHUB_RUN_ID']}/artifacts?per_page=100")
+    if available["total_count"]>100:raise ValueError("whole wave2 artifact inventory required")
+    names={a["name"] for a in available["artifacts"]};reports=[]
+    for profile in PROFILES:
+        name=f"v7-wave2-{profile}-OOF"
+        if name not in names:continue
+        own_dir=OUT/"profile-reports"/profile;download(name,own_dir)
+        path=own_dir/"result.json"
+        if not path.is_file():continue
+        report=l.read(path);same_run_report(report)
+        if (report["schema"]!="v7-wave2-OOF-v1" or report["iteration"]!=profile
+                or report["source_sha256"]!=l.source_inventory() or report["recipe"]!=recipe_for(profile)):
+            raise ValueError("one unchanged same-source OOF report per fixed profile")
+        reports.append(report);render_rows(report,directory/(profile+".md"))
+    if not reports:raise ValueError("no completed OOF collector; no wave-quality score exists")
+    initializers={r["synthetic_initialization"]["receipt_sha256"] for r in reports}
+    if len(initializers)!=1:raise ValueError("one common initializer across ALL profiles, not8duplicated fits")
+    report={"schema":"v7-wave2-all-profiles-v1","wave":WAVE,"provenance":provenance(),"source_sha256":l.source_inventory(),
+        "registered_profiles":list(PROFILES),"available_profile_reports":[r["iteration"] for r in reports],
+        "complete_profile_reports":[r["iteration"] for r in reports if r["complete_five_fold_OOF"]],
+        "all8profiles_full5fold":len(reports)==8 and all(r["complete_five_fold_OOF"] for r in reports),
+        "shared_pretrain_fit_count":1,"shared_pretrain_receipt_sha256":next(iter(initializers)),
+        "input_journal_sha256":copy_provenance(directory),
+        "summaries":[{"profile":r["iteration"],"scope":r["scope"],"OOF_pairs":r["OOF_pairs"],"OOF_spans":r["OOF_spans"],
+                      "arms":r["arms"],"GBM_historical_reference":r["GBM_historical_reference"]} for r in reports],
+        "VAL_or_held_opened":False,"runtime_promoted":False,"all_pass":True}
+    write_json(directory/"result.json",report);l.public(report,"wave2-all-profiles")
+    return report
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage",choices=("pretrain-section","gold-fold","collect","wave-report"),required=True)
+    parser.add_argument("--section",type=int,choices=range(4));parser.add_argument("--fold",type=int,choices=range(5))
+    args=parser.parse_args();activate(os.environ.get("SPANVER_V7_CYCLE",SHARED))
+    try:
+        ci_scope();prerequisites=require_completed_wave1()
+        write_json(OUT/"prerequisites.json",prerequisites)
+        if args.stage=="pretrain-section":return pretrain_section(args.section)
+        if args.stage=="gold-fold":return gold_fold(args.fold)
+        if args.stage=="collect":return collect()
+        return wave_report()
+    except BaseException as error:
+        # Retain errors/prefixes under the artifact selected by this exact job;
+        # never manufacture predictions for a missing numerical fit.
+        directory=(OUT/"shared"/f"section-{args.section}" if args.stage=="pretrain-section" else
+            OUT/"folds"/l.ITERATION/str(args.fold) if args.stage=="gold-fold" else
+            OUT/"OOF"/l.ITERATION if args.stage=="collect" else OUT/"wave-report")
+        directory.mkdir(parents=True,exist_ok=True)
+        (directory/"failure-traceback.txt").write_text(traceback.format_exc(),encoding="utf-8")
+        report={"schema":"v7-wave2-failure-v1","wave":WAVE,"iteration":l.ITERATION,"provenance":provenance(),
+            "stage":args.stage,"section":args.section,"fold":args.fold,"error_type":type(error).__name__,
+            "quality_result":None,"no_favorable_retry_or_substitute_score":True,"VAL_or_held_opened":False,"all_pass":False}
+        copy_provenance(directory);write_json(directory/"failure.json",report)
+        try:l.public(report,f"wave2-failure-{args.stage}-{l.ITERATION}-{args.fold}-{args.section}")
+        except Exception:pass  # Preserve original failure + raw traceback.
+        raise
+
+
+if __name__=="__main__":main()

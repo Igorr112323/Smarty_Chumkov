@@ -66,6 +66,15 @@ def source_inventory():
         "tools/v7_learning_recipes.py", "spanver/v7_decoding.py", "tests/test_v7_learning.py",
         "tests/test_v7_decoding.py", "tests/test_v7_learning_recipes.py",
         "spanver/v7_stacking.py", "tests/test_v7_stacking.py",
+        "tools/v7_wave2_recipes.py", "tools/v7_runtime_continuation.py",
+        "tools/v7_wave2.py", "spanver/v7_goldstyle.py", "spanver/v7_candidate_stacking.py",
+        "tests/test_v7_wave2.py", "tests/test_v7_runtime_continuation.py",
+        ".github/workflows/v7-wave2.yml", "data/v7_learning_wave2_001_plan.json",
+        "tools/data_quality.py", "tools/v7_prepare_synthetic.py",
+        "tests/v7_authored_training.py", "tests/test_v7_fit_engine.py", "tests/test_v7_checkpoint.py",
+        "tests/conftest.py", "tests/isolation/unit_data_guard.py", "tests/isolation/sitecustomize.py",
+        "tools/v7_diagnostics.py", "tests/test_v7_diagnostics.py",
+        "data/stage1_tradeoff_receipt.json", "docs/reports/stage1-evidence/tradeoff.json",
         "data/v7_learning_extension_receipt.json", "docs/reports/v7-evidence/learning-generation-20k.json",
         "data/v7_learning_shared_pretrain_001.json", "docs/reports/v7-evidence/learning-small-ce-001/pretrain.json"}
     if RECIPE.get("require_completed_diagnostics"):
@@ -73,7 +82,8 @@ def source_inventory():
         # diagnosis, not just to the existence of dispatch/status metadata.
         paths.update({"data/v7_learning_diagnostic_001_receipt.json",
             "docs/reports/v7-evidence/learning-diagnostic-001/synthetic-dev.json",
-            "docs/reports/v7-evidence/learning-diagnostic-001/gold-OOF.json"})
+            "docs/reports/v7-evidence/learning-diagnostic-001/gold-OOF.json",
+            "data/v7_learning_wave1_001_receipt.json"})
     return {name: sha256(ROOT / name) for name in sorted(paths)}
 
 
@@ -265,7 +275,8 @@ def tensor_sha(values):
     return result.hexdigest()
 
 
-def fit(model, encoded, phases, node, directory, *, seconds, input_identity, checkpoint):
+def fit(model, encoded, phases, node, directory, *, seconds, input_identity, checkpoint,
+        resume_from=None, max_new_updates=None, progress=None):
     import torch
     from spanver.v7_fit_engine import MILFitEngine, build_schedule
     directory = Path(directory)
@@ -306,6 +317,37 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
         return MILFitEngine(model, optimizer, scheduler, phases, effective_batch_size=RECIPE["effective_batch_size"],
             seed=SEED, binding=binding, gamma=RECIPE["gamma"], positive_weight=positive_weight, max_grad_norm=RECIPE["max_grad_norm"])
     engine = fresh_engine()
+    inherited_consumed, inherited_seconds, cross_job = {}, 0., []
+    if resume_from is not None:
+        # Caller authenticates exact CI parent artifact/report/manifest first.
+        from tools.v7_runtime_continuation import resume as resume_runtime
+        parent_report = resume_from["fit_report"]
+        if parent_report["binding"] != binding or parent_report["schedule"] != schedule:
+            raise ValueError("continuation must retain complete source/data/schedule/model binding")
+        path = Path(resume_from["consumed_path"])
+        if sha256(path) != parent_report["consumed_file_sha256"]:
+            raise ValueError("authenticated parent consumed-ID bytes differ")
+        inherited_consumed = read(path)
+        if digest(inherited_consumed) != parent_report["consumed_identity_sha256"]:
+            raise ValueError("parent consumed identity differs")
+        continuation = resume_runtime(engine, resume_from["checkpoint_directory"],
+            expected_manifest_sha256=parent_report["checkpoint"]["manifest_sha256"],
+            expected_parent_signature_sha256=parent_report["checkpoint"]["manifest"]["signature_sha256"])
+        if engine.cursor != parent_report["optimizer_updates"]:
+            raise ValueError("parent report and restored committed cursor differ")
+        expected_consumed = {m.pair_id: m.source for b in batches[:engine.cursor] for m in b.members}
+        if inherited_consumed != expected_consumed:
+            engine.abort()
+            raise ValueError("consumed identity/source ledger must equal exact restored schedule prefix")
+        cross_job = parent_report.get("cross_job_continuations", []) + [continuation]
+        inherited_seconds = parent_report["training_seconds"]
+        before = {n: tensor_sha({n: dict(model.named_parameters())[n]}) for n in probe_names}
+        append_fit_event(directory / "fit-journal.jsonl", {"phase": "cross_job_resumed_committed_state",
+            "created_utc": provenance()["created_utc"], **continuation})
+    start_cursor = engine.cursor
+    if max_new_updates is not None and (type(max_new_updates) is not int or max_new_updates < 1):
+        raise ValueError("positive explicit section update budget required")
+    section_end = len(batches) if max_new_updates is None else min(len(batches), start_cursor + max_new_updates)
     limit = RECIPE["pretrain_max_updates"] if node["name"] == "synthetic-pretrain" else RECIPE["gold_max_updates"]
     resume_boundary = min(128, max(1, limit // 2)) if limit else 128
     continuations = []
@@ -315,8 +357,8 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
         append_fit_event(directory / "fit-journal.jsonl", {"created_utc": stamp, **event})
         if not first_intent and event["phase"] == "batch_intent":
             first_intent.append(stamp)
-    start, consumed, last = time.monotonic(), {}, None
-    while engine.cursor < len(batches):
+    start, consumed, last = time.monotonic(), dict(inherited_consumed), None
+    while engine.cursor < section_end:
         if (limit is not None and engine.cursor >= limit) or (seconds is not None and engine.cursor and time.monotonic() - start >= seconds):
             break
         batch = engine.next_batch()
@@ -340,6 +382,11 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
                 "restored_next_batch": engine.cursor, "same_runner": True})
             append_fit_event(directory / "fit-journal.jsonl", {"phase": "resumed_from_committed_checkpoint",
                 "created_utc": provenance()["created_utc"], **continuations[-1]})
+        if progress is not None and (engine.cursor == start_cursor + 1 or engine.cursor % 250 == 0 or engine.cursor == section_end):
+            progress({"optimizer_updates": engine.cursor, "scheduled_updates": len(batches),
+                "section_start_batch": start_cursor, "section_target_batch": section_end,
+                "committed_counts": last["committed_counts"], "section_training_seconds": time.monotonic() - start,
+                "previous_sections_training_seconds": inherited_seconds})
         if engine.cursor == 1 or engine.cursor % 25 == 0 or engine.cursor == len(batches):
             print(json.dumps({"node": node["name"], "update": engine.cursor, "scheduled_updates": len(batches),
                 "actual_pairs": last["committed_counts"]["pairs"], "loss": last["weighted_pair_loss"],
@@ -359,7 +406,14 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
     report = {"node": node, "provenance": provenance(), "recipe": RECIPE, "binding": binding,
         "completed_epochs_by_phase": completed_epochs,
         "schedule": schedule, "optimizer_updates": engine.cursor, "complete_schedule": engine.cursor == len(batches),
-        "first_batch_intent_utc": first_intent[0], "training_seconds": elapsed,
+        "first_batch_intent_utc": first_intent[0],
+        "fit_global_first_batch_intent_utc": (parent_report.get("fit_global_first_batch_intent_utc", parent_report["first_batch_intent_utc"])
+            if resume_from is not None else first_intent[0]),
+        "training_seconds": inherited_seconds + elapsed,
+        "this_section_training_seconds": elapsed, "section_start_batch": start_cursor,
+        "section_end_batch": engine.cursor, "section_budget_updates": max_new_updates,
+        "section_budget_completed": engine.cursor == section_end,
+        "cross_job_continuations": cross_job,
         "explicit_max_optimizer_updates": limit, "checkpoint_continuations": continuations,
         "consumed_unique_gold_pairs": sum(s == "gold" for s in consumed.values()),
         "consumed_unique_synthetic_pairs": sum(s == "synthetic" for s in consumed.values()),
@@ -370,6 +424,7 @@ def fit(model, encoded, phases, node, directory, *, seconds, input_identity, che
         "all_parameters_trainable": all(p.requires_grad for p in model.parameters()), "checkpoint": saved,
         "checkpoint_selection_on_gold_or_VAL": False, "consumed_identity_sha256": digest(consumed)}
     write_json(directory / "consumed-ids.json", consumed)
+    report["consumed_file_sha256"] = sha256(directory / "consumed-ids.json")
     write_json(directory / "fit.json", report)
     del engine, batches
     gc.collect()
@@ -568,7 +623,7 @@ def choose_decoder(rows, scores):
         "outer_labels_used": False, "per_type_thresholds": False}, matrices, candidates
 
 
-def lexical_scores(fit_rows, predict_rows, token_scores, directory, fold_index):
+def lexical_scores(fit_rows, predict_rows, token_scores, directory, fold_index, *, include_native=False):
     """A-only fresh lexical model/IDF; no bundled task scores and no meta fit."""
     import numpy as np
     from sklearn.ensemble import HistGradientBoostingClassifier
@@ -598,21 +653,29 @@ def lexical_scores(fit_rows, predict_rows, token_scores, directory, fold_index):
     write_json(directory / "membership.json", {"fit_gold_ids": [r["pair_id"] for r in fit_rows],
         "fit_pair_offsets": pool.offsets, "fit_candidate_coordinates": pool.coords.tolist(),
         "no_neural_feature_substitution": True, "meta_fit_performed": False})
-    result = {}
+    result, native = {}, {}
     for row in predict_rows:
         answer, document = row["model_output"], row["document_text"]
         base, extra = fresh_ranker.Context(answer, document), lexical_v6.Context(answer, document, idf)
         scored = token_scores[row["pair_id"]]
         values = [0.] * len(scored["offsets"])
+        coordinates, risks = [], []
         for start, end, fragment in candidate_spans(answer):
             risk = predict(list(base.vector(fragment, start, end)[0]) + extra.vector(fragment, start, end))
+            coordinates.append([start, end]); risks.append(risk)
             for i, (a, b) in enumerate(scored["offsets"]):
                 if a <= end and b > start:
                     values[i] = max(values[i], risk)
         result[row["pair_id"]] = {"offsets": scored["offsets"], "probabilities": values}
-    return result, {"fit_pairs": len(fit_rows), "fit_candidates": len(x), "idf_documents": idf["documents"],
+        native[row["pair_id"]] = {"coordinates": coordinates, "probabilities": risks}
+    summary = {"fit_pairs": len(fit_rows), "fit_candidates": len(x), "idf_documents": idf["documents"],
         "fit_gold_ids_sha256": digest([r["pair_id"] for r in fit_rows]), "new_model_sha256": sha256(directory / "model.json"),
         "new_idf_sha256": sha256(directory / "idf.json"), "learned_stacking_head": False}
+    if include_native:
+        write_json(directory / "native-candidate-emissions.json", native)
+        summary["native_candidate_geometry_preserved"] = True
+        return result, summary, native
+    return result, summary
 
 
 

@@ -64,6 +64,12 @@ STACKED = {name + "-inner-oof-stack": name for name in WAVE1}
 
 
 def recipe_for(iteration):
+    from tools.v7_wave2_recipes import SHARED, PROFILES, overrides
+    if iteration == SHARED or iteration in PROFILES:
+        recipe = deepcopy(BASE)
+        recipe.update(overrides(iteration))
+        recipe["lexical_required_in_final_ensemble"] = True
+        return recipe
     if iteration in STACKED:
         recipe = recipe_for(STACKED[iteration])
         recipe.update({"learned_meta_head": True, "require_completed_diagnostics": True,

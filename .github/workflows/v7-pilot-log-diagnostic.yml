@@ -8,12 +8,13 @@ on:
       stage:
         description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [train, test, expand, diagnose]
+        options: [train, test, expand, diagnose, wave2]
         default: train
       cycle:
         description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
         type: choice
         options:
+          - wave2-domain-001
           - small-ce-001
           - small-ce-prefix-001
           - small-ce-10k-gold4e-w2
@@ -55,6 +56,9 @@ concurrency:
   group: v7-learning-${{ inputs.stage }}-${{ inputs.cycle || 'small-ce-001' }}
   cancel-in-progress: false
 jobs:
+  wave2:
+    if: inputs.stage == 'wave2' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave2.yml
   expand:
     if: inputs.stage == 'expand'
     runs-on: ubuntu-22.04
