@@ -3,6 +3,8 @@
 
 > **Уточнение критерия:** авторитетный итог wave3 — **SpanF1 при actual tokenFPR≤0.40**, не unrestricted. Отбор по C с бюджетом≤0.40; при равном C-F1 предпочтителен C-FPR≤0.38. Обязательная кривая для одного лучшего source/meta/decoder-family arm: C-budget0.35/0.38/0.40, actual OOF FPR и TP–FP–FN в каждой точке.
 >
+> Научное continuation budget40 уже поставлено в очередь: [run48278920323](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48278920323)@5eda80d, **pending/0jobs** при регистрации; это не готовые OOF числа.
+>
 > Run48271491330 закреплён на source5a4afeb и не hot-patchится. Уже обучаемые bases не прерываются и не повторяются. [Научное продолжение budget40](v7-wave3-budget40.md) переотберёт политики из его сохранённых C-grids/emissions без encoder/lexical/meta refits, затем автоматически выберет wave4 **только по полному bounded OOF**. Старый ANY>.372 ниже — история входа в wave3, не критерий её успеха/VAL/wave4.
 
 ## 1. Факты

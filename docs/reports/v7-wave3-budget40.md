@@ -5,6 +5,12 @@
 
 Состав wave3 принят пользователем и не меняется. Текущий **run48271491330@5a4afeb** обучает прежние bases; его source/пороги нельзя изменить push-ом. Он **не отменяется**, успешные fits/префиксы не повторяются. После него тот же CI concurrency slot выполняет отдельное **научное продолжение**, не auxiliary verification: переотбор из сохранённых C-counts/grids и frozen emissions, **0 encoder/lexical/IDF/meta refits**. Никаких таймеров/пуллеров/дополнительных code gates.
 
+## Фактическая очередь
+
+Научное продолжение **один раз** запущено: [run48278920323](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48278920323), source **`5eda80d59a961c45f4733c786e1ffc27b1fe5ff5`**. API-снимок после dispatch: **pending,0jobs**. Группа `v7-learning-wave3-wave2-domain-001`, `cancel-in-progress:false`: ожидание исходной wave3, не повтор её training. В том же снимке исходный48271491330 не cancelled; последняя отдельная job-выборка исходного run:1success/10active/30queued/15skipped. Уже архивированные10update1-witnesses остаются доказательством исходного training, **не** выполнения этого продолжения.
+
+**Новых budget40 OOF чисел/ветки wave4/VAL пока нет.** [Фактическая квитанция запуска](../../data/v7_learning_wave3_budget40_launch.json).
+
 ## Основная таблица и бюджет
 
 - Главная метрика: **полный5-fold SpanF1 при фактическом tokenFPR≤0.40**. Unrestricted — только явно отделённая диагностика, не основание решения/VAL.
@@ -40,4 +46,4 @@ Full3epoch wave4 = **один7506-update optimizer/LR schedule**,20016unique×3=
 
 До доступа к VAL фиксируются пять outer-model weights/heads/policies одного победившего arm. Один документ выбирает ровно один из этих models по **SHA256(document_text) mod5**, правило опубликовано до чтения labels. Полный VAL150/49 получает ровно одно prediction/pair, без дублей/поиска порогов/новых fits. Это подтверждение **замороженных OOF-sized fits**, **не несуществующий full551 refit**. Ранее использованный неизменный VAL не объявляется свежим независимым тестом. Единственный читаемый source-member — approved corrected registry/val.jsonl; sibling/held readers не вызываются.
 
-[Machine-readable amendment](../../data/v7_learning_wave3_budget40_amendment.json). Фактический continuation run будет записан после dispatch; регистрация кода сама по себе не считается выполнением новых численных измерений.
+[Machine-readable amendment](../../data/v7_learning_wave3_budget40_amendment.json). Continuation реально зарегистрирован и ожидает слот; pending не считается выполнением новых численных измерений. Локально: **95passed,1deselected**; исключён существовавший до этой правки stale-test старого wave2-DAG (оба его исходных файла неизменны), verification не ослаблен. Проверены authored grids/counts/VAL-only fake-ZIP/gates/schedule и DAG; реальный modern-encoder fit локально не запускался.
