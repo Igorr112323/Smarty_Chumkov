@@ -3,9 +3,11 @@
 ## 1. Факты
 
 - Общий pretrain: **5004/5004 updates**, **20016 unique synthetic × 2 epochs = 40032 presentations**, 0 gold в pretrain. Выполненный префикс не повторялся.
-- Fold-отчёты: **39/40**; полные OOF: **7/8**. Подтверждений первого train-update по сохранённым fit-журналам: **39/40**; статус DAG не заменяет запись в логе.
+- Fold-отчёты: **40/40**; полные OOF: **8/8**. Подтверждений первого train-update по сохранённым fit-журналам: **40/40**; статус DAG не заменяет запись в логе.
 - Исходный незавершённый fold: **ce-w2-e6-goldstyle / outer1**, job147196921686. GitHub annotation: **hosted runner lost communication with the server**. Python traceback и fold-артефакт не сохранены; причину потери связи глубже этой записи установить нельзя.
-- Продолжение только этого fold: [run48223495408](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48223495408). Остальные 39 обученных folds и общий initializer сохранены. Пропущенных gold matrix jobs в исходном run нет; skipped относятся к другим режимам workflow.
+- Продолжение только этого fold: [run48223495408](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48223495408), job148029316220 **SUCCESS**; profile-collector148135849388 и all8-collector148136662893 **SUCCESS**. Остальные 39 обученных folds и общий initializer сохранены.
+- После продолжения незавершённых/failed gold folds **0**, skipped gold matrix jobs **0**. Исходный failed job147196921686 остаётся в истории. Skipped: невыбранные stage-режимы; в finish также замороженный code gate и уже выполненные synthetic sections0/1. Полный список с job IDs и причинами: [финальная квитанция](../../data/v7_learning_wave2_complete_receipt.json).
+- Все40 первых gold train-updates /160 base commits подтверждены [сохранёнными batch_committed-журналами](v7-evidence/learning-wave2-005/first-train-updates-40.json). Replacement: artifact16260846350, archive SHA256 `9100a2909a2261efbc22ca85eb974126a90d5ebc3d5a62e5ab110964353435a3`; записи update1 находятся на строке2 всех четырёх fit-журналов. [Все8 полных OOF: исходный aggregate](v7-evidence/learning-wave2-005/all8-full-OOF.json).
 - Данные A/C/T и raw-матрицы остаются в CI; held/VAL не открывались.
 
 ## 2. Таблица волны 2
@@ -24,6 +26,7 @@
 |ce-w4-e5-goldstyle|blend80:20 / C-budget|0.307329|0.355580|65–145–148|
 |ce-w4-e6-minimal|stack-native+DL / C-budget|0.320700|0.268155|55–75–158|
 |ce-w4-e6-goldstyle|stack-native+DL / C-budget|0.317808|0.340327|58–94–155|
+|ce-w2-e6-goldstyle|stack-native+DL / C-budget|0.354571|0.303869|64–84–149|
 |focal-w4-e5-goldstyle|lexical-native / C-budget|0.306011|0.319792|56–97–157|
 
 ### Полные OOF — отдельные C-only maxSpanF1, без FPR-фильтра
@@ -36,14 +39,8 @@
 |ce-w4-e5-goldstyle|stack-native-noDL / maxF1|0.369781|0.653720|93–197–120|
 |ce-w4-e6-minimal|stack-native+DL / maxF1|0.376271|0.683631|111–266–102|
 |ce-w4-e6-goldstyle|stack-native+DL / maxF1|0.373002|0.665253|105–245–108|
+|ce-w2-e6-goldstyle|stack-native+DL / maxF1|0.384134|0.558482|92–174–121|
 |focal-w4-e5-goldstyle|stack-native+DL / maxF1|0.385356|0.554315|100–206–113|
-
-### ЧАСТИЧНЫЕ — не полные OOF и не основание выбора волны 3
-
-|Профиль / folds|Arm|SpanF1|actual tokenFPR|Span TP–FP–FN|
-|---|---|---:|---:|---|
-|ce-w2-e6-goldstyle / [0, 2, 3, 4]|stack-native+DL / C-budget|0.380645|0.352118|59–73–119|
-|ce-w2-e6-goldstyle / [0, 2, 3, 4]|stack-native+DL / maxF1|0.412214|0.556777|81–134–97|
 
 ### Все доступные folds: один и тот же C-budget arm внутри профиля
 
@@ -82,7 +79,7 @@ Arm выбран по OOF-профилю для этой описательно�
 |ce-w4-e6-goldstyle / 3|stack-native+DL / C-budget|0.259740|0.357669|10–26–31|
 |ce-w4-e6-goldstyle / 4|stack-native+DL / C-budget|0.394737|0.276051|15–13–33|
 |ce-w2-e6-goldstyle / 0|stack-native+DL / C-budget|0.352941|0.417687|12–18–26|
-|ce-w2-e6-goldstyle / 1|нет завершённого отчёта|—|—|—|
+|ce-w2-e6-goldstyle / 1|stack-native+DL / C-budget|0.196078|0.119943|5–11–30|
 |ce-w2-e6-goldstyle / 2|stack-native+DL / C-budget|0.344828|0.433983|15–21–36|
 |ce-w2-e6-goldstyle / 3|stack-native+DL / C-budget|0.285714|0.290798|10–19–31|
 |ce-w2-e6-goldstyle / 4|stack-native+DL / C-budget|0.517647|0.267824|22–15–26|
@@ -252,6 +249,32 @@ Arm выбран по OOF-профилю для этой описательно�
 |ce-w4-e6-goldstyle|stack-token / maxF1|0.365348|0.601786|97–221–116|
 |ce-w4-e6-goldstyle|stack-token / short-control / C-budget|0.127660|0.330506|54–579–159|
 |ce-w4-e6-goldstyle|stack-token / short-control / maxF1|0.347044|0.978795|135–430–78|
+|ce-w2-e6-goldstyle|DL / C-budget|0.262366|0.317411|61–191–152|
+|ce-w2-e6-goldstyle|DL / maxF1|0.346760|0.575818|99–259–114|
+|ce-w2-e6-goldstyle|DL / short-control / C-budget|0.120401|0.316667|54–630–159|
+|ce-w2-e6-goldstyle|DL / short-control / maxF1|0.353403|1.000000|135–416–78|
+|ce-w2-e6-goldstyle|blend50:50 / C-budget|0.273731|0.337872|62–178–151|
+|ce-w2-e6-goldstyle|blend50:50 / maxF1|0.371585|0.671057|102–234–111|
+|ce-w2-e6-goldstyle|blend80:20 / C-budget|0.243437|0.311458|51–155–162|
+|ce-w2-e6-goldstyle|blend80:20 / maxF1|0.374532|0.678943|100–221–113|
+|ce-w2-e6-goldstyle|blend90:10 / C-budget|0.268293|0.304762|55–142–158|
+|ce-w2-e6-goldstyle|blend90:10 / maxF1|0.355311|0.695982|97–236–116|
+|ce-w2-e6-goldstyle|blend95:5 / C-budget|0.281167|0.309896|53–111–160|
+|ce-w2-e6-goldstyle|blend95:5 / maxF1|0.367942|0.718452|101–235–112|
+|ce-w2-e6-goldstyle|blend95:5 / short-control / C-budget|0.240964|0.285565|50–152–163|
+|ce-w2-e6-goldstyle|blend95:5 / short-control / maxF1|0.362712|0.751711|107–270–106|
+|ce-w2-e6-goldstyle|lexical-native / C-budget|0.306011|0.319792|56–97–157|
+|ce-w2-e6-goldstyle|lexical-native / maxF1|0.352313|0.715848|99–250–114|
+|ce-w2-e6-goldstyle|lexical-projection / C-budget|0.303030|0.328869|55–95–158|
+|ce-w2-e6-goldstyle|lexical-projection / maxF1|0.357815|0.700595|95–223–118|
+|ce-w2-e6-goldstyle|stack-native+DL / C-budget|0.354571|0.303869|64–84–149|
+|ce-w2-e6-goldstyle|stack-native+DL / maxF1|0.384134|0.558482|92–174–121|
+|ce-w2-e6-goldstyle|stack-native-noDL / C-budget|0.242991|0.260937|39–69–174|
+|ce-w2-e6-goldstyle|stack-native-noDL / maxF1|0.369781|0.653720|93–197–120|
+|ce-w2-e6-goldstyle|stack-token / C-budget|0.285714|0.315848|61–153–152|
+|ce-w2-e6-goldstyle|stack-token / maxF1|0.374291|0.600967|99–217–114|
+|ce-w2-e6-goldstyle|stack-token / short-control / C-budget|0.136201|0.325967|57–567–156|
+|ce-w2-e6-goldstyle|stack-token / short-control / maxF1|0.352480|0.999777|135–418–78|
 |focal-w4-e5-goldstyle|DL / C-budget|0.232143|0.280655|52–183–161|
 |focal-w4-e5-goldstyle|DL / maxF1|0.326957|0.596131|94–268–119|
 |focal-w4-e5-goldstyle|DL / short-control / C-budget|0.063673|0.290030|39–973–174|
@@ -279,41 +302,11 @@ Arm выбран по OOF-профилю для этой описательно�
 |focal-w4-e5-goldstyle|stack-token / short-control / C-budget|0.097561|0.329092|48–723–165|
 |focal-w4-e5-goldstyle|stack-token / short-control / maxF1|0.336261|0.964360|134–450–79|
 
-### Все arms ЧАСТИЧНЫХ OOF — отдельно
-
-|Профиль|Arm|SpanF1|actual tokenFPR|Span TP–FP–FN|
-|---|---|---:|---:|---|
-|ce-w2-e6-goldstyle|DL / C-budget|0.291005|0.324692|55–145–123|
-|ce-w2-e6-goldstyle|DL / maxF1|0.366316|0.582230|87–210–91|
-|ce-w2-e6-goldstyle|DL / short-control / C-budget|0.135279|0.344416|51–525–127|
-|ce-w2-e6-goldstyle|DL / short-control / maxF1|0.374798|1.000000|116–325–62|
-|ce-w2-e6-goldstyle|blend50:50 / C-budget|0.307692|0.352775|58–141–120|
-|ce-w2-e6-goldstyle|blend50:50 / maxF1|0.393665|0.653517|87–177–91|
-|ce-w2-e6-goldstyle|blend80:20 / C-budget|0.262108|0.324505|46–127–132|
-|ce-w2-e6-goldstyle|blend80:20 / maxF1|0.402844|0.645346|85–159–93|
-|ce-w2-e6-goldstyle|blend90:10 / C-budget|0.282421|0.313328|49–120–129|
-|ce-w2-e6-goldstyle|blend90:10 / maxF1|0.382488|0.663661|83–173–95|
-|ce-w2-e6-goldstyle|blend95:5 / C-budget|0.291139|0.325632|46–92–132|
-|ce-w2-e6-goldstyle|blend95:5 / maxF1|0.398169|0.692026|87–172–91|
-|ce-w2-e6-goldstyle|blend95:5 / short-control / C-budget|0.265896|0.298488|46–122–132|
-|ce-w2-e6-goldstyle|blend95:5 / short-control / maxF1|0.376874|0.714474|88–201–90|
-|ce-w2-e6-goldstyle|lexical-native / C-budget|0.319218|0.344041|49–80–129|
-|ce-w2-e6-goldstyle|lexical-native / maxF1|0.392523|0.649760|84–166–94|
-|ce-w2-e6-goldstyle|lexical-projection / C-budget|0.315789|0.351273|48–78–130|
-|ce-w2-e6-goldstyle|lexical-projection / maxF1|0.386635|0.669484|81–160–97|
-|ce-w2-e6-goldstyle|stack-native+DL / C-budget|0.380645|0.352118|59–73–119|
-|ce-w2-e6-goldstyle|stack-native+DL / maxF1|0.412214|0.556777|81–134–97|
-|ce-w2-e6-goldstyle|stack-native-noDL / C-budget|0.274368|0.315300|38–61–140|
-|ce-w2-e6-goldstyle|stack-native-noDL / maxF1|0.391089|0.643468|79–147–99|
-|ce-w2-e6-goldstyle|stack-token / C-budget|0.313725|0.329858|56–123–122|
-|ce-w2-e6-goldstyle|stack-token / maxF1|0.401848|0.608716|87–168–91|
-|ce-w2-e6-goldstyle|stack-token / short-control / C-budget|0.143826|0.350991|53–506–125|
-|ce-w2-e6-goldstyle|stack-token / short-control / maxF1|0.373591|0.999718|116–327–62|
-
 Token TP/FP/FN/TN для каждой строки, исходные arm IDs, все fold-counts и ссылки-хэши агрегатов: [JSON чисел](../../data/v7_learning_wave2_results.json). Raw предсказания, C-grid и A-inner-OOF матрицы сохранены в исходных CI-артефактах.
 
 ## 3. Правило решения и волна 3
 
-**Пока не применено: полных профилей 7/8. Волна 3 не запущена.** Частичные 4/5-fold числа не подставляются в полную таблицу. После завершения недостающего fold — решение без новых согласований.
+Лучший полный arm: **focal-w4-e5-goldstyle / stack-native+DL / maxF1**, SpanF1 **0.385356**, actual tokenFPR **0.554315**. Ветка: **20k3epochs_best_profile_stronger_stacking**. Старт волны 3 указывается по фактическому run, не по подготовленному коду.
+Бывший partial **4/5: .380645/.352118,59–73–119** сменился full **5/5: 0.354571/0.303869,64–84–149**. SpanF1 **снизился на 0.026075**; partial не сохранился.
 
 Планки неизменны: **>.372** — правило следующей волны; **.45+** — цель; **SpanF1≥.50 при tokenFPR≤.40** — контракт. MaxF1 при повышенном FPR не объявляется выполнением контракта.

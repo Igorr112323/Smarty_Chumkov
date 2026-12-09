@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
-# Full measured wave2 decision only; one common20k3epoch fit,20base jobs/max8.
-name: V7 wave3 common20k3e best-profile and stronger A-inner stacking
+# Scientific stages only: gold/merge -> TV -> optional depth -> stronger meta.
+# Existing e6 fits and common2epoch weights are reused, never trained twice.
+name: V7 wave3 staged e6e8e10 merge TV depth and stronger stacking
 on:
   workflow_call:
 permissions:
@@ -22,24 +23,208 @@ env:
   TOKENIZERS_PARALLELISM: 'false'
 jobs:
   prepare:
-    name: Decision from all8full5fold wave2 reports; no partial substitution
+    name: All8full wave2 decision; separate ANY and FPR-budgeted controls
     runs-on: ubuntu-22.04
     timeout-minutes: 10
+    outputs:
+      positive_branch: ${{ steps.plan.outputs.positive_branch }}
+      meta_lanes: ${{ steps.plan.outputs.meta_lanes }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11.18'}
-      - run: python tools/v7_wave3.py --stage prepare
+      - id: plan
+        run: python tools/v7_wave3.py --stage prepare
       - uses: actions/upload-artifact@v4
         with:
           name: v7-wave3-decision
           path: out/v7-wave3/decision/
           retention-days: 90
-  shared_0:
-    name: Common20k3epochs section 1of6 (0to1251)
+  cheap_base:
+    name: cheap_base ${{ matrix.lane }} outer${{ matrix.fold }} ${{ matrix.node }} real fit
     needs: prepare
     if: always() && needs.prepare.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        lane: [gold-e8, gold-e10]
+        fold: [0, 1, 2, 3, 4]
+        node: [refit-A, inner-0, inner-1, inner-2]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Publish actual first committed train-update; own-A only
+        run: python tools/v7_wave3.py --stage base --lane ${{ matrix.lane }} --fold ${{ matrix.fold }} --node ${{ matrix.node }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave3-${{ matrix.lane }}-base-${{ matrix.fold }}-${{ matrix.node }}
+          path: out/v7-wave3/bases/${{ matrix.lane }}/${{ matrix.fold }}/${{ matrix.node }}/
+          compression-level: 1
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave3-failure-cheap_base-${{ matrix.lane }}-${{ matrix.fold }}-${{ matrix.node }}
+          path: out/v7-wave3/failure/
+          retention-days: 90
+  cheap_fold:
+    name: cheap ${{ matrix.lane }} outer${{ matrix.fold }} A-inner meta and separate merge arms
+    needs: [prepare, cheap_base]
+    if: always() && needs.prepare.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        lane: [gold-e6, gold-e8, gold-e10]
+        fold: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - run: python tools/v7_wave3.py --stage fold --phase cheap --lane ${{ matrix.lane }} --fold ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave3-cheap-${{ matrix.lane }}-outer-${{ matrix.fold }}
+          path: out/v7-wave3/folds/cheap/${{ matrix.lane }}/${{ matrix.fold }}/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave3-failure-cheap_fold-${{ matrix.lane }}-${{ matrix.fold }}
+          path: out/v7-wave3/failure/
+          retention-days: 90
+  cheap_OOF:
+    name: cheap full5fold numbers; partial explicitly separate
+    needs: [prepare, cheap_fold]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - run: python tools/v7_wave3.py --stage collect --phase cheap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave3-cheap-OOF
+          path: out/v7-wave3/OOF/cheap/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave3-failure-cheap_OOF
+          path: out/v7-wave3/failure/
+          retention-days: 90
+  tv_base:
+    name: tv_base ${{ matrix.lane }} outer${{ matrix.fold }} ${{ matrix.node }} real fit
+    needs: cheap_OOF
+    if: always() && needs.cheap_OOF.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        lane: [gold-e6-tv0]
+        fold: [0, 1, 2, 3, 4]
+        node: [refit-A, inner-0, inner-1, inner-2]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Publish actual first committed train-update; own-A only
+        run: python tools/v7_wave3.py --stage base --lane ${{ matrix.lane }} --fold ${{ matrix.fold }} --node ${{ matrix.node }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave3-${{ matrix.lane }}-base-${{ matrix.fold }}-${{ matrix.node }}
+          path: out/v7-wave3/bases/${{ matrix.lane }}/${{ matrix.fold }}/${{ matrix.node }}/
+          compression-level: 1
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave3-failure-tv_base-${{ matrix.lane }}-${{ matrix.fold }}-${{ matrix.node }}
+          path: out/v7-wave3/failure/
+          retention-days: 90
+  tv_fold:
+    name: tv ${{ matrix.lane }} outer${{ matrix.fold }} A-inner meta and separate merge arms
+    needs: [prepare, tv_base]
+    if: always() && needs.prepare.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        lane: [gold-e6-tv0]
+        fold: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - run: python tools/v7_wave3.py --stage fold --phase tv --lane ${{ matrix.lane }} --fold ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave3-tv-${{ matrix.lane }}-outer-${{ matrix.fold }}
+          path: out/v7-wave3/folds/tv/${{ matrix.lane }}/${{ matrix.fold }}/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave3-failure-tv_fold-${{ matrix.lane }}-${{ matrix.fold }}
+          path: out/v7-wave3/failure/
+          retention-days: 90
+  tv_OOF:
+    name: tv full5fold numbers; partial explicitly separate
+    needs: [prepare, tv_fold]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - run: python tools/v7_wave3.py --stage collect --phase tv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave3-tv-OOF
+          path: out/v7-wave3/OOF/tv/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave3-failure-tv_OOF
+          path: out/v7-wave3/failure/
+          retention-days: 90
+  shared_0:
+    name: ONE shared third synthetic pass 5004to6255; no repeat of first2epochs
+    needs: [prepare, tv_OOF]
+    if: always() && needs.prepare.outputs.positive_branch == 'true' && needs.tv_OOF.result == 'success'
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     steps:
@@ -64,11 +249,13 @@ jobs:
           path: out/v7-wave3/failure/
           retention-days: 90
   shared_1:
-    name: Common20k3epochs section 2of6 (1251to2502)
+    name: ONE shared third synthetic pass 6255to7506; no repeat of first2epochs
     needs: shared_0
     if: always() && needs.shared_0.result == 'success'
     runs-on: ubuntu-22.04
     timeout-minutes: 350
+    outputs:
+      receipt_sha256: ${{ steps.fit.outputs.receipt_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
@@ -90,165 +277,57 @@ jobs:
           name: v7-wave3-failure-shared-1
           path: out/v7-wave3/failure/
           retention-days: 90
-  shared_2:
-    name: Common20k3epochs section 3of6 (2502to3753)
-    needs: shared_1
-    if: always() && needs.shared_1.result == 'success'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 350
-    steps:
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false, lfs: false}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11.18'}
-      - run: python -m pip install -r requirements-stage1-modern.txt
-      - id: fit
-        run: python tools/v7_wave3.py --stage pretrain --section 2
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: v7-wave3-shared-section-2
-          path: out/v7-wave3/shared/section-2/
-          compression-level: 1
-          retention-days: 90
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: v7-wave3-failure-shared-2
-          path: out/v7-wave3/failure/
-          retention-days: 90
-  shared_3:
-    name: Common20k3epochs section 4of6 (3753to5004)
-    needs: shared_2
-    if: always() && needs.shared_2.result == 'success'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 350
-    steps:
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false, lfs: false}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11.18'}
-      - run: python -m pip install -r requirements-stage1-modern.txt
-      - id: fit
-        run: python tools/v7_wave3.py --stage pretrain --section 3
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: v7-wave3-shared-section-3
-          path: out/v7-wave3/shared/section-3/
-          compression-level: 1
-          retention-days: 90
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: v7-wave3-failure-shared-3
-          path: out/v7-wave3/failure/
-          retention-days: 90
-  shared_4:
-    name: Common20k3epochs section 5of6 (5004to6255)
-    needs: shared_3
-    if: always() && needs.shared_3.result == 'success'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 350
-    steps:
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false, lfs: false}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11.18'}
-      - run: python -m pip install -r requirements-stage1-modern.txt
-      - id: fit
-        run: python tools/v7_wave3.py --stage pretrain --section 4
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: v7-wave3-shared-section-4
-          path: out/v7-wave3/shared/section-4/
-          compression-level: 1
-          retention-days: 90
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: v7-wave3-failure-shared-4
-          path: out/v7-wave3/failure/
-          retention-days: 90
-  shared_5:
-    name: Common20k3epochs section 6of6 (6255to7506)
-    needs: shared_4
-    if: always() && needs.shared_4.result == 'success'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 350
-    outputs:
-      receipt_sha256: ${{ steps.fit.outputs.receipt_sha256 }}
-    steps:
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false, lfs: false}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11.18'}
-      - run: python -m pip install -r requirements-stage1-modern.txt
-      - id: fit
-        run: python tools/v7_wave3.py --stage pretrain --section 5
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: v7-wave3-shared-section-5
-          path: out/v7-wave3/shared/section-5/
-          compression-level: 1
-          retention-days: 90
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: v7-wave3-failure-shared-5
-          path: out/v7-wave3/failure/
-          retention-days: 90
       - uses: actions/upload-artifact@v4
         with:
           name: v7-wave3-shared-pretrain
           path: out/v7-wave3/shared-pretrain/
           compression-level: 1
           retention-days: 90
-  base:
-    name: outer${{ matrix.fold }} ${{ matrix.node }} real encoder+lexical+IDF
-    needs: shared_5
-    if: always() && needs.shared_5.result == 'success'
+  depth_base:
+    name: depth_base ${{ matrix.lane }} outer${{ matrix.fold }} ${{ matrix.node }} real fit
+    needs: shared_1
+    if: always() && needs.shared_1.result == 'success'
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 10
       matrix:
+        lane: [pretrain3-best]
         fold: [0, 1, 2, 3, 4]
         node: [refit-A, inner-0, inner-1, inner-2]
     runs-on: ubuntu-22.04
     timeout-minutes: 330
     env:
-      SPANVER_V7_PRETRAIN_RECEIPT_SHA256: ${{ needs.shared_5.outputs.receipt_sha256 }}
+      SPANVER_V7_PRETRAIN_RECEIPT_SHA256: ${{ needs.shared_1.outputs.receipt_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11.18'}
       - run: python -m pip install -r requirements-stage1-modern.txt
-      - name: Real own-A fit; publish actual first committed train-update
-        run: python tools/v7_wave3.py --stage base --fold ${{ matrix.fold }} --node ${{ matrix.node }}
+      - name: Publish actual first committed train-update; own-A only
+        run: python tools/v7_wave3.py --stage base --lane ${{ matrix.lane }} --fold ${{ matrix.fold }} --node ${{ matrix.node }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-wave3-base-${{ matrix.fold }}-${{ matrix.node }}
-          path: out/v7-wave3/bases/${{ matrix.fold }}/${{ matrix.node }}/
+          name: v7-wave3-${{ matrix.lane }}-base-${{ matrix.fold }}-${{ matrix.node }}
+          path: out/v7-wave3/bases/${{ matrix.lane }}/${{ matrix.fold }}/${{ matrix.node }}/
           compression-level: 1
           retention-days: 90
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: v7-wave3-failure-base-${{ matrix.fold }}-${{ matrix.node }}
+          name: v7-wave3-failure-depth_base-${{ matrix.lane }}-${{ matrix.fold }}-${{ matrix.node }}
           path: out/v7-wave3/failure/
           retention-days: 90
-  fold:
-    name: outer${{ matrix.fold }} honest A-inner stacking; C-only grid; T measurement
-    needs: [shared_5, base]
-    if: always() && needs.shared_5.result == 'success'
+  depth_fold:
+    name: depth ${{ matrix.lane }} outer${{ matrix.fold }} A-inner meta and separate merge arms
+    needs: [prepare, shared_1, depth_base]
+    if: always() && needs.shared_1.result == 'success'
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 10
       matrix:
+        lane: [pretrain3-best]
         fold: [0, 1, 2, 3, 4]
     runs-on: ubuntu-22.04
     timeout-minutes: 180
@@ -258,41 +337,97 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11.18'}
       - run: python -m pip install -r requirements-train-lexical.txt
-      - run: python tools/v7_wave3.py --stage fold --fold ${{ matrix.fold }}
+      - run: python tools/v7_wave3.py --stage fold --phase depth --lane ${{ matrix.lane }} --fold ${{ matrix.fold }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-wave3-outer-${{ matrix.fold }}
-          path: out/v7-wave3/folds/${{ matrix.fold }}/
+          name: v7-wave3-depth-${{ matrix.lane }}-outer-${{ matrix.fold }}
+          path: out/v7-wave3/folds/depth/${{ matrix.lane }}/${{ matrix.fold }}/
           retention-days: 90
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: v7-wave3-failure-fold-${{ matrix.fold }}
+          name: v7-wave3-failure-depth_fold-${{ matrix.lane }}-${{ matrix.fold }}
           path: out/v7-wave3/failure/
           retention-days: 90
-  OOF:
-    name: Full5fold numbers; previous best, lexical-only, GBM controls
-    needs: [shared_5, fold]
-    if: always() && needs.shared_5.result == 'success'
+  depth_OOF:
+    name: depth full5fold numbers; partial explicitly separate
+    needs: [prepare, shared_1, depth_fold]
+    if: always() && needs.shared_1.result == 'success'
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11.18'}
       - run: python -m pip install -r requirements-train-lexical.txt
-      - run: python tools/v7_wave3.py --stage collect
+      - run: python tools/v7_wave3.py --stage collect --phase depth
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v7-wave3-full-OOF
-          path: out/v7-wave3/OOF/
+          name: v7-wave3-depth-OOF
+          path: out/v7-wave3/OOF/depth/
           retention-days: 90
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: v7-wave3-failure-OOF
+          name: v7-wave3-failure-depth_OOF
+          path: out/v7-wave3/failure/
+          retention-days: 90
+  stronger_meta:
+    name: meta ${{ matrix.lane }} outer${{ matrix.fold }} A-inner meta and separate merge arms
+    needs: [prepare, tv_OOF, depth_OOF]
+    if: always() && needs.tv_OOF.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        lane: ${{ fromJSON(needs.prepare.outputs.meta_lanes) }}
+        fold: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - run: python tools/v7_wave3.py --stage fold --phase meta --lane ${{ matrix.lane }} --fold ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave3-meta-${{ matrix.lane }}-outer-${{ matrix.fold }}
+          path: out/v7-wave3/folds/meta/${{ matrix.lane }}/${{ matrix.fold }}/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave3-failure-stronger_meta-${{ matrix.lane }}-${{ matrix.fold }}
+          path: out/v7-wave3/failure/
+          retention-days: 90
+  final_OOF:
+    name: meta full5fold numbers; partial explicitly separate
+    needs: [prepare, stronger_meta]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - run: python tools/v7_wave3.py --stage collect --phase meta
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave3-meta-OOF
+          path: out/v7-wave3/OOF/meta/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave3-failure-final_OOF
           path: out/v7-wave3/failure/
           retention-days: 90

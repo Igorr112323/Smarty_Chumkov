@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: MIT; original report scope: LICENSE-V7. -->
 # V7 — wave2: goldstyle, clause-scale decoder и честный stacking
 
-> **Архивная история, не текущий статус.** Общий pretrain завершён: **5004updates/2epochs**. Доступны **39/40folds,7fullOOF+1partial**; первые train-updates подтверждены в **39fit-журналах/156base nodes**. Только отсутствующий ce-w2-e6-goldstyle/outer1 продолжен отдельно. [Текущие численные таблицы](v7-wave2-results.md).
+> **Финал wave2: 40/40folds,8/8full5foldOOF,40fold-starts/160actual base-update1 commits.** Общий pretrain **5004updates/20016unique×2=40032presentations,0gold**, без повтора префиксов. Только потерянный runner ce-w2-e6-goldstyle/outer1 заменён в **run48223495408 SUCCESS**. Незавершённых folds нет. [Итоговые числа всех208arms](v7-wave2-results.md) · [Финальная квитанция/точные skipped jobs и причины](../../data/v7_learning_wave2_complete_receipt.json).
+>
+> Бывший partial **.380645→full .354571**, actual tokenFPR **.303869**, spans **64–84–149**: снизился на **.026075**. Лучший unrestricted **focal/native stacking+DL .385356/.554315**,100–206–113. Literal ANY>.372 выбирает положительную ветку wave3; при FPR≤.40 порог>.372 и контракт≥.50 **не достигнуты**. Ниже сохранена **история**, не текущие counters/ETA/gates.
 
 ## Историческая observation1252 — не текущий статус
 
