@@ -8,7 +8,7 @@ on:
       stage:
         description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003, wave2-finish, wave2-complete, wave2-journals]
+        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003, wave2-finish, wave2-complete, wave2-journals, wave3]
         default: train
       cycle:
         description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
@@ -83,6 +83,9 @@ jobs:
             out/v7-wave2-handoff-diagnostic-tests.xml
           retention-days: 90
           if-no-files-found: warn
+  wave3:
+    if: inputs.stage == 'wave3' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave3.yml
   wave2_journals:
     if: inputs.stage == 'wave2-journals' && inputs.cycle == 'wave2-domain-001'
     name: Read actual first train commits from durable gold fit logs; no training

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT; original report scope: LICENSE-V7. -->
 # V7 — wave2: goldstyle, clause-scale decoder и честный stacking
 
-> **Архивный срез1252, не текущий статус.** Последний подтверждённый срез — **2503/5004updates,1полный synthetic epoch,0/40gold folds,0/8fullOOF**. Recovery003 завершил только section1 на2502; downstream jobs были skipped. [Актуальная численная таблица](v7-wave2-results.md). Ниже сохранена история.
+> **Архивная история, не текущий статус.** Общий pretrain завершён: **5004updates/2epochs**. Доступны **39/40folds,7fullOOF+1partial**; первые train-updates подтверждены в **39fit-журналах/156base nodes**. Только отсутствующий ce-w2-e6-goldstyle/outer1 продолжен отдельно. [Текущие численные таблицы](v7-wave2-results.md).
 
 ## Историческая observation1252 — не текущий статус
 

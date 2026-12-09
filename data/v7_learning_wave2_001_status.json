@@ -274,8 +274,8 @@
       "failure_receipt": "data/v7_learning_wave2_003_pre_restore_failure_receipt.json"
     }
   ],
-  "current_wave_status": "RUNNING_finish_from2502_observed2503of5004_gold0of40",
-  "current_execution": {
+  "current_wave_status": "INCOMPLETE_gold39of40_shared_pretrain5004_COMPLETE_7fullOOF_1partial",
+  "prior_finish_execution": {
     "stage": "wave2-finish",
     "run_id": 47914936641,
     "source_commit": "00f85a15f3a0f6a748fbf8400472835045669c65",
@@ -317,5 +317,55 @@
       "training_or_workflow_changes": false,
       "additional_CI_launches_for_this_observation": 0
     }
+  },
+  "current_execution": {
+    "stage": "wave2-complete",
+    "run_id": 48223495408,
+    "source_commit": "fefd6870fada3910ea9ada4d364f79b7f664fc3d",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48223495408",
+    "run_status": "in_progress",
+    "run_conclusion": null,
+    "shared_pretrain_completed": true,
+    "latest_observed_committed_shared_update": 5004,
+    "registered_shared_updates": 5004,
+    "completed_synthetic_epochs": 2,
+    "synthetic_presentations": 40032,
+    "unique_synthetic_pairs": 20016,
+    "shared_pretrain_gold_presentations": 0,
+    "common_pretrain_new_updates_in_this_run": 0,
+    "completed_gold_outer_folds": 39,
+    "completed_full_OOF_profiles": 7,
+    "partial_OOF_profiles": 1,
+    "gold_jobs_first_train_update_confirmed_in_durable_logs": 39,
+    "first_commits_in_encoder_bases_confirmed": 156,
+    "pretrain_evidence": "docs/reports/v7-evidence/learning-wave2-005/shared-pretrain-complete-5004.json",
+    "first_update_log_evidence": "docs/reports/v7-evidence/learning-wave2-005/first-train-updates-39.json",
+    "missing_fold": {
+      "profile": "wave2-ce-w2-e6-goldstyle",
+      "outer_fold": 1,
+      "failed_original_job_id": 147196921686,
+      "original_failure": "hosted runner lost communication with the server",
+      "original_Python_traceback_available": false,
+      "original_committed_checkpoint_or_fold_artifact_available": false,
+      "replacement_job_id": 148029316220,
+      "replacement_first_train_update_not_yet_confirmed": true
+    },
+    "successful_gold_folds_repeated": 0,
+    "pretrain_prefix_repeated": false,
+    "original_terminal_run": {
+      "id": 47914936641,
+      "conclusion": "failure",
+      "complete_gold_folds": 39,
+      "full_profiles": 7
+    },
+    "read_only_journal_observation_run": 48223773061,
+    "auxiliary_runs_used_between_waves": 1,
+    "additional_auxiliary_runs_authorized": 0,
+    "verification_layer_frozen": true,
+    "wave3_prepared_not_dispatched": true,
+    "wave3_dispatched": false,
+    "decision_pending_all8fullOOF": true,
+    "measured_results": "data/v7_learning_wave2_results.json",
+    "VAL_or_held_opened": false
   }
 }
