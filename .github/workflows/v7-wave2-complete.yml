@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: MIT
+# Finish only the missing original fold. All39successful fits and pretrain reused.
+name: V7 wave2 missing fold and complete numbers
+run-name: V7 wave2 complete missing CE-w2-e6-goldstyle outer1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  issues: write
+concurrency:
+  group: v7-wave2-missing-only
+  cancel-in-progress: false
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_WAVE: wave2-domain-001
+  SPANVER_V7_FINISH_EXISTING: '1'
+  SPANVER_V7_FILL_MISSING: '1'
+  SPANVER_V7_CYCLE: wave2-ce-w2-e6-goldstyle
+  SPANVER_V7_PRETRAIN_RECEIPT_SHA256: 21c20ce708c5e9636efe5f424d6cb4dd9982dc54049037a2475d15f7a90d9f98
+  SPANVER_V7_STYLE_PREFLIGHT_SHA256: cb34bb28d1cb28fabd5f520e685b8aa50f695934adce8ce40e5a6f5de1bb72b7
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  original_log_observation:
+    name: Actual first train-update in40original gold logs and failed runner cause
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python tools/v7_wave2_log_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave2-original-job-log-observation
+          path: out/v7-wave2-job-log-audit/
+          retention-days: 90
+  missing_fold:
+    name: ONLY missing CE-w2-e6-goldstyle outer1 real3inner + refitA
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Same5004-update initializer; no new pretrain, no repeat of39successful folds
+        run: python tools/v7_wave2.py --stage gold-fold --fold 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave2-wave2-ce-w2-e6-goldstyle-outer-1
+          path: out/v7-wave2/folds/wave2-ce-w2-e6-goldstyle/1/
+          compression-level: 1
+          retention-days: 90
+  collect:
+    name: Complete5fold CE-w2-e6; reuse its4finished folds
+    needs: missing_fold
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - run: python tools/v7_wave2.py --stage collect
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave2-wave2-ce-w2-e6-goldstyle-OOF
+          path: out/v7-wave2/OOF/wave2-ce-w2-e6-goldstyle/
+          retention-days: 90
+  report:
+    name: All8profiles including7unchanged full OOF; no substitute scores
+    needs: collect
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      SPANVER_V7_CYCLE: wave2-shared-20k-ce2
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python tools/v7_wave2.py --stage wave-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave2-full-report
+          path: out/v7-wave2/wave-report/
+          retention-days: 90

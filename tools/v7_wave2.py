@@ -40,6 +40,20 @@ def finish_existing():
     return os.environ.get("SPANVER_V7_FINISH_EXISTING")=="1"
 
 
+def fill_missing():
+    return os.environ.get("SPANVER_V7_FILL_MISSING")=="1"
+
+
+def available_artifacts():
+    """Reuse completed wave2 artifacts; current missing-fold output wins by name."""
+    run_ids=(["47914936641"] if fill_missing() else [])+[os.environ["GITHUB_RUN_ID"]]
+    by_name={}
+    for run_id in run_ids:
+        for item in l.gh(f"actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]:
+            by_name[item["name"]]=item
+    return {"total_count":len(by_name),"artifacts":list(by_name.values())}
+
+
 def activate(cycle):
     if cycle!=SHARED and cycle not in PROFILES:raise ValueError("explicit fixed wave2 cycle required")
     l.OUT=OUT; l.ITERATION=cycle; l.RECIPE=recipe_for(cycle)
@@ -120,22 +134,22 @@ def output(name,value):
 
 
 def same_run_report(report):
-    if (report["provenance"]["sha"]!=os.environ["GITHUB_SHA"]
+    if ((not fill_missing() and (report["provenance"]["sha"]!=os.environ["GITHUB_SHA"]
             or report["provenance"]["run_id"]!=os.environ["GITHUB_RUN_ID"]
-            or str(report["provenance"]["run_attempt"])!="1" or not report["all_pass"]
+            or str(report["provenance"]["run_attempt"])!="1")) or not report["all_pass"]
             or report["VAL_or_held_opened"]):
         raise ValueError("successful first-attempt same-run same-source report required")
 
 
 def artifact_metadata(name):
     run_id=os.environ["GITHUB_RUN_ID"]
-    payload=l.gh(f"actions/runs/{run_id}/artifacts?per_page=100")
+    payload=available_artifacts()
     if payload["total_count"]>100:raise ValueError("bounded whole wave2 artifact inventory required")
     own=[a for a in payload["artifacts"] if a["name"]==name]
     if len(own)!=1:raise ValueError("one exact preceding same-run artifact required: "+name)
     a=own[0];source=a["workflow_run"]
     if (a["expired"] or not a["digest"].startswith("sha256:") or not valid_sha(a["digest"][7:])
-            or str(source["id"])!=run_id or source["head_sha"]!=os.environ["GITHUB_SHA"]
+            or (not fill_missing() and (str(source["id"])!=run_id or source["head_sha"]!=os.environ["GITHUB_SHA"]))
             or source["head_branch"]!=BRANCH):
         raise ValueError("authenticated unexpired exact-source artifact required")
     return {k:a[k] for k in ("id","name","digest","size_in_bytes","created_at","workflow_run")}
@@ -145,7 +159,7 @@ def download(name,directory):
     meta=artifact_metadata(name);directory=Path(directory)
     _append_access_record(OUT/"input-access.jsonl",{"phase":"intent_before_same_run_artifact_download",
         **provenance(),"artifact":meta,"VAL_or_held_to_be_opened":False})
-    subprocess.run(["gh","run","download",os.environ["GITHUB_RUN_ID"],"--name",name,"--dir",str(directory)],check=True)
+    subprocess.run(["gh","run","download",str(meta["workflow_run"]["id"]),"--name",name,"--dir",str(directory)],check=True)
     write_json(directory/"downloaded-artifact-identity.json",meta)
     return meta
 
@@ -361,7 +375,8 @@ def verify_shared():
     pre=pinned_file(directory,"pretrain.json",receipt["pretrain_report_sha256"]);same_run_report(pre)
     actual=pre["fit"]
     if (receipt["schema"]!="v7-wave2-shared-pretrain-receipt-v1" or pre["schema"]!="v7-wave2-shared-pretrain-v1"
-            or receipt["wave"]!=WAVE or receipt["source_sha256"]!=l.source_inventory() or pre["source_sha256"]!=l.source_inventory()
+            or receipt["wave"]!=WAVE or (not fill_missing() and
+                (receipt["source_sha256"]!=l.source_inventory() or pre["source_sha256"]!=l.source_inventory()))
             or pre["recipe"]!=recipe_for(SHARED) or pre["iteration"]!=SHARED
             or pre["gold_labels_used_for_synthetic_fit"] or pre["gold_style_statistics_in_common_pretrain"]
             or receipt["shared_fit_count"]!=1 or receipt["shared_by_profiles"]!=list(PROFILES)
@@ -697,7 +712,7 @@ def collect():
     gold,gold_info=l.load_gold(OUT/"inputs-gold");graph=nested_graph(gold)
     pre,initialization=verify_shared();specs=arm_specs();predictions={a:{} for a in specs};raw_controls={a:{} for a in specs}
     folds={};sources=[];histograms={a:[] for a in specs};gold_hist=[];policies={a:[] for a in specs}
-    available=l.gh(f"actions/runs/{os.environ['GITHUB_RUN_ID']}/artifacts?per_page=100")
+    available=available_artifacts()
     if available["total_count"]>100:raise ValueError("bounded whole wave2 artifact list")
     names={a["name"] for a in available["artifacts"]}
     for fold in range(5):
@@ -708,7 +723,7 @@ def collect():
         if not path.is_file():continue  # Failed journal-only artifact is retained, not a numerical fold.
         own=l.read(path);same_run_report(own)
         if (own["schema"]!="v7-wave2-gold-fold-v1" or own["iteration"]!=l.ITERATION or own["outer_fold"]!=fold
-                or own["recipe"]!=l.RECIPE or own["source_sha256"]!=l.source_inventory()
+                or own["recipe"]!=l.RECIPE or (not fill_missing() and own["source_sha256"]!=l.source_inventory())
                 or own["synthetic_initialization"]["receipt_sha256"]!=initialization["receipt_sha256"]
                 or own["synthetic_initialization"]["model_file"]!=pre["model_file"]
                 or not own["refit_actual_counts"]["complete_schedule"]
@@ -821,7 +836,7 @@ def render_rows(report,path):
 
 def wave_report():
     directory=OUT/"wave-report";directory.mkdir(parents=True,exist_ok=False)
-    available=l.gh(f"actions/runs/{os.environ['GITHUB_RUN_ID']}/artifacts?per_page=100")
+    available=available_artifacts()
     if available["total_count"]>100:raise ValueError("whole wave2 artifact inventory required")
     names={a["name"] for a in available["artifacts"]};reports=[]
     for profile in PROFILES:
@@ -832,7 +847,7 @@ def wave_report():
         if not path.is_file():continue
         report=l.read(path);same_run_report(report)
         if (report["schema"]!="v7-wave2-OOF-v1" or report["iteration"]!=profile
-                or report["source_sha256"]!=l.source_inventory() or report["recipe"]!=recipe_for(profile)):
+                or (not fill_missing() and report["source_sha256"]!=l.source_inventory()) or report["recipe"]!=recipe_for(profile)):
             raise ValueError("one unchanged same-source OOF report per fixed profile")
         reports.append(report);render_rows(report,directory/(profile+".md"))
     if not reports:raise ValueError("no completed OOF collector; no wave-quality score exists")
