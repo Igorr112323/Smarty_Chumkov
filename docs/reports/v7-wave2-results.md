@@ -308,5 +308,6 @@ Token TP/FP/FN/TN для каждой строки, исходные arm IDs, в
 
 Лучший полный arm: **focal-w4-e5-goldstyle / stack-native+DL / maxF1**, SpanF1 **0.385356**, actual tokenFPR **0.554315**. Ветка: **20k3epochs_best_profile_stronger_stacking**. Старт волны 3 указывается по фактическому run, не по подготовленному коду.
 Бывший partial **4/5: .380645/.352118,59–73–119** сменился full **5/5: 0.354571/0.303869,64–84–149**. SpanF1 **снизился на 0.026075**; partial не сохранился.
+Фактический wave3 dispatch **[48271491330](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48271491330)**, source `5a4afeb04b9553ed725e47fd10e68b3f59a0d09b`, status на observation **queued**; один запуск,10parallel cap. [Раздельные этапы и ограничения](v7-wave3.md) · [Launch receipt](../../data/v7_learning_wave3_launch.json). Новых quality numbers wave3 пока нет; actual first committed updates подтверждены у 10bases.
 
 Планки неизменны: **>.372** — правило следующей волны; **.45+** — цель; **SpanF1≥.50 при tokenFPR≤.40** — контракт. MaxF1 при повышенном FPR не объявляется выполнением контракта.

@@ -128,6 +128,11 @@ def main(folders):
         lines.append(f"Лучший полный arm: **{short_profile(profile)} / {arm_label(arm)}**, SpanF1 **{point['SpanF1']:.6f}**, actual tokenFPR **{point['tokenFPR']:.6f}**. Ветка: **{decision['branch']}**. Старт волны 3 указывается по фактическому run, не по подготовленному коду.")
         formerly=lean['wave2-ce-w2-e6-goldstyle']['arms']['stack_native_inner_OOF_GBM__fpr_budget']
         lines.append(f"Бывший partial **4/5: .380645/.352118,59–73–119** сменился full **5/5: {formerly['SpanF1']:.6f}/{formerly['tokenFPR']:.6f},{counts(formerly['metrics']['span_level'])}**. SpanF1 **снизился на {.38064516129032255-formerly['SpanF1']:.6f}**; partial не сохранился.")
+    launch_path=ROOT/'data/v7_learning_wave3_launch.json'
+    if all_full and launch_path.is_file():
+        launch=json.loads(launch_path.read_text());run=launch['run']
+        lines.append(f"Фактический wave3 dispatch **[{run['id']}]({run['html_url']})**, source `{run['head_sha']}`, status на observation **{run['status']}**; один запуск,10parallel cap. [Раздельные этапы и ограничения](v7-wave3.md) · [Launch receipt](../../data/v7_learning_wave3_launch.json). Новых quality numbers wave3 пока нет; actual first committed updates подтверждены у {launch.get('actual_first_wave3_training_update_confirmed_bases',0)}bases.")
+        decision['actual_wave3_run_id']=run['id'];decision['actual_wave3_run_status']=run['status']
     lines+=['','Планки неизменны: **>.372** — правило следующей волны; **.45+** — цель; **SpanF1≥.50 при tokenFPR≤.40** — контракт. MaxF1 при повышенном FPR не объявляется выполнением контракта.','']
     out.write_text('\n'.join(lines))
     data={'schema':'v7-wave2-measured-tables-v1','complete_profiles':full,'partial_profiles':partial,
