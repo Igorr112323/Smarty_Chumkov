@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: MIT; report scope: LICENSE-V7. -->
 # V7 — wave3: фактический запуск и раздельные вклады
 
+> **Уточнение критерия:** авторитетный итог wave3 — **SpanF1 при actual tokenFPR≤0.40**, не unrestricted. Отбор по C с бюджетом≤0.40; при равном C-F1 предпочтителен C-FPR≤0.38. Обязательная кривая для одного лучшего source/meta/decoder-family arm: C-budget0.35/0.38/0.40, actual OOF FPR и TP–FP–FN в каждой точке.
+>
+> Run48271491330 закреплён на source5a4afeb и не hot-patchится. Уже обучаемые bases не прерываются и не повторяются. [Научное продолжение budget40](v7-wave3-budget40.md) переотберёт политики из его сохранённых C-grids/emissions без encoder/lexical/meta refits, затем автоматически выберет wave4 **только по полному bounded OOF**. Старый ANY>.372 ниже — история входа в wave3, не критерий её успеха/VAL/wave4.
+
 ## 1. Факты
 
 [Wave2 завершена](v7-wave2-results.md):40/40folds,8/8full5foldOOF,551pairs/213spans каждый,40actual fold-starts/160base commits. [Run48271491330](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48271491330) запущен **один раз**, source `5a4afeb04b9553ed725e47fd10e68b3f59a0d09b`, stage=wave3/cycle=wave2-domain-001. Prepare job148190217458 **SUCCESS**; **10base jobs IN_PROGRESS, 30QUEUED**. [Реальный CI-decision](v7-evidence/learning-wave3-001/decision.json) подтвердил положительную ветку. Уже подтверждён **первый actual committed optimizer-update1 во всех10активных bases** — [численные commit-progress records](v7-evidence/learning-wave3-001/first-committed-updates-10.json), не просто DAG status/intent. [Квитанция](../../data/v7_learning_wave3_launch.json).

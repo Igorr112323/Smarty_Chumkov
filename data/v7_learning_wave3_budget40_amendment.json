@@ -1,0 +1,87 @@
+{
+  "schema": "v7-wave3-budget40-user-amendment-v1",
+  "existing_training_run_id": 48271491330,
+  "existing_training_source": "5a4afeb04b9553ed725e47fd10e68b3f59a0d09b",
+  "accepted_wave3_composition_unchanged": [
+    "gold e6/e8/e10",
+    "separate clause/no-unit decoder families",
+    "TV0 generator arm",
+    "shared2plus1 pretrain",
+    "separate stronger A-inner-OOF stacking"
+  ],
+  "primary_calibration_tokenFPR_budget": 0.4,
+  "equal_C_SpanF1_preference_tokenFPR_le": 0.38,
+  "sensitivity_C_budgets": [
+    0.35,
+    0.38,
+    0.4
+  ],
+  "sensitivity_keeps_same_source_meta_and_decoder_family": true,
+  "C_budget_does_not_guarantee_actual_T_FPR": true,
+  "authoritative_metric": "full5fold OOF SpanF1 at ACTUAL tokenFPR<=.40",
+  "unrestricted_used_for_VAL_or_wave4": false,
+  "required_controls": {
+    "best_wave2": {
+      "SpanF1": 0.3545706371191136,
+      "tokenFPR": 0.3038690476190476,
+      "span_TP_FP_FN": [
+        64,
+        84,
+        149
+      ]
+    },
+    "historical_GBM": {
+      "SpanF1": 0.37155963302752293,
+      "tokenFPR": 0.3763392857142857,
+      "span_TP_FP_FN": [
+        81,
+        142,
+        132
+      ],
+      "not_paired_procedure": true
+    },
+    "lexical_only": "same frozen native/projection arms"
+  },
+  "VAL_eligibility": {
+    "all_required_profiles_complete5fold": true,
+    "SpanF1_strictly_gt": 0.372,
+    "actual_tokenFPR_le": 0.4,
+    "one_frozen_candidate_only": true,
+    "no_VAL_tuning_or_wave4_selection": true
+  },
+  "wave4_rules": {
+    "SpanF1_gt_0_40": "scale best configuration with full global3epoch schedule; mandatory replacement of2plus1 if matched depth comparison is worse",
+    "SpanF1_ge_0_372_le_0_40": "combine e10 + clause-merge + TV0 + stronger stacking + full global3epoch pretrain",
+    "SpanF1_lt_0_372": "analysis of stacking+DL versus lexical/noDL-meta/GBM, next hypothesis; no new training or VAL",
+    "incomplete_or_actual_FPR_gt_0_40": "not a branch witness; no VAL or wave4 training"
+  },
+  "wave4_full_pretrain": "ONE global7506-update3epoch schedule/60048presentations, six stateful1251 sections; NO optimizer/scheduler reset at epoch2. New user-directed schedule, not continuation/replay of wave2 prefixes.",
+  "conditional_VAL_method": "one frozen five-outer-model candidate, document-SHA256 mod5 routing fixed before labels; descriptive confirmation of OOF-sized fits, NOT an unperformed full551 refit",
+  "execution": "single scientific continuation uses same concurrency group behind existing wave3; no timer, poller, cancellation or verification launch",
+  "new_wave3_encoder_or_lexical_or_meta_fits": 0,
+  "new_auxiliary_or_code_gate_launches": 0,
+  "parallel_matrix_max": 10,
+  "held_authorized": false,
+  "VAL_opened": false,
+  "raw_matrices_CI_only": true,
+  "A_C_T_isolation": true,
+  "verification_layer_frozen": true,
+  "continuation_dispatched": false,
+  "wave3_budget40_quality_result": null,
+  "wave4_branch_selected": null,
+  "sensitivity_C_budgets_are_not_T_selected_fallback": true,
+  "authoritative_C_budget_selection": 0.4,
+  "local_checks": {
+    "focused_and_compatible_regressions": {
+      "passed": 95,
+      "deselected": 1
+    },
+    "deselected_preexisting_test": "tests/test_v7_wave2.py::test_workflow_eight_way_parallelism_and_four_stateful_sections_not_eight_pretrains",
+    "preexisting_failure_reproduced_against_unchanged_HEAD_files": true,
+    "preexisting_failure_reason": "Test expects shared_2.needs=shared_1; already-frozen recovery YAML has [shared_1,style_preflight]. Neither file changed here; no verification weakened.",
+    "new_remote_code_gate_or_auxiliary_runs": 0,
+    "campaign_corpora_models_VAL_held_opened": false,
+    "actual_modern_encoder_fit_executed_locally": false,
+    "coverage": "authored C-counts/native+token cache parity, exact gates/boundaries, frozen metadata paths, VAL-only fake-ZIP reader, durable commit observation, full7506-update schedule planning, DAG"
+  }
+}

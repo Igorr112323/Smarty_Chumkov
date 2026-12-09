@@ -71,6 +71,8 @@ def specs():
             for objective in ('fpr_budget','max_span_f1'):
                 arm=dict(arms[source+'__'+objective]);arm['decoder_family']=family
                 arms[source+'__'+family+'__'+objective]=arm
+    for arm,spec in arms.items():
+        spec['base_arm']=arm;spec['calibration_budget']=.40 if spec['objective']=='fpr_budget' else None
     return arms
 
 
@@ -88,12 +90,12 @@ def prepare():
     core=recipe_for(working['profile'])
     lanes={}
     for epochs in (6,8,10):
-        recipe=deepcopy(core);recipe.update(gold_replay_epochs=epochs,measurement_scope=WAVE)
+        recipe=deepcopy(core);recipe.update(gold_replay_epochs=epochs,measurement_scope=WAVE,calibration_tokenFPR_budget=.40)
         lanes[f'gold-e{epochs}']={'recipe':recipe,'initializer':'wave2-common20k2e','replay':'original-goldstyle',
             'reuses_completed_bases':epochs==6,'scientific_change':f'gold epochs={epochs}; weight/loss/replay/init fixed'}
     lanes['gold-e6-tv0']={**deepcopy(lanes['gold-e6']),'replay':'own-A-exact-matched-bin-counts',
         'reuses_completed_bases':False,'scientific_change':'TV0 replay-pair allocation; epochs6 and weight/loss/init unchanged'}
-    depth_recipe=recipe_for(any_best['profile']);depth_recipe.update(synthetic_epochs=3,measurement_scope=WAVE)
+    depth_recipe=recipe_for(any_best['profile']);depth_recipe.update(synthetic_epochs=3,measurement_scope=WAVE,calibration_tokenFPR_budget=.40)
     lanes['pretrain3-best']={'recipe':depth_recipe,'initializer':'wave3-common20k2plus1e','replay':'original-goldstyle',
         'reuses_completed_bases':False,'scientific_change':'only shared synthetic depth2->3 passes; same best-ANY wave2 gold recipe'}
     shared=recipe_for('wave2-shared-20k-ce2');shared.update(synthetic_epochs=1,measurement_scope=WAVE)
@@ -101,7 +103,8 @@ def prepare():
         'wave2_full_report_run':WAVE2_RUN,'wave2_full_report_sha256':sha256(directory/'result.json'),
         'wave2_all8profiles_full5fold':True,'selected_branch':'any_full_arm_gt_0_372' if positive else 'all_full_arms_le_0_372',
         'positive_branch':positive,'best_wave2_any_arm_control':any_best,'best_wave2_budgeted_control':working,
-        'selection_rule':'Latest user: ANY full arm>.372; high unrestricted FPR is explicit, NOT usefulness/contract acceptance',
+        'wave2_entry_rule_historical':'ANY full wave2 arm>.372 selected this accepted wave3 composition, not quality success',
+        'selection_rule':'Full wave3 SpanF1 at actual tokenFPR<=.40 only; C-budget.40 and equal-F1 preference.38; never unrestricted for VAL/wave4',
         'selected_parent_profile':working['profile'],'depth_parent_profile':any_best['profile'],
         'lanes':lanes,'shared_recipe':shared,'parallel_base_jobs_max':10,
         'ordered_stages':['gold e6/e8/e10 and separate decoder families','TV0 replay at e6','common additional third synthetic pass if ANY>.372','stronger A-inner-OOF meta on frozen base emissions'],
@@ -297,6 +300,20 @@ def calibrate(fitting,calibration,targets,sources,encoder_geometry,directory):
         geometry=next(s['geometry'] for s in specs().values() if s['source']==source)
         policies[source]=(choose(calibration,scored,directory/'calibration',source,configs=configs,families=tf) if geometry=='token' else
                           w.native_choose(calibration,scored,directory/'calibration'/source,configs=native_configs,families=nf))
+    # New wave3 evaluation budget. Historical wave2 defaults stay immutable;
+    # native_choose above only materialises its already-frozen C grid/counts.
+    import numpy as np
+    from spanver.v7_budget_selection import select_policy
+    for source in sources:
+        geometry=next(s['geometry'] for s in specs().values() if s['source']==source)
+        root=directory/'calibration'
+        counts_file=root/(source+'-C-counts.npz') if geometry=='token' else root/source/'C-counts.npz'
+        grid_file=root/(source+'-C-grid.json') if geometry=='token' else root/source/'C-grid.json'
+        with np.load(counts_file,allow_pickle=False) as packet:totals=packet['counts'].sum(axis=1)
+        candidates=l.read(grid_file)
+        policies[source]={family:{objective:select_policy(candidates,totals,geometry=geometry,family=family,budget=budget)
+            for objective,budget in (('fpr_budget',.40),('max_span_f1',None))}
+            for family in (tf if geometry=='token' else nf)}
     for arm,spec in specs().items():
         source=spec['source'];policy=policies[source][spec.get('decoder_family','joint')][spec['objective']]
         control=policies[source]['short_error_control'][spec['objective']]
@@ -403,7 +420,12 @@ def collect(phase):
             m=p['metrics']['span_level'];scope='FULL5' if report['complete_five_fold_OOF'] else 'PARTIAL'
             lines.append(f"|{report['lane']} / {scope}|{arm}|{p['SpanF1']:.6f}|{p['tokenFPR']:.6f}|{m['tp']}–{m['fp']}–{m['fn']}|")
     root=OUT/f'OOF/{phase}';root.mkdir(parents=True,exist_ok=True);(root/'RESULTS.md').write_text('\n'.join(lines)+'\n')
-    write_json(root/'all-lanes.json',{'phase':phase,'summaries':summaries,'all_available_lanes_complete':len(summaries)==len(lanes) and all(r['complete_five_fold_OOF'] for r in summaries)})
+    from spanver.v7_budget_selection import bounded_candidates,winner_key
+    eligible=bounded_candidates(summaries);best=max(eligible,key=winner_key) if eligible else None
+    write_json(root/'all-lanes.json',{'phase':phase,'summaries':summaries,
+        'primary_calibration_budget':.40,'best_bounded_arm':best,'main_metric':'full OOF SpanF1 at actual tokenFPR<=.40',
+        'unrestricted_is_diagnostic_only':True,
+        'all_available_lanes_complete':len(summaries)==len(lanes) and all(r['complete_five_fold_OOF'] for r in summaries)})
 
 
 def main():
