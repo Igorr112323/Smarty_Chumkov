@@ -8,7 +8,7 @@ on:
       stage:
         description: 'Short V7 learning cycle; TRAIN only, never VAL/held'
         type: choice
-        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003, wave2-finish, wave2-complete]
+        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003, wave2-finish, wave2-complete, wave2-journals]
         default: train
       cycle:
         description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
@@ -83,6 +83,25 @@ jobs:
             out/v7-wave2-handoff-diagnostic-tests.xml
           retention-days: 90
           if-no-files-found: warn
+  wave2_journals:
+    if: inputs.stage == 'wave2-journals' && inputs.cycle == 'wave2-domain-001'
+    name: Read actual first train commits from durable gold fit logs; no training
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    env:
+      SPANVER_V7_CYCLE: wave2-ce-w2-e6-goldstyle
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python tools/v7_wave2_journal_observation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave2-durable-first-update-log-records
+          path: out/v7-wave2-first-update-journals/result.json
+          retention-days: 90
   wave2_complete:
     if: inputs.stage == 'wave2-complete' && inputs.cycle == 'wave2-domain-001'
     uses: ./.github/workflows/v7-wave2-complete.yml
