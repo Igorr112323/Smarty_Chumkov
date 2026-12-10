@@ -1131,7 +1131,7 @@
   },
   "max_parallel": 10,
   "auxiliary_or_code_gate_dispatches": 0,
-  "prior_scientific_dispatches": 1,
+  "prior_scientific_dispatches": 2,
   "scientific_dispatches_in_this_continuation": 1,
   "VAL_authorized": false,
   "VAL_requires_new_user_command_after_complete_wave_best_gt_0_372_actual_FPR_le_0_40": true,
@@ -1144,7 +1144,7 @@
   "files_sha256": {
     ".github/workflows/v7-pilot-log-diagnostic.yml": "4c8c005ffc521804f9616cfcad0e160f88886e7679c648df2e786dc4d9fdddd2",
     ".github/workflows/v7-wave2.yml": "31084b140a4577260ca6293e1cff94938c770f0cd5aef6b736b0b5fe175b75e5",
-    ".github/workflows/v7-wave5-finish.yml": "a2e7ae731b5054b656d80b69a60a810e4ae02933ea500c9ce2088e1aa18ccc6f",
+    ".github/workflows/v7-wave5-finish.yml": "6baf1e53363cd3bfe51c69571b27f0038fba2f328f0795e43c79f9943267edce",
     ".github/workflows/v7-wave5.yml": "66a56c1603332a8692bcbbabade7200008a02136be1c0f46b54ad112bd94f133",
     "LICENSE-V7": "a7ef0b1611fbe022a70728eabb7a9f0856c23a8d770b7d90e7af4b4983ef4e0e",
     "data/levers_v6_registry_approval.json": "81e56734aefdc409afdb7805229f8d0e75d68aa37e0992082a4e6801c2cec272",
@@ -1231,7 +1231,7 @@
     "tests/test_v7_wave5.py": "960c6957f11d2bfcb85fad952551d29929181388679b87cd551b9c3f66fb13f5",
     "tests/test_v7_wave5_augmentation.py": "bec249ba4ecb3c2f94f2a8bcc2782b4a2308ff73a92338e889934dc9307c31bf",
     "tests/test_v7_wave5_boundary.py": "508d017c43548d001b6347072b544f095ea69297baf6532c5ee2b9f2ea39cfd4",
-    "tests/test_v7_wave5_finish.py": "2e413f36d16d844d4869e080ff77d93119f687428e609c651ba654d35bcf4068",
+    "tests/test_v7_wave5_finish.py": "23b84a003787c226f1394d941e787b766e9f3b87a945c88f2ccd1dea4dff9c09",
     "tests/test_v7_wave5_fit.py": "684407a990cfe4c627a8b6e3f8a849339fc7c043f8e25ebd2117ced9148541e4",
     "tests/v7_authored_training.py": "9a9e371501f5982313a9982794bfa50c36a527d369333421587cc7d0d5a7d23d",
     "tools/auto_v6_evidence.py": "37a9be94b9964011b3eb6e9d0bb6f4cc76c42c42325ee2e7a41fd845c4cf89e0",
@@ -1274,10 +1274,35 @@
     "tools/v7_wave5.py": "3150e064e8e8d928e7693e7e95ff0ab0e42b8cd89a63c6f5a9bc2de00ee6a03b",
     "tools/v7_wave5_augmentation.py": "ca08e2579f578a431bf7525e45195ef0ac95ee5a1032e79f876333ded0a170e5",
     "tools/v7_wave5_collect.py": "08f7ad998fc6a9911b18db3707d22aac319fa0007748e3bc306fc3b8fb293788",
-    "tools/v7_wave5_finish.py": "f090918b316ee61d87313dfd9306f3bbe3fb72cb647c57622d8658101d3e73e9",
+    "tools/v7_wave5_finish.py": "945faa35d16aeff8f267f273ebba49ba6744004ee209cc09b28eb7fe68400b83",
     "tools/v7_wave5_fit.py": "e01faabed8e2743792b6d56a7c602d4ae9fa7a91fe3c60536479e50ff31fab1c",
     "tools/v7_wave5_historical.py": "ba1c9b9156116ece9cec2c307c193cabb590dd1b509878995416709ee1a9c39d",
     "tools/v7_wave5_missing_augmentation.py": "5832b96195c88d150ebe4823c65e388326eb2a87aafa37887b27a27eda47b452",
     "tools/v7_wave5_val.py": "729b8212ec69b4fb79ab9424c4050510696da62b1e02d56c8dda32cdcdfe69b1"
-  }
+  },
+  "prior_failed_missing_only_continuations": [
+    {
+      "run_id": 48666844477,
+      "head_sha": "351fcd82e75330efe9bdbba3ad4462956ff96cf1",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "failure_stage": "prepare raw journal audit, before any campaign optimizer update",
+      "cause": "audit incorrectly required raw history-hash equality across hosted CPU changes; frozen runtime adapter intentionally rekeys via manifest-bound zero-step handoff",
+      "completed_campaign_training_repeated": 0,
+      "new_campaign_training_updates": 0,
+      "saved_head_matrices_verified": 10,
+      "VAL_opened": false,
+      "held_opened": false
+    }
+  ],
+  "continuation_attempt_index": 2,
+  "explicit_CPU_history_bridge_audit": {
+    "frozen_reader_unchanged": true,
+    "authority": "tools/v7_runtime_continuation.py:resume; manifest-bound parent/child history and signatures, cursor/counters unchanged, numerical state identity, zero optimizer step",
+    "CPU_change_does_not_authorize_data_schedule_loss_version_or_replay_waiver": true,
+    "actual_aggregate_metadata_check": "original authenticated417->418 base handoff validates against its checkpoint; raw journal/byte audit still required in CI"
+  },
+  "aggregate_transport_failure_does_not_discard_committed_fit_or_authorize_replay": true,
+  "safety_schema_and_no_plaintext_failures_remain_fatal": true
 }

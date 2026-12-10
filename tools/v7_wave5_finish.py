@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import traceback
 
@@ -19,19 +20,38 @@ sys.path.insert(0, str(ROOT))
 from tools import v7_wave5 as w
 from tools import v7_learning as l
 from tools.protocol_common import provenance, sha256, write_json
-from spanver.v7_inputs import digest, nested_graph, strict_json
+from spanver.v7_inputs import digest, nested_graph, strict_json, valid_sha
 from spanver import v7_system_fusion as fusion
 
 PARENT = 48482146980
 PARENT_SHA = 'f6218dc4089d512fb0ca5499ce698ff84be94a30'
 REGISTRATION = 'data/v7_learning_wave5_finish_plan.json'
 ORIGINAL_DOWNLOAD = w.download
+ORIGINAL_PUBLIC = w.public
+
+
+def public(report, name):
+    """A failed aggregate HTTP POST may not discard already committed science.
+
+    Safety/schema failures remain fatal. Only transport/OS failures are logged
+    here; raw fit/fold/result files are written BEFORE every final publication.
+    Progress has its own existing durable-first safeguard in the unchanged driver.
+    """
+    try:
+        return ORIGINAL_PUBLIC(report, name)
+    except (subprocess.SubprocessError, OSError) as error:
+        path = w.OUT/'public'/f'{name}.json'
+        write_json(w.OUT/'telemetry-failures'/f'{name}.json', {'aggregate_name': name,
+            'exception_type': type(error).__name__, 'report_sha256': sha256(path) if path.is_file() else None,
+            'transport_failure_not_training_failure': True, 'replay_authorized': False})
+        print('Non-fatal aggregate transport failure; committed artifact retained; never replay a fit', flush=True)
 
 
 def activate():
     w.REGISTRATION = REGISTRATION
     w.SOURCE_SHAS[PARENT] = PARENT_SHA
     w.download = download
+    w.public = public
 
 
 def download(name, directory, *, run=None):
@@ -50,7 +70,7 @@ def download(name, directory, *, run=None):
 
 def commits(raw, *, start):
     """Validate actual durable commits, NOT job success or a scheduled count."""
-    events = []
+    events = []; handoffs = []
     lines = raw.splitlines()
     for i, line in enumerate(lines):
         if not line.strip(): continue
@@ -58,6 +78,10 @@ def commits(raw, *, start):
         except json.JSONDecodeError:
             if i != len(lines)-1 or raw.endswith(b'\n'): raise
             break  # Canceled final write cannot establish another commit.
+        if event.get('phase') == 'cross_job_resumed_committed_state':
+            if events or handoffs: raise ValueError('at most one pre-step explicit section handoff required')
+            handoffs.append({k: v for k, v in event.items() if k not in {'created_utc', 'phase'}})
+            continue
         if event.get('phase') != 'batch_committed': continue
         body = {k: v for k, v in event.items() if k not in {'created_utc', 'history_sha256'}}
         expected = start + len(events) + 1
@@ -69,7 +93,8 @@ def commits(raw, *, start):
         events.append(event)
     if not events: raise ValueError('no durable optimizer commit in the actual journal')
     return {'commits': len(events), 'start_update': start, 'last_update': start+len(events),
-            'first': events[0], 'last': events[-1], 'journal_sha256': __import__('hashlib').sha256(raw).hexdigest()}
+            'first': events[0], 'last': events[-1], 'handoffs': handoffs,
+            'journal_sha256': __import__('hashlib').sha256(raw).hexdigest()}
 
 
 def fit_journal(directory):
@@ -80,6 +105,11 @@ def fit_journal(directory):
             or proof['last']['committed_counts'] != fit['committed_counts']
             or proof['last']['history_sha256'] != fit['last_durable_batch_committed']['history_sha256']):
         raise ValueError('actual raw journal must bind completed fit report')
+    if (fit['section_start_batch'] > 0 and (len(proof['handoffs']) != 1
+            or not fit['cross_job_continuations']
+            or proof['handoffs'][0] != fit['cross_job_continuations'][-1])
+            or fit['section_start_batch'] == 0 and proof['handoffs']):
+        raise ValueError('raw zero-step runtime handoff must match the completed fit report')
     return fit, proof
 
 
@@ -107,10 +137,42 @@ def trace_receipt(directory):
             'source_frames': frames, 'arbitrary_exception_message_published': False}
 
 
-def link_journals(previous, following):
-    left, right = previous['last'], following['first']
+def link_journals(previous, following, *, checkpoint=None):
+    """Authenticate the FROZEN zero-step CPU handoff, not raw hash equality.
+
+    tools.v7_runtime_continuation.resume explicitly rekeys history on a new
+    CPU/capability while preserving all numerical state. Its manifest-bound
+    bridge is part of the journal, NOT an optimizer step or replay permission.
+    """
+    left, right = previous['last'], following['first']; expected = left['history_sha256']
+    handoffs = following.get('handoffs', [])
+    if handoffs:
+        if len(handoffs) != 1 or checkpoint is None:
+            raise ValueError('authenticated parent checkpoint required for explicit CPU history bridge')
+        h = handoffs[0]
+        if (h['schema'] != 'v7-explicit-stateful-runtime-handoff-v1'
+                or h['parent_manifest_sha256'] != checkpoint['manifest_sha256']
+                or h['parent_signature_sha256'] != checkpoint['manifest']['signature_sha256']
+                or h['parent_history_sha256'] != expected
+                or checkpoint['manifest']['history_sha256'] != expected
+                or checkpoint['manifest']['next_batch'] != previous['last_update']
+                or checkpoint['manifest']['committed_counts'] != left['committed_counts']
+                or h['restored_next_batch'] != previous['last_update']
+                or not h['handoff_has_no_optimizer_step'] or not h['all_numerical_state_unchanged']
+                or not h['stateful_continuation_NOT_optimizer_restart']
+                or h['explicit_source_only_transition'] is not None
+                or set(h['changed_runtime_fields']) - {'CPU', 'torch_cpu_capability', 'torch_build'}
+                or not valid_sha(h['numerical_state_sha256_before_and_after'])
+                or not valid_sha(h['child_signature_sha256'])
+                or bool(h['changed_runtime_fields']) != (h['child_signature_sha256'] != h['parent_signature_sha256'])):
+            raise ValueError('exact accepted manifest-bound zero-step CPU handoff required')
+        if h['changed_runtime_fields']:
+            expected = digest(['v7-explicit-stateful-runtime-handoff-v1', checkpoint['manifest_sha256'],
+                expected, h['child_signature_sha256'], previous['last_update']])
+        if h['child_history_sha256'] != expected:
+            raise ValueError('explicit CPU handoff history digest differs')
     if (previous['last_update'] != following['start_update']
-            or left['history_sha256'] != right['parent_history_sha256']
+            or expected != right['parent_history_sha256']
             or set(left['committed_counts']) != set(right['committed_counts'])
             or any(right['committed_counts'][k] != v + right['increments'][k]
                    for k, v in left['committed_counts'].items())):
@@ -230,7 +292,7 @@ def prepare():
                     or digest(membership['phases']) != fitted['binding']['fit_membership_sha256']
                     or {m['pair_id'] for phase in membership['phases'] for m in phase['members'] if m['source'] == 'gold'} != set(node['fit_gold_ids'])):
                 raise ValueError('actual boundary TRAIN membership must be exactly this own-A, never C/T')
-            link_journals(prefix_proof, proof)
+            link_journals(prefix_proof, proof, checkpoint=prefix['checkpoint'])
             if (not fitted['complete_schedule'] or fitted['schedule'] != prefix['schedule']
                     or fitted['binding'] != prefix['binding']
                     or sha256(path/'fit/fit.json') != packet['summary']['fit_file_sha256']
@@ -242,19 +304,20 @@ def prepare():
                 'completed_epochs': 6, 'actual_prefix_section_journal': prefix_proof,
                 'actual_finish_section_journal': proof, 'fit_sha256': sha256(path/'fit/fit.json')})
             shutil.rmtree(path)
-    last = None
+    last = None; last_checkpoint = None
     for section in (0, 1):
         path = download(f'v7-wave5-base-shared-{section}', w.OUT/'audit/base', run=PARENT)
         fitted, proof = fit_journal(path); checkpoint_files(path, fitted)
         if fitted['optimizer_updates'] != (section+1)*417 or fitted['complete_schedule']:
             raise ValueError('exact committed base section required, not a full5004schedule')
-        if last is not None: link_journals(last, proof)
-        last = proof
+        if last is not None: link_journals(last, proof, checkpoint=last_checkpoint)
+        last = proof; last_checkpoint = fitted['checkpoint']
         evidence['base_sections'].append({'section': section, 'journal': proof, 'checkpoint': fitted['checkpoint'],
                                          'training_seconds': fitted['training_seconds']})
         shutil.rmtree(path)
     path = download('v7-wave5-base-shared-2', w.OUT/'audit/interrupted-base', run=PARENT)
-    partial = commits((path/'fit/fit-journal.jsonl').read_bytes(), start=834); link_journals(last, partial)
+    partial = commits((path/'fit/fit-journal.jsonl').read_bytes(), start=834)
+    link_journals(last, partial, checkpoint=last_checkpoint)
     has_manifest = (path/'fit/checkpoint/manifest.json').is_file()
     has_state = (path/'fit/checkpoint/state.pt').is_file()
     # Merely finding a file is NOT resumability. No state is loaded here and no

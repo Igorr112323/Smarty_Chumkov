@@ -54,6 +54,7 @@ jobs:
           out/v7-wave5/failure/
           out/v7-wave5/input-access.jsonl
           out/v7-wave5/progress/
+          out/v7-wave5/telemetry-failures/
         retention-days: 90
         compression-level: 1
         if-no-files-found: warn
@@ -89,6 +90,7 @@ jobs:
           out/v7-wave5/failure/
           out/v7-wave5/input-access.jsonl
           out/v7-wave5/progress/
+          out/v7-wave5/telemetry-failures/
         retention-days: 90
         compression-level: 1
         if-no-files-found: warn
@@ -96,7 +98,10 @@ jobs:
     name: Start end FULL5 from five existing encoders and saved meta heads
     runs-on: ubuntu-22.04
     timeout-minutes: 90
-    needs: endpoint4
+    needs:
+    - prepare
+    - endpoint4
+    if: always() && needs.prepare.result == 'success'
     steps:
     - uses: actions/checkout@v4
       with:
@@ -124,6 +129,7 @@ jobs:
           out/v7-wave5/failure/
           out/v7-wave5/input-access.jsonl
           out/v7-wave5/progress/
+          out/v7-wave5/telemetry-failures/
         retention-days: 90
         compression-level: 1
         if-no-files-found: warn
@@ -172,6 +178,7 @@ jobs:
           out/v7-wave5/failure/
           out/v7-wave5/input-access.jsonl
           out/v7-wave5/progress/
+          out/v7-wave5/telemetry-failures/
         retention-days: 90
         compression-level: 1
         if-no-files-found: warn
@@ -210,6 +217,7 @@ jobs:
           out/v7-wave5/failure/
           out/v7-wave5/input-access.jsonl
           out/v7-wave5/progress/
+          out/v7-wave5/telemetry-failures/
         retention-days: 90
         compression-level: 1
         if-no-files-found: warn
@@ -266,6 +274,7 @@ jobs:
           out/v7-wave5/failure/
           out/v7-wave5/input-access.jsonl
           out/v7-wave5/progress/
+          out/v7-wave5/telemetry-failures/
         retention-days: 90
         compression-level: 1
         if-no-files-found: warn
@@ -277,7 +286,7 @@ jobs:
     - augmentation_merge
     - endpoint_collect
     - paired_prefix
-    if: always() && needs.augmentation_merge.result == 'success' && needs.paired_prefix.result == 'success'
+    if: always() && needs.augmentation_merge.result == 'success' && (needs.paired_prefix.result == 'success' || needs.paired_prefix.result == 'failure')
     strategy:
       fail-fast: false
       max-parallel: 8
@@ -323,6 +332,7 @@ jobs:
           out/v7-wave5/failure/
           out/v7-wave5/input-access.jsonl
           out/v7-wave5/progress/
+          out/v7-wave5/telemetry-failures/
         retention-days: 90
         compression-level: 1
         if-no-files-found: warn
@@ -330,7 +340,10 @@ jobs:
     name: Measured GOLD data lever or matched repeat control ${{ matrix.variant }} fold${{ matrix.fold }}
     runs-on: ubuntu-22.04
     timeout-minutes: 120
-    needs: paired_finish
+    needs:
+    - prepare
+    - paired_finish
+    if: always() && needs.prepare.result == 'success' && (needs.paired_finish.result == 'success' || needs.paired_finish.result == 'failure')
     strategy:
       fail-fast: false
       max-parallel: 10
@@ -371,6 +384,7 @@ jobs:
           out/v7-wave5/failure/
           out/v7-wave5/input-access.jsonl
           out/v7-wave5/progress/
+          out/v7-wave5/telemetry-failures/
         retention-days: 90
         compression-level: 1
         if-no-files-found: warn
@@ -411,6 +425,7 @@ jobs:
           out/v7-wave5/failure/
           out/v7-wave5/input-access.jsonl
           out/v7-wave5/progress/
+          out/v7-wave5/telemetry-failures/
         retention-days: 90
         compression-level: 1
         if-no-files-found: warn

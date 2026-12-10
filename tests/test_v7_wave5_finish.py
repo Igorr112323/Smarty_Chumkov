@@ -91,6 +91,9 @@ def test_missing_only_workflow_has_no_completed_training_replay_or_VAL():
     assert jobs['paired_prefix']['strategy']['matrix']['lane']==['aug','repeat']
     assert jobs['paired_finish']['strategy']['max-parallel']==8
     assert jobs['paired_meta']['strategy']['max-parallel']==10
+    assert jobs['endpoint_collect']['if'].startswith('always()')
+    assert "needs.paired_prefix.result == 'failure'" in jobs['paired_finish']['if']
+    assert "needs.paired_finish.result == 'failure'" in jobs['paired_meta']['if']
     assert not any('base_shared' in k or k=='historical' or k=='val' for k in jobs)
     commands='\n'.join(s.get('run','') for j in jobs.values() for s in j['steps'])
     assert '--stage base-pretrain' not in commands and '--lane boundary' not in commands
@@ -191,3 +194,73 @@ def test_endpoint_completion_reuses_saved_actual_head_without_any_refit(tmp_path
     assert result['actual_meta_fit']==witness and result['existing_meta_fit_source_run']==finish.PARENT
     assert sha256(w.OUT/'folds/start-end/4/head.json')==witness['head_sha256']
     assert not result['VAL_opened'] and not result['held_opened']
+
+
+def authored_cpu_bridge(changed=True):
+    left=finish.commits(journal(start=0,count=4),start=0)
+    checkpoint={'manifest_sha256':'b'*64,'manifest':{'signature_sha256':'c'*64,
+        'history_sha256':left['last']['history_sha256'],'next_batch':4,'committed_counts':left['last']['committed_counts']}}
+    handoff={'schema':'v7-explicit-stateful-runtime-handoff-v1','parent_manifest_sha256':checkpoint['manifest_sha256'],
+        'parent_signature_sha256':'c'*64,'child_signature_sha256':'d'*64 if changed else 'c'*64,
+        'parent_history_sha256':left['last']['history_sha256'],'restored_next_batch':4,
+        'handoff_has_no_optimizer_step':True,'all_numerical_state_unchanged':True,
+        'stateful_continuation_NOT_optimizer_restart':True,'explicit_source_only_transition':None,
+        'changed_runtime_fields':['CPU'] if changed else [],'numerical_state_sha256_before_and_after':'e'*64}
+    handoff['child_history_sha256']=digest(['v7-explicit-stateful-runtime-handoff-v1',checkpoint['manifest_sha256'],
+        handoff['parent_history_sha256'],handoff['child_signature_sha256'],4]) if changed else handoff['parent_history_sha256']
+    return left,checkpoint,handoff
+
+
+@pytest.mark.parametrize('changed',[False,True])
+def test_accepted_frozen_no_step_runtime_handoff_is_not_a_broken_optimizer_history(changed):
+    left,checkpoint,handoff=authored_cpu_bridge(changed)
+    raw=json.dumps({'created_utc':'AUTHORED','phase':'cross_job_resumed_committed_state',**handoff}).encode()+b'\n'
+    raw+=journal(start=4,count=3,previous=handoff['child_history_sha256'])
+    right=finish.commits(raw,start=4)
+    assert right['commits']==3 and right['last_update']==7 and right['handoffs']==[handoff]
+    finish.link_journals(left,right,checkpoint=checkpoint)
+    with pytest.raises(ValueError,match='authenticated parent checkpoint'):
+        finish.link_journals(left,right)
+    # Same-runtime or explicit CPU rekey, NEVER an optimizer restart/replay.
+    assert right['first']['committed_counts']['optimizer_updates']==5
+
+
+@pytest.mark.parametrize('fault',['manifest','parent_signature','cursor','parent_history','child_history',
+    'numeric_state','optimizer_step','restart','threads','source_change','no_zero_copy_proof'])
+def test_cpu_history_bridge_cannot_waive_checkpoint_state_schedule_or_replay_guards(fault):
+    left,checkpoint,handoff=authored_cpu_bridge()
+    if fault=='manifest':handoff['parent_manifest_sha256']='0'*64
+    elif fault=='parent_signature':handoff['parent_signature_sha256']='0'*64
+    elif fault=='cursor':handoff['restored_next_batch']=3
+    elif fault=='parent_history':handoff['parent_history_sha256']='0'*64
+    elif fault=='child_history':handoff['child_history_sha256']='0'*64
+    elif fault=='numeric_state':handoff['numerical_state_sha256_before_and_after']='not-an-authenticated-sha'
+    elif fault=='optimizer_step':handoff['handoff_has_no_optimizer_step']=False
+    elif fault=='restart':handoff['stateful_continuation_NOT_optimizer_restart']=False
+    elif fault=='threads':handoff['changed_runtime_fields']=['threads']
+    elif fault=='source_change':handoff['explicit_source_only_transition']={'invented_waiver':True}
+    else:handoff['all_numerical_state_unchanged']=False
+    raw=json.dumps({'phase':'cross_job_resumed_committed_state',**handoff}).encode()+b'\n'
+    raw+=journal(start=4,count=3,previous=handoff['child_history_sha256'])
+    with pytest.raises(ValueError):finish.link_journals(left,finish.commits(raw,start=4),checkpoint=checkpoint)
+
+
+@pytest.mark.parametrize('kind',['transport','filesystem','safety'])
+def test_telemetry_failure_cannot_discard_committed_work_or_swallow_safety_errors(tmp_path,monkeypatch,kind):
+    import subprocess
+    from tools.protocol_common import write_json
+    from tools import v7_wave5 as w
+    monkeypatch.setattr(w,'OUT',tmp_path)
+    write_json(tmp_path/'public/authored.json',{'schema':'AUTHORED-AGGREGATE','committed_updates':7})
+    error=(subprocess.CalledProcessError(1,['AUTHORED-NO-EXTERNAL-COMMAND']) if kind=='transport' else
+           OSError('AUTHORED PRIVATE ERROR') if kind=='filesystem' else ValueError('AUTHORED SAFETY REFUSAL'))
+    def broken(*a,**k):raise error
+    monkeypatch.setattr(finish,'ORIGINAL_PUBLIC',broken)
+    if kind=='safety':
+        with pytest.raises(ValueError,match='SAFETY'):finish.public({},'authored')
+        assert not (tmp_path/'telemetry-failures/authored.json').exists()
+    else:
+        finish.public({},'authored')
+        report=json.loads((tmp_path/'telemetry-failures/authored.json').read_text())
+        assert report['transport_failure_not_training_failure'] and not report['replay_authorized']
+        assert report['report_sha256'] and 'PRIVATE ERROR' not in json.dumps(report)

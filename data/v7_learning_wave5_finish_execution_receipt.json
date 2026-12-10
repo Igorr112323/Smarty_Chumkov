@@ -1,0 +1,68 @@
+{
+  "schema": "v7-wave5-missing-only-execution-receipt-v1",
+  "original_run_id": 48482146980,
+  "original_sha": "f6218dc4089d512fb0ca5499ce698ff84be94a30",
+  "failed_continuations": [
+    {
+      "run_id": 48666844477,
+      "head_sha": "351fcd82e75330efe9bdbba3ad4462956ff96cf1",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "failure_stage": "prepare raw journal audit, before any campaign optimizer update",
+      "cause": "audit incorrectly required raw history-hash equality across hosted CPU changes; frozen runtime adapter intentionally rekeys via manifest-bound zero-step handoff",
+      "completed_campaign_training_repeated": 0,
+      "new_campaign_training_updates": 0,
+      "saved_head_matrices_verified": 10,
+      "VAL_opened": false,
+      "held_opened": false,
+      "evidence": [
+        {
+          "path": "docs/reports/v7-evidence/learning-wave5-finish/351fcd8-saved-fit-inspection.json",
+          "sha256": "28b14faa877c06a611fe8cb129dcdeb4ee5d24cf7a22c261341cb992e0d3aabe",
+          "payload_sha256": "d45a806563558af4e44b82da21cd2161c522174e4d6301449377d8b0b8fe60cd",
+          "sources": [
+            {
+              "id": 7603259653,
+              "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603259653"
+            }
+          ]
+        },
+        {
+          "path": "docs/reports/v7-evidence/learning-wave5-finish/351fcd8-audit-failure.json",
+          "sha256": "da792c4ff787a761059569a0ee8e4ec32567042d045f7008dea95b276350e351",
+          "payload_sha256": "7590f51269bfe9b668dad38833c21f377461db55b9a70b4838be82343ace57f9",
+          "sources": [
+            {
+              "id": 7603272721,
+              "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603272721"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "current_corrected_continuation": null,
+  "scientific_dispatches_total_observed": 2,
+  "auxiliary_or_code_gate_dispatches": 0,
+  "original_endpoint4_failure_diagnosis": "post-fit aggregate publisher, tools/v7_wave5.py:476 -> tools/stage1_evidence.py:53; existing240iteration head and matrix are intact; no head refit needed",
+  "verification_layer_changed": false,
+  "base_rollback_or_replay_authorized": false,
+  "VAL_authorized": false,
+  "VAL_opened": false,
+  "held_opened": false,
+  "corrected_source_validation": {
+    "authored_scientific_tests_passed": 460,
+    "failed": 0,
+    "deselected": 2,
+    "warnings": 35,
+    "junit_sha256": "c91435d90094da7d2a31fbfa24e5d6aa485033da17bc2d3b710df224ac8d8cc7",
+    "files_inventory_digest": "6f939efb6525552b4bbe2b9e73e806456e04b0f5942705b941dba4fd24958e44",
+    "new_missing_only_tests_passed": 32,
+    "numerical_verification_files_unchanged": 7,
+    "real_original417_to418_handoff_aggregate_metadata_check_passed": true,
+    "raw_journal_and_checkpoint_state_byte_audit_still_pending": true,
+    "real_corpus_or_model_bytes_opened_locally": false,
+    "this_is_not_a_full_repository_suite_pass_or_a_task_quality_result": true
+  }
+}
