@@ -1,0 +1,1066 @@
+{
+  "VAL_opened": false,
+  "all_pass": true,
+  "augmentation_final_eligibility": false,
+  "augmentation_matched_control": "same parent/alias IDs, schedule/epochs/weights/initializer/seed, but original texts",
+  "base_common_pretrain": {
+    "epochs": 2,
+    "new_fits": 1,
+    "one_optimizer_and_LR_schedule": true,
+    "pairs": 20016,
+    "section_updates": 417,
+    "sections": 12,
+    "updates": 5004
+  },
+  "conditional_next_wave": {
+    "mixed-gbm-base-boundary": {
+      "lever": "1+2+4-without-small",
+      "system": true,
+      "views": [
+        "base",
+        "boundary"
+      ]
+    },
+    "mixed-gbm-small-base-boundary": {
+      "lever": "1+2+4",
+      "system": true,
+      "views": [
+        "small",
+        "base",
+        "boundary"
+      ]
+    }
+  },
+  "controls": {
+    "SpanF1": 0.36923076923076925,
+    "arm": "stack_native_stronger_inner_OOF__no_unit_merge__fpr_budget",
+    "conditional_CI95": {
+      "SpanF1": [
+        0.3036649214659686,
+        0.43271767810026385
+      ],
+      "tokenFPR": [
+        0.2535175221060522,
+        0.3732990094055419
+      ]
+    },
+    "contract_point_met": false,
+    "eligible_at_actual_FPR_le_0_40": true,
+    "lane": "gold-e6-tv0",
+    "metrics": {
+      "formulas": {
+        "f1": "2*TP/(2*TP+FP+FN)",
+        "fpr": "FP/(FP+TN)",
+        "precision": "TP/(TP+FP)",
+        "recall": "TP/(TP+FN)",
+        "zero_denominator": 0
+      },
+      "fpr": 0.22752808988764045,
+      "fragment_candidate_level": {
+        "candidate_universe_size": 5754,
+        "denominators": {
+          "f1": 576,
+          "fpr": 5352,
+          "precision": 174,
+          "recall": 402
+        },
+        "f1": 0.24305555555555555,
+        "fn": 332,
+        "fp": 104,
+        "fpr": 0.01943198804185351,
+        "out_of_universe_predictions": 3,
+        "precision": 0.40229885057471265,
+        "recall": 0.17412935323383086,
+        "tn": 5248,
+        "tp": 70,
+        "universe_version": "audit-candidates-v1"
+      },
+      "iou_threshold": 0.5,
+      "legacy_pair_level": {
+        "denominators": {
+          "f1": 348,
+          "fpr": 356,
+          "precision": 153,
+          "recall": 195
+        },
+        "f1": 0.41379310344827586,
+        "fn": 123,
+        "fp": 81,
+        "fpr": 0.22752808988764045,
+        "precision": 0.47058823529411764,
+        "recall": 0.36923076923076925,
+        "tn": 275,
+        "tp": 72
+      },
+      "n_neg_pairs": 356,
+      "n_pairs": 551,
+      "n_pairs_with_spans": 195,
+      "pair_existence": {
+        "denominators": {
+          "f1": 372,
+          "fpr": 356,
+          "precision": 177,
+          "recall": 195
+        },
+        "f1": 0.5161290322580645,
+        "fn": 99,
+        "fp": 81,
+        "fpr": 0.22752808988764045,
+        "precision": 0.5423728813559322,
+        "recall": 0.49230769230769234,
+        "tn": 275,
+        "tp": 96
+      },
+      "pair_level": {
+        "denominators": {
+          "f1": 348,
+          "fpr": 356,
+          "precision": 153,
+          "recall": 195
+        },
+        "f1": 0.41379310344827586,
+        "fn": 123,
+        "fp": 81,
+        "fpr": 0.22752808988764045,
+        "precision": 0.47058823529411764,
+        "recall": 0.36923076923076925,
+        "tn": 275,
+        "tp": 72
+      },
+      "protocol_version": "1.0.0",
+      "span_level": {
+        "denominators": {
+          "f1": 390,
+          "fpr": null,
+          "precision": 177,
+          "recall": 213
+        },
+        "f1": 0.36923076923076925,
+        "fn": 141,
+        "fp": 105,
+        "fpr": null,
+        "precision": 0.4067796610169492,
+        "recall": 0.3380281690140845,
+        "tn": null,
+        "tp": 72
+      },
+      "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+      "token_level": {
+        "denominators": {
+          "f1": 16038,
+          "fpr": 13440,
+          "precision": 8642,
+          "recall": 7396
+        },
+        "f1": 0.5525626636737748,
+        "fn": 2965,
+        "fp": 4211,
+        "fpr": 0.3133184523809524,
+        "precision": 0.5127285350613284,
+        "recall": 0.5991076257436452,
+        "tn": 9229,
+        "tp": 4431
+      },
+      "tokenization": {
+        "coverage": "either token endpoint inside inclusive span",
+        "pattern": "\\S+"
+      },
+      "type_accuracy": 0.375,
+      "type_correct": 27
+    },
+    "specification": {
+      "base_arm": "stack_native_stronger_inner_OOF__no_unit_merge__fpr_budget",
+      "calibration_budget": 0.4,
+      "category": "stacking",
+      "decoder_family": "no_unit_merge",
+      "eligible_for_final_ensemble": true,
+      "geometry": "native",
+      "objective": "fpr_budget",
+      "selection_role": "primary",
+      "source": "stack_native_stronger_inner_OOF"
+    },
+    "tokenFPR": 0.3133184523809524
+  },
+  "held_opened": false,
+  "historical_GBM_reference": {
+    "SpanF1": 0.37155963302752293,
+    "family_already_selected_using_outer_labels": true,
+    "head_sha": "5d10226f31277a8a24accbc428b9833b56d462ff",
+    "label": "historical_stack_gbm_disjoint_policy_Cbudget0.35",
+    "paired_superiority_claim": false,
+    "report_path": "docs/reports/stage1-evidence/tradeoff.json",
+    "report_sha256": "b05ea6a53e1e247b9dac520a4da4c56d93ecdd1048b85a2867a738dae8e406d5",
+    "run_id": 47667187734,
+    "same_fold_procedure_as_V7": false,
+    "same_gold_reference": true,
+    "span_TP_FP_FN": [
+      81,
+      142,
+      132
+    ],
+    "tokenFPR": 0.3763392857142857,
+    "token_TP_FP_FN_TN": [
+      4298,
+      5058,
+      3098,
+      8382
+    ]
+  },
+  "historical_bases_per_node": 12,
+  "historical_meta_per_node": 1,
+  "human_augmentation_review_completed": false,
+  "max_parallel": 10,
+  "new_DL_fits_by_lane": {
+    "aug": 20,
+    "base": 20,
+    "boundary": 20,
+    "repeat": 20
+  },
+  "new_historical_system_nodes": 20,
+  "new_lexical_or_IDF_fits_for_DL": 0,
+  "paraphraser_source": {
+    "download_files": [
+      "README.md",
+      "config.json",
+      "model.safetensors",
+      "special_tokens_map.json",
+      "spiece.model",
+      "tokenizer_config.json"
+    ],
+    "license": "mit",
+    "model_id": "cointegrated/rut5-base-paraphraser",
+    "resolution_scope": "same-dispatch metadata-only prepare, BEFORE any gold bytes",
+    "revision": "9577830daa0775b14330b110a30376f5988ecd4f",
+    "runtime_grant_or_model_suitability_claimed": false
+  },
+  "paraphraser_source_admission_failure": null,
+  "primary_C_budget": 0.4,
+  "provenance": {
+    "actor": "Igorr112323",
+    "created_utc": "2026-12-10T05:47:30.172282+00:00",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+    "run_attempt": "1",
+    "run_id": "48482146980",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48482146980",
+    "runner_sha": "f6218dc4089d512fb0ca5499ce698ff84be94a30",
+    "sha": "f6218dc4089d512fb0ca5499ce698ff84be94a30"
+  },
+  "recipes": {
+    "aug": {
+      "CPU": {
+        "cpu_cores": 2,
+        "interop_threads": 1,
+        "seed": 20261203,
+        "torch_threads": 2
+      },
+      "budget_note": "global pretrain5004updates split into4stateful CI sections, NOT4fits; full declared gold epochs. All prefixes/failures retained, never called full schedules",
+      "calibration_tokenFPR_budget": 0.35,
+      "checkpoint_resume_in_same_runner": true,
+      "decoder_search": true,
+      "effective_batch_size": 8,
+      "encoder_lr": 2e-05,
+      "gamma": 0.0,
+      "gold_descendants_per_parent": 3,
+      "gold_max_updates": null,
+      "gold_replay_epochs": 6,
+      "gold_roles": "A=three folds; C=next fold; T=outer fold",
+      "gold_training_seconds": null,
+      "gold_weight": 2.0,
+      "goldstyle": true,
+      "learned_meta_head": true,
+      "lexical_blend": 0.5,
+      "lexical_parameters": {
+        "l2_regularization": 1.0,
+        "learning_rate": 0.05,
+        "max_iter": 120,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10
+      },
+      "lexical_required_in_final_ensemble": true,
+      "loss": "answer_only_pair_normalized_CE",
+      "loss_scope": "gold_replay_only; shared20k_synthetic_CE",
+      "max_grad_norm": 1.0,
+      "measurement_scope": "wave5-aug",
+      "model": "small",
+      "outer_contract_tokenFPR_limit": 0.4,
+      "outer_folds": 5,
+      "per_parent_gold_weight_held_constant": true,
+      "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+      "pretrain_max_updates": null,
+      "pretrain_training_seconds": null,
+      "replay_worlds": 10,
+      "require_completed_diagnostics": true,
+      "resamples": 20000,
+      "seed": 20261203,
+      "synthetic_epochs": 2,
+      "synthetic_replay_weight": 1.0,
+      "synthetic_train_pairs": 20016,
+      "target_SpanF1": 0.5,
+      "token_head_lr": 0.001,
+      "weight_decay": 0.01,
+      "window": {
+        "answer_capacity": 253,
+        "answer_overlap": 32,
+        "context_capacity": 768,
+        "context_overlap": 128,
+        "max_length": 1024
+      }
+    },
+    "base": {
+      "CPU": {
+        "cpu_cores": 2,
+        "interop_threads": 1,
+        "seed": 20261203,
+        "torch_threads": 2
+      },
+      "budget_note": "global pretrain5004updates split into4stateful CI sections, NOT4fits; full declared gold epochs. All prefixes/failures retained, never called full schedules",
+      "calibration_tokenFPR_budget": 0.35,
+      "checkpoint_resume_in_same_runner": true,
+      "decoder_search": true,
+      "effective_batch_size": 8,
+      "encoder_lr": 2e-05,
+      "gamma": 0.0,
+      "gold_max_updates": null,
+      "gold_replay_epochs": 6,
+      "gold_roles": "A=three folds; C=next fold; T=outer fold",
+      "gold_training_seconds": null,
+      "gold_weight": 2.0,
+      "goldstyle": true,
+      "learned_meta_head": true,
+      "lexical_blend": 0.5,
+      "lexical_parameters": {
+        "l2_regularization": 1.0,
+        "learning_rate": 0.05,
+        "max_iter": 120,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10
+      },
+      "lexical_required_in_final_ensemble": true,
+      "loss": "answer_only_pair_normalized_CE",
+      "loss_scope": "gold_replay_only; shared20k_synthetic_CE",
+      "max_grad_norm": 1.0,
+      "measurement_scope": "wave5-base",
+      "model": "base",
+      "outer_contract_tokenFPR_limit": 0.4,
+      "outer_folds": 5,
+      "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+      "pretrain_max_updates": null,
+      "pretrain_training_seconds": null,
+      "replay_worlds": 10,
+      "require_completed_diagnostics": true,
+      "resamples": 20000,
+      "seed": 20261203,
+      "synthetic_epochs": 2,
+      "synthetic_replay_weight": 1.0,
+      "synthetic_train_pairs": 20016,
+      "target_SpanF1": 0.5,
+      "token_head_lr": 0.001,
+      "weight_decay": 0.01,
+      "window": {
+        "answer_capacity": 253,
+        "answer_overlap": 32,
+        "context_capacity": 768,
+        "context_overlap": 128,
+        "max_length": 1024
+      }
+    },
+    "boundary": {
+      "CPU": {
+        "cpu_cores": 2,
+        "interop_threads": 1,
+        "seed": 20261203,
+        "torch_threads": 2
+      },
+      "budget_note": "global pretrain5004updates split into4stateful CI sections, NOT4fits; full declared gold epochs. All prefixes/failures retained, never called full schedules",
+      "calibration_tokenFPR_budget": 0.35,
+      "checkpoint_resume_in_same_runner": true,
+      "decoder_search": true,
+      "effective_batch_size": 8,
+      "encoder_lr": 2e-05,
+      "gamma": 0.0,
+      "gold_max_updates": null,
+      "gold_replay_epochs": 6,
+      "gold_roles": "A=three folds; C=next fold; T=outer fold",
+      "gold_training_seconds": null,
+      "gold_weight": 2.0,
+      "goldstyle": true,
+      "learned_meta_head": true,
+      "lexical_blend": 0.5,
+      "lexical_parameters": {
+        "l2_regularization": 1.0,
+        "learning_rate": 0.05,
+        "max_iter": 120,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10
+      },
+      "lexical_required_in_final_ensemble": true,
+      "loss": "explicit-start-end-pair-normalized-CE",
+      "loss_scope": "gold_replay_only; shared20k_synthetic_CE",
+      "max_grad_norm": 1.0,
+      "measurement_scope": "wave5-boundary",
+      "model": "small",
+      "outer_contract_tokenFPR_limit": 0.4,
+      "outer_folds": 5,
+      "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+      "pretrain_max_updates": null,
+      "pretrain_training_seconds": null,
+      "replay_worlds": 10,
+      "require_completed_diagnostics": true,
+      "resamples": 20000,
+      "seed": 20261203,
+      "synthetic_epochs": 2,
+      "synthetic_replay_weight": 1.0,
+      "synthetic_train_pairs": 20016,
+      "target_SpanF1": 0.5,
+      "token_head_lr": 0.001,
+      "weight_decay": 0.01,
+      "window": {
+        "answer_capacity": 253,
+        "answer_overlap": 32,
+        "context_capacity": 768,
+        "context_overlap": 128,
+        "max_length": 1024
+      }
+    },
+    "repeat": {
+      "CPU": {
+        "cpu_cores": 2,
+        "interop_threads": 1,
+        "seed": 20261203,
+        "torch_threads": 2
+      },
+      "budget_note": "global pretrain5004updates split into4stateful CI sections, NOT4fits; full declared gold epochs. All prefixes/failures retained, never called full schedules",
+      "calibration_tokenFPR_budget": 0.35,
+      "checkpoint_resume_in_same_runner": true,
+      "decoder_search": true,
+      "effective_batch_size": 8,
+      "encoder_lr": 2e-05,
+      "gamma": 0.0,
+      "gold_descendants_per_parent": 3,
+      "gold_max_updates": null,
+      "gold_replay_epochs": 6,
+      "gold_roles": "A=three folds; C=next fold; T=outer fold",
+      "gold_training_seconds": null,
+      "gold_weight": 2.0,
+      "goldstyle": true,
+      "learned_meta_head": true,
+      "lexical_blend": 0.5,
+      "lexical_parameters": {
+        "l2_regularization": 1.0,
+        "learning_rate": 0.05,
+        "max_iter": 120,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10
+      },
+      "lexical_required_in_final_ensemble": true,
+      "loss": "answer_only_pair_normalized_CE",
+      "loss_scope": "gold_replay_only; shared20k_synthetic_CE",
+      "max_grad_norm": 1.0,
+      "measurement_scope": "wave5-repeat",
+      "model": "small",
+      "outer_contract_tokenFPR_limit": 0.4,
+      "outer_folds": 5,
+      "per_parent_gold_weight_held_constant": true,
+      "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+      "pretrain_max_updates": null,
+      "pretrain_training_seconds": null,
+      "replay_worlds": 10,
+      "require_completed_diagnostics": true,
+      "resamples": 20000,
+      "seed": 20261203,
+      "synthetic_epochs": 2,
+      "synthetic_replay_weight": 1.0,
+      "synthetic_train_pairs": 20016,
+      "target_SpanF1": 0.5,
+      "token_head_lr": 0.001,
+      "weight_decay": 0.01,
+      "window": {
+        "answer_capacity": 253,
+        "answer_overlap": 32,
+        "context_capacity": 768,
+        "context_overlap": 128,
+        "max_length": 1024
+      }
+    },
+    "small": {
+      "CPU": {
+        "cpu_cores": 2,
+        "interop_threads": 1,
+        "seed": 20261203,
+        "torch_threads": 2
+      },
+      "budget_note": "global pretrain5004updates split into4stateful CI sections, NOT4fits; full declared gold epochs. All prefixes/failures retained, never called full schedules",
+      "calibration_tokenFPR_budget": 0.35,
+      "checkpoint_resume_in_same_runner": true,
+      "decoder_search": true,
+      "effective_batch_size": 8,
+      "encoder_lr": 2e-05,
+      "gamma": 0.0,
+      "gold_max_updates": null,
+      "gold_replay_epochs": 6,
+      "gold_roles": "A=three folds; C=next fold; T=outer fold",
+      "gold_training_seconds": null,
+      "gold_weight": 2.0,
+      "goldstyle": true,
+      "learned_meta_head": true,
+      "lexical_blend": 0.5,
+      "lexical_parameters": {
+        "l2_regularization": 1.0,
+        "learning_rate": 0.05,
+        "max_iter": 120,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10
+      },
+      "lexical_required_in_final_ensemble": true,
+      "loss": "answer_only_pair_normalized_CE",
+      "loss_scope": "gold_replay_only; shared20k_synthetic_CE",
+      "max_grad_norm": 1.0,
+      "measurement_scope": "wave3-staged-gold-merge-TV-depth-meta",
+      "model": "small",
+      "outer_contract_tokenFPR_limit": 0.4,
+      "outer_folds": 5,
+      "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+      "pretrain_max_updates": null,
+      "pretrain_training_seconds": null,
+      "replay_worlds": 10,
+      "require_completed_diagnostics": true,
+      "resamples": 20000,
+      "seed": 20261203,
+      "synthetic_epochs": 2,
+      "synthetic_replay_weight": 1.0,
+      "synthetic_train_pairs": 20016,
+      "target_SpanF1": 0.5,
+      "token_head_lr": 0.001,
+      "weight_decay": 0.01,
+      "window": {
+        "answer_capacity": 253,
+        "answer_overlap": 32,
+        "context_capacity": 768,
+        "context_overlap": 128,
+        "max_length": 1024
+      }
+    }
+  },
+  "registration": {
+    "A_C_T_gold_partition_unchanged": true,
+    "C_budget_is_guaranteed_actual_FPR": false,
+    "T_selected_sensitivity_fallback": false,
+    "VAL_routing": "existing sha256(document_text)mod5 saved own-A configuration; NOT an unperformed full551refit",
+    "VAL_used_for_fitting_or_tuning": false,
+    "augmentation": {
+      "answer_policy": "only edits outside all protected original gold character intervals; exact old-boundary->new-boundary transport, exact error text/type preserved",
+      "assistant_or_automatic_checks_are_human_review": false,
+      "descendants_per_parent": 3,
+      "document_policy": "actual RuT5 source-local sentence rewrites; literal/entity/negation checks are NOT semantic equivalence proof",
+      "eligible_for_VAL_or_final_ensemble": false,
+      "external_API_receives_gold": false,
+      "generator": "cointegrated/rut5-base-paraphraser",
+      "generator_gold_training_updates": 0,
+      "human_gold_pairs": 551,
+      "human_review_completed": false,
+      "identity_policy": "metadata-only prepare resolves40hex immutable Hub commit and explicit MIT/Apache2 card BEFORE gold access; generator job verifies that exact source and hashes all selected snapshot files before inference; no unpinned main reads after gold",
+      "manual_stratified_sample_review_required": true,
+      "matched_unaugmented_control": "NEW original-text aliases with SAME childIDs, parent weights, initialization, seed,6epoch schedule and fit subset; not recovery replay",
+      "model_remote_code": false,
+      "new_human_gold_labels": 0,
+      "numeric_experiment_status": "provisional until actual human semantic review; never call2204human gold",
+      "original_and_each_descendant_weight": 0.5,
+      "own_fit_isolation": "only descendants whose source parent is in THIS node fit_A; exclude own C/T/source/donor ancestor closure",
+      "per_parent_total_gold_weight": 2.0,
+      "source_admission_failure_does_not_block_independent_historical_base_boundary_levers": true,
+      "style_policy": "per-parent document/answer word bins unchanged; exact protected span lengths and types,3distinct children EVERY parent -> aggregate span histogram TV0",
+      "target_gold_style_pairs": 2204
+    },
+    "authorization": "User-directed V7 WAVE5 FOUR NEW LEVERS; scientific first-attempt manual CI, not an auxiliary/code gate",
+    "auxiliary_or_code_gate_dispatches": 0,
+    "base_full_task_cycle": {
+      "gold_fit_sections": 2,
+      "gold_recipe": "same completed gold-e6-tv0 CE/w2/gold6; only small -> base, fit-local TV0 replay, same240-iteration stronger meta and native/no-unit C-only policy",
+      "new_common_initializers": 1,
+      "one_model_AdamW_LR_RNG_cursor_stream": true,
+      "optimizer_updates": 5004,
+      "own_A_gold_encoder_fits": 20,
+      "preflight_or_int8_is_task_quality_evidence": false,
+      "sections": 12,
+      "synthetic_TRAIN_pairs": 20016,
+      "synthetic_epochs": 2,
+      "updates_per_section": 417
+    },
+    "base_matrix_parallel": 10,
+    "boundary": {
+      "aggregation": "full context/answer windows, first-min separately per endpoint; exact dropout RNG replay/backward",
+      "decoder": "unchanged native no_unit_merge; fixed boundary feature inputs to same stronger meta",
+      "encoder_initializer": "exact accepted small common20k2epoch encoder, never substitute upstream/untrained encoder",
+      "gold_targets": "first/last original subword touching exact supplied inclusive gold span; repeated offsets share endpoint targets",
+      "head": "4logits -> separate not_start/start and not_end/end binary CE on ORIGINAL full-answer subwords",
+      "isolated_arm": true,
+      "verification_or_binary_MIL_changed": false
+    },
+    "branch": "arena/a09b0669-smarty-chumkov",
+    "complete_vs_partial_required": true,
+    "completed_fits_to_reuse": {
+      "same_small_lexical_IDF_fits": 20,
+      "small_TV0_e6_own_A_encoder_fits": 20,
+      "small_common20k2e": 1
+    },
+    "conditional_mixed_meta_fits": 10,
+    "conditional_next_mixed_wave": {
+      "mixed-gbm-base-boundary": {
+        "lever": "1+2+4-without-small",
+        "system": true,
+        "views": [
+          "base",
+          "boundary"
+        ]
+      },
+      "mixed-gbm-small-base-boundary": {
+        "lever": "1+2+4",
+        "system": true,
+        "views": [
+          "small",
+          "base",
+          "boundary"
+        ]
+      }
+    },
+    "controls": [
+      "frozen historical bounded stack_gbm .37155963302752293/.3763392857142857 81-142-132, DIFFERENT3fold/policy procedure NOT paired",
+      "frozen TV0/e6/stronger .36923076923076925/.3133184523809524 72-105-141",
+      "frozen lexical native .33249370277078083/.37313988095238093 66-118-147",
+      "frozen lexical projection .34430379746835443/.38831845238095236 68-114-145",
+      "new rebuilt historical risk with native decoder, separately labelled adaptation not original historical score"
+    ],
+    "decision": {
+      "accepted_project_ceiling_0_37": false,
+      "contract_SpanF1": 0.5,
+      "contract_actual_tokenFPR_limit": 0.4,
+      "first_priority_only_collector_can_open_VAL": false,
+      "gate": "strict BEST>.372 AND actual tokenFPR<=.40, primary Cbudget.40 ONLY, complete wave, augmentation/repeat excluded -> assemble exact saved full composition then unchanged VAL150/49",
+      "incomplete": "report PARTIAL/missingfits, never interpret as a completed negative wave or authorize VAL",
+      "initial_complete": "all6variants FULL5/551pairs/213spans; augmentation numeric result provisional, never final-eligible",
+      "otherwise": "complete initial wave without strict eligible winner -> conditional2mixed-lever FULL5 meta arms reusing ALL completed encoders/systems",
+      "target": 0.45
+    },
+    "dispatch": {
+      "cycle": "wave2-domain-001",
+      "stage": "wave5"
+    },
+    "equal_C_SpanF1_tie_preference_FPR_le": 0.38,
+    "execution_claim": "registration only; no wave5 optimizer update/OOF result claimed by this plan",
+    "files_sha256": {
+      ".github/workflows/v7-pilot-log-diagnostic.yml": "6d0061dd7768a74846c508104fe3098240855b31f154a24b1dc136a535f88ff3",
+      ".github/workflows/v7-wave2.yml": "31084b140a4577260ca6293e1cff94938c770f0cd5aef6b736b0b5fe175b75e5",
+      ".github/workflows/v7-wave5.yml": "66a56c1603332a8692bcbbabade7200008a02136be1c0f46b54ad112bd94f133",
+      "LICENSE-V7": "a7ef0b1611fbe022a70728eabb7a9f0856c23a8d770b7d90e7af4b4983ef4e0e",
+      "data/levers_v6_registry_approval.json": "81e56734aefdc409afdb7805229f8d0e75d68aa37e0992082a4e6801c2cec272",
+      "data/protected_fingerprints.json": "ba030d7d1e7284101de69d32352e5484cd6dfa656f020f7aafb48e759e02e75d",
+      "data/stage1_tradeoff_receipt.json": "de23664f818b9c6facf5959bd6afff3ca26be58fdfd04093d2734eda2dfade99",
+      "data/v6_final_numerical_plan.json": "db9538b2494091c8899398653fe2ae56c6ebee3bd6f97932333b53828096ca38",
+      "data/v7_engineering_pilot_002_plan.json": "6f431fb8a56b3331185b3751c46ad6ef2c5a526631ba94b3a85d08201b4356f0",
+      "data/v7_learning_extension_receipt.json": "b9f6d2ae69942b398e3047881e6125c0eb04604b9fe46f818605868cb77651ed",
+      "data/v7_learning_generation_receipt.json": "1d744fb618a222323ff1128d84a36153456c6f2f8870983b7247fa5eab634706",
+      "data/v7_learning_shared_pretrain_001.json": "138647d9583895beea62f0b8577a44e5ac6d5d683ad3fabda9b3eeafdbed8ecd",
+      "data/v7_learning_wave2_001_handoff_diagnostic_receipt.json": "47b28703984a199fe9b102ed8b53878fc513349ebe533daec4625e6623c50e8a",
+      "data/v7_learning_wave2_001_plan.json": "9be78e5c258b236b529fa704512b7b794b468dadd21f50f7020281a252ec5629",
+      "data/v7_learning_wave2_001_prefix_receipt.json": "e42634ec719e394de13fa5ac223b0151f0af7fe654662daaa45dbcea2f87f814",
+      "data/v7_learning_wave2_002_plan.json": "7e233604467a51760713fe499626e4ce80b1198b439a79afb6ce6f71ba33ce1e",
+      "data/v7_learning_wave2_002_zero_IO_failure_receipt.json": "f69623bdddfc666369e98609098c3052a32081274ffc385df03682f64ba2e4c9",
+      "data/v7_learning_wave2_003_plan.json": "e76cbd7b9b856eedc88040907a0605346266f55ece0669cdbb5252fe90d3ac80",
+      "data/v7_learning_wave2_003_pre_restore_failure_receipt.json": "dba5d93a6cee1e89e6b7d28f8bc55c3e4b8617be5ee5fd90adc2ce205614a6e7",
+      "data/v7_learning_wave2_004_plan.json": "83ebff638484db7941db995c2284bd5e521aa7f0d360a4c99eae6cc48c3a9785",
+      "data/v7_learning_wave2_results.json": "22db016c4ad2d44ec0e3f0238c0caeed64fdaadab6a7843c999dd0e643062e65",
+      "data/v7_learning_wave3_complete_receipt.json": "bf7bc2d7c92d22958f853f9f01f2e2b5818769aa757403a85d8843abc444acf7",
+      "data/v7_learning_wave4_fusion_complete_receipt.json": "cb57d470cc8e75b1a5366a00f51812c31c6e6959d336e7ba9db6fb39d29de2ae",
+      "data/v7_learning_wave4_fusion_plan.json": "15c89b1db7bf852dac6be5a1ffa7667441f8edf2f9ca18047ebbdb7af1100571",
+      "docs/reports/stage1-evidence/tradeoff.json": "b05ea6a53e1e247b9dac520a4da4c56d93ecdd1048b85a2867a738dae8e406d5",
+      "docs/reports/v7-evidence/learning-generation-10k.json": "dc66cbd8e68fa239bcffa264c3039783961bf65811d587ba097985ef203932e4",
+      "docs/reports/v7-evidence/learning-generation-20k.json": "4bd8380ec66eb1f36b820f802cb36990e1503d86e311be9de04ff5719e98801a",
+      "docs/reports/v7-evidence/learning-small-ce-001/pretrain.json": "02ac2623d41149b7e9daf93bd06b5b695c3d6c9cfb3f5218651e247f9e062af5",
+      "docs/reports/v7-evidence/learning-wave2-001/handoff-diagnostic.json": "35002f0c07a1e908abd0ba56af2bb1bc876db31ffd3e3165e1fa316d2fd390ce",
+      "docs/reports/v7-evidence/learning-wave2-001/shared-section-0.json": "25fc62d32777bef4b1659e09d86bbd1db2694ce304aaab6d84072b2a6af79a91",
+      "docs/reports/v7-evidence/learning-wave2-002/recovery-001-authored-tests-failure.json": "380f79d6abfdec5a18ac1ccc1628f7635336c2c0f52a223892572e5a363d4fa7",
+      "docs/reports/v7-evidence/learning-wave2-003/recovery-002-section1-failure.json": "0d1f30c75a7a561efc6b946f4e450486c1d3756be0c4754d56c6c6b1ec43ae6e",
+      "requirements-ci.txt": "f24ebe76a695f781bda3af50a2392c195a81467e94c3d4bacd14599030b06dcf",
+      "requirements-stage1-modern.txt": "145acb1f9e142d6ccebfa1e580e3966668a4cac429ae31347d8e1159f2c3e90b",
+      "requirements-train-lexical.txt": "af84a747329a3f82dc50ff42cf2ed7db75e13470511d407f30f55542087d49b9",
+      "requirements-v7-wave5.txt": "7b74022b9949b89a3fc1959e78a999ac3f096e27444368550b4395002dee0d24",
+      "spanver/claim_evidence.py": "b4032b24afbb540cfc5b37e61bf231f0ce8694d63c48b4057534f111fdb3da95",
+      "spanver/claims.py": "475590ae26b3fc2d68ffef52204e3449db9327300a9cc92ae08d1401f05a92dd",
+      "spanver/ensemble.py": "ef4b98f6f931a47442adb4351bd96329c564637b73f7ce9ebe558e6869e986b3",
+      "spanver/evaluate.py": "08912fef0f40206f0d2a62b250d8bde55e6b4f9ef5bd6eb8f7fd41987c0f2a55",
+      "spanver/exact_forests.py": "1175c70de285f93eea9721e81afe604d4eb4d0b14e8262ef8c47d90f430e07b9",
+      "spanver/fresh_ranker.py": "10c6e770f44f1452982d5e2d979a83a5cd8b1c0ab3c293778cb27fdc2b80bb57",
+      "spanver/lexical_v6.py": "cc8f4413b10bdc66ac0a9d0a6f95e58c53a4cba8144f1400a321dcdf71fa7dd1",
+      "spanver/local_ranker.py": "29305a45ea9077255da044abb221b97a239867164341c604804a2653d2755062",
+      "spanver/model_features.py": "44543870a40db917b984055faef0ce8dcdab6135a8acc9d3e71defb826379265",
+      "spanver/module.py": "d3d50233903e14871163f0aad519334b45a6b9e39651ef5fabe558e343d02e56",
+      "spanver/multispan.py": "5d1ed4231832e42045c6f8fe498dad93806f9c73e1acd15d21e287817b418c7e",
+      "spanver/precision.py": "4045d7c28d0ecb2ca811acd14372b040222f85a298ed178f6021e793d4ea2189",
+      "spanver/ranker.py": "2d3daceb62750c5a76ff1d57aee6e773f605dadb17ab418603ef2f70deb2ed84",
+      "spanver/v7_boundary.py": "8cfaa272594d7308a853249e9bebafbd0ece00278e7ab3bd5560289cd5dd78ac",
+      "spanver/v7_budget_selection.py": "89484c61f2d703bfb7e88b33b0e42a05470eb450beca5e7aa561637c3310ffb5",
+      "spanver/v7_candidate_stacking.py": "28cee039b4e77d038c80b128d33e65cc6942ce1e66f335e8f4f41924c1db5d25",
+      "spanver/v7_decoding.py": "f6cf44602373df5bebc31cb4e3f32a2c37cd69220f3aecd7f4ad5913adc6fcc0",
+      "spanver/v7_fit_engine.py": "55d6f6543fe56f1b4d1abe2298ec95678aa8bf4284464d637817da8d60589d67",
+      "spanver/v7_gold_paraphrase.py": "350fae363cc660f83fc787e33255ee5fc87deaa1b6ef8560ded9ee342feec954",
+      "spanver/v7_goldstyle.py": "87d9f41c3755187f9d3884d9b7face467b6d84a515c5227ce785dc4cf9f05c40",
+      "spanver/v7_inputs.py": "4d866f43e8486b65fa76ea27ad58dd0441391f9c181d6b0e1e232780e714f71a",
+      "spanver/v7_span_style.py": "5abce995709261e8002af74bda5d622875c16f78c5f769edaa38e648cba7c739",
+      "spanver/v7_stacking.py": "4ce844cac97349775ac88fda3753b322ce673c9e9d9ef87d77c82f23cc62d9d5",
+      "spanver/v7_streaming_mil.py": "32c2a59332b3c587ae5334593d2782bd1380e95b910056a659eb30ff4b3314c6",
+      "spanver/v7_synthetic.py": "6d124be2ec5b9e6d6a16280c156e6aaf667016a371a83e7348ff26886e12da2e",
+      "spanver/v7_system_fusion.py": "ee3a06a205d1f2f45848e0348f9523c91b6fe787363d488a2bd5a49324112a1f",
+      "spanver/v7_token_labels.py": "5fb333dd71d598021f2efdbc492e0b425e5bd914b2c7b1718e0812b00e874ed2",
+      "spanver/v7_token_model.py": "02c19f2c543d9b05b72962be571f22c6c16e09cbe2a4386224b49813b9f676b4",
+      "spanver/v7_windows.py": "28f64e92f0e4a107311e5ede57e56781c9689baa234d4d93249fac854fdc38a3",
+      "tests/conftest.py": "cc3172ce2f588126d87cb4343e3e7441299613df726d4f9bc1b5c8321ea0bfd7",
+      "tests/isolation/sitecustomize.py": "1f6a70926181692aae1c2ac72bf045cb06e003c792e106151934b59b42d1bca9",
+      "tests/isolation/unit_data_guard.py": "228a33f9488ca44f6e6eea50dfa364eeb9a0c73a604afa5b315455cb21e39c93",
+      "tests/test_final_numeric_v6.py": "e216c3c3ecde6d79660a79d536a5b94c7ff606caaeb2eef6355f5c994658c872",
+      "tests/test_v7_budget_selection.py": "8456ff7ebc195545f4e5334f9ee075bf0ee38909f4f9a2621122e6c1d85adf77",
+      "tests/test_v7_checkpoint.py": "bd1fa9168a97fcf7bbee96f03226cf310297d5ac730ff503e7efad365a5e5121",
+      "tests/test_v7_clause_decoding.py": "454fcf027849bd3d5bd43f7b9415a7b10a584445c764150bcfdb16a9c9a7ecd8",
+      "tests/test_v7_decoding.py": "d57373e57e22aca590d3af6ede5cd9f01817441939136ccaaa99bd298b8acbdc",
+      "tests/test_v7_diagnostics.py": "e2a0f7f67d3c505501e13b10778df19389de04ed75e946e9ebd18417fbec129f",
+      "tests/test_v7_fit_engine.py": "2cd61bc82026616963abc31e0a25d95a202bfa64697142ef545aab7dd35aecb8",
+      "tests/test_v7_goldstyle_histogram.py": "03626ea0502fac9c4e7a566129ebf7fadc23b34d31a0d182a645c005deba7e76",
+      "tests/test_v7_learning.py": "dab052b2218f501f77cfdb3c9beb9c10b7e10587187b21cd33388087c5e668ae",
+      "tests/test_v7_learning_recipes.py": "d324c5f6d1cfa5a6cbe6cdb22ddfb6f86557883d83db3a2bb4b60505ad41027c",
+      "tests/test_v7_multiview_stacking.py": "79169d13b6ca757a0a87b5fc2bcd3d2dfa65abf49b4a81fc1c443c96ab2fd648",
+      "tests/test_v7_runtime_continuation.py": "dc7d7a1f94455c9c483a014b1ff340cf555d14974b01a02f33aeb4f52256dfb3",
+      "tests/test_v7_stacking.py": "857b44432608c566937e18848bd36b015aef2441e2b51c4ed4de7402e6bc7751",
+      "tests/test_v7_wave2.py": "77613d5e6f79ba406ac91140c52d11cdea8b7e8a82a529e26ae9af6a0da7eecf",
+      "tests/test_v7_wave2_handoff_diagnostic.py": "11771df3b0b4c616aec74183b517b319d43fa5d87b562d38ed498b0602eb81ac",
+      "tests/test_v7_wave2_recovery.py": "26f19afc512e7871792abbdc372b1a70ecc57039c51f45d1f9b1ea071b07a6c8",
+      "tests/test_v7_wave5.py": "960c6957f11d2bfcb85fad952551d29929181388679b87cd551b9c3f66fb13f5",
+      "tests/test_v7_wave5_augmentation.py": "bec249ba4ecb3c2f94f2a8bcc2782b4a2308ff73a92338e889934dc9307c31bf",
+      "tests/test_v7_wave5_boundary.py": "508d017c43548d001b6347072b544f095ea69297baf6532c5ee2b9f2ea39cfd4",
+      "tests/test_v7_wave5_fit.py": "684407a990cfe4c627a8b6e3f8a849339fc7c043f8e25ebd2117ced9148541e4",
+      "tests/v7_authored_training.py": "9a9e371501f5982313a9982794bfa50c36a527d369333421587cc7d0d5a7d23d",
+      "tools/auto_v6_evidence.py": "37a9be94b9964011b3eb6e9d0bb6f4cc76c42c42325ee2e7a41fd845c4cf89e0",
+      "tools/boosting_v6_next.py": "019aa7ff2808d3c95c33d6aca3af7b5a519dc84e5756b4fc4bae99ee6acb192d",
+      "tools/bootstrap_v6.py": "b93973b2462aff90df38a366dc40547d4729aa2d7486ef4b54c70f5ea611c786",
+      "tools/contract40_completion_inputs_v6.py": "bdd239e7eac7ba2300f7b3892e8b41bd934e98d8ce9566d0bf6253614bfad2f1",
+      "tools/data_quality.py": "6f96c3638f2ff38091cd6ea9e7af95788f6aba29b995811582b3504013007d45",
+      "tools/detector_augmentation.py": "10402e675043fe09ea52a62137c4ad51785ce4d2f44adbcd4b0448755934ff90",
+      "tools/final_campaign_v6.py": "bf210f0bcb96790eac652a0b211ff6c627a42ee08f9e4c36389417047b27c36d",
+      "tools/final_numeric_v6.py": "8731e04c41933569620d3fb7c1e9563dc4d5a72f97abd341bdd43da1657c591b",
+      "tools/levers_learning_v6.py": "4c2ae0c06347401d127681632fd4808a84d84fc53a4e007a1698bedffbbe8e67",
+      "tools/oof_v6.py": "12fd01f649bf0dd23caede95018934c5fb4a27a100a1d78b89925d207642bc2f",
+      "tools/protocol_common.py": "fb2602caef09bfe72e4826c34d8463a5d613c940f4864ec94d73df78be4a0628",
+      "tools/qc_ablation_inputs_v6.py": "7e56062dcf19eb02e4dd85c06873c9d23c1e3c2bf3d07f87f050d8d99ad6c243",
+      "tools/registry_v6_next.py": "451950121260d4bca724d4a27b908b8452a4a8c3ae2213c1f4c8f7aa20d2bfd9",
+      "tools/review_gold_v6.py": "b19bf81fa970c01435a6235d7e61e513106dd8c7ad18fb0604f220cc3edce446",
+      "tools/run_contract40_v6.py": "f702f25ee0e67f6e5168422e1e024aa5346f983c534cd3d78b889f5f5d81a886",
+      "tools/run_qc_ordinary_v6.py": "6e5f9ccfd04e90b309868c858561460178d0571aa8f0e97e1a7f9caaf7d6f144",
+      "tools/stage1_evidence.py": "9c0c83202df5b7332881a2f9fa2b04018c2706abbd6208cb03494f5c473ef142",
+      "tools/train_detector_ranker.py": "e6dcf9f0f0d874773f0c63457b7cd6c9e140a1ac3c828e75b8d8c751ca265967",
+      "tools/train_model_head.py": "f56ed23c16cc2b2d19332e5a96f957ca36a72c0d8dccbf919ab53a12b3bb7a84",
+      "tools/training_registry.py": "08d24bccd1cf0a7dcf152a2c03a5d064b245581f88723721f536d7f861383dcb",
+      "tools/v7_checkpoint.py": "c84445344675d234f8ece55dd22033a4d33532683fd67598ecf2dad5f566a7e1",
+      "tools/v7_diagnostics.py": "2f79cbf19cc4636f641d25e0cff2cd242e1a907daac05ed571ba8f4de0927aab",
+      "tools/v7_engineering_pilot.py": "0d4e65ad94346485c1b0f55bf87aa4c45eea139b764a7e4ccdf11e3ee8c0b3f9",
+      "tools/v7_frozen_val.py": "276aa40fb9cc9e9c2ceb9793b01adc1c90bf2749ed9b190179205df476b52388",
+      "tools/v7_learning.py": "08fac3bc64844c11dd854b97c3dc9fc6e46a33fe5e1afb5b5fcc55e88edeab3e",
+      "tools/v7_learning_recipes.py": "7a0b64bd2619a625707a94b50d04d11de42d8de08c2fa0551f9ab3eb89e37d94",
+      "tools/v7_prepare_synthetic.py": "005b78dc903ce167404270be155fbf0b0a63b9d8e9d6589bc876c3b3e1f7869e",
+      "tools/v7_runtime_continuation.py": "e13367447e292c385bddbc3831b5a531a37fe9979235b5931504804bb90fb343",
+      "tools/v7_train.py": "1ca22fa7b1b73c4a9d7569555e6c561411be3f551bd7db6e009cca07d17c1c93",
+      "tools/v7_train_inputs.py": "1aafbb0072c1f4ee329d12455a5e527d3d3c915d5b076b27d28b9384d09c7526",
+      "tools/v7_wave2.py": "fb096fa6e8b7fa70cbfcc29a51fbc4244cf761b4cab740b10c0f1358975e9c27",
+      "tools/v7_wave2_handoff_diagnostic.py": "5ae06a9839ebf9f70c408c0879ee701872b613ed5d476523b0b15e016c567760",
+      "tools/v7_wave2_recipes.py": "2d498e6baf437674bede07cbaf98c10f2e1aa3fab93f45ccdc1f5b6e18697aed",
+      "tools/v7_wave2_recovery.py": "66157734d97a77431420e29206b7b785e72febb178d5ca0e92c4680d6a530d36",
+      "tools/v7_wave3.py": "691ae6f3d6eafca0ae0625eae344cc990758d2f8fb4f11cb2e3475f1b0a2d8f0",
+      "tools/v7_wave3_budget40.py": "88d75600b5b148f4a86e06dc21dc07ea61471f277515cd04912c1d14e1548878",
+      "tools/v7_wave4_fusion.py": "15d5e2de3a0717ea7f5f5c1bfa82aa57f890c4aae59d4cd41acebc5a926c9b02",
+      "tools/v7_wave5.py": "3150e064e8e8d928e7693e7e95ff0ab0e42b8cd89a63c6f5a9bc2de00ee6a03b",
+      "tools/v7_wave5_augmentation.py": "ca08e2579f578a431bf7525e45195ef0ac95ee5a1032e79f876333ded0a170e5",
+      "tools/v7_wave5_collect.py": "08f7ad998fc6a9911b18db3707d22aac319fa0007748e3bc306fc3b8fb293788",
+      "tools/v7_wave5_fit.py": "e01faabed8e2743792b6d56a7c602d4ae9fa7a91fe3c60536479e50ff31fab1c",
+      "tools/v7_wave5_historical.py": "ba1c9b9156116ece9cec2c307c193cabb590dd1b509878995416709ee1a9c39d",
+      "tools/v7_wave5_val.py": "729b8212ec69b4fb79ab9424c4050510696da62b1e02d56c8dda32cdcdfe69b1"
+    },
+    "held_authorized": false,
+    "historical_matrix_parallel": 8,
+    "historical_system": {
+      "all_lexical_head_gate_IDF_source_donor_ancestor_exclusions": true,
+      "base_bundles_per_node": 12,
+      "base_families": [
+        "winner",
+        "silver",
+        "baseline"
+      ],
+      "fitted_components_per_bundle": 3,
+      "further_crossfits_per_node": 3,
+      "new_V7_supervised_replacement_for_historical_system": false,
+      "new_base_components": 720,
+      "new_historical_stack_meta_fits": 20,
+      "new_own_A_nodes": 20,
+      "old3fold_whole551_OOF_used_as_features": false,
+      "original_definition": "winner/silver/baseline, each lexicalHGB + logistic pair gate + frozen-five-channel quality head, then historical80-iteration GBM stack; NOT the V7 stronger-meta algorithm",
+      "original_input_feature_cache_sha256": "22629ff81f1eeda4e1637113c9a2d0ad1d26eca3f6b08b5fa845c24eb5dade4d",
+      "original_sources": {
+        "auxiliary": {
+          "artifact_digest": "sha256:57a1142e13538bd3f0861ba5107889eb8904bb133aedee0b36775462a9ca33e0",
+          "artifact_id": 15925431496,
+          "artifact_name": "v6-auxiliary-qc",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
+          "head_sha": "2ff5ed46cbf53374118c49f65cedc9786efcad14",
+          "run_id": 47502932121
+        },
+        "features": {
+          "artifact_digest": "sha256:838472aa0cfa7ad48df054a0fee990f0f74c191f1e35c80f3e064331d6a4c8ba",
+          "artifact_id": 15791293536,
+          "artifact_name": "model-head-candidate",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
+          "head_sha": "0c7dfce115e3c245d6511c7229f8f4157fecc782",
+          "run_id": 47240687476
+        },
+        "front": {
+          "artifact_digest": "sha256:bcbfd83d0631dce4a5c48e35f100569d9f207b8e20208cd35a03283ad9bceac3",
+          "artifact_id": 15928673606,
+          "artifact_name": "v6-front-preparation",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
+          "head_sha": "8d33ca1ebbfeb411f9297d79db09de9cdd7191a6",
+          "run_id": 47511311367
+        },
+        "prepared": {
+          "artifact_digest": "sha256:8d0ddb076a00684bb16d6f1d84f2eea9250f364d4858c1af1122dc66ad1549d6",
+          "artifact_id": 15932751322,
+          "artifact_name": "v6-next-preparation",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
+          "head_sha": "4cbee20793a8a8961c349ca0c28f80b95a8683d8",
+          "run_id": 47520037661
+        },
+        "qc": {
+          "artifact_digest": "sha256:0185a4f21734680204df2f8773677ca3788fe06a85970c6ea92015883835e640",
+          "artifact_id": 15981936605,
+          "artifact_name": "v6-QC-original-canonical-TRAIN-plaintext",
+          "conclusion": "success",
+          "event": "workflow_dispatch",
+          "head_sha": "9f9bf647c0a74290b06246b9034d86f071cab37d",
+          "run_id": 47636261727
+        }
+      }
+    },
+    "initial_new_downstream_meta_fits": 30,
+    "initial_variants": {
+      "base": {
+        "lever": 2,
+        "system": false,
+        "views": [
+          "base"
+        ]
+      },
+      "gbm-small": {
+        "lever": 1,
+        "system": true,
+        "views": [
+          "small"
+        ]
+      },
+      "gbm-small-base": {
+        "lever": "1+2",
+        "system": true,
+        "views": [
+          "small",
+          "base"
+        ]
+      },
+      "gold-augmentation": {
+        "lever": 3,
+        "system": false,
+        "views": [
+          "aug"
+        ]
+      },
+      "gold-repeat-control": {
+        "lever": "3-matched-no-paraphrase-control",
+        "system": false,
+        "views": [
+          "repeat"
+        ]
+      },
+      "start-end": {
+        "lever": 4,
+        "system": false,
+        "views": [
+          "boundary"
+        ]
+      }
+    },
+    "inner_A_folds": 3,
+    "max_parallel": 10,
+    "models": {
+      "base": {
+        "files": {
+          "README.md": {
+            "bytes": 8109,
+            "sha256": "ae1bfc0e6cb83d6b4aacb0546d224ef6b003d86b1bed93a93a2a33c8141724d9"
+          },
+          "config.json": {
+            "bytes": 2235,
+            "sha256": "f0619b29a3e3047f8c650e4cbf1d7ecdb31dd472d6786556bf57bdee4d4d881d"
+          },
+          "model.safetensors": {
+            "bytes": 598635032,
+            "sha256": "676bc7a1bcf9c65d05919534420cc727e1e9e617a39ec9808a31d2d2d3654d3c"
+          },
+          "special_tokens_map.json": {
+            "bytes": 837,
+            "sha256": "2ea3c1eb27baf06d75115d453c067c1832d7101a97243b298a4af8d59c916d62"
+          },
+          "tokenizer.json": {
+            "bytes": 4752657,
+            "sha256": "a648622822a938fca174540ec4bf7753541cb4130aaf52b120b186d33fae6ee6"
+          },
+          "tokenizer_config.json": {
+            "bytes": 19940,
+            "sha256": "3abfa4d377bae0c112d08dc02d7705657704da4484dbb661e9a35c5155b8febc"
+          }
+        },
+        "license": "apache-2.0",
+        "model_id": "deepvk/RuModernBERT-base",
+        "revision": "8aee6f818db9070b635a549580dc64dcfa03e39a"
+      },
+      "small": {
+        "files": {
+          "README.md": {
+            "bytes": 7900,
+            "sha256": "7f224f1a1327e9e1fa717a042f62c1ad937024b777a338398c541386ecdb8b20"
+          },
+          "config.json": {
+            "bytes": 2234,
+            "sha256": "d4f8f0dfbd06ed043f375bc6a6e02fb152498801061039d60b02a0ee7ac6f85b"
+          },
+          "model.safetensors": {
+            "bytes": 138366344,
+            "sha256": "158fd01b16ad1d8dfd9bb7c3cf5efd3ac1dd99ef52544e3d524cfbc2de29d230"
+          },
+          "special_tokens_map.json": {
+            "bytes": 837,
+            "sha256": "2ea3c1eb27baf06d75115d453c067c1832d7101a97243b298a4af8d59c916d62"
+          },
+          "tokenizer.json": {
+            "bytes": 4752657,
+            "sha256": "a648622822a938fca174540ec4bf7753541cb4130aaf52b120b186d33fae6ee6"
+          },
+          "tokenizer_config.json": {
+            "bytes": 19940,
+            "sha256": "3abfa4d377bae0c112d08dc02d7705657704da4484dbb661e9a35c5155b8febc"
+          }
+        },
+        "license": "apache-2.0",
+        "model_id": "deepvk/RuModernBERT-small",
+        "revision": "cdfe49388e1f5261c69e4b1c8c41fa9e60b9ebef"
+      }
+    },
+    "new_DL_lexical_or_IDF_fits": 0,
+    "new_gold_encoder_fits": 80,
+    "new_gold_lanes": [
+      "aug",
+      "repeat",
+      "boundary",
+      "base"
+    ],
+    "outer_folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "primary_C_budget": 0.4,
+    "primary_metric": "SpanF1 at ACTUAL OOF tokenFPR<=.40",
+    "priority": [
+      "historical full stack_gbm SYSTEM + bestDL + lexical -> honest A-inner-OOF fusion",
+      "RuModernBERT-base full TV0/e6/stronger plus combination with lever1",
+      "GOLD-preserving source-local controlled paraphrases + exact transport + matched repeat control",
+      "explicit separate start/end heads with unchanged native no-unit decoder"
+    ],
+    "raw_corpora_matrices_checkpoints_and_human_review_packet": "CI artifacts ONLY; no local campaign IO, public raw rows or committed task weights",
+    "release_authorized": false,
+    "repeat_completed_training_as_recovery_authorized": false,
+    "reused_completed_sources": {
+      "47914936641": "00f85a15f3a0f6a748fbf8400472835045669c65",
+      "48271491330": "5a4afeb04b9553ed725e47fd10e68b3f59a0d09b",
+      "48278920323": "5eda80d59a961c45f4733c786e1ffc27b1fe5ff5",
+      "48474256338": "9a391d68039df5a416ada95ec05e9bef29b22b5a"
+    },
+    "runtime_promotion_authorized": false,
+    "schema": "v7-wave5-four-levers-preregistration-v1",
+    "scientific_dispatches": 1,
+    "scientific_workflow": ".github/workflows/v7-wave5.yml",
+    "sensitivity_C_budgets_only": [
+      0.35,
+      0.38
+    ],
+    "small_matrix_parallel": 8,
+    "verification_evaluator_checkpoint_and_VAL_byte_reader": "unchanged from completed-wave4 closure15fb205",
+    "workflow": ".github/workflows/v7-pilot-log-diagnostic.yml"
+  },
+  "reused_previous_small_fits": 20,
+  "schema": "v7-wave5-executed-plan-v1",
+  "sensitivities_not_fallback": [
+    0.35,
+    0.38
+  ],
+  "small_initializer": {
+    "artifact": "v7-wave2-shared-pretrain",
+    "epochs": 2,
+    "run_id": 47914936641,
+    "updates": 5004
+  },
+  "variants": {
+    "base": {
+      "lever": 2,
+      "system": false,
+      "views": [
+        "base"
+      ]
+    },
+    "gbm-small": {
+      "lever": 1,
+      "system": true,
+      "views": [
+        "small"
+      ]
+    },
+    "gbm-small-base": {
+      "lever": "1+2",
+      "system": true,
+      "views": [
+        "small",
+        "base"
+      ]
+    },
+    "gold-augmentation": {
+      "lever": 3,
+      "system": false,
+      "views": [
+        "aug"
+      ]
+    },
+    "gold-repeat-control": {
+      "lever": "3-matched-no-paraphrase-control",
+      "system": false,
+      "views": [
+        "repeat"
+      ]
+    },
+    "start-end": {
+      "lever": 4,
+      "system": false,
+      "views": [
+        "boundary"
+      ]
+    }
+  },
+  "verification_frozen": true
+}
