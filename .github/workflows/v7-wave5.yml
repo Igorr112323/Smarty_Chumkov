@@ -1,0 +1,1251 @@
+# SPDX-License-Identifier: MIT
+# One scientific dispatch. No auxiliary/code-gate workflow. Max10 active numerical jobs.
+name: V7 wave5 historical-system fusion base GOLD augmentation start-end
+'on':
+  workflow_call: null
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  TORCHINDUCTOR_COMPILE_THREADS: '1'
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  prepare:
+    name: Register four separate levers and exact reused controls
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage prepare
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-plan
+        path: out/v7-wave5/plan/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  historical:
+    name: Historical full stack_gbm own-A ${{ matrix.fold }} ${{ matrix.node }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: prepare
+    if: always() && needs.prepare.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage historical --fold ${{ matrix.fold }} --node ${{ matrix.node }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-historical-${{ matrix.fold }}-${{ matrix.node }}
+        path: out/v7-wave5/historical/${{ matrix.fold }}/${{ matrix.node }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.fold }}-${{ matrix.node }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  augmentation:
+    name: Source-local GOLD paraphrases2204 and HUMAN-REVIEW-PENDING packet
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: prepare
+    if: always() && needs.prepare.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave5.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage augmentation
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-gold-paraphrases
+        path: out/v7-wave5/augmentation/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_0:
+    name: ONE base20k2e schedule section1 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: prepare
+    if: always() && needs.prepare.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: |-
+        python -m pytest -q tests/test_v7_wave5_boundary.py tests/test_v7_wave5_fit.py
+        python tools/v7_wave5.py --stage base-pretrain --section 0
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-0
+        path: out/v7-wave5/base-shared/0/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_1:
+    name: ONE base20k2e schedule section2 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_0
+    if: always() && needs.base_shared_0.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 1
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-1
+        path: out/v7-wave5/base-shared/1/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_2:
+    name: ONE base20k2e schedule section3 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_1
+    if: always() && needs.base_shared_1.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 2
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-2
+        path: out/v7-wave5/base-shared/2/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_3:
+    name: ONE base20k2e schedule section4 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_2
+    if: always() && needs.base_shared_2.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 3
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-3
+        path: out/v7-wave5/base-shared/3/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_4:
+    name: ONE base20k2e schedule section5 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_3
+    if: always() && needs.base_shared_3.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 4
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-4
+        path: out/v7-wave5/base-shared/4/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_5:
+    name: ONE base20k2e schedule section6 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_4
+    if: always() && needs.base_shared_4.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 5
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-5
+        path: out/v7-wave5/base-shared/5/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_6:
+    name: ONE base20k2e schedule section7 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_5
+    if: always() && needs.base_shared_5.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 6
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-6
+        path: out/v7-wave5/base-shared/6/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_7:
+    name: ONE base20k2e schedule section8 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_6
+    if: always() && needs.base_shared_6.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 7
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-7
+        path: out/v7-wave5/base-shared/7/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_8:
+    name: ONE base20k2e schedule section9 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_7
+    if: always() && needs.base_shared_7.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 8
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-8
+        path: out/v7-wave5/base-shared/8/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_9:
+    name: ONE base20k2e schedule section10 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_8
+    if: always() && needs.base_shared_8.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 9
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-9
+        path: out/v7-wave5/base-shared/9/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_10:
+    name: ONE base20k2e schedule section11 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_9
+    if: always() && needs.base_shared_9.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 10
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-10
+        path: out/v7-wave5/base-shared/10/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_11:
+    name: ONE base20k2e schedule section12 of12 417committed updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_10
+    if: always() && needs.base_shared_10.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base-pretrain --section 11
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-11
+        path: out/v7-wave5/base-shared/11/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-common
+        path: out/v7-wave5/base-common/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  priority_fold:
+    name: Lever1 full-system plus best small DL outer${{ matrix.fold }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs: historical
+    if: always() && needs.historical.result != 'skipped'
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage fold --variant gbm-small --fold ${{ matrix.fold }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-gbm-small-outer-${{ matrix.fold }}
+        path: out/v7-wave5/folds/gbm-small/${{ matrix.fold }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.fold }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  first_collect:
+    name: Lever1 complete5fold OOF number before remaining new gold fits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    needs: priority_fold
+    if: always()
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage collect --scope first
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-OOF-first
+        path: out/v7-wave5/OOF/first/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  small_prefix:
+    name: New small ${{ matrix.lane }} own-A ${{ matrix.fold }} ${{ matrix.node }} committed prefix
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs:
+    - first_collect
+    - augmentation
+    if: always() && needs.first_collect.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        lane: ${{ fromJSON(needs.augmentation.result == 'success' && '["aug","repeat","boundary"]' || '["boundary"]') }}
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base --lane ${{ matrix.lane }} --fold ${{ matrix.fold }} --node ${{ matrix.node }} --section 0
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.lane }}-base-${{ matrix.fold }}-${{ matrix.node }}-prefix
+        path: out/v7-wave5/bases/${{ matrix.lane }}/${{ matrix.fold }}/${{ matrix.node }}/section-0/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.lane }}-${{ matrix.fold }}-${{ matrix.node }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  small_finish:
+    name: New small ${{ matrix.lane }} own-A ${{ matrix.fold }} ${{ matrix.node }} complete6epochs
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs:
+    - first_collect
+    - augmentation
+    - small_prefix
+    if: always() && needs.first_collect.result == 'success' && needs.small_prefix.result != 'skipped'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        lane: ${{ fromJSON(needs.augmentation.result == 'success' && '["aug","repeat","boundary"]' || '["boundary"]') }}
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base --lane ${{ matrix.lane }} --fold ${{ matrix.fold }} --node ${{ matrix.node }} --section 1
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.lane }}-base-${{ matrix.fold }}-${{ matrix.node }}
+        path: out/v7-wave5/bases/${{ matrix.lane }}/${{ matrix.fold }}/${{ matrix.node }}/section-1/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.lane }}-${{ matrix.fold }}-${{ matrix.node }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  small_meta:
+    name: Separate gold-data or endpoint lever ${{ matrix.variant }} outer${{ matrix.fold }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs:
+    - small_finish
+    - augmentation
+    - first_collect
+    if: always() && needs.first_collect.result == 'success' && needs.small_finish.result != 'skipped'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        variant: ${{ fromJSON(needs.augmentation.result == 'success' && '["gold-augmentation","gold-repeat-control","start-end"]' || '["start-end"]') }}
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage fold --variant ${{ matrix.variant }} --fold ${{ matrix.fold }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.variant }}-outer-${{ matrix.fold }}
+        path: out/v7-wave5/folds/${{ matrix.variant }}/${{ matrix.fold }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.variant }}-${{ matrix.fold }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_prefix:
+    name: Base own-A ${{ matrix.fold }} ${{ matrix.node }} committed prefix
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs:
+    - base_shared_11
+    - small_meta
+    - first_collect
+    if: always() && needs.base_shared_11.result == 'success' && needs.first_collect.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base --lane base --fold ${{ matrix.fold }} --node ${{ matrix.node }} --section 0
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-base-${{ matrix.fold }}-${{ matrix.node }}-prefix
+        path: out/v7-wave5/bases/base/${{ matrix.fold }}/${{ matrix.node }}/section-0/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.fold }}-${{ matrix.node }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_finish:
+    name: Base own-A ${{ matrix.fold }} ${{ matrix.node }} complete6epochs
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs:
+    - base_shared_11
+    - small_meta
+    - first_collect
+    - base_prefix
+    if: always() && needs.base_shared_11.result == 'success' && needs.first_collect.result == 'success' && needs.base_prefix.result != 'skipped'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage base --lane base --fold ${{ matrix.fold }} --node ${{ matrix.node }} --section 1
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-base-${{ matrix.fold }}-${{ matrix.node }}
+        path: out/v7-wave5/bases/base/${{ matrix.fold }}/${{ matrix.node }}/section-1/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.fold }}-${{ matrix.node }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_meta:
+    name: Base isolated or combined with lever1 ${{ matrix.variant }} outer${{ matrix.fold }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs:
+    - base_finish
+    - first_collect
+    if: always() && needs.first_collect.result == 'success' && needs.base_finish.result != 'skipped'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        variant:
+        - base
+        - gbm-small-base
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage fold --variant ${{ matrix.variant }} --fold ${{ matrix.fold }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.variant }}-outer-${{ matrix.fold }}
+        path: out/v7-wave5/folds/${{ matrix.variant }}/${{ matrix.fold }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.variant }}-${{ matrix.fold }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  wave5_collect:
+    name: All four levers FULL5 actual-FPR decision and matched control
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    needs:
+    - priority_fold
+    - small_meta
+    - base_meta
+    - augmentation
+    if: always()
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage collect --scope wave5
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-OOF-wave5
+        path: out/v7-wave5/OOF/wave5/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: steps.science.outputs.VAL_authorized == 'true'
+      with:
+        name: v7-wave5-VAL-freeze
+        path: out/v7-wave5/OOF/wave5/VAL-freeze.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    outputs:
+      VAL_authorized: ${{ steps.science.outputs.VAL_authorized }}
+      run_mixed: ${{ steps.science.outputs.run_mixed }}
+  mixed:
+    name: Conditional next mixed-lever wave ${{ matrix.variant }} outer${{ matrix.fold }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs: wave5_collect
+    if: always() && needs.wave5_collect.outputs.run_mixed == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        variant:
+        - mixed-gbm-small-base-boundary
+        - mixed-gbm-base-boundary
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage fold --variant ${{ matrix.variant }} --fold ${{ matrix.fold }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.variant }}-outer-${{ matrix.fold }}
+        path: out/v7-wave5/folds/${{ matrix.variant }}/${{ matrix.fold }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.variant }}-${{ matrix.fold }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  mixed_collect:
+    name: Conditional mixed-wave FULL5 decision no encoder replay
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    needs:
+    - mixed
+    - wave5_collect
+    if: always() && needs.wave5_collect.outputs.run_mixed == 'true'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage collect --scope mixed
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-OOF-mixed
+        path: out/v7-wave5/OOF/mixed/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: steps.science.outputs.VAL_authorized == 'true'
+      with:
+        name: v7-wave5-VAL-freeze
+        path: out/v7-wave5/OOF/mixed/VAL-freeze.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    outputs:
+      VAL_authorized: ${{ steps.science.outputs.VAL_authorized }}
+  val:
+    name: Assemble ONE frozen composition before routed VAL outer${{ matrix.fold }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs:
+    - wave5_collect
+    - mixed_collect
+    if: always() && (needs.wave5_collect.outputs.VAL_authorized == 'true' || needs.mixed_collect.outputs.VAL_authorized == 'true')
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage val-fold --fold ${{ matrix.fold }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-VAL-fold-${{ matrix.fold }}
+        path: out/v7-frozen-VAL/wave5/fold-${{ matrix.fold }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}-${{ matrix.fold }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  val_collect:
+    name: Unchanged full VAL150 49 no fitting selection or held
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    needs:
+    - val
+    - wave5_collect
+    - mixed_collect
+    if: always() && (needs.wave5_collect.outputs.VAL_authorized == 'true' || needs.mixed_collect.outputs.VAL_authorized == 'true') && needs.val.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Execute registered scientific work; never retry completed fitting
+      run: python tools/v7_wave5.py --stage val-collect
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-VAL-result
+        path: out/v7-frozen-VAL/wave5/result/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-context-${{ github.job }}
+        path: |-
+          out/v7-wave5/failure/
+          out/v7-wave5/input-access.jsonl
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+          out/v7-wave5/progress/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
