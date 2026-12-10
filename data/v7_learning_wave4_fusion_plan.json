@@ -1,0 +1,61 @@
+{
+  "schema": "v7-wave4-fusion-preregistration-v1",
+  "measured_branch": "full wave3 primary-C40 .369230769/.313318452 <.372",
+  "parent_run_ids": [
+    48271491330,
+    48278920323
+  ],
+  "parent_OOF_sha256": "f51662154754a46a8761c8a45b328980bcbcb37bb5ecb58dda698f5b8b64edf8",
+  "new_lever": "native-candidate excluded DL-view fusion, no encoder or lexical/IDF refit",
+  "hypothesis": "e6 and TV0 head-dependent reversals suggest representation diversity, test complementarity without forcing longer gold training or clause merge",
+  "variant_views": {
+    "fusion2": [
+      "gold-e6-tv0",
+      "gold-e6"
+    ],
+    "fusion4": [
+      "gold-e6-tv0",
+      "gold-e6",
+      "gold-e8",
+      "gold-e10"
+    ]
+  },
+  "head_capacity": "same fixed stronger GBM parameters as measured wave3 winner; lexical/geometry once",
+  "A_inner_OOF_only": true,
+  "C_only_calibration": true,
+  "primary_C_budget": 0.4,
+  "budget_sensitivity_only": [
+    0.35,
+    0.38
+  ],
+  "tie_preference_C_FPR_le_0_38_only_at_equal_F1": true,
+  "decoder_family": "no_unit_merge",
+  "outer_folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "scientific_meta_jobs": 10,
+  "max_parallel": 10,
+  "new_encoder_training_updates": 0,
+  "new_lexical_IDF_fits": 0,
+  "new_pretrain_fits": 0,
+  "completed_parent_encoder_artifacts_reused": true,
+  "required_original_raw_journal_binding_in_same_prepare": true,
+  "auxiliary_or_code_gate_dispatches": 0,
+  "controls": [
+    "previous_wave3_TV0_stronger_no_unit",
+    "previous_wave2_best",
+    "lexical_projection_only",
+    "lexical_native_only",
+    "historical_GBM_different_procedure"
+  ],
+  "VAL_gate": "both5fold variants complete AND primary-C40 winner SpanF1>.372 AND actual tokenFPR<=.40; one frozen candidate",
+  "VAL_tuning_or_selection": false,
+  "held_authorized": false,
+  "fusion_quality_gain_already_measured": false,
+  "actual_run_id": null,
+  "execution_claim": "preregistered only until actual dispatch receipt"
+}

@@ -1,0 +1,188 @@
+{
+  "schema": "v7-wave3-complete-receipt-v1",
+  "source_run_id": 48271491330,
+  "source_sha": "5a4afeb04b9553ed725e47fd10e68b3f59a0d09b",
+  "budget_run_id": 48278920323,
+  "budget_sha": "5eda80d59a961c45f4733c786e1ffc27b1fe5ff5",
+  "all5experimental_and_matched_control_FULL5": true,
+  "OOF_pairs": 551,
+  "OOF_spans": 213,
+  "best_bounded_primaryC40": {
+    "SpanF1": 0.36923076923076925,
+    "arm": "stack_native_stronger_inner_OOF__no_unit_merge__fpr_budget",
+    "conditional_CI95": {
+      "SpanF1": [
+        0.3036649214659686,
+        0.43271767810026385
+      ],
+      "tokenFPR": [
+        0.2535175221060522,
+        0.3732990094055419
+      ]
+    },
+    "contract_point_met": false,
+    "eligible_at_actual_FPR_le_0_40": true,
+    "lane": "gold-e6-tv0",
+    "metrics": {
+      "formulas": {
+        "f1": "2*TP/(2*TP+FP+FN)",
+        "fpr": "FP/(FP+TN)",
+        "precision": "TP/(TP+FP)",
+        "recall": "TP/(TP+FN)",
+        "zero_denominator": 0
+      },
+      "fpr": 0.22752808988764045,
+      "fragment_candidate_level": {
+        "candidate_universe_size": 5754,
+        "denominators": {
+          "f1": 576,
+          "fpr": 5352,
+          "precision": 174,
+          "recall": 402
+        },
+        "f1": 0.24305555555555555,
+        "fn": 332,
+        "fp": 104,
+        "fpr": 0.01943198804185351,
+        "out_of_universe_predictions": 3,
+        "precision": 0.40229885057471265,
+        "recall": 0.17412935323383086,
+        "tn": 5248,
+        "tp": 70,
+        "universe_version": "audit-candidates-v1"
+      },
+      "iou_threshold": 0.5,
+      "legacy_pair_level": {
+        "denominators": {
+          "f1": 348,
+          "fpr": 356,
+          "precision": 153,
+          "recall": 195
+        },
+        "f1": 0.41379310344827586,
+        "fn": 123,
+        "fp": 81,
+        "fpr": 0.22752808988764045,
+        "precision": 0.47058823529411764,
+        "recall": 0.36923076923076925,
+        "tn": 275,
+        "tp": 72
+      },
+      "n_neg_pairs": 356,
+      "n_pairs": 551,
+      "n_pairs_with_spans": 195,
+      "pair_existence": {
+        "denominators": {
+          "f1": 372,
+          "fpr": 356,
+          "precision": 177,
+          "recall": 195
+        },
+        "f1": 0.5161290322580645,
+        "fn": 99,
+        "fp": 81,
+        "fpr": 0.22752808988764045,
+        "precision": 0.5423728813559322,
+        "recall": 0.49230769230769234,
+        "tn": 275,
+        "tp": 96
+      },
+      "pair_level": {
+        "denominators": {
+          "f1": 348,
+          "fpr": 356,
+          "precision": 153,
+          "recall": 195
+        },
+        "f1": 0.41379310344827586,
+        "fn": 123,
+        "fp": 81,
+        "fpr": 0.22752808988764045,
+        "precision": 0.47058823529411764,
+        "recall": 0.36923076923076925,
+        "tn": 275,
+        "tp": 72
+      },
+      "protocol_version": "1.0.0",
+      "span_level": {
+        "denominators": {
+          "f1": 390,
+          "fpr": null,
+          "precision": 177,
+          "recall": 213
+        },
+        "f1": 0.36923076923076925,
+        "fn": 141,
+        "fp": 105,
+        "fpr": null,
+        "precision": 0.4067796610169492,
+        "recall": 0.3380281690140845,
+        "tn": null,
+        "tp": 72
+      },
+      "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+      "token_level": {
+        "denominators": {
+          "f1": 16038,
+          "fpr": 13440,
+          "precision": 8642,
+          "recall": 7396
+        },
+        "f1": 0.5525626636737748,
+        "fn": 2965,
+        "fp": 4211,
+        "fpr": 0.3133184523809524,
+        "precision": 0.5127285350613284,
+        "recall": 0.5991076257436452,
+        "tn": 9229,
+        "tp": 4431
+      },
+      "tokenization": {
+        "coverage": "either token endpoint inside inclusive span",
+        "pattern": "\\S+"
+      },
+      "type_accuracy": 0.375,
+      "type_correct": 27
+    },
+    "specification": {
+      "base_arm": "stack_native_stronger_inner_OOF__no_unit_merge__fpr_budget",
+      "calibration_budget": 0.4,
+      "category": "stacking",
+      "decoder_family": "no_unit_merge",
+      "eligible_for_final_ensemble": true,
+      "geometry": "native",
+      "objective": "fpr_budget",
+      "selection_role": "primary",
+      "source": "stack_native_stronger_inner_OOF"
+    },
+    "tokenFPR": 0.3133184523809524
+  },
+  "actual_new_gold_base_fits": 80,
+  "reused_e6_base_fits": 20,
+  "actual_new_gold_optimizer_updates": 26970,
+  "new_synthetic_optimizer_updates": 2502,
+  "new_synthetic_pretrain_protocol": "2+1 fresh added-phase optimizer, not uninterrupted3",
+  "TV0_all20_matched_stratum_exact": true,
+  "TV0_full_mixture_range": [
+    0.03747501665556299,
+    0.04950495049504949
+  ],
+  "durable_raw_journal_reaudit_status": "pending output from necessary scientific wave4.prepare; no extra auxiliary dispatch",
+  "selected_branch": "below_0_372_new_lever_required",
+  "new_lever": "excluded multi-view DL candidate stacking, no encoder replay",
+  "historical_analysis_only_low_branch_overridden": true,
+  "wave4_plan": "data/v7_learning_wave4_fusion_plan.json",
+  "wave4_run_id": null,
+  "VAL_authorized_by_wave3": false,
+  "VAL_opened": false,
+  "held_opened": false,
+  "evidence_files": {
+    "docs/reports/v7-evidence/learning-wave3-complete/budget40-OOF.json": "f51662154754a46a8761c8a45b328980bcbcb37bb5ecb58dda698f5b8b64edf8",
+    "docs/reports/v7-evidence/learning-wave3-complete/style-TV0-all20.json": "e87608a74c5d916b06917acfbc9ec0ee2d249dd2e8f7f5ec897d498724d6b04c",
+    "docs/reports/v7-evidence/learning-wave3-complete/schedules-and-first-committed-engine-progress.json": "b2562c0ef5f14dce93118a77a25185f64d3cc28d4bcd0f403fc31e3836409e33",
+    "docs/reports/v7-evidence/learning-wave3-complete/all-jobs-and-artifacts.json": "544bea377b7d12fd32f79e0b68711d897d9485f79d23eedd8b5c7b97f17d846a",
+    "docs/reports/v7-evidence/learning-wave3-complete/bounded-primary-C40.csv": "269d1c2b350701a5b8ab3dc428f6e030bb13cbc1e49d9cde83b7e42b8a46dee1",
+    "docs/reports/v7-evidence/learning-wave3-complete/overshooting-primary-C40.csv": "6381da6b2831aa06b350f276da6b163762938e4f6ab7cd11961131da8957e7ce",
+    "docs/reports/v7-evidence/learning-wave3-complete/unrestricted.csv": "9006d1d522d21f9af9e3c189fabce6bf50019c1a688386a2312bc4f6b05cc38c"
+  }
+}

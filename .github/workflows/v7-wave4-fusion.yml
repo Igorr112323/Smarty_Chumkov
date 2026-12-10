@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: MIT
+# One new scientific lever after measured full wave3<.372. No encoder replay.
+name: V7 wave4 excluded multi-view stacking from completed wave3
+on:
+  workflow_call:
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  prepare:
+    name: Measured low-branch recipe; original80 durable train journals, zero refits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python tools/v7_wave4_fusion.py --stage prepare
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave4-fusion-plan
+          path: out/v7-wave4-fusion/plan/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave3-complete-durable-journals
+          path: |
+            out/v7-wave4-fusion/facts/
+            out/v7-wave4-fusion/journal-access.jsonl
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave4-fusion-prepare-failure
+          path: out/v7-wave4-fusion/failure/
+          retention-days: 90
+  outer:
+    name: ${{ matrix.variant }} outer${{ matrix.fold }} actual A-inner-OOF meta fit; frozen encoders
+    needs: prepare
+    if: always() && needs.prepare.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        variant: [fusion2, fusion4]
+        fold: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - run: python tools/v7_wave4_fusion.py --stage fold --variant ${{ matrix.variant }} --fold ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave4-fusion-${{ matrix.variant }}-outer-${{ matrix.fold }}
+          path: out/v7-wave4-fusion/folds/${{ matrix.variant }}/${{ matrix.fold }}/
+          compression-level: 1
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave4-fusion-failure-${{ matrix.variant }}-${{ matrix.fold }}
+          path: out/v7-wave4-fusion/failure/
+          retention-days: 90
+  OOF:
+    name: Both complete5fold fusion arms, bounded winner and unchanged controls
+    needs: [prepare, outer]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    outputs:
+      VAL_authorized: ${{ steps.result.outputs.VAL_authorized }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - id: result
+        run: python tools/v7_wave4_fusion.py --stage collect
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave4-fusion-OOF
+          path: out/v7-wave4-fusion/OOF/
+          compression-level: 1
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave4-fusion-VAL-freeze
+          path: out/v7-wave4-fusion/OOF/VAL-freeze.json
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave4-fusion-OOF-failure
+          path: out/v7-wave4-fusion/failure/
+          retention-days: 90
+  VAL:
+    name: ONE frozen fusion winner VAL / model${{ matrix.fold }}
+    needs: OOF
+    if: always() && needs.OOF.result == 'success' && needs.OOF.outputs.VAL_authorized == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        fold: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - run: python tools/v7_frozen_val.py --stage fold --wave wave4-fusion --fold ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave4-fusion-VAL-fold-${{ matrix.fold }}
+          path: out/v7-frozen-VAL/wave4-fusion/fold-${{ matrix.fold }}/
+          compression-level: 1
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave4-fusion-VAL-failure-${{ matrix.fold }}
+          path: out/v7-frozen-VAL/failure/
+          retention-days: 90
+  VAL_result:
+    name: Complete unchanged VAL150/49, never select or retune on VAL
+    needs: [OOF, VAL]
+    if: always() && needs.OOF.result == 'success' && needs.OOF.outputs.VAL_authorized == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - run: python tools/v7_frozen_val.py --stage collect --wave wave4-fusion
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave4-fusion-VAL-result
+          path: out/v7-frozen-VAL/wave4-fusion/result/
+          compression-level: 1
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v7-wave4-fusion-VAL-collect-failure
+          path: out/v7-frozen-VAL/failure/
+          retention-days: 90

@@ -24,7 +24,7 @@ OUT = ROOT / 'out/v7-frozen-VAL'
 
 
 def frozen(wave):
-    name = 'v7-wave3-VAL-freeze' if wave == 'wave3' else 'v7-wave4-VAL-freeze'
+    name = f'v7-{wave}-VAL-freeze'
     path = budget.download(name, OUT / wave / 'freeze') / 'VAL-freeze.json'
     freeze = l.read(path); point = freeze['winner']
     if (not freeze['complete_wave3'] or not freeze['VAL_authorized'] or point is None
@@ -123,6 +123,9 @@ def model_sources(wave, freeze, outer, directory):
 
 
 def fold(wave, outer):
+    if wave == 'wave4-fusion':
+        from tools.v7_wave4_fusion import frozen_val_fold
+        return frozen_val_fold(outer)
     from safetensors.torch import load_file
     from tools.v7_engineering_pilot import offline
     from spanver import v7_candidate_stacking as native
@@ -202,7 +205,7 @@ def collect(wave):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--stage', choices=('fold', 'collect'), required=True)
-    p.add_argument('--wave', choices=('wave3', 'wave4'), required=True)
+    p.add_argument('--wave', choices=('wave3', 'wave4', 'wave4-fusion'), required=True)
     p.add_argument('--fold', type=int, choices=range(5)); args = p.parse_args()
     try:
         return fold(args.wave, args.fold) if args.stage == 'fold' else collect(args.wave)
