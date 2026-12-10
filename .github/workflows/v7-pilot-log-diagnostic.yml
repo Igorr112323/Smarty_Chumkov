@@ -8,7 +8,7 @@ on:
       stage:
         description: 'V7 research; conditional frozen-winner VAL only, held never'
         type: choice
-        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003, wave2-finish, wave2-complete, wave2-journals, wave3, wave3-budget40, wave4-fusion, wave5]
+        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003, wave2-finish, wave2-complete, wave2-journals, wave3, wave3-budget40, wave4-fusion, wave5, wave5-finish]
         default: train
       cycle:
         description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
@@ -96,6 +96,9 @@ jobs:
   wave5:
     if: inputs.stage == 'wave5' && inputs.cycle == 'wave2-domain-001'
     uses: ./.github/workflows/v7-wave5.yml
+  wave5_finish:
+    if: inputs.stage == 'wave5-finish' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave5-finish.yml
   wave2_journals:
     if: inputs.stage == 'wave2-journals' && inputs.cycle == 'wave2-domain-001'
     name: Read actual first train commits from durable gold fit logs; no training
