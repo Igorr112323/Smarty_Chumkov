@@ -25,7 +25,7 @@
     "v7-wave5-base-common-section-v1": 2
   },
   "all_four_levers_COMPLETE": false,
-  "raw_artifact_model_matrix_journal_audit_in_this_check": "PENDING_MISSING_ONLY_SCIENTIFIC_CONTINUATION",
+  "raw_artifact_model_matrix_journal_audit_in_this_check": "PASS_ALL20HISTORICAL_20BOUNDARY_BOTHSECTIONS_10SAVEDMETA_HEADS_BASEPREFIX_AND_CANCELLEDSECTION",
   "historical": {
     "own_A_system_completion_witnesses": 20,
     "base_component_fits": 720,
@@ -37,7 +37,8 @@
       2,
       3,
       4
-    ]
+    ],
+    "raw_model_matrix_ancestor_checks_passed": 20
   },
   "start_end": {
     "completed_own_A_six_epoch_fit_reports": 20,
@@ -52,12 +53,12 @@
       0,
       1,
       2,
-      3
-    ],
-    "missing_post_fit_fold": [
+      3,
       4
     ],
-    "failure_diagnosis": "exit1; raw traceback not yet inspected"
+    "missing_post_fit_fold": [],
+    "failure_diagnosis": "original run failed in aggregate publication AFTER actual head fit; saved head reused and outer4 C/T completed with zero new fits",
+    "FULL5_complete_in_continuation": true
   },
   "base": {
     "full5004_complete": false,
@@ -65,9 +66,9 @@
       417,
       834
     ],
-    "actual_durable_updates_lower_bound": 1000,
-    "last_actual_journal_commit": null,
-    "latest_resumable_state_update": null,
+    "actual_durable_updates_lower_bound": 1222,
+    "last_actual_journal_commit": 1222,
+    "latest_resumable_state_update": 834,
     "last_complete_section_report_checkpoint_update": 834,
     "restarting_at834_authorized": false,
     "own_A_gold_fits_complete": 0,
@@ -77,11 +78,14 @@
       2,
       3,
       4
-    ]
+    ],
+    "uncheckpointed_committed_updates": 388,
+    "resume_without_replaying_committed_updates_possible": false,
+    "raw_journal_sha256": "b5075df36b13d34dd0f81495219feba0722aa460674e66774b97f4c324fcdfd6"
   },
   "augmentation": {
     "numeric_experiment_complete": false,
-    "generator_failure": "strict exactly3 distinct descendants for EVERY original parent assertion; deficit counts pending raw ledger",
+    "generator_failure": "exact actual deficit26children across10parents:8parents0children,2parents2children;541parents already complete, all1627cached descendants retained",
     "missing_augmentation_and_matched_repeat_folds": [
       0,
       1,
@@ -90,7 +94,28 @@
       4
     ],
     "human_review_completed": false,
-    "eligible_for_final_configuration": false
+    "eligible_for_final_configuration": false,
+    "original_cache_ledger": {
+      "children_count_distribution": {
+        "0": 8,
+        "2": 2,
+        "3": 541
+      },
+      "generator_source_file_sha256": "89dbbced4d85503eb7aaa4e2ac42a558d10ae9710d8178c18eb2ab72c714d0cf",
+      "human_review_completed": false,
+      "missing_children": 26,
+      "missing_parents": 10,
+      "parents_attempted": 551,
+      "partial_file_sha256": "f377449fafadd170de54830f490615495cc58716a819933c4b416df4d1968ff7",
+      "saved_children": 1627
+    },
+    "continuation_candidate_children": 1653,
+    "continuation_original_cached_children_preserved": 1627,
+    "continuation_new_missing_children_generated": 26,
+    "continuation_strict_TRAIN_QC_passed": false,
+    "continuation_numeric_fits_started": 0,
+    "continuation_failure_diagnosis": "all8shards and exact3per551 parent edit/TV0 audit passed; unchanged strict TRAIN QC then rejected candidate cache; precise QC codes/counts not yet observed",
+    "strict_QC_must_not_be_relaxed": true
   },
   "fold_coverage": [
     {
@@ -102,37 +127,44 @@
         2,
         3,
         4
-      ]
+      ],
+      "source_run_id": 48482146980
     },
     {
       "lane": "base",
       "complete_five_fold_OOF": false,
-      "completed_folds": []
+      "completed_folds": [],
+      "source_run_id": 48482146980
     },
     {
       "lane": "gbm-small-base",
       "complete_five_fold_OOF": false,
-      "completed_folds": []
+      "completed_folds": [],
+      "source_run_id": 48482146980
     },
     {
       "lane": "gold-augmentation",
       "complete_five_fold_OOF": false,
-      "completed_folds": []
+      "completed_folds": [],
+      "source_run_id": 48482146980
     },
     {
       "lane": "gold-repeat-control",
       "complete_five_fold_OOF": false,
-      "completed_folds": []
+      "completed_folds": [],
+      "source_run_id": 48482146980
     },
     {
       "lane": "start-end",
-      "complete_five_fold_OOF": false,
+      "complete_five_fold_OOF": true,
       "completed_folds": [
         0,
         1,
         2,
-        3
-      ]
+        3,
+        4
+      ],
+      "source_run_id": 48669322585
     }
   ],
   "best_new_finished_FULL5_lever_not_whole_wave_winner": {
@@ -146,7 +178,7 @@
   "VAL_opened": false,
   "held_opened": false,
   "repeat_completed_training_authorized": false,
-  "scientific_missing_only_continuation_dispatch_claimed": false,
+  "scientific_missing_only_continuation_dispatch_claimed": true,
   "aggregate_source_index": [
     {
       "schema": "v7-wave5-executed-plan-v1",
@@ -848,5 +880,95 @@
     "local_runtime": "torch2.6.0+cu124, CPU toy tensors only; CI pins2.6.0+cpu; no host-parity claim",
     "real_corpus_or_pretrained_model_opened_locally": false,
     "frozen_evaluator_engine_checkpoint_VAL_files_unchanged": 7
-  }
+  },
+  "raw_audit_source_run_id": 48669322585,
+  "raw_audit_source_sha": "dc16471e9898b6fd94efb2226b82c14d93e24424",
+  "raw_audit_evidence": [
+    {
+      "path": "docs/reports/v7-evidence/learning-wave5-finish/dc16471-actual-journal-audit.json",
+      "sha256": "bc5f906670f5c304151643481a6642f55b6c0e11fcbaa1d349b5bbc269362122",
+      "payload_sha256": "5429b450fe4b67d8e5e34a255c2780dfdec84f447826d4ca22d2a870736b6ef7",
+      "sources": [
+        {
+          "id": 7603798323,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603798323"
+        },
+        {
+          "id": 7603798574,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603798574"
+        }
+      ]
+    },
+    {
+      "path": "docs/reports/v7-evidence/learning-wave5-finish/dc16471-start-end-outer4-reused-head.json",
+      "sha256": "0ef98a6417296e44bd7708246fcf7eaee6038b9019051f02d9f7b6c61a22cf24",
+      "payload_sha256": "f492ab482eb1eb66ba13dfc9bfc24643ea99d4d30002b3b3362bac262ea3b8d4",
+      "sources": [
+        {
+          "id": 7603817293,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603817293"
+        }
+      ]
+    },
+    {
+      "path": "docs/reports/v7-evidence/learning-wave5-finish/dc16471-start-end-FULL5.json",
+      "sha256": "a5529a2d6f16982683b7010c2097c6c05ed4ebbbf14e88bbe8e14f1cd5ecc849",
+      "payload_sha256": "cd3db5ad68ade89143951c08dfc79ea51138a0d5dc8bbe65d59d031e4cde80f8",
+      "sources": [
+        {
+          "id": 7603833714,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603833714"
+        },
+        {
+          "id": 7603833998,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603833998"
+        },
+        {
+          "id": 7603834259,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603834259"
+        }
+      ]
+    }
+  ],
+  "continuation_run_id": 48669322585,
+  "continuation_run_status": "completed_failure__augmentation_strict_QC_block",
+  "active_scientific_continuation": false,
+  "continuation_terminal_evidence": [
+    {
+      "path": "docs/reports/v7-evidence/learning-wave5-finish/dc16471-augmentation-QC-failure.json",
+      "sha256": "45439cab15045a6c217b889266a6c3558525910bec7041f75520e49e4708a014",
+      "payload_sha256": "1e423f41fc32f18d228f8f0e840c959af89609e15eeafabc139ebb78e6f32f80",
+      "sources": [
+        {
+          "id": 7603863876,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603863876"
+        }
+      ]
+    },
+    {
+      "path": "docs/reports/v7-evidence/learning-wave5-finish/dc16471-last-partial-wave.json",
+      "sha256": "8f2fd21fb04c0775a9e3491fdfc5e38168ba8ee006a9f60c47970f3c9ce52235",
+      "payload_sha256": "ff0bd35f70e7d299561959260978d9c00e1d009953304833700ff0fdefc7bf6d",
+      "sources": [
+        {
+          "id": 7603887727,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603887727"
+        },
+        {
+          "id": 7603887987,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603887987"
+        },
+        {
+          "id": 7603888240,
+          "url": "https://github.com/Igorr112323/Smarty_Chumkov/issues/28#issuecomment-7603888240"
+        }
+      ]
+    },
+    {
+      "path": "docs/reports/v7-evidence/learning-wave5-finish/dc16471-generation-shards.json",
+      "sha256": "9aa54fb11b6125114b8083d03cbbea3650d2bf8b6660c9632109bdfd9882e161"
+    }
+  ],
+  "full_wave_ETA": null,
+  "base_requires_explicit_user_decision_before_any_replay": true
 }
