@@ -165,3 +165,23 @@ def test_two_complete5fold_arms_are_ten_jobs_and_VAL_gate_is_unchanged(tmp_path,
     with pytest.raises(ValueError, match='VAL remains closed'):
         val.frozen('wave4-fusion')
     assert names == ['v7-wave4-fusion-VAL-freeze']
+
+
+@pytest.mark.parametrize('changed', [[], ['CPU']])
+def test_added_phase_reuses_frozen_runtime_history_bridge_not_false_direct_equality(changed):
+    prefix = {'checkpoint_manifest_sha256': 'a'*64, 'last_durable_batch_committed': {'history_sha256': 'b'*64},
+              'committed_log_records': 1251}
+    handoff = {'schema': 'v7-explicit-stateful-runtime-handoff-v1', 'parent_manifest_sha256': 'a'*64,
+        'parent_history_sha256': 'b'*64, 'child_signature_sha256': 'c'*64, 'restored_next_batch': 1251,
+        'changed_runtime_fields': changed, 'explicit_source_only_transition': None,
+        'all_numerical_state_unchanged': True, 'handoff_has_no_optimizer_step': True,
+        'stateful_continuation_NOT_optimizer_restart': True}
+    child = v3.digest(['v7-explicit-stateful-runtime-handoff-v1', 'a'*64, 'b'*64, 'c'*64, 1251]) if changed else 'b'*64
+    handoff['child_history_sha256'] = child
+    final = {'cross_job_continuations': [handoff], 'optimizer_updates': 2502, 'complete_schedule': True,
+             'committed_log_records': 1251, 'first_durable_batch_committed': {'parent_history_sha256': child}}
+    assert runner.validate_added_phase(prefix, final) == handoff
+    assert (child != prefix['last_durable_batch_committed']['history_sha256']) == bool(changed)
+    final['first_durable_batch_committed']['parent_history_sha256'] = 'd'*64
+    with pytest.raises(ValueError, match='original stateful runtime-adapter bridge'):
+        runner.validate_added_phase(prefix, final)

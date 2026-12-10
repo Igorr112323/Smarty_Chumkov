@@ -78,17 +78,54 @@ def first_last_journal(artifact):
                 raise ValueError('actual first and last gold optimizer commits, not DAG success, required')
         else:
             section = json.loads(archive.read('section-result.json'))
+            manifest_raw = archive.read('fit/checkpoint/manifest.json')
             if (not fit['section_budget_completed'] or section['fit'] != fit
-                    or start != section['section'] * 1251 or final != (section['section'] + 1) * 1251):
-                raise ValueError('whole additional synthetic section required')
+                    or start != section['section'] * 1251 or final != (section['section'] + 1) * 1251
+                    or hashlib.sha256(manifest_raw).hexdigest() != fit['checkpoint']['manifest_sha256']
+                    or json.loads(manifest_raw) != fit['checkpoint']['manifest']
+                    or fit['checkpoint']['manifest']['history_sha256'] != commits[-1]['history_sha256']):
+                raise ValueError('whole additional synthetic section and pinned committed manifest required')
     result = {'artifact_id': artifact['id'], 'artifact_name': artifact['name'], 'source_run_id': PARENT,
         'archive_digest': artifact['digest'], 'journal_sha256': hashlib.sha256(raw).hexdigest(),
         'fit_report_sha256': hashlib.sha256(fit_raw).hexdigest(), 'optimizer_updates': fit['optimizer_updates'],
         'complete_schedule': fit['complete_schedule'], 'section_start_batch': fit['section_start_batch'],
         'first_durable_batch_committed': commits[0], 'last_durable_batch_committed': commits[-1],
         'committed_log_records': len(commits)}
+    if '-shared-section-' in artifact['name']:
+        fields = ('schema', 'parent_manifest_sha256', 'parent_history_sha256', 'child_history_sha256',
+            'parent_signature_sha256', 'child_signature_sha256', 'handoff_has_no_optimizer_step', 'restored_next_batch',
+            'all_numerical_state_unchanged', 'changed_runtime_fields', 'explicit_source_only_transition',
+            'numerical_state_sha256_before_and_after', 'stateful_continuation_NOT_optimizer_restart')
+        result['cross_job_continuations'] = [{k: c[k] for k in fields} for c in fit['cross_job_continuations']]
+        result['checkpoint_manifest_sha256'] = fit['checkpoint']['manifest_sha256']
     shutil.rmtree(directory)
     return result
+
+
+def validate_added_phase(prefix, final):
+    """Bind the accepted runtime-adapter bridge, not false raw hash equality.
+
+    The frozen adapter intentionally links parent history to a new CPU runtime
+    signature without an optimizer update. Never change the adapter or restart
+    training to make an audit's cosmetic equality assumption pass.
+    """
+    handoffs = final['cross_job_continuations']
+    if len(handoffs) != 1:
+        raise ValueError('one original added-phase section handoff required')
+    bridge = handoffs[0]; previous = prefix['last_durable_batch_committed']['history_sha256']
+    expected = v3.digest(['v7-explicit-stateful-runtime-handoff-v1', bridge['parent_manifest_sha256'],
+        previous, bridge['child_signature_sha256'], bridge['restored_next_batch']]) if bridge['changed_runtime_fields'] else previous
+    if (bridge['schema'] != 'v7-explicit-stateful-runtime-handoff-v1'
+            or bridge['parent_manifest_sha256'] != prefix['checkpoint_manifest_sha256']
+            or bridge['parent_history_sha256'] != previous or bridge['child_history_sha256'] != expected
+            or bridge['child_history_sha256'] != final['first_durable_batch_committed']['parent_history_sha256']
+            or bridge['explicit_source_only_transition'] is not None or bridge['restored_next_batch'] != 1251
+            or not bridge['all_numerical_state_unchanged'] or not bridge['handoff_has_no_optimizer_step']
+            or not bridge['stateful_continuation_NOT_optimizer_restart']
+            or final['optimizer_updates'] != 2502 or not final['complete_schedule']
+            or prefix['committed_log_records'] + final['committed_log_records'] != 2502):
+        raise ValueError('original stateful runtime-adapter bridge and all2502 actual added-phase commits required')
+    return bridge
 
 
 def audit_original_journals():
@@ -104,16 +141,13 @@ def audit_original_journals():
     for a in selected:
         _append_access_record(OUT / 'journal-access.jsonl', {'phase': 'intent_before_archive_download', **provenance(),
             'source_run_id': PARENT, 'artifact_id': a['id'], 'digest': a['digest'],
-            'members': ['fit/fit-journal.jsonl', 'fit/fit.json', 'base-result.json if base, else section-result.json'],
+            'members': ['fit/fit-journal.jsonl', 'fit/fit.json', 'base-result.json if base, else section-result.json and fit/checkpoint/manifest.json'],
             'corpus_or_tensor_members_to_be_parsed': False, 'VAL_or_held_to_be_opened': False})
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         observed = list(pool.map(first_last_journal, selected))
     sections = {r['artifact_name']: r for r in observed if '-shared-section-' in r['artifact_name']}
     prefix, final = (sections[f'v7-wave3-shared-section-{i}'] for i in range(2))
-    if (prefix['last_durable_batch_committed']['history_sha256'] != final['first_durable_batch_committed']['parent_history_sha256']
-            or final['optimizer_updates'] != 2502 or not final['complete_schedule']
-            or sum(r['committed_log_records'] for r in sections.values()) != 2502):
-        raise ValueError('same hash-chained added2502-update phase, not a sum of cumulative cursors')
+    accepted_handoff = validate_added_phase(prefix, final)
     old_path = ROOT / 'docs/reports/v7-evidence/learning-wave2-005/first-train-updates-40.json'
     old = l.read(old_path)['first_update_log_records_by_fold']
     reused = {name: row for name, row in old.items() if re.fullmatch(r'v7-wave2-wave2-ce-w2-e6-goldstyle-outer-[0-4]', name)}
@@ -122,7 +156,8 @@ def audit_original_journals():
     report = {'schema': 'v7-wave3-complete-durable-journals-v1', 'provenance': provenance(), 'source_run_id': PARENT,
         'new_encoder_base_fits_confirmed': 80, 'new_encoder_base_fits_complete': 80,
         'new_gold_optimizer_updates': sum(r['optimizer_updates'] for r in observed if '-base-' in r['artifact_name']),
-        'observed_logs': observed, 'reused_gold_e6_base_fits_confirmed': 20, 'reused_e6_witnesses': reused,
+        'observed_logs': observed, 'accepted_runtime_handoff': accepted_handoff,
+        'reused_gold_e6_base_fits_confirmed': 20, 'reused_e6_witnesses': reused,
         'prior_witness_file_sha256': sha256(old_path), 'additional_synthetic_updates': 2502,
         'synthetic_total_including_preserved5004': 7506, 'pretrain_protocol': '2+1; fresh optimizer for added third pass, NOT uninterrupted3epochs',
         'new_optimizer_updates_in_this_audit': 0, 'raw_journals_remain_CI_only': True,
