@@ -1,0 +1,212 @@
+name: metrics
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '20 1 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'development, data-freeze, or quality'
+        type: choice
+        options: [development, data-freeze, quality]
+        default: development
+      reason:
+        description: 'Required for protected access'
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+      reason:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: metrics-${{ github.ref }}-${{ inputs.mode || github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  data-quality:
+    if: github.event_name != 'schedule' && (inputs.mode == '' || inputs.mode == 'development')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rebuild approved train/val twice without opening protected data
+        run: |
+          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data-repeat
+          cmp out/data/train.jsonl out/data-repeat/train.jsonl
+          cmp out/data/val.jsonl out/data-repeat/val.jsonl
+      - name: Public structural evidence
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/data
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean-development-data
+          path: out/data/
+          if-no-files-found: error
+
+  development:
+    needs: data-quality
+    if: github.event_name != 'schedule' && (inputs.mode == '' || inputs.mode == 'development')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      PYTHONHASHSEED: '0'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      # Pinned wheels alone still dispatch different AVX kernels by runner CPU;
+      # fix the training-only BLAS kernel for exact pair-gate reproducibility.
+      OPENBLAS_CORETYPE: 'Haswell'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean-development-data
+          path: out/data
+      - name: Training-only dependencies; lexical product remains stdlib-only
+        run: python -m pip install -r requirements-train-lexical.txt
+      - name: Scratch ranker fit, independent repeat and exact committed runtime reproduction
+        run: python tools/train_detector_ranker.py --registry out/data --out out/metrics/retrain --verify-bundled spanver/ranker_weights.json
+      - name: Candidate reachability and numeric shared-signal diagnostic (train/val only)
+        run: python tools/diagnose_detector.py --registry out/data --output out/metrics/detector-diagnostic.json
+      - name: Full exact val threshold curve and committed operating-point recheck
+        run: python tools/sweep_detector.py --registry out/data --out out/metrics/threshold --verify-config spanver/decoder_config.json
+      - name: Val-selected precision configuration recheck (raw ranker sweep above remains independent)
+        run: python tools/tune_precision.py --registry out/data --out out/metrics/precision --verify-config spanver/precision_config.json
+      - name: Per-type thresholds plus positive margin, full joint val recheck
+        run: python tools/tune_type_thresholds.py --registry out/data --out out/decisions/types --verify-config spanver/type_thresholds.json
+      - name: Empirical monotone span precision from train/val predictions (not ai_share)
+        run: |
+          if test -f spanver/multispan_config.json; then
+            python tools/calibrate_span_confidence.py --registry out/data --joint-decoder --out out/decisions/span-confidence --verify-config spanver/multispan_config.json
+          else
+            python tools/calibrate_span_confidence.py --registry out/data --out out/decisions/span-confidence --verify-config spanver/span_confidence.json
+          fi
+      - name: Train metrics (no targets enforced on train)
+        if: always()
+        run: python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train --output out/metrics/train.json
+      - name: Val development gate (not a held acceptance)
+        if: always()
+        run: python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --output out/metrics/val.json --enforce-targets
+      - name: Public type-decision and confidence evidence (separate annotation budget)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/decisions
+      - name: Public JSON evidence in Check annotations
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/metrics
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: development-metrics
+          path: |
+            out/metrics/
+            out/decisions/
+          if-no-files-found: error
+
+  held-acceptance:
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      issues: write
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'data-freeze' || inputs.mode == 'quality'))
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SPANVER_ACCEPTANCE: '1'
+      ACCEPTANCE_REASON: ${{ inputs.reason || 'scheduled immutable held acceptance; not for tuning' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reject incomplete runtime lineage BEFORE any quality-mode protected data open
+        if: inputs.mode != 'data-freeze'
+        run: python tools/check_model_provenance.py --data-manifest data/frozen_manifest.json
+      - name: Structural data freeze only; no predictions or threshold selection
+        if: inputs.mode == 'data-freeze'
+        run: python tools/freeze_data.py --acceptance --reason "$ACCEPTANCE_REASON" --out out/data
+      - name: Prepare frozen data for immutable quality acceptance
+        if: inputs.mode != 'data-freeze'
+        run: python tools/freeze_data.py --acceptance --reason "$ACCEPTANCE_REASON" --out out/data
+      - name: Reject legacy contaminated heads before held predictions
+        if: inputs.mode != 'data-freeze'
+        run: python tools/check_model_provenance.py --data-manifest out/data/manifest.json
+      - name: Held target gates, without question, immutable model/config
+        if: inputs.mode != 'data-freeze'
+        run: >-
+          python tools/evaluate_protocol.py --dataset out/data/held351_v4.jsonl --split held
+          --output out/metrics/held.json --acceptance --reason "$ACCEPTANCE_REASON" --enforce-targets
+      - name: Verify durable-intent journal structure without reopening protected datasets
+        if: always()
+        run: >-
+          python tools/check_access_log.py
+          --expect-dataset artifacts/gold1200.jsonl
+          --expect-dataset artifacts/gold1200_v2.jsonl
+          --expect-dataset artifacts/gold1200_v3.jsonl
+      - name: Public QC/manifest/fingerprints evidence (no held texts)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out --publish-issue 26
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-registry-${{ github.run_id }}
+          path: |
+            out/data/train.jsonl
+            out/data/val.jsonl
+            out/data/manifest.json
+            out/data/qc.json
+            out/data/quarantine.json
+            out/data/protected_fingerprints.json
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-evidence-${{ github.run_id }}
+          path: |
+            out/metrics/
+            out/data/manifest.json
+            out/data/qc.json
+            out/acceptance/
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: protected-held-${{ github.run_id }}
+          path: out/data/held351_v4.jsonl
+          if-no-files-found: warn
+          retention-days: 90

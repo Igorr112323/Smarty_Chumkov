@@ -1,0 +1,131 @@
+name: v6-final-campaign
+run-name: V6 final / ${{ inputs.stage || 'fixtures' }}
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-final-campaign.yml]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Sequential final campaign; closed QC is never repeated; no held'
+        type: choice
+        options: [fixtures, export, seal-A, seal-B, arbitrate, numerical-fixtures, silver-preflight, silver, stack, freeze, val]
+        default: fixtures
+permissions:
+  contents: write
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_FINAL_STAGE: ${{ inputs.stage || 'fixtures' }}
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+concurrency:
+  group: v6-final-sequential-${{ inputs.stage || 'fixtures' }}
+  cancel-in-progress: false
+jobs:
+  authored:
+    name: final-${{ inputs.stage == 'numerical-fixtures' && 'numerical-fixtures' || 'fixtures' }}
+    if: github.event_name == 'push' || inputs.stage == 'fixtures' || inputs.stage == 'numerical-fixtures'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Frozen core or numerical sources without corpus
+        run: python tools/final_campaign_v6.py --stage '${{ inputs.stage || 'fixtures' }}' --guard
+      - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+      - name: Corpus-free authored tests only
+        run: |
+          mkdir -p out/v6-final/public
+          if [ "$SPANVER_FINAL_STAGE" = "numerical-fixtures" ]; then
+            python -m pytest -q tests/test_final_numeric_v6.py --junitxml=out/v6-final/unit.xml
+          else
+            python -m pytest -q tests/test_final_campaign_v6.py --junitxml=out/v6-final/unit.xml
+          fi
+      - name: Saved JUnit status and diagnostics, not a test rerun
+        if: always()
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from tools.protocol_common import provenance,sha256,write_json
+          from tools.final_campaign_evidence_v6 import publish
+          path=Path('out/v6-final/unit.xml'); stage=os.environ['SPANVER_FINAL_STAGE']
+          if path.is_file():
+              cases=list(ET.parse(path).getroot().iter('testcase'))
+              counts={'tests':len(cases),**{k:sum(c.find(t) is not None for c in cases) for k,t in [('failures','failure'),('errors','error'),('skipped','skipped')]}}
+          else: counts={'tests':0,'failures':0,'errors':1,'skipped':0}
+          r={'schema':'v6-final-campaign-authored-fixtures-v1','stage':stage,'provenance':provenance(),**counts,
+             'core_plan_sha256':sha256('data/v6_final_campaign_plan.json'),'corpus_opened':False,
+             'model_operations_performed':False,'VAL_or_held_opened':False,
+             'all_pass':counts['tests']>0 and not any(counts[k] for k in ('failures','errors','skipped'))}
+          if stage=='numerical-fixtures':r['numerical_plan_sha256']=sha256('data/v6_final_numerical_plan.json')
+          if path.is_file():
+              from tools.authored_failure_v6 import summarize
+              r['authored_failure_details']=summarize(path)['failures']
+          write_json('out/v6-final/public/'+stage+'.json',r);publish(stage,r)
+          if not r['all_pass']:raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-final-${{ inputs.stage || 'fixtures' }}-public
+          path: out/v6-final/
+          retention-days: 90
+          if-no-files-found: error
+
+  sequential:
+    name: final-${{ inputs.stage }}
+    if: github.event_name == 'workflow_dispatch' && inputs.stage != 'fixtures' && inputs.stage != 'numerical-fixtures'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: ${{ inputs.stage == 'export' }}
+          lfs: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Exact prior-stage, source, no-repeat, no-held guard before inputs
+        run: python tools/final_campaign_v6.py --stage '${{ inputs.stage }}' --guard
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - uses: actions/download-artifact@v4
+        if: inputs.stage == 'export'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47520037661'
+          artifact-ids: '15932751322'
+          merge-multiple: true
+          path: out/next-source
+      - name: Download only the registered numerical-stage inputs
+        if: contains(fromJSON('["silver-preflight","silver","stack","freeze","val"]'), inputs.stage)
+        run: python tools/final_numeric_v6.py --stage '${{ inputs.stage }}' --download-sources
+      - name: Execute only this sequential stage; original SELECT and QC are closed
+        run: python tools/final_campaign_v6.py --stage '${{ inputs.stage }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-final-${{ inputs.stage }}-raw
+          path: out/v6-final/raw/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-final-${{ inputs.stage }}-public
+          path: out/v6-final/public/
+          retention-days: 90
+          if-no-files-found: warn

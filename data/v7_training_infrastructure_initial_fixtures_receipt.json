@@ -1,0 +1,55 @@
+{
+  "schema": "v7-training-infrastructure-initial-fixtures-terminal-receipt-v1",
+  "registration": "v7-training-infrastructure-001",
+  "run_id": 47691779734,
+  "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47691779734",
+  "head_sha": "2fe6f55d02764e0ed08f714917a3c3aff4668ed2",
+  "run_attempt": 1,
+  "conclusion": "failure",
+  "aggregate_authenticated": true,
+  "plan_sha256": "4b3beb08350001c5251a4e101c564e15b7466ef5ef2e8c591adec98845f2e061",
+  "initial_plan_path": "data/v7_training_infrastructure_initial_plan.json",
+  "authored_fixtures": {
+    "tests": 179,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "all_pass": false
+  },
+  "report": {
+    "path": "docs/reports/v7-evidence/training-infrastructure-001-initial-fixtures.json",
+    "sha256": "50231f73f73689a31cfe7916f174942b5a467fb448536bb9d9ab02ce2e79443b"
+  },
+  "artifacts": [
+    {
+      "id": 16005311746,
+      "name": "v7-training-infrastructure-001-authored-fixtures",
+      "digest": "sha256:614cc06fde75c3a1bbd8c09381a448b4e988c2e2d4a7168521897f35af0c1583",
+      "size_in_bytes": 6206
+    }
+  ],
+  "failure_testcase": "test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint[scheduler_partial]",
+  "source_diagnosis": "Instance monkeypatch of scheduler.step creates an extra entry in SequentialLR.state_dict(); strict lifecycle schema guard rejects BEFORE optimizer step. The fault-injection assertion incorrectly expected changed weights.",
+  "pinned_upstream_source": {
+    "repository": "pytorch/pytorch",
+    "revision": "1eba9b3aa3c43f86f4a2c807ac8e12c4a7767340",
+    "path": "torch/optim/lr_scheduler.py",
+    "sha256": "1829640146276eeeef58f4bfa211719bdecfb9c49c7541eb0cfde0d0785b246a",
+    "sections": [
+      "LRScheduler.state_dict",
+      "SequentialLR.state_dict"
+    ]
+  },
+  "planned_fixture_correction": "Class-level method fault injection without adding instance state; assert unchanged state-dict schema and exact raised scheduler failure after optimizer. Add explicit regression for the rejected instance mutation.",
+  "trainer_checkpoint_or_loader_defect_claimed_from_this_failure": false,
+  "negative_outcome_preserved_not_overwritten": true,
+  "corpora_or_pretrained_models_opened": false,
+  "task_quality_or_speed_acceptance": false,
+  "bounded_PR_scope_audit": {
+    "source_sha": "2fe6f55d02764e0ed08f714917a3c3aff4668ed2",
+    "created_since": "2026-12-06T19:29:24Z",
+    "observed_PR_runs": 0,
+    "workflow_dispatch_cancelled": false,
+    "cancellation_is_not_no_exposure_proof": true
+  }
+}

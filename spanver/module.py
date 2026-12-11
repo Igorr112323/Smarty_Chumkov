@@ -1,8 +1,10 @@
 import math
 import re
 import time
+from pathlib import Path
+import unicodedata
 
-from .locate import STEPS, _apply
+from .locate import DASHES, QUOTES
 from .types import has_entity, has_number, has_scope, has_temporal
 
 THRESHOLD = 0.98
@@ -94,9 +96,27 @@ STOPWORDS = frozenset(
 )
 
 
+_TRANSLATION = str.maketrans({**QUOTES, **DASHES})
+_SPACE_RE = re.compile(r"\s+")
+# Proven non-Cf ranges only; everything else takes the original category scan.
+_FORMAT_SAFE_RE = re.compile(r"^[\x00-\xac\xae-\u052f\u2000-\u200a\u2010-\u2029\u2030-\u205f\u2116]*$")
+
+
 def normalize(text):
-    normalized, _ = _apply(text or "", len(STEPS))
-    return normalized
+    """Same text as locate._apply, without building six unused origin maps.
+
+    Keep PER-CHAR NFKC/lower semantics (including Greek sigma), not a subtly
+    different whole-string normalization. Coordinates are still located on the
+    original text; this function only supplies lexical feature strings.
+    """
+    text = text or ""
+    if not unicodedata.is_normalized("NFKC", text):
+        text = "".join(unicodedata.normalize("NFKC", char) for char in text)
+    text = _SPACE_RE.sub(" ", text).translate(_TRANSLATION)
+    if _FORMAT_SAFE_RE.fullmatch(text) is None:
+        category = unicodedata.category
+        text = "".join(char for char in text if category(char) != "Cf")
+    return text.replace("Σ", "σ").lower()
 
 
 def tokens(text):
@@ -177,7 +197,7 @@ def document_context(document):
 
 def document_token_set(document):
     found = set()
-    for token in tokens(document):
+    for token in set(tokens(document)):
         lowered = token.lower()
         found.add(lowered)
         found.add(stem(lowered))
@@ -342,35 +362,19 @@ def predict_type(text, support):
     return "contradiction"
 
 
-CALIBRATION_POINTS = (
-    (0.0, 0.0),
-    (0.173, 0.25),
-    (0.3321, 0.5),
-    (0.4892, 0.75),
-    (0.6542, 1.0),
-)
-
-
 def calibrate_share(raw):
-    value = max(0.0, min(1.0, raw))
-    points = CALIBRATION_POINTS
-    if value <= points[0][0]:
-        return round(points[0][1], 4)
-    for index in range(1, len(points)):
-        left_raw, left_share = points[index - 1]
-        right_raw, right_share = points[index]
-        if value <= right_raw:
-            span = right_raw - left_raw
-            if span <= 0:
-                return round(right_share, 4)
-            weight = (value - left_raw) / span
-            return round(left_share + weight * (right_share - left_share), 4)
-    return round(points[-1][1], 4)
+    from .share_calibration import predict
+    return predict(raw, backend='lexical')
 
 
 def confidence(risk):
-    span = max(1e-9, 1.0 - THRESHOLD)
-    return round(min(1.0, max(0.0, 0.5 + (risk - THRESHOLD) / span * 0.5)), 4)
+    """Uncalibrated raw-score fallback for explicit historical experiments.
+
+    The default fresh ranker replaces this with train/val empirical span
+    precision AFTER final selection. The absent model head has no accepted
+    calibration; do not apply a lexical calibration to its different scores.
+    """
+    return round(min(1.0, max(0.0, risk)), 4)
 
 
 def sentence_spans(answer):
@@ -410,33 +414,8 @@ def select(scored, limit, nms_iou=NMS_IOU):
 
 def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
     """Собирает ответ по контракту из уже выбранных спанов и поддержки предложений."""
-    if support_by_span is None:
-        support_by_span = {}
-        for start, end, _fragment in candidate_spans(text):
-            whole = start == 0 and end == len(text) - 1
-            _, support = feature_vector(
-                text[start : end + 1],
-                len(text),
-                document_tokens,
-                whole,
-                None,
-                None,
-                start,
-                len(doc),
-            )
-            support_by_span[(start, end)] = support
-    covered = 0.0
-    total = 0.0
-    for start, end in sentence_spans(text):
-        length = end - start + 1
-        total += length
-        support = support_by_span.get((start, end))
-        if support is None:
-            features = token_features(text[start : end + 1], document_tokens)
-            support = sum(1 for item in features if item[-1]) / len(features) if features else 0.0
-        covered += length * (1.0 - support)
-    raw_share = covered / total if total else 0.0
-    ai_share = calibrate_share(raw_share)
+    from .share_calibration import estimate
+    ai_share, share_meta = estimate(text, doc)
     elapsed = int(round((time.perf_counter() - started) * 1000))
     return {
         "spans": spans,
@@ -445,7 +424,7 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
             "answer_len": len(text),
             "doc_len": len(doc),
             "n_spans": len(spans),
-            "ai_share_raw": round(raw_share, 4),
+            **share_meta,
             "elapsed_ms": elapsed,
         },
     }
@@ -461,7 +440,7 @@ def verify(answer, document, threshold=None, weights=None, max_spans=None, nms_i
         from .ranker import select_spans
 
         context = document_context(doc)
-        spans, support_map = select_spans(text, doc, collect_support=True, question=question)
+        spans, support_map = select_spans(text, doc, collect_support=True, question=question, context=context)
         return _finish(text, doc, spans, context[0], started, support_map)
     document_tokens, document_stems, document_ngrams = document_context(doc)
     scored = []

@@ -1,0 +1,1430 @@
+# SPDX-License-Identifier: MIT
+# ONE closing dispatch. Only crash-recovery replays388; completed fits/eval remain immutable. No VAL/held jobs.
+name: V7 close wave5 explicit crash recovery388 and missing FULL5 only no VAL
+'on':
+  workflow_call: null
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  GH_TOKEN: ${{ github.token }}
+  TORCHINDUCTOR_COMPILE_THREADS: '1'
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  prepare:
+    name: Adopt actual journals and both completed FULL5 levers; register388 crash-recovery updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: 'python -m pytest -q tests/test_v7_wave5_close.py --junitxml=out/v7-wave5/plan/authored-tests.xml
+
+        python tools/v7_wave5_close.py --stage prepare'
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-plan
+        path: out/v7-wave5/plan/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_3:
+    name: 'ONE base20k2e schedule: crash recovery logical834 to1112 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: prepare
+    if: always() && needs.prepare.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 3
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-3
+        path: out/v7-wave5/base-shared/3/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_4:
+    name: 'ONE base20k2e schedule: crash recovery logical1112 to1390 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_3
+    if: always() && needs.base_shared_3.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 4
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-4
+        path: out/v7-wave5/base-shared/4/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_5:
+    name: 'ONE base20k2e schedule: crash recovery logical1390 to1668 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_4
+    if: always() && needs.base_shared_4.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 5
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-5
+        path: out/v7-wave5/base-shared/5/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_6:
+    name: 'ONE base20k2e schedule: crash recovery logical1668 to1946 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_5
+    if: always() && needs.base_shared_5.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 6
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-6
+        path: out/v7-wave5/base-shared/6/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_7:
+    name: 'ONE base20k2e schedule: crash recovery logical1946 to2224 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_6
+    if: always() && needs.base_shared_6.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 7
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-7
+        path: out/v7-wave5/base-shared/7/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_8:
+    name: 'ONE base20k2e schedule: crash recovery logical2224 to2502 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_7
+    if: always() && needs.base_shared_7.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 8
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-8
+        path: out/v7-wave5/base-shared/8/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_9:
+    name: 'ONE base20k2e schedule: crash recovery logical2502 to2780 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_8
+    if: always() && needs.base_shared_8.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 9
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-9
+        path: out/v7-wave5/base-shared/9/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_10:
+    name: 'ONE base20k2e schedule: crash recovery logical2780 to3058 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_9
+    if: always() && needs.base_shared_9.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 10
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-10
+        path: out/v7-wave5/base-shared/10/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_11:
+    name: 'ONE base20k2e schedule: crash recovery logical3058 to3336 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_10
+    if: always() && needs.base_shared_10.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 11
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-11
+        path: out/v7-wave5/base-shared/11/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_12:
+    name: 'ONE base20k2e schedule: crash recovery logical3336 to3614 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_11
+    if: always() && needs.base_shared_11.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 12
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-12
+        path: out/v7-wave5/base-shared/12/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_13:
+    name: 'ONE base20k2e schedule: crash recovery logical3614 to3892 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_12
+    if: always() && needs.base_shared_12.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 13
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-13
+        path: out/v7-wave5/base-shared/13/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_14:
+    name: 'ONE base20k2e schedule: crash recovery logical3892 to4170 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_13
+    if: always() && needs.base_shared_13.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 14
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-14
+        path: out/v7-wave5/base-shared/14/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_15:
+    name: 'ONE base20k2e schedule: crash recovery logical4170 to4448 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_14
+    if: always() && needs.base_shared_14.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 15
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-15
+        path: out/v7-wave5/base-shared/15/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_16:
+    name: 'ONE base20k2e schedule: crash recovery logical4448 to4726 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_15
+    if: always() && needs.base_shared_15.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 16
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-16
+        path: out/v7-wave5/base-shared/16/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_shared_17:
+    name: 'ONE base20k2e schedule: crash recovery logical4726 to5004 of5004'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: base_shared_16
+    if: always() && needs.base_shared_16.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base-pretrain --section 17
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-shared-17
+        path: out/v7-wave5/base-shared/17/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-common
+        path: out/v7-wave5/base-common/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  augmentation_QC:
+    name: Reuse all8completed candidate shards; strict-QC-only missing variants shard${{ matrix.shard }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: prepare
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave5.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage augmentation --shard ${{ matrix.shard }}
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-QC-recovery-shard-${{ matrix.shard }}
+        path: out/v7-wave5/qc-recovery-shards/${{ matrix.shard }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}-${{ matrix.shard }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  augmentation_merge:
+    name: Unchanged strict TRAIN QC, exact3per551parents, TV0; no human review claimed
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs:
+    - prepare
+    - augmentation_QC
+    if: always() && needs.prepare.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave5.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage augmentation-merge
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-gold-paraphrases
+        path: out/v7-wave5/augmentation/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  paired_prefix:
+    name: Missing matched ${{ matrix.lane }} own-A${{ matrix.fold }} ${{ matrix.node }} section1
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs:
+    - prepare
+    - augmentation_merge
+    if: always() && needs.prepare.result == 'success' && needs.augmentation_merge.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        lane:
+        - aug
+        - repeat
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base --lane ${{ matrix.lane }} --fold ${{ matrix.fold }} --node ${{
+        matrix.node }} --section 0
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.lane }}-base-${{ matrix.fold }}-${{ matrix.node }}-prefix
+        path: out/v7-wave5/bases/${{ matrix.lane }}/${{ matrix.fold }}/${{ matrix.node }}/section-0/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}-${{ matrix.lane }}-${{ matrix.fold }}-${{ matrix.node }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  paired_finish:
+    name: Missing matched ${{ matrix.lane }} own-A${{ matrix.fold }} ${{ matrix.node }} section2
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs:
+    - prepare
+    - augmentation_merge
+    - paired_prefix
+    if: always() && needs.prepare.result == 'success' && needs.augmentation_merge.result == 'success' && (needs.paired_prefix.result
+      == 'success' || needs.paired_prefix.result == 'failure')
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        lane:
+        - aug
+        - repeat
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base --lane ${{ matrix.lane }} --fold ${{ matrix.fold }} --node ${{
+        matrix.node }} --section 1
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.lane }}-base-${{ matrix.fold }}-${{ matrix.node }}
+        path: out/v7-wave5/bases/${{ matrix.lane }}/${{ matrix.fold }}/${{ matrix.node }}/section-1/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}-${{ matrix.lane }}-${{ matrix.fold }}-${{ matrix.node }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  paired_meta:
+    name: Missing augmentation or matched-control240iteration meta${{ matrix.variant }} outer${{ matrix.fold }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs:
+    - prepare
+    - paired_finish
+    if: always() && needs.prepare.result == 'success' && (needs.paired_finish.result == 'success' || needs.paired_finish.result
+      == 'failure')
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        variant:
+        - gold-augmentation
+        - gold-repeat-control
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage fold --variant ${{ matrix.variant }} --fold ${{ matrix.fold }}
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.variant }}-outer-${{ matrix.fold }}
+        path: out/v7-wave5/folds/${{ matrix.variant }}/${{ matrix.fold }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}-${{ matrix.variant }}-${{ matrix.fold }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_prefix:
+    name: Missing ModernBERT-base own-A${{ matrix.fold }} ${{ matrix.node }} section1
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs:
+    - prepare
+    - base_shared_17
+    if: always() && needs.prepare.result == 'success' && needs.base_shared_17.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base --lane base --fold ${{ matrix.fold }} --node ${{ matrix.node }}
+        --section 0
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-base-${{ matrix.fold }}-${{ matrix.node }}-prefix
+        path: out/v7-wave5/bases/base/${{ matrix.fold }}/${{ matrix.node }}/section-0/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}-${{ matrix.fold }}-${{ matrix.node }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_finish:
+    name: Missing ModernBERT-base own-A${{ matrix.fold }} ${{ matrix.node }} section2
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs:
+    - prepare
+    - base_shared_17
+    - base_prefix
+    if: always() && needs.prepare.result == 'success' && needs.base_shared_17.result == 'success' && (needs.base_prefix.result
+      == 'success' || needs.base_prefix.result == 'failure')
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage base --lane base --fold ${{ matrix.fold }} --node ${{ matrix.node }}
+        --section 1
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-base-${{ matrix.fold }}-${{ matrix.node }}
+        path: out/v7-wave5/bases/base/${{ matrix.fold }}/${{ matrix.node }}/section-1/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}-${{ matrix.fold }}-${{ matrix.node }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  base_meta:
+    name: Missing standalone base and GBM+small+base fusion${{ matrix.variant }} outer${{ matrix.fold }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs:
+    - prepare
+    - base_finish
+    if: always() && needs.prepare.result == 'success' && (needs.base_finish.result == 'success' || needs.base_finish.result
+      == 'failure')
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        variant:
+        - base
+        - gbm-small-base
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage fold --variant ${{ matrix.variant }} --fold ${{ matrix.fold }}
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.variant }}-outer-${{ matrix.fold }}
+        path: out/v7-wave5/folds/${{ matrix.variant }}/${{ matrix.fold }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}-${{ matrix.variant }}-${{ matrix.fold }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  collect:
+    name: FULL5 wave5 table, actual-FPR verdict and executed next step; VAL remains closed
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs:
+    - prepare
+    - base_meta
+    - paired_meta
+    - augmentation_merge
+    if: always() && needs.prepare.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage collect
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-OOF
+        path: out/v7-wave5/OOF/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    outputs:
+      run_mixed: ${{ steps.science.outputs.run_mixed }}
+      assemble: ${{ steps.science.outputs.assemble }}
+  wave6_mixed:
+    name: Conditional wave6 remaining combination${{ matrix.variant }} outer${{ matrix.fold }}; ZERO encoder fits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs: collect
+    if: always() && needs.collect.result == 'success' && needs.collect.outputs.run_mixed == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        variant:
+        - mixed-gbm-small-base-boundary
+        - mixed-gbm-base-boundary
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage fold --variant ${{ matrix.variant }} --fold ${{ matrix.fold }}
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-${{ matrix.variant }}-outer-${{ matrix.fold }}
+        path: out/v7-wave5/folds/${{ matrix.variant }}/${{ matrix.fold }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}-${{ matrix.variant }}-${{ matrix.fold }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  wave6_collect:
+    name: Conditional wave6 FULL5 combination table and frozen configuration if anchor passed; no VAL
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs:
+    - collect
+    - wave6_mixed
+    if: always() && needs.collect.result == 'success' && needs.collect.outputs.run_mixed == 'true'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage mixed-collect
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave6-mixed-OOF
+        path: out/v7-wave5/OOF-mixed/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    outputs:
+      run_mixed: ${{ steps.science.outputs.run_mixed }}
+      assemble: ${{ steps.science.outputs.assemble }}
+  assemble:
+    name: Actually assemble frozen chosen encoder/system/head/IDF/policy outer${{ matrix.fold }}; NEVER open VAL
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    needs:
+    - collect
+    - wave6_collect
+    if: always() && ((needs.collect.result == 'success' && needs.collect.outputs.assemble == 'true') || (needs.wave6_collect.result
+      == 'success' && needs.wave6_collect.outputs.assemble == 'true'))
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        fold:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-stage1-modern.txt
+    - name: Only missing science; explicit crash recovery, no favorable retry
+      run: python tools/v7_wave5_close.py --stage assemble --fold ${{ matrix.fold }} --scope ${{ needs.collect.outputs.assemble
+        == 'true' && 'wave5' || 'mixed' }}
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-assembled-outer-${{ matrix.fold }}
+        path: out/v7-wave5/assembled/${{ matrix.fold }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-context-${{ github.job }}-${{ matrix.fold }}
+        path: 'out/v7-wave5/failure/
+
+          out/v7-wave5/input-access.jsonl
+
+          out/v7-wave5/inputs-gold/gold-access.jsonl
+
+          out/v7-wave5/progress/
+
+          out/v7-wave5/telemetry-failures/
+
+          out/v7-wave5/crash-recovery/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn

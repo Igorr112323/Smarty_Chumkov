@@ -23,6 +23,8 @@ def convert_pair(pair):
     seen = set()
     for gold in pair.get("spans") or []:
         start, end = gold["start"], gold["end"]
+        if type(start) is not int or type(end) is not int or not 0 <= start <= end < len(answer):
+            raise ValueError(f"{pair.get('pair_id')}: invalid inclusive source span {(start, end)}")
         containing = [f for f in fragments if f[0] <= start and f[1] >= end]
         if containing:
             chosen = min(containing, key=lambda f: (f[1] - f[0], f[0]))
@@ -40,8 +42,10 @@ def convert_pair(pair):
         item = dict(gold)
         item["start"] = start
         item["end"] = end
-        item["original_start"] = gold["start"]
-        item["original_end"] = gold["end"]
+        item["text"] = answer[start:end + 1]
+        item.setdefault("original_text", gold.get("text"))
+        item.setdefault("original_start", gold["start"])
+        item.setdefault("original_end", gold["end"])
         item["conversion"] = "C1_min_containing_clause"
         converted.append(item)
     result = dict(pair)

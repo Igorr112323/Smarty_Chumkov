@@ -1,0 +1,114 @@
+name: v6-automatic-label-QC-and-blind-AI250
+run-name: V6 automatic label QC / ${{ inputs.stage || 'fixtures' }}
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-auto-label-qc.yml]
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        description: 'Proof fixtures or once-only QC/blind inputs; no model/VAL stage here'
+        options: [fixtures, prepare]
+        default: fixtures
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+concurrency:
+  group: v6-auto-label-qc-${{ inputs.stage || 'fixtures' }}
+  cancel-in-progress: false
+jobs:
+  fixtures:
+    if: github.event_name == 'push' || inputs.stage == 'fixtures'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-auto-v6.txt}
+      - name: Prospective source/rule/guide pins BEFORE any corpus operation
+        run: python -c 'from tools.run_auto_label_qc_v6 import check_plan; check_plan("fixtures")'
+      - run: python -m pip install -r requirements-auto-v6.txt
+      - name: Authored-only proof rules, AEAD tampering and fail-closed isolation fixtures
+        run: python -m pytest -q tests/test_label_qc_auto_v6.py tests/test_auto_v6_evidence.py tests/test_auto_label_qc_plan_v6.py --junitxml=out/v6-auto-fixtures/unit.xml
+      - name: Publish authored fixture counts only, never annotation or source text
+        if: always()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from tools.protocol_common import write_json,provenance,sha256
+          from tools.auto_v6_evidence import publish
+          path=Path('out/v6-auto-fixtures/unit.xml')
+          if path.is_file():
+              root=ET.parse(path).getroot()
+              suites=[s for s in root.iter('testsuite') if not s.findall('testsuite')]
+              counts={k:sum(int(s.get(k,'0')) for s in suites) for k in ('tests','failures','errors','skipped')}
+          else: counts={'tests':0,'failures':0,'errors':1,'skipped':0}
+          report={'schema':'v6-automatic-QC-authored-fixtures-v1','provenance':provenance(),
+              'plan_sha256':sha256('data/v6_auto_label_qc_plan.json'),**counts,
+              'corpus_opened':False,'model_operations_performed':False,'held_opened':False,
+              'scope':'Authored-only proof-rule/encrypted-transport/no-repeat tests, not numerical model quality',
+              'all_pass':counts['tests']>0 and counts['failures']==counts['errors']==counts['skipped']==0}
+          write_json('out/v6-auto-fixtures/fixtures.json',report)
+          publish(report,'fixtures')
+          if not report['all_pass']: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-auto-QC-authored-fixtures
+          path: out/v6-auto-fixtures/
+          if-no-files-found: error
+
+  prepare:
+    if: github.event_name == 'workflow_dispatch' && inputs.stage == 'prepare'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-auto-v6.txt}
+      - name: Same-plan SUCCESS fixture receipt and exact approved artifacts/no-repeat BEFORE corpus
+        run: python tools/run_auto_label_qc_v6.py --stage guard
+      - run: python -m pip install -r requirements-auto-v6.txt
+      - name: Reconstruct unchanged approved development inputs; opaque held exclusion only
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          name: v6-front-preparation
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47502932121'
+          name: v6-auxiliary-qc
+          path: out/auxiliary-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47520037661'
+          name: v6-next-preparation
+          path: out/next-source
+      - name: Proven label-QC and encrypted blind250 only; zero fits/inference/thresholds/VAL quality
+        run: python tools/run_auto_label_qc_v6.py --stage prepare
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-auto-QC-ciphertext-and-public-aggregates
+          path: |
+            out/v6-auto-public/
+            out/v6-auto-failure/
+          retention-days: 90
+          if-no-files-found: warn

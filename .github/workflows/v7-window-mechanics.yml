@@ -1,0 +1,48 @@
+name: v7-authored-window-mechanics
+run-name: V7 authored window mechanics / v7-window-mechanics-001
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v7-window-mechanics.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONHASHSEED: '0'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+jobs:
+  authored-only:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Source-bound authored-only scope before dependencies
+        run: python tools/v7_window_mechanics.py --guard
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Authored full-coverage bags, native offsets and contract-boundary counterexamples
+        run: |
+          mkdir -p out/v7-window-mechanics
+          python -m pytest -q tests/test_v7_windows.py tests/test_v7_window_scope.py --junitxml=out/v7-window-mechanics/unit.xml
+      - name: Actual JUnit outcome; no corpus, quality or speed acceptance
+        if: always()
+        run: python tools/v7_window_mechanics.py --junit out/v7-window-mechanics/unit.xml --out out/v7-window-mechanics/fixtures.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-authored-window-mechanics
+          path: out/v7-window-mechanics/
+          if-no-files-found: error
+          retention-days: 90

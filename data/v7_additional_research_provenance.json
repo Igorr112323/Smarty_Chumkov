@@ -1,0 +1,225 @@
+{
+  "schema": "v7-additional-ideas-only-research-audit-v1",
+  "as_of_cutoff": "2026-12-03",
+  "third_party_code_or_data_copied_into_product": false,
+  "repositories": [
+    {
+      "repository": "microsoft/DeBERTa",
+      "revision": "4d7fe0bd4fb3c7d4f4005a7cafabde9800372098",
+      "revision_date": "2023-03-25T10:22:59Z",
+      "repository_license_text": "MIT; copyright Microsoft Corporation",
+      "files": {
+        "README.md": {
+          "sha256": "b6ecfe8197a4423087e0b1f2fe059dbc428e02c284075f7504a061aaad6d0f04",
+          "bytes": 17641,
+          "url": "https://github.com/microsoft/DeBERTa/blob/4d7fe0bd4fb3c7d4f4005a7cafabde9800372098/README.md"
+        },
+        "LICENSE": {
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+          "bytes": 1141,
+          "url": "https://github.com/microsoft/DeBERTa/blob/4d7fe0bd4fb3c7d4f4005a7cafabde9800372098/LICENSE"
+        }
+      },
+      "model_or_dataset_licenses_established": false,
+      "pretrained_weights_or_training_data_downloaded": false
+    },
+    {
+      "repository": "pytorch/pytorch",
+      "revision": "1eba9b3aa3c43f86f4a2c807ac8e12c4a7767340",
+      "tag_requested": "v2.6.0",
+      "revision_date": "2025-01-29T00:09:34Z",
+      "files": {
+        "LICENSE": {
+          "sha256": "47a26beb94e3f6b333a3677fc85d546f1fdfd2f0b3686c26d2fb5b10e0134165",
+          "bytes": 3384,
+          "url": "https://github.com/pytorch/pytorch/blob/1eba9b3aa3c43f86f4a2c807ac8e12c4a7767340/LICENSE"
+        },
+        "torch/optim/lr_scheduler.py": {
+          "sha256": "1829640146276eeeef58f4bfa211719bdecfb9c49c7541eb0cfde0d0785b246a",
+          "bytes": 86253,
+          "url": "https://github.com/pytorch/pytorch/blob/1eba9b3aa3c43f86f4a2c807ac8e12c4a7767340/torch/optim/lr_scheduler.py"
+        }
+      },
+      "product_code_copied": false,
+      "repository_license_text": "BSD-3-clause-style PyTorch/Caffe2 text, multiple named copyright holders; full3384-byte LICENSE obtained at exact revision",
+      "inspection_scope": [
+        "LRScheduler.state_dict/load_state_dict",
+        "SequentialLR.__init__/step/state_dict/load_state_dict"
+      ],
+      "model_or_dataset_licenses_established": false,
+      "pretrained_weights_or_training_data_downloaded": false
+    }
+  ],
+  "ORT_pinned_API_source_attempt": {
+    "repository": "microsoft/onnxruntime",
+    "tag_requested": "v1.22.0",
+    "path_requested": "onnxruntime/python/tools/quantization/quantize.py",
+    "outcome": "GitHub contents API returned HTTP404; source not obtained",
+    "API_compatibility_not_assumed_from_failed_fetch": true,
+    "exact_reduce_range_QUInt8_API_fixture_added_but_not_yet_executed": true,
+    "followup_authored_CI": {
+      "run_id": 47685760430,
+      "head_sha": "1683d263c3d57172a9ce45976353242eb078b3d5",
+      "receipt_path": "data/v7_integrity_fixtures_receipt.json",
+      "exact_reduce_range_QUInt8_calls_executed_on_authored_tiny_MatMul": true,
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "does_not_change_prior_HTTP404_observation": true
+    }
+  },
+  "papers_read": [
+    {
+      "url": "https://arxiv.org/html/2006.03654v6",
+      "sections": [
+        "2",
+        "3.1"
+      ],
+      "scope": "disentangled attention; not gold span labels"
+    },
+    {
+      "url": "https://arxiv.org/html/2111.09543v2",
+      "sections": [
+        "3.2",
+        "4.2",
+        "Table6"
+      ],
+      "scope": "RTD/GDES and multilingual token-embedding budget; no task transfer measured"
+    },
+    {
+      "url": "https://arxiv.org/html/2208.03054v1",
+      "sections": [
+        "3.2",
+        "3.3",
+        "3.4"
+      ],
+      "scope": "bilinear start/end spans and logsumexp loss; no NC/ND assets copied"
+    },
+    {
+      "url": "https://docs.pytorch.org/docs/2.6/checkpoint.html",
+      "sections": [
+        "Note",
+        "Warning"
+      ],
+      "scope": "version-pinned RNG/state replay correctness limitations"
+    },
+    {
+      "url": "https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html",
+      "sections": [
+        "Data type selection",
+        "Quantization Debugging"
+      ],
+      "scope": "U8S8 saturation hypotheses, diagnostic partitions; not our measured cause"
+    },
+    {
+      "url": "https://arxiv.org/html/1909.10351v5",
+      "sections": [
+        "2",
+        "3.1",
+        "3.2"
+      ],
+      "scope": "general/task-specific Transformer distillation; no code/model/data files imported"
+    },
+    {
+      "url": "https://arxiv.org/html/1910.01108v4",
+      "sections": [
+        "2",
+        "3",
+        "4.1",
+        "4.2"
+      ],
+      "scope": "depth reduction, triple loss, initialization and non-transferable speed claims; no imported assets"
+    },
+    {
+      "url": "https://arxiv.org/html/2412.13663v1",
+      "sections": [
+        "2.1.1",
+        "2.1.2",
+        "2.1.3",
+        "2.2.1",
+        "2.2.2",
+        "3.1.3",
+        "4.1",
+        "4.2"
+      ],
+      "scope": "GPU-oriented ModernBERT architecture/primarily-English pretraining/RTX4090 benchmark boundaries; no assets imported or CPU task gates inferred"
+    },
+    {
+      "url": "https://docs.pytorch.org/docs/2.6/notes/serialization.html",
+      "sections": [
+        "Saving and loading torch.nn.Modules",
+        "Serialized file format for torch.save",
+        "torch.load with weights_only=True",
+        "Troubleshooting weights_only"
+      ],
+      "scope": "state dict alias/storage and restricted tensor/primitive load; read relevant chunks0/1/2, not all7; no code copied"
+    },
+    {
+      "url": "https://docs.pytorch.org/docs/2.6/notes/randomness.html",
+      "sections": [
+        "Controlling sources of randomness",
+        "Avoiding nondeterministic algorithms",
+        "DataLoader"
+      ],
+      "scope": "global versus per-Generator/worker RNG and non-guarantee across platforms/releases; relevant chunks0/1 read"
+    },
+    {
+      "url": "https://docs.pytorch.org/docs/2.6/generated/torch.optim.Optimizer.load_state_dict.html",
+      "sections": [
+        "Note"
+      ],
+      "scope": "parameter names do not by themselves determine optimizer state matching; explicit group order binding required"
+    },
+    {
+      "url": "https://arxiv.org/html/2211.10438v3",
+      "sections": [
+        "2",
+        "3",
+        "4",
+        "5.1"
+      ],
+      "scope": "SmoothQuant equivalent scaling and fit-local calibration/graph-consumer caveats; no own root-cause, CPU speed or span-quality inference; no code/model/data assets imported",
+      "paper_license": "CC-BY-4.0 as shown on fetched primary page"
+    }
+  ],
+  "requested_half_day_elapsed_certified": false,
+  "research_phase_completed": false,
+  "compute_documentation_followup": {
+    "url": "https://docs.github.com/en/actions/concepts/runners/larger-runners",
+    "unversioned_live_doc_not_a_historical_cutoff_snapshot": true,
+    "observed": "GPU-powered larger runners are organization/enterprise Team/EnterpriseCloud scope; public-repository use is also billed per minute",
+    "runner_or_billing_permissions_probed": false,
+    "GPU_access_established": false
+  },
+  "training_infrastructure_followup": {
+    "implementation": "original authored API-level code, not copied upstream implementation",
+    "actual_gold_or_task_training_performed": false,
+    "external_generator_or_worker_reproducibility_claimed": false,
+    "cross_platform_bitwise_reproducibility_claimed": false,
+    "legacy_broad_source_manifest_not_used_by_TRAIN_reader": true,
+    "authored_same_runner_CI_evidence": {
+      "run_id": 47692347451,
+      "head_sha": "291680ae315fb29f543cea355d400c7641f329bf",
+      "run_attempt": 1,
+      "tests": 180,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "receipt_path": "data/v7_training_infrastructure_fixtures_receipt.json",
+      "original_negative_run_preserved": 47691779734,
+      "fixture_only_amendment_implementation_changed": false,
+      "does_not_establish_pretrained_or_cross_job_resume": true
+    }
+  },
+  "failed_document_fetches_followup": [
+    {
+      "url": "https://docs.pytorch.org/docs/2.6/generated/torch.optim.lr_scheduler.LRScheduler.state_dict.html",
+      "outcome": "fetch_page failed; not read from that URL; state_dict semantics inspected in exact v2.6.0 GitHub source instead"
+    },
+    {
+      "url": "https://arxiv.org/html/2206.01861v2",
+      "outcome": "fetch_page failed; ZeroQuant paper not counted as read in this follow-up"
+    }
+  ]
+}

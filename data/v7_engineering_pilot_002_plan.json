@@ -1,0 +1,204 @@
+{
+  "pretrained_provisioning_authorized": true,
+  "full_encoder_backward_on_generated_ids_authorized": true,
+  "corpus_inputs_authorized": false,
+  "task_training_authorized": false,
+  "OOF_authorized": false,
+  "calibration_authorized": false,
+  "VAL_authorized": false,
+  "held_authorized": false,
+  "contract_speed_acceptance_authorized": false,
+  "runtime_promotion_authorized": false,
+  "release_authorized": false,
+  "favorable_retry_authorized": false,
+  "pilot_weights_for_task_initialization_authorized": false,
+  "schema": "v7-engineering-pilot-002-plan-v1",
+  "registration": "v7-pilot-002",
+  "scope": "Separate corpus-free technical continuation of early failed pilot-001; identical model/seed/numerical recipe, no task or contract acceptance.",
+  "parent_plan_sha256": "50ff93ba0f68fa8f9d8b79f710f940e750b16ed7d97654912b2ee49eabb35c7b",
+  "parent_failed_run_id": 47680642922,
+  "parent_original_traceback_obtained": false,
+  "parent_error_root_cause_proven": false,
+  "technical_changes": [
+    "No HF/XDG cache env during pip install",
+    "Fresh directory creation inside phased negative-report try",
+    "Persist bounded early command output using bash pipefail; original plans remain unchanged"
+  ],
+  "recipe": {
+    "seed": 20261203,
+    "cpu_cores": 2,
+    "torch_threads": 2,
+    "interop_threads": 1,
+    "attention": "eager",
+    "reference_compile": false,
+    "dtype": "float32",
+    "buckets": [
+      [
+        1,
+        128
+      ],
+      [
+        2,
+        128
+      ],
+      [
+        1,
+        512
+      ],
+      [
+        2,
+        512
+      ],
+      [
+        1,
+        1024
+      ]
+    ],
+    "warmup_steps_per_bucket": 1,
+    "measured_steps_per_bucket": 3,
+    "optimizer": "AdamW",
+    "lr": 1e-05,
+    "weight_decay": 0.01,
+    "foreach": false,
+    "gamma": 0.0,
+    "positive_weight": 1.0,
+    "gradient_clip_norm": 1.0,
+    "onnx_opset": 17,
+    "export_shape": [
+      1,
+      128
+    ],
+    "parity_shapes": [
+      [
+        1,
+        64
+      ],
+      [
+        2,
+        128
+      ],
+      [
+        1,
+        256
+      ]
+    ],
+    "onnx_fp32_atol": 0.0001,
+    "onnx_fp32_rtol": 0.001,
+    "onnx_quantization": "dynamic_QInt8_MatMul_per_channel",
+    "ort_intra_threads": 2,
+    "ort_inter_threads": 1,
+    "inference_warmups": 1,
+    "inference_repeats": 3,
+    "standalone_weight_budget_bytes": 530000000
+  },
+  "models": {
+    "small": {
+      "model_id": "deepvk/RuModernBERT-small",
+      "revision": "cdfe49388e1f5261c69e4b1c8c41fa9e60b9ebef",
+      "license": "apache-2.0",
+      "files": {
+        "README.md": {
+          "bytes": 7900,
+          "sha256": "7f224f1a1327e9e1fa717a042f62c1ad937024b777a338398c541386ecdb8b20"
+        },
+        "config.json": {
+          "bytes": 2234,
+          "sha256": "d4f8f0dfbd06ed043f375bc6a6e02fb152498801061039d60b02a0ee7ac6f85b"
+        },
+        "model.safetensors": {
+          "bytes": 138366344,
+          "sha256": "158fd01b16ad1d8dfd9bb7c3cf5efd3ac1dd99ef52544e3d524cfbc2de29d230"
+        },
+        "special_tokens_map.json": {
+          "bytes": 837,
+          "sha256": "2ea3c1eb27baf06d75115d453c067c1832d7101a97243b298a4af8d59c916d62"
+        },
+        "tokenizer.json": {
+          "bytes": 4752657,
+          "sha256": "a648622822a938fca174540ec4bf7753541cb4130aaf52b120b186d33fae6ee6"
+        },
+        "tokenizer_config.json": {
+          "bytes": 19940,
+          "sha256": "3abfa4d377bae0c112d08dc02d7705657704da4484dbb661e9a35c5155b8febc"
+        }
+      }
+    },
+    "base": {
+      "model_id": "deepvk/RuModernBERT-base",
+      "revision": "8aee6f818db9070b635a549580dc64dcfa03e39a",
+      "license": "apache-2.0",
+      "files": {
+        "README.md": {
+          "bytes": 8109,
+          "sha256": "ae1bfc0e6cb83d6b4aacb0546d224ef6b003d86b1bed93a93a2a33c8141724d9"
+        },
+        "config.json": {
+          "bytes": 2235,
+          "sha256": "f0619b29a3e3047f8c650e4cbf1d7ecdb31dd472d6786556bf57bdee4d4d881d"
+        },
+        "model.safetensors": {
+          "bytes": 598635032,
+          "sha256": "676bc7a1bcf9c65d05919534420cc727e1e9e617a39ec9808a31d2d2d3654d3c"
+        },
+        "special_tokens_map.json": {
+          "bytes": 837,
+          "sha256": "2ea3c1eb27baf06d75115d453c067c1832d7101a97243b298a4af8d59c916d62"
+        },
+        "tokenizer.json": {
+          "bytes": 4752657,
+          "sha256": "a648622822a938fca174540ec4bf7753541cb4130aaf52b120b186d33fae6ee6"
+        },
+        "tokenizer_config.json": {
+          "bytes": 19940,
+          "sha256": "3abfa4d377bae0c112d08dc02d7705657704da4484dbb661e9a35c5155b8febc"
+        }
+      }
+    }
+  },
+  "original_failed_pilot_registration_reopened": false,
+  "task_or_quality_inputs": [],
+  "raw_artifact_policy": "All actual warmup/measured steps, terminal/negative reports and real exports retained in CI90days; aggregate transport only",
+  "files_sha256": {
+    ".github/workflows/v7-engineering-pilot-002.yml": "6e844ffcbf72a5fd1d5534fa400eeec9e1b9cd7f557a0c1505c45ec80903bf65",
+    ".github/workflows/v7-engineering-pilot.yml": "f53730e07e9bdf29002d7d6b3e133f51761463fb58a3df2e8343bcc9d36ebea1",
+    ".github/workflows/v7-pilot-log-diagnostic.yml": "8e4755933d334d733e7f9406b574a1dd566080506793258fff267fe12758fc9f",
+    "data/stage1_modern_preflight_receipt.json": "9ad2ec16a6d55ccda3b598faf1c17e2c0be1b4c33bdacecb265164885218a2fe",
+    "data/v7_diagnostic_registration_PR_scope_audit.json": "e4f3eb55b55b854a149138405ff5a60c4cbe68fbb9b2baceb720f36e2348f19e",
+    "data/v7_engineering_fixtures_receipt.json": "a371baf6ba4773b017d7ca4ef1cc4b0f0383e6c4614c01bb87d9c1684465a6ee",
+    "data/v7_engineering_pilot_initial_plan.json": "50ff93ba0f68fa8f9d8b79f710f940e750b16ed7d97654912b2ee49eabb35c7b",
+    "data/v7_engineering_pilot_plan.json": "50ff93ba0f68fa8f9d8b79f710f940e750b16ed7d97654912b2ee49eabb35c7b",
+    "data/v7_engineering_pilot_receipt.json": "3114f80190985108b176984939dd2820c33b3062bffc473fb2a57dc4a9ab281f",
+    "data/v7_manual_dispatch_bootstrap_amendment.json": "05b8d83cc8f3b73031b48425fb6e053a75eabff323f06fc42541804ef1609762",
+    "data/v7_preparation_fixtures_receipt.json": "759629c6b9f6577cd274d2168aa633f2320faccf177a71d0e5239963d620a7e5",
+    "docs/protocol.md": "138f0fd9e036f61ee6764c583d80f39cb94509ed0d767730d334cf300ce2dd7a",
+    "docs/protocol/v7-ci-isolation.md": "06a9ef3cf56a7df3ed1dd77ba8b942158cbe353993a6b089647289026adffddd",
+    "docs/protocol/v7-engineering-pilot-002.md": "90ff0923ebfc39473a7ee95acc3a5a3da80c582679b672e730e6bd450d8defa3",
+    "docs/protocol/v7-engineering-pilot.md": "9eee5c0b7d413ac17d0b9cec4f866480bfb644b6b2ec0382b5050d6df440280f",
+    "docs/reports/stage1-evidence/modern-preflight.json": "19b9b24ddd485d4bb38664c3b49a3b18cc931db2ba733b5c7110cd17d1fa64de",
+    "docs/reports/v7-evidence/engineering-fixtures.json": "3b4254d5face2ec6d1728ffce42345a55e92451ae8f5105f64ae2949d8698810",
+    "docs/reports/v7-evidence/engineering-pilot-001-base.json": "b1665a9f4a81b67e258a674cc394687e0edfb28cd5220bc0a23c4a57bd094d7c",
+    "docs/reports/v7-evidence/engineering-pilot-001-small.json": "735748a8e0e5c117aa50f98c05370b1b0d1ac1a83aab6b5c9713349fffe1b796",
+    "docs/reports/v7-evidence/engineering-pilot-log-transport-failure.json": "988ac8fddc9a31011e99c278c89ace95896c4a340e0aa1e66f95fade8f2379ae",
+    "docs/reports/v7-evidence/preparation-fixtures.json": "cf07151b9ae644d7f0f03f4d2c54436458ecfe1cc380901f0e6f1432bb079ad5",
+    "requirements-ci.txt": "f24ebe76a695f781bda3af50a2392c195a81467e94c3d4bacd14599030b06dcf",
+    "requirements-stage1-modern.txt": "145acb1f9e142d6ccebfa1e580e3966668a4cac429ae31347d8e1159f2c3e90b",
+    "requirements-train-lexical.txt": "af84a747329a3f82dc50ff42cf2ed7db75e13470511d407f30f55542087d49b9",
+    "requirements-v7-engineering.txt": "fca22d2984b78bbd34dbbe6d59921978d431718a88a001c8e5217a509f6d9808",
+    "spanver/v7_synthetic.py": "6d124be2ec5b9e6d6a16280c156e6aaf667016a371a83e7348ff26886e12da2e",
+    "spanver/v7_token_model.py": "02c19f2c543d9b05b72962be571f22c6c16e09cbe2a4386224b49813b9f676b4",
+    "tests/conftest.py": "cc3172ce2f588126d87cb4343e3e7441299613df726d4f9bc1b5c8321ea0bfd7",
+    "tests/isolation/sitecustomize.py": "1f6a70926181692aae1c2ac72bf045cb06e003c792e106151934b59b42d1bca9",
+    "tests/isolation/unit_data_guard.py": "228a33f9488ca44f6e6eea50dfa364eeb9a0c73a604afa5b315455cb21e39c93",
+    "tests/test_v7_engineering_pilot.py": "61dc0e2929411ca4ea3e5743b5204a4825445de4d408ed2947964cb9c8282ce3",
+    "tests/test_v7_engineering_pilot_002.py": "08b77bb49d7338a9afd78e8b1965e875e215993fb62e0a3190fdeb17817eba5f",
+    "tools/auto_v6_evidence.py": "37a9be94b9964011b3eb6e9d0bb6f4cc76c42c42325ee2e7a41fd845c4cf89e0",
+    "tools/protocol_common.py": "fb2602caef09bfe72e4826c34d8463a5d613c940f4864ec94d73df78be4a0628",
+    "tools/stage1_evidence.py": "9c0c83202df5b7332881a2f9fa2b04018c2706abbd6208cb03494f5c473ef142",
+    "tools/v7_dispatch_amendment.py": "33a635c5e858d711535d496200d4c28d3363f141f9cb68baf7ed51a1e6933f35",
+    "tools/v7_engineering_pilot.py": "0d4e65ad94346485c1b0f55bf87aa4c45eea139b764a7e4ccdf11e3ee8c0b3f9",
+    "tools/v7_engineering_pilot_002.py": "4e8cc789cf0b59765a9c682c9e784baf85891f0914bb9b9e423d118347b9e67b",
+    "tools/v7_pilot_002_evidence.py": "ed9684031bda273b9acb1e02d2f7ce7e507f5a3b0b1a3f941a1295dd35872bd4",
+    "tools/v7_pilot_evidence.py": "b6ba31b8cee31464bf2cee3f9cc72274b1ad1848403bc8a84d4a9155a4e395db",
+    "tools/v7_prepare_synthetic.py": "005b78dc903ce167404270be155fbf0b0a63b9d8e9d6589bc876c3b3e1f7869e"
+  }
+}

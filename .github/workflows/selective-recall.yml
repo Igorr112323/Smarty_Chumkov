@@ -1,0 +1,85 @@
+name: corroborated-recall-and-boundary-experiment
+on:
+  workflow_call:
+    inputs:
+      paired_run:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  select:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-paired.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/reused-head
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.paired_run }}
+          name: paired-verifier-candidate
+          path: out/part2
+      - name: Full authored mechanical suite, no candidate blind inference
+        run: |
+          python -m pytest -q -m 'not semantic' --junitxml=out/selective/unit.xml
+          python tools/summarize_feature_tests.py --junit out/selective/unit.xml --out out/selective/feature-semantics.json
+      - name: Enforce completed Part2 prerequisite, isolate rules and localize existing candidates
+        id: select
+        env:
+          PAIRED_RUN: ${{ inputs.paired_run }}
+        run: >-
+          python tools/ci_command.py --output out/selective/decoder-runner.json --
+          python tools/selective_recall.py --feature-cache out/reused-head
+          --paired-receipt out/part2/paired-training.json --paired-head out/part2/model_head.json
+          --paired-run "$PAIRED_RUN"
+      - name: Preserve every original feature on val and authored synthetic
+        run: python tools/verify_feature_equivalence.py --out out/selective/feature-equivalence.json
+      - name: Baseline timing after integrity-code repair, not a favorable-noise retry
+        if: ${{ !cancelled() && steps.select.outcome == 'success' }}
+        run: python tools/benchmark_protocol.py --backend model --output out/selective/baseline-integrity-speed/bench.json
+      - name: Reused Part2 fit timing with current every-call SHA and no refit
+        if: ${{ !cancelled() && steps.select.outcome == 'success' }}
+        run: python tools/benchmark_protocol.py --backend model --head out/part2/model_head.json --output out/selective/paired-integrity-speed/bench.json
+      - name: Publish complete positive and negative results
+        if: always()
+        run: |
+          mkdir -p out/selective
+          python -m pip freeze > out/selective/dependencies.txt
+          python tools/annotate_evidence.py --directory out/selective --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selective-recall-candidate
+          path: out/selective/
+          retention-days: 90
+          if-no-files-found: error

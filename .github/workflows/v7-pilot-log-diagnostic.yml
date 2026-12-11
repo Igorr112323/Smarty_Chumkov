@@ -1,0 +1,413 @@
+# SPDX-License-Identifier: MIT
+# Original learning-cycle wiring; LICENSE-V7. Existing historical runs stay immutable.
+name: v7-learning-cycles
+run-name: V7 learning / ${{ inputs.stage }} / ${{ inputs.cycle || 'small-ce-001' }}
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'V7 research; conditional frozen-winner VAL only, held never'
+        type: choice
+        options: [train, test, expand, diagnose, wave2, wave2-handoff-diagnostic, wave2-recovery-003, wave2-finish, wave2-complete, wave2-journals, wave3, wave3-budget40, wave4-fusion, wave5, wave5-finish, wave5-close]
+        default: train
+      cycle:
+        description: 'Explicit task recipe; wave1 profiles share one pinned synthetic CE artifact'
+        type: choice
+        options:
+          - wave2-domain-001
+          - small-ce-001
+          - small-ce-prefix-001
+          - small-ce-10k-gold4e-w2
+          - small-ce-20k-gold4e-w2
+          - small-focal-10k-gold4e-w2
+          - small-ce-10k-gold4e-w4
+          - small-ce-10k-gold3e-w2
+          - small-ce-10k-gold5e-w2
+          - wave1-ce-w2-e3
+          - wave1-ce-w2-e4
+          - wave1-ce-w2-e5
+          - wave1-ce-w4-e4
+          - wave1-focal-w2-e4
+          - wave1-focal-w4-e4
+          - wave1-ce-w2-e3-inner-oof-stack
+          - wave1-ce-w2-e4-inner-oof-stack
+          - wave1-ce-w2-e5-inner-oof-stack
+          - wave1-ce-w4-e4-inner-oof-stack
+          - wave1-focal-w2-e4-inner-oof-stack
+          - wave1-focal-w4-e4-inner-oof-stack
+        default: small-ce-10k-gold4e-w2
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_V7_CYCLE: ${{ inputs.cycle || 'small-ce-001' }}
+  SPANVER_ACCEPTANCE: '1'
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+concurrency:
+  # Scientific budget continuation waits for the existing wave3 run without cancelling it.
+  group: v7-learning-${{ inputs.stage == 'wave3-budget40' && 'wave3' || inputs.stage }}-${{ inputs.cycle || 'small-ce-001' }}
+  cancel-in-progress: false
+jobs:
+  wave2_handoff_diagnostic:
+    if: inputs.stage == 'wave2-handoff-diagnostic' && inputs.cycle == 'wave2-domain-001'
+    name: Inspect failed handoff (zero training updates)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      SPANVER_V7_HANDOFF_DIAGNOSTIC: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Authored allowlist and exact-member tests; no campaign IO
+        run: python -m pytest -q tests/test_v7_wave2_handoff_diagnostic.py --junitxml=out/v7-wave2-handoff-diagnostic-tests.xml
+      - name: Read original failed traceback and pinned committed checkpoint metadata in CI only
+        run: python tools/v7_wave2_handoff_diagnostic.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave2-handoff-diagnostic
+          path: |
+            out/v7-wave2-handoff-diagnostic/report.json
+            out/v7-wave2-handoff-diagnostic/failure.json
+            out/v7-wave2-handoff-diagnostic-tests.xml
+          retention-days: 90
+          if-no-files-found: warn
+  wave3:
+    if: inputs.stage == 'wave3' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave3.yml
+  wave3_budget40:
+    if: inputs.stage == 'wave3-budget40' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave3-budget40.yml
+  wave4_fusion:
+    if: inputs.stage == 'wave4-fusion' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave4-fusion.yml
+  wave5:
+    if: inputs.stage == 'wave5' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave5.yml
+  wave5_finish:
+    if: inputs.stage == 'wave5-finish' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave5-finish.yml
+  wave5_close:
+    if: inputs.stage == 'wave5-close' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave5-close.yml
+  wave2_journals:
+    if: inputs.stage == 'wave2-journals' && inputs.cycle == 'wave2-domain-001'
+    name: Read actual first train commits from durable gold fit logs; no training
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    env:
+      SPANVER_V7_CYCLE: wave2-ce-w2-e6-goldstyle
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python tools/v7_wave2_journal_observation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave2-durable-first-update-log-records
+          path: out/v7-wave2-first-update-journals/result.json
+          retention-days: 90
+  wave2_complete:
+    if: inputs.stage == 'wave2-complete' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave2-complete.yml
+  wave2_finish:
+    if: inputs.stage == 'wave2-finish' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave2.yml
+    with:
+      finish_existing: true
+  wave2_recovery:
+    if: inputs.stage == 'wave2-recovery-003' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave2.yml
+    with:
+      recover_prefix: true
+  wave2:
+    if: inputs.stage == 'wave2' && inputs.cycle == 'wave2-domain-001'
+    uses: ./.github/workflows/v7-wave2.yml
+  expand:
+    if: inputs.stage == 'expand'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Extend to20016 TRAIN pairs; preserve original10008 and all development worlds
+        run: python tools/v7_train.py --stage expand
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-synthetic-20k
+          path: out/v7-learning/expanded-generation/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-synthetic-20k-summary
+          path: out/v7-learning/public/
+          retention-days: 90
+          if-no-files-found: warn
+  task-code-tests:
+    if: inputs.stage == 'test'
+    name: Source-matched recovery code gate (zero campaign IO)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      SPANVER_V7_CYCLE: small-ce-001
+      SPANVER_V7_WAVE2_REVISION: wave2-domain-001-recovery-003
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Strict and explicit cross-job state, isolation, goldstyle, native and token OOF meta
+        run: python -m pytest -q tests/test_v7_learning.py tests/test_v7_train_inputs.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_diagnostics.py tests/test_v7_stacking.py tests/test_v7_fit_engine.py tests/test_v7_checkpoint.py tests/test_v7_runtime_continuation.py tests/test_v7_wave2.py tests/test_v7_wave2_handoff_diagnostic.py tests/test_v7_wave2_recovery.py tests/test_v7_goldstyle_histogram.py tests/test_v7_clause_decoding.py --junitxml=out/v7-wave2/authored-tests.xml
+      - name: Aggregate actual authored regression totals; no campaign task quality claim
+        if: always()
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          from tools.protocol_common import provenance, write_json
+          from tools.stage1_evidence import publish
+          path=Path('out/v7-wave2/authored-tests.xml')
+          suites=list(ET.parse(path).getroot().iter('testsuite')) if path.is_file() else []
+          counts={k:sum(int(s.attrib.get(k,0)) for s in suites) for k in ('tests','failures','errors','skipped')}
+          failed=[{'classname':c.attrib.get('classname'),'name':c.attrib.get('name')}
+                  for suite in suites for c in suite.findall('testcase') if c.find('failure') is not None or c.find('error') is not None]
+          report={'schema':'v7-wave2-authored-tests-v1','provenance':provenance(),'actual_totals':counts if suites else None,
+                  'failed_authored_cases':failed,
+                  'pretrained_models_or_campaign_corpora_opened':False,'authored_random_model_optimizer_steps_only':True,
+                  'VAL_or_held_opened':False,'campaign_quality_result':None,
+                  'all_pass':bool(suites) and counts['failures']==counts['errors']==counts['skipped']==0}
+          write_json('out/v7-wave2/authored-test-summary.json',report)
+          publish(report)
+          if not report['all_pass']:raise ValueError('all authored regression tests must pass with zero skips before wave2')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave2-authored-tests
+          path: |
+            out/v7-wave2/authored-tests.xml
+            out/v7-wave2/authored-test-summary.json
+          retention-days: 90
+          if-no-files-found: warn
+  pretrain:
+    if: inputs.stage == 'train'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Authored task regression; wave1 reuses pinned CE737, other cycles fit synthetic
+        run: |
+          python -m pytest -q tests/test_v7_learning.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_stacking.py
+          python tools/v7_train.py --stage pretrain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-pretrain
+          path: out/v7-learning/pretrain/
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-pretrain-provenance
+          path: |
+            out/v7-learning/inputs-gold/gold-access.jsonl
+            out/v7-learning/input-access.jsonl
+            out/v7-learning/public/
+          retention-days: 90
+          if-no-files-found: warn
+  outer:
+    needs: pretrain
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        fold: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ startsWith(inputs.cycle, 'wave1-') && 'v7-small-ce-001-pretrain' || format('v7-{0}-pretrain', env.SPANVER_V7_CYCLE) }}
+          run-id: ${{ startsWith(inputs.cycle, 'wave1-') && '47697645977' || github.run_id }}
+          github-token: ${{ github.token }}
+          path: out/v7-learning/pretrain/
+      - name: A-only gold+replay fit, separate C calibration, excluded T predictions
+        run: python tools/v7_train.py --stage fold --fold ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-outer-${{ matrix.fold }}
+          path: out/v7-learning/folds/
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-fold-${{ matrix.fold }}-provenance
+          path: |
+            out/v7-learning/inputs-gold/gold-access.jsonl
+            out/v7-learning/input-access.jsonl
+            out/v7-learning/public/
+          retention-days: 90
+          if-no-files-found: warn
+  OOF:
+    needs: [pretrain, outer]
+    if: always() && inputs.stage == 'train' && needs.pretrain.result == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-train-lexical.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ startsWith(inputs.cycle, 'wave1-') && 'v7-small-ce-001-pretrain' || format('v7-{0}-pretrain', env.SPANVER_V7_CYCLE) }}
+          run-id: ${{ startsWith(inputs.cycle, 'wave1-') && '47697645977' || github.run_id }}
+          github-token: ${{ github.token }}
+          path: out/v7-learning/pretrain/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v7-${{ env.SPANVER_V7_CYCLE }}-outer-*
+          path: out/v7-learning/downloaded-folds/
+          merge-multiple: true
+      - name: Contractual SpanF1, tokenFPR and distinct pairFPR; keep weak/partial outcomes
+        run: python tools/v7_train.py --stage collect
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-${{ env.SPANVER_V7_CYCLE }}-OOF
+          path: |
+            out/v7-learning/OOF/
+            out/v7-learning/inputs-gold/gold-access.jsonl
+            out/v7-learning/public/
+          retention-days: 90
+          if-no-files-found: warn
+
+  diagnostic-tests:
+    if: inputs.stage == 'diagnose'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+      - name: Authored diagnostic parity, exclusions and unrestricted-C objective tests
+        run: python -m pytest -q tests/test_v7_diagnostics.py tests/test_v7_decoding.py tests/test_v7_learning_recipes.py tests/test_v7_learning.py tests/test_v7_stacking.py -k "not tiny_authored_modernbert and not tiny_authored_nested"
+  diagnostic-development:
+    needs: diagnostic-tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    env:
+      SPANVER_V7_CYCLE: wave1-ce-w2-e4
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-stage1-modern.txt
+      - name: Frozen exact CE737 on all1008 original synthetic-dev pairs; zero optimizer updates
+        run: python tools/v7_diagnostics.py --part development
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-diagnostic-ce737-synthetic-dev
+          path: out/v7-diagnostics/
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: warn
+  diagnostic-gold-fold:
+    needs: diagnostic-tests
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        fold: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    env:
+      SPANVER_V7_CYCLE: wave1-ce-w2-e4
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+      - name: Reuse frozen original A-fit C-T scores; length FP audit and lexical-heavy policies on C only
+        run: python tools/v7_diagnostics.py --part gold-fold --fold ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-diagnostic-ce737-gold-fold-${{ matrix.fold }}
+          path: |
+            out/v7-diagnostics/gold-folds/
+            out/v7-diagnostics/public/
+            out/v7-diagnostics/failure-traceback.txt
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: warn
+  diagnostic-gold-OOF:
+    needs: [diagnostic-tests, diagnostic-gold-fold]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      SPANVER_V7_CYCLE: wave1-ce-w2-e4
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-train-lexical.txt -r requirements-ci.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v7-diagnostic-ce737-gold-fold-*
+          path: out/v7-diagnostics/downloaded-gold-folds/
+          merge-multiple: false
+      - name: Exact baseline OOF parity, raw matrices and FP histograms; preserve historical GBM reference
+        run: python tools/v7_diagnostics.py --part gold-collect
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-diagnostic-ce737-gold-OOF
+          path: |
+            out/v7-diagnostics/gold-OOF/
+            out/v7-diagnostics/public/
+            out/v7-diagnostics/failure-traceback.txt
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: warn

@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 from .model_features import ModelUnavailable
-from .model_score import HeadMissing, verify_model
+from .model_score import HEAD_FILE, HeadMissing, verify_model
 from .module import verify
 
 PAGE = """<!DOCTYPE html>
@@ -35,7 +35,7 @@ mark { background: #ffd16688; border-radius: 3px; padding: 0 2px; }
 <body>
 <h1>Проверка ответа по документу</h1>
 <p class="hint">Модуль ищет в ответе фрагменты без опоры в документе: координаты, риск, тип.</p>
-<label for="question">Вопрос (необязательно — включает модель v26)</label>
+<label for="question">Вопрос (необязательно; backend не переключается)</label>
 <input id="question" placeholder="Например: Когда основана Москва?">
 <label for="answer">Ответ</label>
 <textarea id="answer" placeholder="Вставьте текст ответа модели"></textarea>
@@ -90,7 +90,7 @@ async function run() {
     if (!response.ok) { throw new Error('HTTP ' + response.status); }
     const data = await response.json();
     const spans = data.spans || [];
-    summary.textContent = 'Доля участия ИИ: ' + data.ai_share.toFixed(4) +
+    summary.textContent = 'Синтетический source-mixture показатель (не авторство): ' + data.ai_share.toFixed(4) +
       ' · фрагментов: ' + spans.length +
       ' · ответ ' + data.meta.answer_len + ' зн., документ ' + data.meta.doc_len +
       ' зн., ' + data.meta.elapsed_ms + ' мс';
@@ -137,10 +137,10 @@ runButton.addEventListener('click', run);
 class Handler(BaseHTTPRequestHandler):
     backend = "lexical"
     weights = None
-    head = "artifacts/model_head.json"
+    head = HEAD_FILE
 
     def payload(self, answer, document, question=None):
-        """Лексический бэкенд принимает вопрос: с ним включается модель v26 (52 признака)."""
+        """Вопрос не включает историческую модель: активный backend сохраняется."""
         if self.backend == "model":
             if not self.weights:
                 raise ModelUnavailable("укажите каталог весов: --weights models\\ruSciBERT")
@@ -197,7 +197,7 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
-def serve(port=8765, host="0.0.0.0", backend="lexical", weights=None, head="artifacts/model_head.json"):
+def serve(port=8765, host="0.0.0.0", backend="lexical", weights=None, head=HEAD_FILE):
     Handler.backend = backend
     Handler.weights = weights
     Handler.head = head

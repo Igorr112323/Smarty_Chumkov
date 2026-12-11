@@ -1,0 +1,41 @@
+{
+  "OOF_training_performed": false,
+  "VAL_or_held_opened": false,
+  "all_pass": false,
+  "authored_failure_diagnostics": [
+    {
+      "authored_diagnostic": "monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3ad40a93d0>\nfailure = 'scheduler_partial'\n\n    @pytest.mark.parametrize(\"failure\", [\"second_backward\", \"nonfinite_gradient\", \"optimizer_partial\", \"scheduler_partial\", \"intent_journal\", \"commit_journal\"])\n    def test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint(monkeypatch, failure):\n        import torch\n        e = make_engine(); before = {n: p.detach().clone() for n, p in e.model.named_parameters()}; events = []\n        actual_backward = m.streaming_mil_backward; calls = []\n        def backward(*args, **kwargs):\n            calls.append(1)\n            if failure == \"second_backward\" and len(calls) == 2: raise RuntimeError(\"authored replay failure\")\n            result = actual_backward(*args, **kwargs)\n            if failure == \"nonfinite_gradient\": next(e.model.parameters()).grad.fill_(float(\"nan\"))\n            return result\n        monkeypatch.setattr(m, \"streaming_mil_backward\", backward)\n        if failure == \"optimizer_partial\":\n            def broken_optimizer():\n                with torch.no_grad(): next(e.model.parameters()).add_(1.)\n                raise RuntimeError(\"authored partial optimizer failure\")\n            monkeypatch.setattr(e.optimizer, \"step\", broken_optimizer)\n        elif failure == \"scheduler_partial\":\n            def broken_scheduler(): raise RuntimeError(\"authored post-optimizer scheduler failure\")\n            monkeypatch.setattr(e.scheduler, \"step\", broken_scheduler)\n        def journal(event):\n            events.append(event)\n            if (failure == \"intent_journal\" and event[\"phase\"] == \"batch_intent\") or (failure == \"commit_journal\" and event[\"phase\"] == \"batch_committed\"):\n                raise OSError(\"authored durable journal failure\")\n        with pytest.raises((ValueError, RuntimeError, OSError)): e.step(examples(e), journal=journal)\n        assert e.failed and e.cursor == 0 and all(p.grad is None for p in e.model.parameters())\n        assert events[-1][\"phase\"] == \"batch_failed\" and events[-1][\"must_discard_fit_object\"]\n        with pytest.raises(ValueError): e.snapshot()\n        with pytest.raises(ValueError): e.step([], journal=events.append)\n        if failure in {\"second_backward\", \"nonfinite_gradient\", \"intent_journal\"}:\n            assert all(torch.equal(p, before[n]) for n, p in e.model.named_parameters()) and not e.optimizer.state\n        else:\n>           assert any(not torch.equal(p, before[n]) for n, p in e.model.named_parameters())  # Cannot rollback by pretending cursor0 is resumable.\nE           assert False\nE            +  where False = any(<generator object test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint.<locals>.<genexpr> at 0x7f3ad405d640>)\n\ntests/test_v7_fit_engine.py:129: AssertionError",
+      "kind": "failure",
+      "testcase": "test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint[scheduler_partial]"
+    }
+  ],
+  "authored_random_model_optimization_tests_in_scope": true,
+  "contract_speed_gate_measured": false,
+  "corpora_opened": false,
+  "errors": 0,
+  "failures": 1,
+  "junit_present": true,
+  "large_dataset_generated": false,
+  "plan_sha256": "4b3beb08350001c5251a4e101c564e15b7466ef5ef2e8c591adec98845f2e061",
+  "pretrained_models_opened": false,
+  "prior_job_status": "failure",
+  "production_resume_authorized": false,
+  "provenance": {
+    "actor": "Igorr112323",
+    "created_utc": "2026-12-06T19:31:07.650331+00:00",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+    "run_attempt": "1",
+    "run_id": "47691779734",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47691779734",
+    "runner_sha": "2fe6f55d02764e0ed08f714917a3c3aff4668ed2",
+    "sha": "2fe6f55d02764e0ed08f714917a3c3aff4668ed2"
+  },
+  "real_gold551_opened": false,
+  "registration": "v7-training-infrastructure-001",
+  "runtime_promoted": false,
+  "schema": "v7-training-infrastructure-authored-fixtures-v1",
+  "skipped": 0,
+  "task_training_performed": false,
+  "tests": 179
+}

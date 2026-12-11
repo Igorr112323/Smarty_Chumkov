@@ -1,161 +1,86 @@
+"""Train a fresh encoder COMPONENT on the approved registry, never legacy gold.
+
+This replaces the unsafe legacy --data/--out models trainer. It deliberately
+cannot promote weights, train the contract head/calibration or authorize held.
+The fixed experiment is specified in docs/encoder_training.md before any fit.
+"""
 import argparse
-import hashlib
+import copy
 import json
-import random
 import sys
-import time
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from spanver import local_model
-from spanver.evaluate import read_jsonl
-from spanver.model_features import (
-    FRAGMENT_TOKENS,
-    SEGMENT_TOKENS,
-    index_chunks,
-    retrieve,
-    select_candidates,
-)
-from spanver.splits import load_splits, ordered_pairs
+from tools.encoder_training import DISALLOWED_CLAIMS, EXPERIMENT, SCOPE, examples, fit, validate
+from tools.protocol_common import provenance, sha256, source_manifest, write_json
+from tools.training_registry import load_registry
 
-SEED = 0
-EPOCHS = 6
-BATCH = 32
-RATE = 0.001
-PER_PAIR = 15
-SUPPORTED_PER_PAIR = 5
-MODEL_DIR = "models"
-META = "artifacts/local_model_train.json"
+EXPERIMENT_FILES = ("requirements-train-encoder.txt", ".github/workflows/train-encoder.yml", "docs/encoder_training.md")
 
 
-def overlap(first_start, first_end, second_start, second_end):
-    left = max(first_start, second_start)
-    right = min(first_end, second_end)
-    if right < left:
-        return 0.0
-    union = max(first_end, second_end) - min(first_start, second_start) + 1
-    return (right - left + 1) / union if union else 0.0
+def experiment_files():
+    return {name: sha256(ROOT / name) for name in EXPERIMENT_FILES}
 
 
-def build_examples(pairs, rng):
-    examples = []
-    positives = 0
-    negatives = 0
-    for pair in pairs:
-        answer = pair.get("model_output") or ""
-        document = pair.get("document_text") or ""
-        gold = pair.get("spans") or []
-        if not answer or not document:
-            continue
-        pieces, stems = index_chunks(document)
-        if gold:
-            candidates = select_candidates(answer, document, PER_PAIR * 2)[:PER_PAIR]
-            for start, end, fragment in candidates:
-                label = 1 if any(overlap(start, end, span["start"], span["end"]) >= 0.5 for span in gold) else 0
-                examples.append((document, fragment, label))
-                positives += label
-                negatives += 1 - label
-        sentences = [piece.strip() for piece in pieces if len(piece.strip()) > 20]
-        if sentences:
-            for _ in range(SUPPORTED_PER_PAIR):
-                fragment = sentences[rng.randrange(len(sentences))]
-                examples.append((document, fragment, 0))
-                negatives += 1
-    rng.shuffle(examples)
-    positive_rows = [row for row in examples if row[2] == 1]
-    negative_rows = [row for row in examples if row[2] == 0]
-    if not positive_rows:
-        return [], 0, 0
-    size = min(len(positive_rows), len(negative_rows))
-    chosen = positive_rows[:size] + negative_rows[:size]
-    rng.shuffle(chosen)
-    return chosen, size, size
+def output_directory(value, *, root):
+    path = Path(value)
+    for candidate in (path.absolute(), path.resolve()):
+        if candidate.is_relative_to(root) and not candidate.is_relative_to(root / "out"):
+            raise ValueError("encoder candidate may write only project out/ or an external experiment directory; never bundled runtime/evidence")
+    if path.is_symlink() or any(parent.is_symlink() for parent in path.parents):
+        raise ValueError("encoder output directory/parents must not be symlinks")
+    if path.exists() and (not path.is_dir() or any(path.iterdir())):
+        raise ValueError("fresh encoder output must be a new or empty directory; no reuse/warm start")
+    return path
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--data", default="artifacts/gold.jsonl")
-    parser.add_argument("--out", default=MODEL_DIR)
-    parser.add_argument("--meta", default=META)
-    parser.add_argument("--epochs", type=int, default=EPOCHS)
-    parser.add_argument("--seed", type=int, default=SEED)
+def main(argv=None, *, root=ROOT):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry", help="Approved frozen registry (default: out/data)")
+    parser.add_argument("--out", help="Fresh candidate directory (default: out/encoder/fit)")
+    parser.add_argument("--reason", default="", help="Experiment purpose; never derived from held")
     args = parser.parse_args(argv)
-
-    started = time.perf_counter()
-    pairs = read_jsonl(Path(args.data))
-    splits = load_splits()
-    train_pairs = ordered_pairs(pairs, splits["train"])
-    rng = random.Random(args.seed)
-    examples, positives, negatives = build_examples(train_pairs, rng)
-    if not examples:
-        print("нет обучающих примеров")
-        return 2
-
-    torch, model, tokenizer, config = local_model.create(seed=args.seed)
-    torch.manual_seed(args.seed)
-    encoded = []
-    for document, fragment, label in examples:
-        packed = local_model.encode(tokenizer, document, fragment, SEGMENT_TOKENS, FRAGMENT_TOKENS)
-        if packed is None:
-            continue
-        encoded.append((packed["ids"], label))
-    if not encoded:
-        print("пустой набор после токенизации")
-        return 2
-
-    width = max(len(ids) for ids, _ in encoded)
-    pad = tokenizer.pad_id
-    inputs = torch.tensor([ids + [pad] * (width - len(ids)) for ids, _ in encoded], dtype=torch.long)
-    labels = torch.tensor([label for _, label in encoded], dtype=torch.long)
-    model.train()
-    optimizer = torch.optim.Adam(model.parameters(), lr=RATE)
-    loss_fn = torch.nn.CrossEntropyLoss()
-    history = []
-    for epoch in range(args.epochs):
-        total = 0.0
-        batches = 0
-        order = list(range(len(encoded)))
-        rng.shuffle(order)
-        for start in range(0, len(order), BATCH):
-            index = order[start : start + BATCH]
-            batch_inputs = inputs[index]
-            batch_labels = labels[index]
-            optimizer.zero_grad()
-            logits, _, _ = model(batch_inputs)
-            loss = loss_fn(logits, batch_labels)
-            loss.backward()
-            optimizer.step()
-            total += float(loss.detach())
-            batches += 1
-        history.append(round(total / batches, 6))
-        print(f"эпоха {epoch + 1}/{args.epochs}: loss {history[-1]}", flush=True)
-    model.eval()
-
-    path = local_model.save(Path(args.out), model, tokenizer, config, extra={"rows": len(encoded), "seed": args.seed})
-    sha = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    meta = {
-        "path": str(path),
-        "bytes": Path(path).stat().st_size,
-        "sha256": sha,
-        "parameters": local_model.parameters(model),
-        "config": config,
-        "train_pairs": len(train_pairs),
-        "examples": len(encoded),
-        "positives": positives,
-        "negatives": negatives,
-        "epochs": args.epochs,
-        "batch": BATCH,
-        "rate": RATE,
-        "loss": history,
-        "final_loss": history[-1] if history else None,
-        "seed": args.seed,
-        "elapsed_s": round(time.perf_counter() - started, 1),
+    root = Path(root).resolve()
+    try:
+        output = output_directory(args.out or root / "out/encoder/fit", root=root)
+        registry_directory = Path(args.registry) if args.registry else root / "out/data"
+        if output.resolve().is_relative_to(registry_directory.resolve()) or registry_directory.resolve().is_relative_to(output.resolve()):
+            raise ValueError("encoder output must be separate from the input registry")
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    report = {
+        "scope": SCOPE, "provenance": provenance(), "reason": args.reason, "fit_complete": False,
+        **{name: False for name in DISALLOWED_CLAIMS},
     }
-    local_model.write_meta(Path(args.meta), meta)
-    print(json.dumps(meta, ensure_ascii=False, indent=2))
-    return 0
+    try:
+        train, val, registry = load_registry(registry_directory, root=root, with_provenance=True)
+        spec = copy.deepcopy(EXPERIMENT)
+        report.update(registry)
+        report.update(source_sha256=source_manifest(), experiment_files_sha256=experiment_files(), experiment=spec,
+                      validation_split="val", validation_used_for_selection=False,
+                      training_pairs=len(train), validation_pairs=len(val),
+                      training_sources=dict(sorted(Counter(pair.get("source_dataset", "unknown") for pair in train).items())))
+        train_rows = examples(train, training=True, spec=spec)
+        val_rows = examples(val, training=False, spec=spec)
+        torch, model, tokenizer, config, details = fit(train_rows, spec=spec)
+        report.update(details)
+        report["validation"] = validate(torch, model, tokenizer, val_rows, spec)
+        checkpoint = local_model.save(output, model, tokenizer, config, extra={
+            "experiment": spec, "training_data_sha256": registry["training_data_sha256"],
+            "approved_data_manifest_sha256": registry["approved_data_manifest_sha256"],
+            "runtime_promoted": False,
+        })
+        report.update(fit_complete=True, model_name=local_model.MODEL_NAME, weights_sha256=sha256(checkpoint),
+                      weights_bytes=checkpoint.stat().st_size, checkpoint=local_model.LOCAL_FILE)
+    except (OSError, ValueError, KeyError, ImportError, RuntimeError) as error:
+        report["error"] = type(error).__name__ + ": " + str(error)
+    write_json(output / "encoder-training.json", report)
+    print(json.dumps({name: report[name] for name in ("scope", "fit_complete", "weights_sha256", "error") if name in report}, ensure_ascii=False, indent=2))
+    return 0 if report["fit_complete"] else 2
 
 
 if __name__ == "__main__":

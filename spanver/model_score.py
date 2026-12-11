@@ -3,7 +3,7 @@ import math
 from pathlib import Path
 
 from .evaluate import metrics
-from .model_features import HEAD_FEATURES
+from .model_features import ENCODER_ID_VERSION, FEATURE_SCHEMA_VERSION, HEAD_FEATURES
 from .module import MAX_SPANS, confidence, predict_type
 
 HEAD_NAMES = HEAD_FEATURES
@@ -208,24 +208,67 @@ def save_table(table, path):
 
 
 def ai_share(scored, answer):
-    from .module import sentence_spans
-
-    text = answer or ""
-    by_span = {(item["start"], item["end"]): item["risk"] for item in scored}
-    total = 0.0
-    covered = 0.0
-    for start, end in sentence_spans(text):
-        length = end - start + 1
-        total += length
-        covered += length * by_span.get((start, end), 0.0)
-    return round(covered / total, 4) if total else 0.0
+    # Historical aggregate rows can supply grounding, not provenance of AI.
+    # Never average head risks: the classifier predicts factual mismatch, not
+    # response-source mixture fraction.
+    weighted, total = 0.0, 0
+    for row in scored:
+        size = row['end'] - row['start'] + 1
+        weighted += size * (1.0-row['values'][7])
+        total += size
+    return round(max(0., min(1., weighted/total)), 4) if total else 0.
 
 
-HEAD_FILE = "artifacts/model_head.json"
+HEAD_FILE = str(Path(__file__).with_name("model_head.json"))
+
+
+HEAD_SCHEMA_VERSION = "spanver-model-head-v1"
+
+
+class HeadMissing(RuntimeError):
+    pass
+
+
+class HeadInvalid(HeadMissing):
+    """Unavailable head, including corrupt, unbound or incompatible metadata."""
+
+
+def _valid_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def _validate_head(data):
+    if not isinstance(data, dict):
+        raise HeadInvalid("model head must be a JSON object")
+    if (data.get("schema") != HEAD_SCHEMA_VERSION or data.get("encoder_id_version") != ENCODER_ID_VERSION
+            or data.get("feature_schema_version") != FEATURE_SCHEMA_VERSION):
+        raise HeadInvalid("model head schema/encoder identity/feature version mismatch; refit on the approved registry")
+    if data.get("features") != list(HEAD_NAMES):
+        raise HeadInvalid("model head features/order differ from the active feature schema")
+    for name in ("weights", "mean", "scale"):
+        values = data.get(name)
+        if not isinstance(values, list) or len(values) != len(HEAD_NAMES) or not all(_valid_number(value) for value in values):
+            raise HeadInvalid(f"model head {name} must have one finite numeric value per feature")
+    if any(value <= 0 for value in data["scale"]):
+        raise HeadInvalid("model head scales must be strictly positive")
+    threshold = data.get("threshold")
+    if not _valid_number(threshold) or not 0.0 <= threshold <= 1.0:
+        raise HeadInvalid("model head requires an explicit finite threshold in [0, 1]")
+    sha = data.get("weights_sha256")
+    if not isinstance(sha, str) or len(sha) != 64 or any(char not in "0123456789abcdef" for char in sha):
+        raise HeadInvalid("model head requires the exact encoder bundle SHA-256")
 
 
 def save_head(path, head, threshold, sha, extra=None):
     payload = {
+        "schema": HEAD_SCHEMA_VERSION,
+        "encoder_id_version": ENCODER_ID_VERSION,
+        "feature_schema_version": FEATURE_SCHEMA_VERSION,
         "features": list(HEAD_NAMES),
         "weights": head["weights"],
         "mean": head["mean"],
@@ -234,10 +277,13 @@ def save_head(path, head, threshold, sha, extra=None):
         "weights_sha256": sha,
     }
     if extra:
+        if not isinstance(extra, dict) or set(extra) & set(payload):
+            raise HeadInvalid("extra head metadata cannot override model/schema/encoder binding")
         payload.update(extra)
+    _validate_head(payload)
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    target.write_text(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     return target
 
 
@@ -245,40 +291,61 @@ def load_head(path=HEAD_FILE):
     target = Path(path)
     if not target.exists():
         raise HeadMissing(f"веса головки не найдены: {target}")
-    data = json.loads(target.read_text(encoding="utf-8"))
+    if target.is_symlink() or any(parent.is_symlink() for parent in target.parents):
+        raise HeadInvalid("model head/parents must not be symlinks")
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise HeadInvalid("model head is unreadable or invalid JSON") from error
+    if isinstance(data, dict) and data.get("schema") == "lexical-token-ensemble-v1":
+        from .ensemble import load_head as load_ensemble_head
+        ensemble_head = load_ensemble_head(path)
+        return dict(ensemble_head, ensemble_head=ensemble_head)
+    _validate_head(data)
     return {
         "head": {"weights": data["weights"], "mean": data["mean"], "scale": data["scale"]},
-        "threshold": data.get("threshold"),
-        "features": data.get("features"),
-        "weights_sha256": data.get("weights_sha256"),
+        "threshold": data["threshold"], "features": data["features"],
+        "weights_sha256": data["weights_sha256"],
     }
 
 
-class HeadMissing(RuntimeError):
-    pass
-
-
 def verify_model(answer, document, weights, head_path=HEAD_FILE, threshold=None, max_spans=MAX_SPANS):
-    from .model_features import MAX_MODEL_CANDIDATES, load_model, pair_features, weights_files
+    from .model_features import MAX_MODEL_CANDIDATES, load_model, pair_features, weights_files, weights_sha
 
     weights_files(weights)
+    from .model_runtime import ensemble_predictor
+    predictor = ensemble_predictor(weights, head_path)
+    if predictor is not None:
+        return predictor(answer, document)
     pack = load_head(head_path)
+    if "ensemble_head" in pack:
+        from .ensemble import verify_ensemble
+        return verify_ensemble(answer, document, weights, head_path)
+    if pack["weights_sha256"] != weights_sha(weights):
+        raise HeadInvalid("model head encoder bundle SHA-256 mismatch (weights/config/tokenizer); refit the matching head")
+    limit = pack["threshold"] if threshold is None else threshold
+    if not _valid_number(limit) or not 0.0 <= limit <= 1.0:
+        raise HeadInvalid("model threshold must be finite and in [0, 1]")
+    if type(max_spans) is not int or max_spans < 1:
+        raise HeadInvalid("model max_spans must be a positive integer")
     bundle = load_model(weights)
+    if bundle["sha"] != pack["weights_sha256"]:
+        raise HeadInvalid("encoder bundle changed while loading the model")
     text = answer or ""
     rows = pair_features(bundle, text, document or "", MAX_MODEL_CANDIDATES)
+    from .share_calibration import estimate
+    contract_share, share_meta = estimate(text, document or '')
     scored = score_rows(rows, pack["head"])
-    limit = pack["threshold"] if threshold is None else threshold
-    if limit is None:
-        limit = 0.5
     chosen = select_spans(scored, limit, max_spans)
     return {
         "spans": spans_payload(chosen, text),
-        "ai_share": ai_share(scored, text),
+        "ai_share": contract_share,
         "meta": {
             "answer_len": len(text),
             "doc_len": len(document or ""),
             "n_spans": len(chosen),
             "backend": "model",
+            **share_meta,
             "candidates": len(rows),
             "weights_key": bundle["sha"][:16],
         },

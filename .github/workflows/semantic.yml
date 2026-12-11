@@ -1,0 +1,70 @@
+name: semantic
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: semantic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance-32:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      SEMANTIC_RESULTS_DIR: out/semantic/cases
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-ci.txt
+      - name: Each oracle is a separate pytest; failures are never ignored
+        run: python -m pytest -q -m semantic --junitxml=out/semantic/junit.xml
+      - name: Publish aggregate-only counts of all 32 outcomes and enforce M7
+        if: always()
+        run: python tools/summarize_semantic.py --input out/semantic/cases --output out/semantic/semantic.json --enforce --aggregate-only
+      - name: Public JSON evidence in Check annotations (no artifact redirect needed)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/semantic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semantic-acceptance-32
+          path: out/semantic/
+          if-no-files-found: error
+
+  semantic-dev:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Independent 28-case synthetic dev (not part of acceptance32)
+        run: python tools/evaluate_semantic_dev.py --enforce
+      - name: Public dev counts from the frozen evaluator
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/semantic-dev
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semantic-dev
+          path: out/semantic-dev/
+          if-no-files-found: error
