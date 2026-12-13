@@ -60,17 +60,41 @@ def main():
             if sha256(ROOT/name)!=h:raise ValueError('running or historical source may not change')
     trace.OUT=OUT
     diagnostic=trace.inspect_target(p,p['target'],OUT/'existing-failure')
-    log=OUT/'existing-job-log.txt'
-    with log.open('xb') as handle:
-        subprocess.run(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/jobs/{p['target']['job_id']}/logs"],stdout=handle,check=True,timeout=180)
+    # Trace evidence must survive a separately unavailable log endpoint. Such a
+    # transport failure never authorizes a source intake, inference or fit retry.
+    raw_trace=(OUT/'existing-failure/traceback.txt').read_bytes()
     report={'schema':'v7-wave6-readonly-archive-failure-diagnosis-v1','provenance':provenance(),
       'parent_run_id':p['parent_run_id'],'parent_head_sha':p['parent_head_sha'],'target':diagnostic,
-      'utility_diagnosis':utility_codes((OUT/'existing-failure/traceback.txt').read_bytes(),log.read_bytes()),
-      'raw_job_log_sha256':sha256(log),'source_archives_XML_or_models_opened':False,
+      'utility_diagnosis':utility_codes(raw_trace,b''),'job_log_status':'not_requested',
+      'raw_job_log_sha256':None,'source_archives_XML_or_models_opened':False,
       'new_optimizer_updates_or_inference_calls':0,'retry_or_cancellation':False,'VAL_opened':False,'held_opened':False,'all_pass':True}
+    emit(report)
+    log=OUT/'existing-job-log.txt'
+    try:
+        with log.open('xb') as handle:
+            subprocess.run(['gh','api',f"repos/Igorr112323/Smarty_Chumkov/actions/jobs/{p['target']['job_id']}/logs"],stdout=handle,check=True,timeout=180)
+        report.update(utility_diagnosis=utility_codes(raw_trace,log.read_bytes()),job_log_status='downloaded',raw_job_log_sha256=sha256(log))
+    except (subprocess.SubprocessError,OSError):
+        report['job_log_status']='transport_unavailable_no_source_replay'
+    emit(report)
+
+
+def emit(report):
     no_plaintext(report);write_json(OUT/'report.json',report)
     from tools.stage1_evidence import publish
     publish(report)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    try:main()
+    except Exception:
+        # A reader error is distinct from a source failure and is itself
+        # diagnosable without exposing arbitrary traceback exception text.
+        import traceback
+        OUT.mkdir(parents=True,exist_ok=True)
+        raw=traceback.format_exc().encode();(OUT/'reader-traceback.txt').write_bytes(raw)
+        safe=trace.safe_trace(raw)
+        emit({'schema':'v7-wave6-readonly-archive-reader-failure-v1','provenance':provenance(),
+              'reader_failure':safe,'reader_utility_codes':utility_codes(raw,b''),
+              'source_archives_XML_or_models_opened':False,'retry_or_cancellation':False,'all_pass':False})
+        raise
