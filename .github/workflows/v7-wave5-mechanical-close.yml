@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: MIT
+# Reauthorized mechanical completion. Exactly one missing head, no encoder/VAL/held fits.
+name: V7 mechanical completion wave5 no new experiments
+run-name: V7 mechanical wave5 closure / v7-wave5-mechanical-001
+'on':
+  workflow_dispatch: {}
+  workflow_call: null
+permissions:
+  contents: read
+  actions: read
+  issues: write
+concurrency:
+  group: v7-wave5-mechanical-completion
+  cancel-in-progress: false
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  close:
+    name: Authenticate 60 completed fits and 19 heads; fit ONLY base4 meta; FULL5 table
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+    - uses: actions/checkout@v4
+      with: {persist-credentials: false, lfs: false}
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.11.18'}
+    - run: python -m pip install -r requirements-train-lexical.txt -r requirements-auto-v6.txt
+    - name: Authored missing-only scope tests; no corpus IO
+      run: python -m pytest -q tests/test_v7_wave5_mechanical_close.py --junitxml=out/v7-wave5-mechanical-close/authored-tests.xml
+    - name: Actual raw journal, matrix, manifest and tensor-file audit; zero fits
+      run: python tools/v7_wave5_mechanical_close.py --stage prepare
+    - name: Exactly one missing 240-iteration own-A meta fit; no encoder/IDF fits
+      run: python tools/v7_wave5_mechanical_close.py --stage fold
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-base-outer-4
+        path: out/v7-wave5-mechanical-close/folds/base/4/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - name: Complete original five-fold table and explicit verdict; VAL stays closed
+      run: python tools/v7_wave5_mechanical_close.py --stage collect
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-close-OOF
+        path: out/v7-wave5-mechanical-close/OOF/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave5-mechanical-close-actual-audit
+        path: |
+          out/v7-wave5-mechanical-close/raw-audit/
+          out/v7-wave5-mechanical-close/local-failure/
+          out/v7-wave5-mechanical-close/private-access.jsonl
+          out/v7-wave5-mechanical-close/input-access.jsonl
+          out/v7-wave5-mechanical-close/inputs-gold/gold-access.jsonl
+          out/v7-wave5-mechanical-close/authored-tests.xml
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
