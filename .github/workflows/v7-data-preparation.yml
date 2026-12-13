@@ -1,5 +1,5 @@
 name: v7-data-preparation
-run-name: ${{ inputs.stage == 'wave5-last-close' && 'V7 last wave5 close / base4-meta-and-FULL5' || inputs.stage == 'wave5-mechanical-close' && 'V7 mechanical wave5 closure / v7-wave5-mechanical-001' || format('V7 data preparation / {0} / v7-preparation-001', inputs.stage || 'fixtures') }}
+run-name: ${{ inputs.stage == 'wave5-last-close' && 'V7 last wave5 close / base4-meta-and-FULL5' || inputs.stage == 'wave5-mechanical-close' && 'V7 mechanical wave5 closure / v7-wave5-mechanical-001' || inputs.stage == 'wave6-common' && 'V7 next common wave / v7-next-common-three-branch-001' || format('V7 data preparation / {0} / v7-preparation-001', inputs.stage || 'fixtures') }}
 on:
   push:
     branches: [arena/a09b0669-smarty-chumkov]
@@ -9,7 +9,7 @@ on:
       stage:
         description: 'Original preparation or separately registered second/last wave5 close; no VAL/held'
         type: choice
-        options: [fixtures, prepare, wave5-last-close, wave5-mechanical-close]
+        options: [fixtures, prepare, wave5-last-close, wave5-mechanical-close, wave6-common]
         default: fixtures
       preparation_plan_sha256:
         description: 'Required exact plan SHA for sole prepare dispatch; fixtures leave empty'
@@ -36,6 +36,9 @@ concurrency:
   group: v7-data-preparation-${{ inputs.stage || 'fixtures' }}
   cancel-in-progress: false
 jobs:
+  wave6_common:
+    if: github.event_name == 'workflow_dispatch' && inputs.stage == 'wave6-common'
+    uses: ./.github/workflows/v7-wave6-common.yml
   mechanical_wave5_close:
     if: github.event_name == 'workflow_dispatch' && inputs.stage == 'wave5-mechanical-close'
     uses: ./.github/workflows/v7-wave5-mechanical-close.yml
@@ -43,7 +46,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.stage == 'wave5-last-close'
     uses: ./.github/workflows/v7-wave5-last-close.yml
   fixtures:
-    if: inputs.stage != 'wave5-last-close' && inputs.stage != 'wave5-mechanical-close'
+    if: inputs.stage != 'wave5-last-close' && inputs.stage != 'wave5-mechanical-close' && inputs.stage != 'wave6-common'
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
