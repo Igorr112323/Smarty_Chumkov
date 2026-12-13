@@ -385,3 +385,35 @@ PR50 draft, no automatic promotion/TRAIN admission. Отчёт использу�
 Полные11-count JSON, точные пороги и paired conditional CI: [фактический отчёт](reports/v7-parallel-token-answer-sweep-FULL5.md), [20 строк TP/FP/FN/TN](reports/v7-evidence/parallel-token-answer-sweep/RESULTS.md), [result.json](reports/v7-evidence/parallel-token-answer-sweep/result.json). [Authentication](reports/v7-evidence/parallel-token-answer-sweep/authentication.json): шесть bot-authenticated SHA-framed CI-payloads, native artifact `16702620341`, ZIP SHA `0ae768c0a2c235641f213e96080fb7b38b8a3436c06531bc9d5129c7de531be4`; все4 native curve.json byte-SHA восстановлены из публичных aggregate counters. Raw source/per-pair matrices остаются в native artifact, не в Git/comments.
 
 Минимумы/знаменатели не менялись. Pooled curve выбирает единый threshold при исходных per-fold geometries, в отличие от исходных пяти C40 thresholds. Mixed-small-base не достигает token .50 ни в новом own-C, ни в pooled-development; mixed-base own-C **.499115044 — FAIL**, не округляется до .50. Все4 honest answer-профиля проходят свою отдельную цель. CI — marginal conditional на фиксированных моделях/policies, не selection-corrected и не гарантия population budget. Основной wave6 SpanF1-вердикт и все VAL/held ограничения неизменны.
+
+### 12.4. ONE final wave6: terminal closure, not complete legal/self science
+
+По новой прямой команде выполнен ровно один amended final run
+[49178696806](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49178696806),
+attempt1, source`70788cc03fb6556db094b442e959bd3d15f09982`.
+**WAVE6 CLOSED: mixed FULL5 .334177215@.364806548 и .358839050@.317633929;
+legal TECHNICAL FAIL; self-training FAIL; >.372 нет; VAL/held CLOSED.**
+Сборщик/terminal accounting успешен; native workflow `failure` из-за честно
+сохранённых падений ветвей. Неполные legal/self метрики — **null, не нули**.
+Исходный frozen FULL5 TV0/e6 .369230769@.313318452 остаётся выше новых mixed
+arms; native поле best.358839 относится только к новым wave6 arms. Исторический
+GBM .37156 — другая3fold популяция, не paired FULL5 winner.
+
+Реальный input-only QC:2605→2604 допустимых/1 целая quarantined строка, два
+`U+0306` в документе shard6; оба фиксированных tokenizer независимо видят те
+же два пропуска. Минимум2048 не снижен. Остальные15 старых shard failures
+аутентифицированы как иной общий score/offset guard; coverage repair его не
+устраняет, слепого teacher retry не было. Python legal-reader дошёл до прежнего
+общего XML size/count guard и честно завершился TECHNICAL FAIL; конкретный
+подслучай этого guard в native evidence не сохранён и не угадывается.
+
+[Полная terminal таблица, причины и proxy](reports/v7-wave6-final-terminal.md),
+[неизменённый native verdict aggregate](reports/v7-evidence/learning-wave6-final/terminal-verdict.json),
+[run/job/artifact authentication](reports/v7-evidence/learning-wave6-final/terminal-authentication.json).
+Raw matrices/emissions/journals и точные byte/QC examples — только native CI.
+Автоматический successor оказался skipped из-за transitive Actions `success()`;
+это не завершённый анализ. [Отдельный scoped next-wave successor](protocol/v7-wave7-error-navigation.md)
+без failed-ancestor dependency запускает только анализ сохранённых предсказаний,
+не replay wave6 и не переобучение. Human agreement/annotation ceiling остаются
+неизвестны; product sweep выше завершён независимо. **VAL требует НОВУЮ прямую
+команду после допустимого полного SpanF1>.372@actual tokenFPR≤.40; held закрыт.**
