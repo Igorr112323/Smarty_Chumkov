@@ -327,3 +327,35 @@ Future held требует отдельного разрешения и policy/m
 ни tuning, ни выбор model/checkpoint на held. Speed warm1k/cold50k red/frozen,
 PR50 draft, no automatic promotion/TRAIN admission. Отчёт использует
 [honest-primary template](templates/stage2-quality-with-ci.md).
+
+## 12. Токенный рабочий профиль продукта и обязательный next-wave sweep
+
+Это отдельная продуктовая постановка по прямой команде пользователя: **micro token F1≥0.50 при actual tokenFPR≤0.40**. Она не меняет evaluator `1.0.0`, токенизацию `\S+`, endpoint coverage, gold, denominators, A/C/T, старые M1–M8 и основной SpanF1-вердикт wave5/wave6. В частности, дополнительный порог продукта .50 не переписывает формальный M2≥.58 из §8.
+
+### 12.1. Уже существующая допустимая FULL5 точка
+
+Рабочий эмпирический токенный профиль **`frozen-TV0-e6-C40-token-product-OOF-v1`** зафиксирован по уже исполненному frozen TV0/e6 control, а не получен новым подбором порога:
+
+|Уровень|F1|FPR|TP / FP / FN / TN|
+|---|---:|---:|---|
+|**Token — рабочий дополнительный профиль**|**0.552563**|**0.313318**|**4431 / 4211 / 2965 / 9229**|
+|Answer pair-existence той же конфигурации|0.516129|0.227528|96 / 81 / 99 / 275|
+|Span той же конфигурации|0.369231|не определён|72 / 105 / 141 / —|
+
+Все **551 TRAIN-пара /213 gold-spans**, пять исходных outer folds. Token-positive denominator7396, negative13440. Политики — исходные own-C budget.40, arm `stack_native_stronger_inner_OOF__no_unit_merge__fpr_budget`; энкодеры/lexical/IDF/head не переобучались. Источник — actual closure [49159935438](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49159935438), adopted control `wave3_best_frozen`; точные native artifact identities и per-fold components в [машиночитаемом профиле](../data/v7_working_token_product_profile.json). Native collector проверен в admission wave6; decoded/native JSON не выдаются за один byte-identical файл.
+
+**Смысл рабочего профиля:** на измеренном TRAIN FULL5 OOF имеется токенная точка, удовлетворяющая дополнительной продуктовой цели. Это не доказательство гарантированной population-FPR, не VAL/held confirmation, не готовый production release и не улучшение SpanF1>0.372. Профиль требует ровно сохранённых пяти моделей/heads/C-policies и явно зафиксированной маршрутизации; измерена исходная own-T allocation, не произвольный document-hash production route. Нельзя заменить их одним full551 refit или назвать текущую OOF-точку подтверждённым качеством такого нового refit/route.
+
+Указанный пользователем reference0.694@0.304 здесь ещё не аутентифицирован по source/profile/metric scope. Его уровень не угадывается: он не заменяет pair-existence0.516129@0.227528 у данного frozen профиля и не переносится на токены.
+
+### 12.2. Обязательная следующая волна: полная кривая, а не одна точка
+
+После фактического complete-wave6 decision, без нового согласования successor/source, выполняется отдельный registered **token F1/tokenFPR sweep** и отдельный **answer-existence F1/FPR sweep** по сохранённым excluded C/T emissions. Все пять folds и raw matrices; ноль encoder/lexical/IDF/meta refits, никакого нового model/decoder geometry search или открытия VAL/held.
+
+- Полная threshold-кривая содержит все точные score breakpoints, inclusive `score≥threshold`, endpoints и явный abstain. Используются неизменные frozen decoder geometry/count/NMS/min-length, исходные token и answer знаменатели. Никакого округления scores до выбора точки.
+- Honest comparative profile выбирает threshold только по каждому own-C с соответствующим token или answer objective; затем один раз измеряется на own-T и агрегируется FULL5. Это сохраняет основной A/C/T смысл.
+- Pooled outer-OOF кривая и её эмпирическая допустимая точка могут использоваться для **явно разрешённого development-выбора продуктового порога**. Это легитимная отдельная цель, но такой TRAIN-selected профиль маркируется как development-selected, а не выдаётся за независимый blind confirmation и не спасает основной wave6 SpanF1-вердикт.
+- Публикуются CSV/JSON, F1–FPR SVG, token/answer raw TP/FP/FN/TN, source/policy/matrix SHAs, выбор порога и точный recheck неизменённым evaluator. Existence-point и honest-C point различаются в отчёте; при отсутствии допустимой точки честный ответ — «нет», без нормализации/отбрасывания данных или снижения минимума.
+- При существовании нового подходящего профиля — обновить эту секцию и [юридический меморандум A7](reports/legal-memorandum.md#a7) с точными данными и ограничениями. Текущая уже измеренная frozen точка не отменяет обязательства построить полную кривую.
+
+Пререгистрация: [v7-next-wave-token-product-sweep](protocol/v7-next-wave-token-product-sweep.md). **VAL по-прежнему только при допустимом полном SpanF1 winner>0.372@tokenFPR≤.40 и новой прямой команде; held закрыт.** Автоматическая gold-consistency — отдельный proxy в отчёте, не human-human agreement и не доказанный потолок разметки.
