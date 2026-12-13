@@ -23,6 +23,8 @@ from spanver.v7_inputs import digest, nested_graph
 
 PLAN = "data/v7_wave5_last_close_plan.json"
 WORKFLOW = ".github/workflows/v7-wave5-last-close.yml"
+LAUNCHER = ".github/workflows/v7-data-preparation.yml"
+TITLE = "V7 last wave5 close / base4-meta-and-FULL5"
 SOURCE = 48683635483
 SOURCE_SHA = "989ae52a186e0f5e4ab06dcc39af4aafca999314"
 OUT = ROOT / "out/v7-wave5-last-close"
@@ -154,10 +156,13 @@ def prepare():
     if live != p["source_artifacts"]: raise ValueError("complete terminal source artifact inventory must stay immutable")
     if "v7-wave5-base-outer-4" in live:
         raise ValueError("a saved base4 artifact exists; authenticate/adopt instead of fitting again")
-    own = l.gh("actions/workflows/v7-wave5-last-close.yml/runs?event=workflow_dispatch&per_page=100")
-    runs = [r for r in own["workflow_runs"] if r["head_branch"] == p["branch"]]
+    own = l.gh("actions/workflows/" + Path(LAUNCHER).name + "/runs?event=workflow_dispatch&per_page=100")
+    runs = [r for r in own["workflow_runs"] if r["head_branch"] == p["branch"] and r["display_title"] == TITLE]
     if len(runs) != 1 or str(runs[0]["id"]) != os.environ["GITHUB_RUN_ID"] or runs[0]["run_attempt"] != 1:
         raise ValueError("one second/last closing dispatch, no favorable rerun")
+    current = l.gh("actions/runs/" + os.environ["GITHUB_RUN_ID"])
+    if current["path"] != LAUNCHER or current["head_sha"] != os.environ["GITHUB_SHA"] or current["display_title"] != TITLE:
+        raise ValueError("exact registered current scientific launcher/source required")
     plan_source()
     # Authenticate actual failure trace bytes BEFORE deciding that the missing
     # estimator never ran. Never publish arbitrary exception/source strings.

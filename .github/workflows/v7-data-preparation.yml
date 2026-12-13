@@ -1,5 +1,5 @@
 name: v7-data-preparation
-run-name: V7 data preparation / ${{ inputs.stage || 'fixtures' }} / v7-preparation-001
+run-name: ${{ inputs.stage == 'wave5-last-close' && 'V7 last wave5 close / base4-meta-and-FULL5' || format('V7 data preparation / {0} / v7-preparation-001', inputs.stage || 'fixtures') }}
 on:
   push:
     branches: [arena/a09b0669-smarty-chumkov]
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'Original V7 preparation only; no old corpus/model/task fitting/VAL/held'
+        description: 'Original preparation or separately registered second/last wave5 close; no VAL/held'
         type: choice
-        options: [fixtures, prepare]
+        options: [fixtures, prepare, wave5-last-close]
         default: fixtures
       preparation_plan_sha256:
         description: 'Required exact plan SHA for sole prepare dispatch; fixtures leave empty'
@@ -36,7 +36,11 @@ concurrency:
   group: v7-data-preparation-${{ inputs.stage || 'fixtures' }}
   cancel-in-progress: false
 jobs:
+  last_wave5_close:
+    if: github.event_name == 'workflow_dispatch' && inputs.stage == 'wave5-last-close'
+    uses: ./.github/workflows/v7-wave5-last-close.yml
   fixtures:
+    if: inputs.stage != 'wave5-last-close'
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
