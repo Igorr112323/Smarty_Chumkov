@@ -348,9 +348,9 @@ PR50 draft, no automatic promotion/TRAIN admission. Отчёт использу�
 
 Указанный пользователем reference0.694@0.304 здесь ещё не аутентифицирован по source/profile/metric scope. Его уровень не угадывается: он не заменяет pair-existence0.516129@0.227528 у данного frozen профиля и не переносится на токены.
 
-### 12.2. Обязательная следующая волна: полная кривая, а не одна точка
+### 12.2. Полная кривая: исполнена параллельно по новой прямой команде
 
-После фактического complete-wave6 decision, без нового согласования successor/source, выполняется отдельный registered **token F1/tokenFPR sweep** и отдельный **answer-existence F1/FPR sweep** по сохранённым excluded C/T emissions. Все пять folds и raw matrices; ноль encoder/lexical/IDF/meta refits, никакого нового model/decoder geometry search или открытия VAL/held.
+**Прежнее ожидание complete-wave6 отменено новой прямой командой пользователя.** Отдельный registered **token F1/tokenFPR sweep** и **answer-existence F1/FPR sweep** фактически выполнен параллельно, [run49176255194](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49176255194), attempt1, source `0b77a6928666095b2fa75ef42e7247cee60a4f35`, **SUCCESS**. Все пять folds и raw matrices; ноль encoder/lexical/IDF/meta refits и model/generator inference. Исходная неисполненная пререгистрация не переписана: новое основание и scoped entry point — в [parallel amendment](protocol/v7-parallel-token-answer-amendment.md). Успех sweep не объявляет legal/self ветви complete.
 
 - Полная threshold-кривая содержит все точные score breakpoints, inclusive `score≥threshold`, endpoints и явный abstain. Используются неизменные frozen decoder geometry/count/NMS/min-length, исходные token и answer знаменатели. Никакого округления scores до выбора точки.
 - Honest comparative profile выбирает threshold только по каждому own-C с соответствующим token или answer objective; затем один раз измеряется на own-T и агрегируется FULL5. Это сохраняет основной A/C/T смысл.
@@ -359,3 +359,29 @@ PR50 draft, no automatic promotion/TRAIN admission. Отчёт использу�
 - При существовании нового подходящего профиля — обновить эту секцию и [юридический меморандум A7](reports/legal-memorandum.md#a7) с точными данными и ограничениями. Текущая уже измеренная frozen точка не отменяет обязательства построить полную кривую.
 
 Пререгистрация: [v7-next-wave-token-product-sweep](protocol/v7-next-wave-token-product-sweep.md). **VAL по-прежнему только при допустимом полном SpanF1 winner>0.372@tokenFPR≤.40 и новой прямой команде; held закрыт.** Автоматическая gold-consistency — отдельный proxy в отчёте, не human-human agreement и не доказанный потолок разметки.
+
+
+### 12.3. Фактические FULL5 curve-результаты
+
+|Режим frozen-TV0/e6|Token F1 @ tokenFPR|Answer F1 @ answer FPR|
+|---|---:|---:|
+|**Исходная принятая C40 подпись (не переизбрана)**|**0.552562664 @ 0.313318452**|0.516129032 @ 0.227528090|
+|Новый own-C выбор **token** objective|0.549570648 @ 0.348288690|0.525773196 @ 0.255617978|
+|Новый own-C выбор **answer** objective|0.544584463 @ 0.468005952|0.566893424 @ 0.339887640|
+|Pooled TRAIN-development, **token** objective|0.555228362 @ 0.380580357|0.535000000 @ 0.275280899|
+|Pooled TRAIN-development, **answer** objective|0.536493374 @ 0.517931548|0.571428571 @ 0.393258427|
+
+Новый честный own-C token-профиль проходит ≥.50/≤.40; официальный исходный профиль остаётся отдельной принятой точкой. Answer-selected строки могут превышать **tokenFPR .40**: их admissibility относится только к answer-цели. Лучший observed answer-development среди четырёх — lexical F1 **0.588983051 @ answerFPR 0.387640449**, с **tokenFPR 0.568080357**, поэтому это не токенный профиль.
+
+**Все точки FPR≤.40, а не выборка Pareto/winner:**
+
+|Профиль|Полных thresholds|Token≤.40 CSV|Answer≤.40 CSV|Полная CSV|SVG token / answer|
+|---|---:|---|---|---|---|
+|frozen-TV0-e6|9106|[315 точек](reports/v7-evidence/parallel-token-answer-sweep/frozen-TV0-e6/token_level-all-FPR-le-0_40.csv)|[531 точка](reports/v7-evidence/parallel-token-answer-sweep/frozen-TV0-e6/pair_existence-all-FPR-le-0_40.csv)|[9106](reports/v7-evidence/parallel-token-answer-sweep/frozen-TV0-e6/all-thresholds.csv)|[token](reports/v7-evidence/parallel-token-answer-sweep/frozen-TV0-e6/token_level-F1-FPR.svg) / [answer](reports/v7-evidence/parallel-token-answer-sweep/frozen-TV0-e6/pair_existence-F1-FPR.svg)|
+|lexical-native-frozen|7759|[263](reports/v7-evidence/parallel-token-answer-sweep/lexical-native-frozen/token_level-all-FPR-le-0_40.csv)|[445](reports/v7-evidence/parallel-token-answer-sweep/lexical-native-frozen/pair_existence-all-FPR-le-0_40.csv)|[7759](reports/v7-evidence/parallel-token-answer-sweep/lexical-native-frozen/all-thresholds.csv)|[token](reports/v7-evidence/parallel-token-answer-sweep/lexical-native-frozen/token_level-F1-FPR.svg) / [answer](reports/v7-evidence/parallel-token-answer-sweep/lexical-native-frozen/pair_existence-F1-FPR.svg)|
+|mixed-gbm-small-base-boundary|9932|[316](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-small-base-boundary/token_level-all-FPR-le-0_40.csv)|[564](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-small-base-boundary/pair_existence-all-FPR-le-0_40.csv)|[9932](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-small-base-boundary/all-thresholds.csv)|[token](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-small-base-boundary/token_level-F1-FPR.svg) / [answer](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-small-base-boundary/pair_existence-F1-FPR.svg)|
+|mixed-gbm-base-boundary|9874|[309](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-base-boundary/token_level-all-FPR-le-0_40.csv)|[494](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-base-boundary/pair_existence-all-FPR-le-0_40.csv)|[9874](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-base-boundary/all-thresholds.csv)|[token](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-base-boundary/token_level-F1-FPR.svg) / [answer](reports/v7-evidence/parallel-token-answer-sweep/mixed-gbm-base-boundary/pair_existence-F1-FPR.svg)|
+
+Полные11-count JSON, точные пороги и paired conditional CI: [фактический отчёт](reports/v7-parallel-token-answer-sweep-FULL5.md), [20 строк TP/FP/FN/TN](reports/v7-evidence/parallel-token-answer-sweep/RESULTS.md), [result.json](reports/v7-evidence/parallel-token-answer-sweep/result.json). [Authentication](reports/v7-evidence/parallel-token-answer-sweep/authentication.json): шесть bot-authenticated SHA-framed CI-payloads, native artifact `16702620341`, ZIP SHA `0ae768c0a2c235641f213e96080fb7b38b8a3436c06531bc9d5129c7de531be4`; все4 native curve.json byte-SHA восстановлены из публичных aggregate counters. Raw source/per-pair matrices остаются в native artifact, не в Git/comments.
+
+Минимумы/знаменатели не менялись. Pooled curve выбирает единый threshold при исходных per-fold geometries, в отличие от исходных пяти C40 thresholds. Mixed-small-base не достигает token .50 ни в новом own-C, ни в pooled-development; mixed-base own-C **.499115044 — FAIL**, не округляется до .50. Все4 honest answer-профиля проходят свою отдельную цель. CI — marginal conditional на фиксированных моделях/policies, не selection-corrected и не гарантия population budget. Основной wave6 SpanF1-вердикт и все VAL/held ограничения неизменны.
