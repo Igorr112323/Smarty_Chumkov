@@ -7,8 +7,9 @@ BEFORE this adapter is called. The user's limited source resolution is
 recorded. A still-unsealed common wave or incomplete wave5 is not permission
 to start arbitrary legal data work.
 
-Only --stage guard/catalog exist. Both authenticate the scope before even
-hashing a payload. Pure XML parsing is exposed solely for authored fixtures.
+The catalog CLI has guard/catalog only. The common runner may also authenticate
+its source/fit/collector stages without opening XML. All authenticate the scope
+before payload access. Pure XML parsing is exposed solely for authored fixtures.
 Never imports training_registry.load_registry (which would also open VAL).
 """
 import argparse
@@ -78,7 +79,8 @@ def context():
             or os.environ.get("GITHUB_REF") != "refs/heads/" + BRANCH or not os.environ.get("GITHUB_RUN_ID")
             or not os.environ.get("GITHUB_SHA") or os.environ.get("SPANVER_SOURCE_SHA") != os.environ.get("GITHUB_SHA")
             or os.environ.get("SPANVER_ACCEPTANCE") != "1"
-            or os.environ.get("SPANVER_V7_NEXT_COMMON_STAGE") != "legal-catalog"):
+            or os.environ.get("SPANVER_V7_NEXT_COMMON_STAGE") not in {
+                "prepare", "legal-source", "legal-catalog", "legal-packet", "legal-fit", "legal-meta", "combinations", "collect"}):
         raise ValueError("real legal work requires separately sealed first-attempt common-wave manual CI")
 
 
@@ -123,7 +125,7 @@ def check_wave5_closure(report):
     return True
 
 
-def approved_scope(*, root=ROOT, api=gh):
+def approved_scope(*, root=ROOT, api=gh, require_manifest=True):
     """Fail closed before source IO. No current active scientific run is edited."""
     context()
     root = Path(root)
@@ -136,6 +138,15 @@ def approved_scope(*, root=ROOT, api=gh):
     if not (root / COMMON_PLAN).is_file():
         raise ValueError("next common wave is NOT sealed; no standalone legal preparation/dispatch")
     common = read(root / COMMON_PLAN)
+    if common.get("execution_sealed") is not True:
+        raise ValueError("next common wave is NOT sealed; actual FULL5/table/verdict still required")
+    pins = common.get("files_sha256")
+    if not isinstance(pins, dict) or not pins:
+        raise ValueError("common execution source inventory required before any payload or API")
+    for name, expected in pins.items():
+        rel = Path(policy.safe_path(name))
+        if not valid_sha(expected) or sha256(regular(root / rel)) != expected:
+            raise ValueError("common source pin differs: " + name)
     if (common.get("schema") != "v7-next-common-wave-plan-v1" or common.get("workflow") != WORKFLOW
             or common.get("legal_amendment_sha256") != sha256(root / PLAN)
             or os.environ.get("SPANVER_V7_NEXT_COMMON_PLAN_SHA256") != sha256(root / COMMON_PLAN)
@@ -195,8 +206,29 @@ def approved_scope(*, root=ROOT, api=gh):
     if (history.get("total_count") != len(runs) or len(own) != 1
             or str(own[0].get("id")) != os.environ["GITHUB_RUN_ID"]):
         raise ValueError("one source-bound common-wave dispatch; no favorable manual repeat")
-    if not valid_sha(common.get("legal_source_manifest_sha256")):
-        raise ValueError("common source job must seal SHA-256 manifest BEFORE XML reads")
+    if require_manifest and not valid_sha(common.get("legal_source_manifest_sha256")):
+        # Source bytes are first observed INSIDE this same authorized dispatch.
+        # Do not create a circular committed plan->unknown payload SHA dependency
+        # or accept a caller-provided XML directory in its place.
+        from tools.v7_legal_transport import SEAL_SPEC
+        if common.get("legal_source_manifest_binding") != SEAL_SPEC:
+            raise ValueError("common source job must seal SHA-256 manifest BEFORE XML reads")
+        seal_path = root / SEAL_SPEC["path"]
+        _journal(root / SOURCE_DIRECTORY / "seal-access.jsonl", {
+            "phase": "intent_before_runtime_source_seal_read", "provenance": provenance(),
+            "common_plan_sha256": sha256(root / COMMON_PLAN), "VAL_or_held_to_be_opened": False})
+        seal = read(seal_path)
+        prov = seal.get("provenance", {})
+        if (seal.get("schema") != SEAL_SPEC["schema"] or seal.get("producer_job") != "legal_source"
+                or seal.get("common_plan_sha256") != sha256(root / COMMON_PLAN)
+                or seal.get("manifest_path") != SOURCE_MANIFEST or not valid_sha(seal.get("manifest_sha256"))
+                or seal.get("XML_parsing_started") is not False or seal.get("volume_count") != 5
+                or prov.get("sha") != os.environ["GITHUB_SHA"]
+                or str(prov.get("run_id")) != os.environ["GITHUB_RUN_ID"] or str(prov.get("run_attempt")) != "1"
+                or os.environ.get("GITHUB_JOB") != "legal_source"):
+            raise ValueError("same-run/source/plan legal_source seal required before XML admission")
+        common = {**common, "legal_source_manifest_sha256": seal["manifest_sha256"],
+                  "runtime_source_seal_sha256": sha256(seal_path)}
     return amendment, common
 
 

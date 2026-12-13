@@ -62,6 +62,8 @@ def fixture_scope(tmp_path, monkeypatch):
     # Use the actual project scope METADATA, not a fake substitute license.
     # Everything called a source payload below remains authored XML fixtures.
     common = {"schema": "v7-next-common-wave-plan-v1", "registration": "v7-next-common-authored", "workflow": p.WORKFLOW,
+              "execution_sealed": True,
+              "files_sha256": {"data/protected_fingerprints.json": p.sha256(tmp_path / "data/protected_fingerprints.json")},
               "legal_amendment_sha256": p.sha256(tmp_path / p.PLAN), "legal_truth_scope": legal.TRUTH_SCOPE,
               "wave6_authorization_sha256": p.sha256(tmp_path / p.SUCCESSOR_AUTHORIZATION),
               "standalone_legal_run": False, "FULL5_required": True, "legal_controls": list(legal.OOF_COMPARATORS),
