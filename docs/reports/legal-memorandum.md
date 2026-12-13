@@ -59,3 +59,13 @@
 Выбор продуктового порога — отдельная легитимная задача. **Development-selected — не blind confirmation**, CI marginal/conditional на моделях и policies, не selection-corrected и не гарантия population-FPR. Исходные551/213 и denominators7396/13440,195/356 сохранены; sweep не меняет основной научный SpanF1-вердикт. Reference0.694@0.304 данным sweep не аутентифицирован.
 
 Сборка/маршрутизация сохраняет идентичность исходных пяти models/heads/policies. Измерена исходная own-T allocation, а не произвольный document-hash production route. Новая full551 модель или произвольное смешивание fold policies не наследует данную OOF-метрику автоматически. **VAL — только после допустимого полного SpanF1 winner>0.372@actual tokenFPR≤.40 и новой прямой команды; held остаётся закрыт.**
+
+**Итог ONE final wave6:** [terminal report](v7-wave6-final-terminal.md),
+run49178696806/source`70788cc`, attempt1: mixed FULL5 .334177215/.358839050;
+legal **TECHNICAL FAIL** на неизменённом общем XML size/count guard; self-training
+**FAIL**, отсутствующие метрики не заменены нулями. Официальная токенная подпись
+выше не меняется. Отдельная следующая волна [49180295461](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49180295461)
+фактически завершила [анализ сохранённых FULL5 предсказаний](v7-wave7-error-navigation-FULL5.md),
+не обучение:138/141 frozen FN имеют representable native candidate,81/105 FP на
+clean answers. Это основание гипотез localization/hard negatives/clean gate,
+не human review, не доказанный annotation ceiling и не разрешение на VAL/release.

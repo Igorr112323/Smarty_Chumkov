@@ -411,9 +411,17 @@ GBM .37156 — другая3fold популяция, не paired FULL5 winner.
 [неизменённый native verdict aggregate](reports/v7-evidence/learning-wave6-final/terminal-verdict.json),
 [run/job/artifact authentication](reports/v7-evidence/learning-wave6-final/terminal-authentication.json).
 Raw matrices/emissions/journals и точные byte/QC examples — только native CI.
-Автоматический successor оказался skipped из-за transitive Actions `success()`;
-это не завершённый анализ. [Отдельный scoped next-wave successor](protocol/v7-wave7-error-navigation.md)
-без failed-ancestor dependency запускает только анализ сохранённых предсказаний,
-не replay wave6 и не переобучение. Human agreement/annotation ceiling остаются
-неизвестны; product sweep выше завершён независимо. **VAL требует НОВУЮ прямую
+Первоначальный автоматический successor оказался skipped из-за transitive
+Actions `success()`. [Отдельный scoped next-wave successor](protocol/v7-wave7-error-navigation.md)
+без failed-ancestor dependency **фактически завершился SUCCESS**:
+[49180295461](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49180295461),
+attempt1, source`f22e3d77d9f69e50590e25756297770a2fabbe89`.
+[Реальный FULL5 error audit](reports/v7-wave7-error-navigation-FULL5.md): у frozen
+**141 FN=3 unrepresentable+138 representable**, из них129 с exact native boundary;
+**81/105 FP на clean answers**. Следующие рычаги — own-A localization/hard-negative
+objective и crossfitted clean-answer gate, не расширение почти полного candidate
+lattice и не повтор encoder-fusion. Это TRAIN-development navigation, **не новое
+обучение** (actual new fits0), не causal proof и не blind confirmation. Human
+agreement/annotation ceiling остаются неизвестны; product sweep выше завершён
+независимо. **VAL требует НОВУЮ прямую
 команду после допустимого полного SpanF1>.372@actual tokenFPR≤.40; held закрыт.**

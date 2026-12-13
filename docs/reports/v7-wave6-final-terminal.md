@@ -229,7 +229,11 @@ The saved pre-parse volume observation is in native artifact `v7-finish-legal-al
 
 The terminal collector job151288052762 **succeeded**, but the workflow itself ended `failure` because its legal/self jobs failed. Successor job151288842125 was **skipped**, not run: its job condition inherited Actions' transitive default `success()` after ancestor failures. The original executed workflow/pins are not rewritten and the sole final wave6 run is exhausted.
 
-A separately sealed [next-wave error-navigation successor](../protocol/v7-wave7-error-navigation.md) reads only saved predictions/original policies and exact native terminal/diagnostic evidence. Its independent job has no failed-ancestor dependency. This is **not another final wave6 run**, another product sweep or a completed model fit. Dispatch and actual results will be recorded separately; the skipped stage is not called completed.
+The separately sealed [next-wave error-navigation successor](../protocol/v7-wave7-error-navigation.md) **actually completed SUCCESS**, run [49180295461](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49180295461), attempt1, source`f22e3d77d9f69e50590e25756297770a2fabbe89`. Its independent job has no failed-ancestor dependency. It reads only saved predictions/original policies and exact native terminal/diagnostic evidence. This is **not another final wave6 run**, another product sweep or a completed model fit; the original skipped job is not retroactively called executed.
+
+[Actual all-four-profile FULL5 error audit](v7-wave7-error-navigation-FULL5.md): frozen control **141 FN = 3 no native candidate at IoU≥.5 +138 representable but unmatched**; **129** of the FN have a native candidate with exact gold boundaries. **81/105 FP** are on clean answers. Deterministic next levers are an own-A localization/hard-negative head objective and a crossfitted own-A clean-answer gate, not another completed encoder-fusion replay. This is an observed TRAIN-development diagnosis, not a causal data-bottleneck or human-ceiling proof. Actual new fits in the audit: **0**; genuinely new fit implementation/sealing remains the next stage without renewed consultation.
+
+The actual pre-parse source magic is **`504b0708504b`**, consistent with the split-ZIP path of the Python reader, not py7zr/7z. Five original-volume SHA observations were authenticated from the small saved diagnostic artifact; this does not authenticate an upstream signature or establish decompressed XML SHA parity that was never reached.
 
 ## Parallel product curves — complete, independent
 
