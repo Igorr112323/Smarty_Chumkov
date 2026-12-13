@@ -45,6 +45,9 @@ def scope():
             or p["missing_meta_fits"] != [{"variant": "base", "outer_fold": 4}]
             or p["new_encoder_lexical_or_IDF_fits"] != 0 or p["VAL_authorized"] or p["held_authorized"]):
         raise ValueError("exact first-attempt second/last missing-only wave5 completion CI required")
+    execution = ROOT / "data/v7_wave5_last_close_execution_receipt.json"
+    if execution.is_file() and l.read(execution).get("additional_dispatch_authorized") is False:
+        raise ValueError("both authorized wave5 closing dispatches are terminal; no third dispatch is registered")
     for name, expected in p["files_sha256"].items():
         if sha256(ROOT / name) != expected: raise ValueError("registered completion source changed: " + name)
     old = l.read(ROOT / "data/v7_learning_wave5_close_plan.json")

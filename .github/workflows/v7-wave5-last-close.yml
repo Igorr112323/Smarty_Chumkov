@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
-# Second/last closing dispatch: one missing base4 meta only. No encoder/VAL/held jobs.
+# Both authorized closing dispatches are terminal. No new dispatch is authorized.
+# The historical executed registration is NOT repinned; another prepare remains blocked.
+# Corrected bootstrap environment only; second/last closing dispatch: one missing base4 meta only. No encoder/VAL/held jobs.
 name: V7 last wave5 completion one missing meta and raw-bound FULL5
 run-name: V7 last wave5 close / base4-meta-and-FULL5
 'on':
@@ -15,7 +17,7 @@ concurrency:
 env:
   SPANVER_SOURCE_SHA: ${{ github.sha }}
   SPANVER_ACCEPTANCE: '1'
-  SPANVER_V7_CYCLE: wave2-domain-001
+  SPANVER_V7_CYCLE: small-ce-001
   GH_TOKEN: ${{ github.token }}
   PYTHONHASHSEED: '0'
   PYTHONDONTWRITEBYTECODE: '1'
