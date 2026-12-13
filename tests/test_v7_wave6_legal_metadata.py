@@ -53,6 +53,28 @@ def test_no_path_alias_unknown_checksum_or_new_metadata_format(bad_line):
     with pytest.raises(ValueError,match='syntax'):repair.volume_contract(data,raw,approval)
 
 
+def test_exact_original_approved_BSD_metadata_bytes_regression_no_network():
+    from pathlib import Path
+    from tools import v7_legal_prepare as admission
+    root=Path(__file__).resolve().parent.parent
+    approval=admission.read(root/admission.APPROVAL)
+    payloads={}
+    for name in ('data.txt','md5sum.txt'):
+        raw=(root/'tests/fixtures/v7-wave6'/('ruslawod-'+name)).read_bytes()
+        spec=approval['metadata_files'][name]
+        assert len(raw)==spec['bytes']
+        assert hashlib.sha256(raw).hexdigest()==spec['sha256']
+        assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==spec['git_blob_sha1']
+        assert b'\r\n' in raw
+        payloads[name]=raw
+    with pytest.raises(ValueError,match='upstream filename/MD5'):
+        old.volume_contract(payloads['data.txt'],payloads['md5sum.txt'],approval)
+    result=repair.volume_contract(payloads['data.txt'],payloads['md5sum.txt'],approval)
+    assert len(result)==5
+    assert {x['name']:x['md5'] for x in result}==approval['upstream_payload_manifest']['lite_volume_md5']
+    assert all(x['url']==old.BASE_URL+x['name'] and '_lite.' in x['name'] for x in result)
+
+
 def test_no_source_URL_or_approved_checksum_substitution():
     data,raw,approval=fixture();changed=data.replace(b'/rulawtexts/',b'/other-source/')
     bind(approval,'data.txt',changed)
