@@ -168,3 +168,80 @@ def test_terminal_modern_status_updates_only_limited_additional_requirements():
 def test_no_automatic_completion_for_missing_modern_result():
     assert 'Не завершён' in r.modern_markdown({})
     assert 'не завершён' in r.modern_summary({})
+
+
+@pytest.fixture
+def final_archives(tmp_path, monkeypatch):
+    """Four invented aggregates only. No corpus, execution guard or API access."""
+    from tools import final_campaign_v6 as archive
+    from tools.protocol_common import write_json, sha256
+    for i, stage in enumerate(('silver', 'stack', 'freeze', 'val')):
+        path = r.SOURCES['final_' + stage]
+        body = {'all_pass': True, 'provenance': {'run_id': str(123 + i), 'sha': 'a' * 40}}
+        write_json(tmp_path / path, body)
+        write_json(tmp_path / f'data/v6_final_campaign/{stage}-receipt.json', {
+            'report_path': path, 'report_sha256': sha256(tmp_path / path),
+            'conclusion': 'success', 'event': 'workflow_dispatch', 'run_attempt': 1,
+            'all_pass': True, 'run_id': 123 + i, 'head_sha': 'a' * 40})
+    def forbidden(*args, **kwargs):
+        pytest.fail('editorial receipt validation must not call network or execution guards')
+    monkeypatch.setattr(r.transport, 'gh', forbidden)
+    monkeypatch.setattr(archive, 'check_plan', forbidden)
+    return tmp_path
+
+
+@pytest.mark.parametrize('stage', ['silver', 'stack', 'freeze', 'val'])
+def test_any_changed_final_report_bytes_are_rejected(final_archives, stage):
+    path = final_archives / r.SOURCES['final_' + stage]
+    path.write_bytes(path.read_bytes() + b'\n')
+    with pytest.raises(ValueError, match='archived prerequisite'):
+        r.validate_final_archives(root=final_archives)
+
+
+@pytest.mark.parametrize('stage', ['silver', 'stack', 'freeze', 'val'])
+@pytest.mark.parametrize('field', ['run_id', 'sha'])
+def test_rehashed_body_cannot_swap_historical_run_or_source(final_archives, stage, field):
+    from tools.protocol_common import write_json, sha256
+    path = final_archives / r.SOURCES['final_' + stage]
+    body = r.load(path); body['provenance'][field] = '999' if field == 'run_id' else 'b' * 40
+    write_json(path, body)
+    receipt_path = final_archives / f'data/v6_final_campaign/{stage}-receipt.json'
+    receipt = r.load(receipt_path); receipt['report_sha256'] = sha256(path); write_json(receipt_path, receipt)
+    with pytest.raises(ValueError, match='body source/status'):
+        r.validate_final_archives(root=final_archives)
+
+
+def test_valid_receipt_cannot_point_to_another_valid_final_report(final_archives):
+    from tools.protocol_common import write_json
+    receipt = r.load(final_archives / 'data/v6_final_campaign/stack-receipt.json')
+    write_json(final_archives / 'data/v6_final_campaign/silver-receipt.json', receipt)
+    with pytest.raises(ValueError, match='another report'):
+        r.validate_final_archives(root=final_archives)
+
+
+def test_post_V6_protocol_change_is_not_an_editorial_execution_pin(final_archives, monkeypatch):
+    protocol = final_archives / 'docs/protocol.md'; protocol.write_text('AUTHORED later V7 addendum')
+    allowed = {final_archives / r.SOURCES['final_' + s] for s in ('silver', 'stack', 'freeze', 'val')}
+    allowed |= {final_archives / f'data/v6_final_campaign/{s}-receipt.json' for s in ('silver', 'stack', 'freeze', 'val')}
+    original = Path.read_bytes; opened = []
+    def aggregate_only(path):
+        assert path in allowed, 'only authored receipt/report bytes may be opened'
+        opened.append(path)
+        return original(path)
+    monkeypatch.setattr(Path, 'read_bytes', aggregate_only)
+    r.validate_final_archives(root=final_archives)
+    assert set(opened) == allowed and protocol not in opened
+
+
+def test_scoped_byte_outcome_is_not_quality_acceptance():
+    text, _ = r.matrix({'modern': authored_modern(True)})
+    assert '123456 B' in text and 'не означает прохождение качества, tokenFPR' in text
+
+
+def test_editorial_templates_expose_scope_ledger_and_required_acknowledgement():
+    readme = (r.ROOT / 'docs/templates/stage1-readme.md.in').read_text()
+    report = (r.ROOT / 'docs/templates/stage1-technical-report.md.in').read_text()
+    for text in (readme, report):
+        assert '06.12.2026' in text and '07–14.12.2026' in text and 'post-stage1 V7 addendum' in text
+        assert 'current-research-ledger.md' in text and 'не описывает весь текущий HEAD как V6' in text
+    assert 'Работа выполняется при финансовой поддержке Федерального государственного бюджетного учреждения „Фонд содействия развитию малых форм предприятий в научно-технической сфере“ (Фонд содействия инновациям) по договору № 20478ГУ/2026 от 13.10.2026, программа „УМНИК“, проект № 117812' in readme

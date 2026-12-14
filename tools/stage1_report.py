@@ -230,8 +230,10 @@ def matrix(s, issues=None):
             elif r['id']=='Э3':
                 good=measured and all(c['all_actual_int8_weight_budgets_met'] for c in measured)
                 r['status']='ACTUAL WEIGHTS CHECKED / SCOPED' if good else 'ARTIFACT INFEASIBLE / NOT QUALIFIED'
-                r['scope_and_remaining']='Фактические state/bundle bytes и strict offline reload приведены в §7/preflight. ' \
-                    'Float embeddings/norms раскрыты. Это inference weight budget, не RAM/speed/product acceptance.'
+                outcomes='; '.join(c['model_id']+': '+str(c['maximum_actual_combined_weight_bytes'])+' B' for c in measured)
+                r['scope_and_remaining']='Фактические combined inference weights: '+(outcomes or 'нет task-qualified экспорта')+'. ' \
+                    'Strict offline reload и float embeddings/norms раскрыты в §7/preflight. ' \
+                    'Byte budget <530000000 B не означает прохождение качества, tokenFPR, RAM/speed или договорного ориентира.'
         if n is not None:
             state=(issues or {}).get(n,{}).get('state','not queried')
             tracker=f' · [#{n}](https://github.com/Igorr112323/Smarty_Chumkov/issues/{n}) tracker:{state}'
@@ -375,6 +377,20 @@ def validate_sources(s, *, live=True):
     return records
 
 
+def validate_final_archives(*, root=None):
+    """Authenticate historical reports, NOT the current execution source tree.
+
+    verify_archive checks receipt status/attempt, exact report bytes and body
+    run/SHA. V6 execution guards remain unchanged and are not editorial guards.
+    """
+    from tools.final_campaign_v6 import verify_archive
+    root = ROOT if root is None else Path(root)
+    for stage in ('silver', 'stack', 'freeze', 'val'):
+        receipt, _ = verify_archive(f'data/v6_final_campaign/{stage}-receipt.json', root=root)
+        if receipt['report_path'] != SOURCES['final_' + stage]:
+            raise ValueError('historical final receipt points to another report: ' + stage)
+
+
 def render(out, *, live=True):
     s={key:load(ROOT/path) for key,path in source_paths().items() if path.endswith('.json')}
     if 'modern' in s:
@@ -391,10 +407,7 @@ def render(out, *, live=True):
         path=ROOT/'docs/reports/stage1-evidence'/name
         if sha256(path)!=contract['sha256'] or path.stat().st_size!=contract['bytes']:
             raise ValueError('CI curve CSV/SVG bytes differ')
-    closed=load(ROOT/'data/v6_final_numerical_plan.json')
-    for name,expected in closed['files_sha256'].items():
-        if sha256(transport.regular(ROOT/name))!=expected:
-            raise ValueError('closed V6 source evidence changed; never repin it for a report: '+name)
+    validate_final_archives()
     source_records=validate_sources(s,live=live)
     issues={}
     if live:
@@ -430,7 +443,9 @@ def render(out, *, live=True):
         f"tokenFPR **{ci_fmt(val['VAL']['token_level']['fpr'],b)}**. **Обе цели .50/.40 FAIL**. "
         f"[CI{val['provenance']['run_id']}]({val['provenance']['run_url']}), source `{val['provenance']['sha']}`. "
         'V6 закрыт; research stack не продвинут в runtime. Held не открыт; отдельная явная команда обязательна.')
-    status='# SpanVer · подтверждённое состояние этапа 1\n\n'+replacements['PROVENANCE']+'\n\n'+summary+'\n\n'+modern_summary(s)+'\n\n'+requirements+'\n\nПолный [технический отчёт](docs/reports/stage1-technical-report.md) и [machine snapshot](artifacts/compliance.json).\n'
+    scope='Stage1 snapshot от 06.12.2026 дополнен отдельным post-stage1 V7 addendum за 07–14.12.2026; он не описывает весь текущий HEAD как V6. '
+    scope+='[Текущий research ledger](docs/reports/current-research-ledger.md) разделяет протоколы и фиксирует остановку после WAVE8; новых исследований не разрешает.'
+    status='# SpanVer · подтверждённое состояние этапа 1\n\n'+replacements['PROVENANCE']+'\n\n'+scope+'\n\n'+summary+'\n\n'+modern_summary(s)+'\n\n'+requirements+'\n\nПолный [технический отчёт](docs/reports/stage1-technical-report.md) и [machine snapshot](artifacts/compliance.json).\n'
     # Matrix links above are relative to docs/reports. Convert for root STATUS.
     status=status.replace('](../../data/','](data/').replace('](../protocol/','](docs/protocol/').replace('](../releases/','](docs/releases/')
     for path in source_paths().values():
