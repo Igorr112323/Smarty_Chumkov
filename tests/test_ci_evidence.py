@@ -28,7 +28,10 @@ def test_workflow_matrix_and_mandatory_unmasked_acceptance():
     assert "pull_request" in workflows["semantic.yml"]["on"]
     assert workflows["semantic.yml"]["jobs"]["acceptance-32"]["steps"][3]["run"].startswith("python -m pytest")
     held = workflows["metrics.yml"]["jobs"]["held-acceptance"]
-    assert "workflow_dispatch" in held["if"] and "schedule" in held["if"]
+    assert "workflow_dispatch" in held["if"] and "schedule" not in held["if"]
+    assert "schedule" not in workflows["metrics.yml"]["on"]
+    assert held["env"]["ACCEPTANCE_REASON"] == "${{ inputs.reason }}"
+    assert ".strip()" in held["steps"][0]["run"]
     assert "pull_request" not in held["if"]
     assert held["env"]["SPANVER_ACCEPTANCE"] == "1"
     assert set(workflows["evaluate.yml"]["on"]) == {"workflow_dispatch"}

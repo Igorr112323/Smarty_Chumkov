@@ -187,7 +187,7 @@ def test_workflow_eight_way_parallelism_and_four_stateful_sections_not_eight_pre
     assert jobs["outer"]["strategy"]["max-parallel"]==8
     assert jobs["outer"]["strategy"]["matrix"]["profile"]==list(PROFILES)
     assert jobs["outer"]["strategy"]["matrix"]["fold"]==list(range(5))
-    assert [jobs[f"shared_{i}"]["needs"] for i in range(4)]==["wave2_code_tests",["wave2_code_tests","shared_0","style_preflight"],"shared_1","shared_2"]
+    assert [jobs[f"shared_{i}"]["needs"] for i in range(4)]==["wave2_code_tests",["wave2_code_tests","shared_0","style_preflight"],["shared_1","style_preflight"],"shared_2"]
     assert "!inputs.recover_prefix" in jobs["shared_0"]["if"]
     assert "inputs.recover_prefix ||" in jobs["shared_1"]["if"]
     assert "needs.style_preflight.result == 'success'" in jobs["shared_1"]["if"]
@@ -307,3 +307,19 @@ def test_report_keeps_GBM_anchor_separate_and_stacking_first_with_quantile_FP_ta
     assert text.index('| stack_token_inner_OOF')<text.index('| blend_lexical95')
     assert 'p50/p90/p95' in text and 'FP1–2 selected/raw' in text
     assert '.45+' in text and 'NOT an architecture change' in text
+
+
+def test_finish_existing_without_manual_ci_refuses_before_campaign_io(monkeypatch):
+    """finish_existing is not a local bypass of the before-IO manual guard."""
+    monkeypatch.setenv("SPANVER_V7_FINISH_EXISTING", "1")
+    monkeypatch.delenv("SPANVER_V7_WAVE2_REVISION", raising=False)
+    monkeypatch.delenv("SPANVER_V7_RECOVER_PREFIX", raising=False)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("local finish_existing reached campaign API or acceptance IO")
+
+    monkeypatch.setattr(w.l, "gh", forbidden)
+    monkeypatch.setattr(w, "require_acceptance", forbidden)
+    with pytest.raises(ValueError, match="^exact-source first-attempt wave2 manual CI required before campaign IO$"):
+        w.ci_scope()

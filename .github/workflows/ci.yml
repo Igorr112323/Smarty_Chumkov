@@ -19,6 +19,15 @@ permissions:
   contents: read
 
 env:
+  P0B_TRIGGER_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  HF_DATASETS_OFFLINE: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
   SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
 concurrency:
@@ -26,7 +35,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  ownership-policy:
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Exhaustive original202 plus new policy files; unresolved ownership is fatal
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/ownership
+          python tools/ci_policy.py check-registry 2>&1 | tee out/ci/ownership/registry.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-ownership-policy
+          path: out/ci/ownership/
+          if-no-files-found: warn
+
   tests:
+    needs: ownership-policy
     if: inputs.evidence_run == ''
     runs-on: ubuntu-22.04
     timeout-minutes: 20
@@ -35,11 +69,6 @@ jobs:
       matrix:
         python: ['3.10', '3.11']
         environment: [clean, full]
-    env:
-      HF_HUB_OFFLINE: '1'
-      TRANSFORMERS_OFFLINE: '1'
-      OMP_NUM_THREADS: '2'
-      MKL_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,36 +80,514 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements-ci*.txt
-      - name: Install clean dependencies
-        if: matrix.environment == 'clean'
-        run: python -m pip install -r requirements-ci.txt
-      - name: Prove the clean environment has no ML runtime
+      - name: Select explicit whole files BEFORE any pytest collection
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/${{ matrix.environment }}
+          python tools/ci_policy.py select --profile ${{ matrix.environment }} --output out/ci/${{ matrix.environment }}/selection.json 2>&1 | tee out/ci/${{ matrix.environment }}/selection.log
+      - name: Install clean fixture dependencies without a transitive ML runtime
         if: matrix.environment == 'clean'
         run: |
-          python - <<'PY'
-          import importlib.util
-          for name in ('torch', 'transformers', 'numpy', 'pyarrow'):
-              assert importlib.util.find_spec(name) is None, name
-          PY
-      - name: Install full dependencies
+          set -euo pipefail
+          python -m pip install -r requirements-ci-governance.txt 2>&1 | tee out/ci/clean/install.log
+      - name: Install production full environment (Transformers 4.44.2, NOT ModernBERT)
         if: matrix.environment == 'full'
-        run: python -m pip install -r requirements-ci-full.txt
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-ci-product.txt 2>&1 | tee out/ci/full/install.log
       - name: Assemble committed weights offline
         if: matrix.environment == 'full'
-        run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
-      - name: Synthetic unit/regression tests with inherited corpus-open guard (semantic acceptance is separate)
-        run: python -m pytest -q -m 'not semantic' --junitxml=out/junit.xml
-      - name: Dependency versions
+        run: |
+          set -euo pipefail
+          python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2 2>&1 | tee out/ci/full/assemble.log
+      - name: Actual selected whole-file regression; inherited corpus guard; no deselection
+        run: |
+          set -euo pipefail
+          python tools/ci_policy.py run --profile ${{ matrix.environment }} 2>&1 | tee out/ci/${{ matrix.environment }}/run.log
+      - name: Always readable Python and dependency diagnostics, including setup/collection failure
         if: always()
         run: |
-          mkdir -p out
-          python -m pip freeze > out/dependencies.txt
-          python --version > out/python.txt
+          set -euo pipefail
+          mkdir -p out/ci/${{ matrix.environment }}
+          python --version 2>&1 | tee out/ci/${{ matrix.environment }}/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/${{ matrix.environment }}/pip-freeze.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ci-py${{ matrix.python }}-${{ matrix.environment }}
-          path: out/
+          path: out/ci/${{ matrix.environment }}/
+          if-no-files-found: error
+
+  v7-authored-training-current:
+    needs: [ownership-policy, v7-training-infrastructure-historical-fixtures]
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Select whole authored files before collection, never open acceptance
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          python tools/ci_policy.py select --profile v7-training-current --output out/v7-training-infrastructure-fixtures/selection.json 2>&1 | tee out/v7-training-infrastructure-fixtures/selection.log
+      - name: Unchanged ModernBERT authored environment, offline and separate from production
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/v7-training-infrastructure-fixtures/install.log
+      - name: Current PR-head authored regression with actual counts and existing guards
+        run: |
+          set -euo pipefail
+          python tools/ci_policy.py run --profile v7-training-current 2>&1 | tee out/v7-training-infrastructure-fixtures/run.log
+      - name: Always preserve dependency diagnostics, even without JUnit
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          python --version 2>&1 | tee out/v7-training-infrastructure-fixtures/python.txt
+          python -m pip freeze 2>&1 | tee out/v7-training-infrastructure-fixtures/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-training-current
+          path: out/v7-training-infrastructure-fixtures/
+          if-no-files-found: error
+
+  v7-wave2-authored-current:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Select whole authored files before collection, never open acceptance
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-wave2-current
+          python tools/ci_policy.py select --profile v7-wave2-current --output out/ci/v7-wave2-current/selection.json 2>&1 | tee out/ci/v7-wave2-current/selection.log
+      - name: Unchanged ModernBERT authored environment, offline and separate from production
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/ci/v7-wave2-current/install.log
+      - name: Current PR-head authored regression with actual counts and existing guards
+        run: |
+          set -euo pipefail
+          python tools/ci_policy.py run --profile v7-wave2-current 2>&1 | tee out/ci/v7-wave2-current/run.log
+      - name: Always preserve dependency diagnostics, even without JUnit
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-wave2-current
+          python --version 2>&1 | tee out/ci/v7-wave2-current/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-wave2-current/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-wave2-current
+          path: out/ci/v7-wave2-current/
+          if-no-files-found: error
+
+  v7-authored-modern-current:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Select whole authored files before collection, never open acceptance
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-modern-current
+          python tools/ci_policy.py select --profile v7-modern-current --output out/ci/v7-modern-current/selection.json 2>&1 | tee out/ci/v7-modern-current/selection.log
+      - name: Unchanged ModernBERT authored environment, offline and separate from production
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/ci/v7-modern-current/install.log
+      - name: Current PR-head authored regression with actual counts and existing guards
+        run: |
+          set -euo pipefail
+          python tools/ci_policy.py run --profile v7-modern-current 2>&1 | tee out/ci/v7-modern-current/run.log
+      - name: Always preserve dependency diagnostics, even without JUnit
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-modern-current
+          python --version 2>&1 | tee out/ci/v7-modern-current/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-modern-current/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-modern-current
+          path: out/ci/v7-modern-current/
+          if-no-files-found: error
+
+  v7-integrity-historical-fixtures:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_SOURCE_SHA: 1683d263c3d57172a9ce45976353242eb078b3d5
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: 1683d263c3d57172a9ce45976353242eb078b3d5
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Local source load_plan BEFORE installing unchanged engineering dependencies
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-integrity-historical
+          python -c 'from tools import v7_integrity as m; m.load_plan(); print("historical local load_plan PASS; no context/guard/publisher")' 2>&1 | tee out/ci/v7-integrity-historical/source-preflight.log
+      - name: Exact bounded historical/current drift contract; fourth or expanded drift is fatal
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/ci/v7-integrity-historical
+          python ci-control/tools/ci_policy.py historical-contract integrity --historical-root source 2>&1 | tee source/out/ci/v7-integrity-historical/drift-contract.log
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-integrity-historical
+          python ../ci-control/tools/ci_policy.py select --profile v7-integrity-historical --output out/ci/v7-integrity-historical/selection.json 2>&1 | tee out/ci/v7-integrity-historical/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-v7-engineering.txt 2>&1 | tee out/ci/v7-integrity-historical/install.log
+      - name: Direct unchanged authored pytest files, no scientific controller entry or publisher
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pytest -q -ra --tb=short --show-capture=no tests/test_v7_streaming_mil.py tests/test_v7_integrity.py --junitxml=out/ci/v7-integrity-historical/unit.xml 2>&1 | tee out/ci/v7-integrity-historical/run.log
+      - name: Validate actual JUnit cases, failures, errors and skips
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py validate-junit out/ci/v7-integrity-historical/unit.xml --expected-tests 53 2>&1 | tee out/ci/v7-integrity-historical/actual-counts.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-integrity-historical
+          printf 'tested_source=1683d263c3d57172a9ce45976353242eb078b3d5\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/ci/v7-integrity-historical/source-identity.txt
+          python --version 2>&1 | tee out/ci/v7-integrity-historical/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-integrity-historical/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-integrity-historical
+          path: source/out/ci/v7-integrity-historical/
+          if-no-files-found: error
+
+  v7-training-infrastructure-historical-fixtures:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_SOURCE_SHA: 291680ae315fb29f543cea355d400c7641f329bf
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: 291680ae315fb29f543cea355d400c7641f329bf
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Local source load_plan BEFORE installing unchanged engineering dependencies
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          python -c 'from tools import v7_training_infrastructure as m; m.load_plan(); print("historical local load_plan PASS; no context/guard/publisher")' 2>&1 | tee out/v7-training-infrastructure-fixtures/source-preflight.log
+      - name: Exact bounded historical/current drift contract; fourth or expanded drift is fatal
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/v7-training-infrastructure-fixtures
+          python ci-control/tools/ci_policy.py historical-contract training --historical-root source 2>&1 | tee source/out/v7-training-infrastructure-fixtures/drift-contract.log
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          python ../ci-control/tools/ci_policy.py select --profile v7-training-historical --output out/v7-training-infrastructure-fixtures/selection.json 2>&1 | tee out/v7-training-infrastructure-fixtures/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/v7-training-infrastructure-fixtures/install.log
+      - name: Same-process existing training guard or exact registered historical fixture binding
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py run --profile v7-training-historical 2>&1 | tee out/v7-training-infrastructure-fixtures/run.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          printf 'tested_source=291680ae315fb29f543cea355d400c7641f329bf\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/v7-training-infrastructure-fixtures/source-identity.txt
+          python --version 2>&1 | tee out/v7-training-infrastructure-fixtures/python.txt
+          python -m pip freeze 2>&1 | tee out/v7-training-infrastructure-fixtures/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-training-historical
+          path: source/out/v7-training-infrastructure-fixtures/
+          if-no-files-found: error
+
+  v6-historical-fixtures:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      SPANVER_SOURCE_SHA: e49ccc244afaa1634d7d8bd66f9b88228e1041e3
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: e49ccc244afaa1634d7d8bd66f9b88228e1041e3
+          persist-credentials: false
+          path: source
+      - name: Exact terminal numerical fixture owner (sealed evidence, no numeric pytest)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: 8fc22109274ddcf9f567cb73053baf1890b4234e
+          persist-credentials: false
+          path: sealed-owner
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Exact bounded historical/current drift contract; fourth or expanded drift is fatal
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/ci/v6-historical
+          python ci-control/tools/ci_policy.py historical-contract v6 --historical-root source 2>&1 | tee source/out/ci/v6-historical/drift-contract.log
+      - name: Executable sealed74 evidence guard; zero new V6 numerical fits or pytest cases
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/ci/v6-historical
+          python ci-control/tools/ci_policy.py v6-sealed-evidence --owner-root sealed-owner --historical-root source --output source/out/ci/v6-historical/numerical-sealed-evidence.json 2>&1 | tee source/out/ci/v6-historical/numerical-sealed-evidence.log
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v6-historical
+          python ../ci-control/tools/ci_policy.py select --profile v6-historical --output out/ci/v6-historical/selection.json 2>&1 | tee out/ci/v6-historical/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-ci.txt -r requirements-train-lexical.txt 2>&1 | tee out/ci/v6-historical/install.log
+      - name: Direct unchanged authored pytest files, no scientific controller entry or publisher
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pytest -q -ra --tb=short --show-capture=no tests/test_final_campaign_v6.py --junitxml=out/ci/v6-historical/unit.xml 2>&1 | tee out/ci/v6-historical/run.log
+      - name: Validate actual JUnit cases, failures, errors and skips
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py validate-junit out/ci/v6-historical/unit.xml --expected-tests 27 2>&1 | tee out/ci/v6-historical/actual-counts.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v6-historical
+          printf 'tested_source=e49ccc244afaa1634d7d8bd66f9b88228e1041e3\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/ci/v6-historical/source-identity.txt
+          python --version 2>&1 | tee out/ci/v6-historical/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v6-historical/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v6-historical
+          path: source/out/ci/v6-historical/
+          if-no-files-found: error
+
+  v7-sealed-source-historical-fixtures:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_SOURCE_SHA: d7726c0c3b3ffc5f9396a11c7f06108e5467c199
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: d7726c0c3b3ffc5f9396a11c7f06108e5467c199
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Twelve whole-file TypeD dispositions; exact final test-only supersession and import closure
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/ci/v7-sealed-historical
+          python ci-control/tools/ci_policy.py v7-test-supersession --historical-root source --output source/out/ci/v7-sealed-historical/supersession.json 2>&1 | tee source/out/ci/v7-sealed-historical/supersession.log
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-sealed-historical
+          python ../ci-control/tools/ci_policy.py select --profile v7-sealed-historical --output out/ci/v7-sealed-historical/selection.json 2>&1 | tee out/ci/v7-sealed-historical/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-v7-wave7-selection.txt 2>&1 | tee out/ci/v7-sealed-historical/install.log
+      - name: Same-process existing training guard or exact registered historical fixture binding
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py run --profile v7-sealed-historical 2>&1 | tee out/ci/v7-sealed-historical/run.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-sealed-historical
+          printf 'tested_source=d7726c0c3b3ffc5f9396a11c7f06108e5467c199\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/ci/v7-sealed-historical/source-identity.txt
+          python --version 2>&1 | tee out/ci/v7-sealed-historical/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-sealed-historical/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-sealed-historical
+          path: source/out/ci/v7-sealed-historical/
+          if-no-files-found: error
+
+  v7-wave2-historical-code-gate:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_SOURCE_SHA: 1587a233253b034291441882539b5f770e825c2a
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: 1587a233253b034291441882539b5f770e825c2a
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-wave2-historical-code-gate
+          python ../ci-control/tools/ci_policy.py select --profile v7-wave2-historical-code-gate --output out/ci/v7-wave2-historical-code-gate/selection.json 2>&1 | tee out/ci/v7-wave2-historical-code-gate/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/ci/v7-wave2-historical-code-gate/install.log
+      - name: Same-process existing training guard or exact registered historical fixture binding
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py run --profile v7-wave2-historical-code-gate 2>&1 | tee out/ci/v7-wave2-historical-code-gate/run.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-wave2-historical-code-gate
+          printf 'tested_source=1587a233253b034291441882539b5f770e825c2a\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/ci/v7-wave2-historical-code-gate/source-identity.txt
+          python --version 2>&1 | tee out/ci/v7-wave2-historical-code-gate/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-wave2-historical-code-gate/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-wave2-historical-code-gate
+          path: source/out/ci/v7-wave2-historical-code-gate/
           if-no-files-found: error
 
   annotation-ui-fixtures:
