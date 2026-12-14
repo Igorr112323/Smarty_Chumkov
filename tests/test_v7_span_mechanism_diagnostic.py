@@ -55,7 +55,7 @@ def test_only_committed_public_aggregates_and_static_sources_are_read(monkeypatc
     report = diagnostic.build()
     assert set(diagnostic.CODE) <= seen
     assert not any(name.endswith(('.npz', '.jsonl', '.pt', '.zip', '.safetensors')) for name in seen)
-    assert report['decision'] == 'NO_GO_NEW_HEAD_OBJECTIVE'
+    assert report['decision'] == 'EVIDENCE-BLOCKED / NO NEW FIT AUTHORIZED'
     assert report['experiment_proposed'] is None and not report['promoted']
     assert all(v == 0 for v in report['safety'].values())
 

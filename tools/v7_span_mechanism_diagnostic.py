@@ -25,7 +25,7 @@ CODE = ('spanver/claims.py', 'spanver/module.py', 'spanver/v7_candidate_stacking
         'tools/v7_wave8_fixed_policy_gate.py', 'tools/v7_next_product_sweep.py', 'tools/v7_learning.py',
         'tools/v7_common_artifacts.py', 'tools/v7_next_common_wave.py', 'tools/v7_wave6_recovery.py',
         'spanver/fresh_ranker.py', 'spanver/claim_evidence.py', 'spanver/lexical_v6.py',
-        'spanver/evaluate.py', '.github/workflows/metrics.yml')
+        'spanver/evaluate.py')
 
 
 def read(root, name):
@@ -199,13 +199,16 @@ def build(root=ROOT):
                  for auth in (eauth, auth7, auth8) for a in auth['artifacts']
                  if 'selection-fold-' in a['name'] or a['name'] in ('v7-wave7-actual-error-navigation', 'v7-wave7-targeted-selection-FULL5', 'v7-wave8-fixed-policy-gate-FULL5')]
     return {'schema': 'p1-zero-fit-span-mechanism-development-diagnostic-v1', 'audited_baseline': BASE,
-            'decision': 'NO_GO_NEW_HEAD_OBJECTIVE', 'experiment_proposed': None, 'promoted': False,
+            'decision': 'EVIDENCE-BLOCKED / NO NEW FIT AUTHORIZED', 'experiment_proposed': None, 'promoted': False,
             'decision_basis': ['source inspection', 'published own-A anchors and C audit metadata', 'missing A/C score and stage-loss evidence'],
             'safety': {k: 0 for k in ('new_fits', 'optimizer_updates', 'encoder_generator_teacher_inference', 'threshold_searches',
                                       'outer_T_per_pair_per_type_mining', 'VAL_held_opens', 'raw_artifact_downloads', 'new_workflows', 'new_transports', 'watchers', 'successors')},
             'source_runs': [{k: a['run'][k] for k in ('id', 'head_sha', 'html_url', 'run_attempt')} for a in (eauth, auth7, auth8)],
             'native_artifact_lineage_metadata_NOT_consumed_payloads': artifacts,
             'public_input_file_sha256': dict(sorted(inputs.items())), 'source_findings': facts,
+            'baseline_governance_context_NOT_mechanistic_input': {'path': '.github/workflows/metrics.yml',
+                'sha256_at_P1_baseline': 'fc129d73800c7816b063ac15f6a727ebc7f59b0895113d94a8d28ac629604b77',
+                'scope': 'Historical reason for no P1 push; future metrics governance is not an immutable scientific input.'},
             'dataset_metadata_context': {'source': 'published FULL5 population metadata only, NOT new T mining or lever evidence',
                 'pairs': population['n_pairs'], 'clean_pairs': population['n_neg_pairs'], 'positive_pairs': population['n_pairs_with_spans'], 'gold_spans': 213,
                 'multi_span_positive_pairs': None, 'multi_span_pair_bounds_NOT_measurement': [1, 18],
@@ -247,7 +250,7 @@ def encode(report):
 def main():
     raw = encode(build()); path = ROOT / OUT
     path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(raw)
-    print('NO-GO new objective; aggregate bytes', len(raw), '; zero fits/inference/T mining/VAL/held')
+    print('EVIDENCE-BLOCKED / NO NEW FIT AUTHORIZED; aggregate bytes', len(raw), '; zero fits/inference/T mining/VAL/held')
 
 
 if __name__ == '__main__': main()

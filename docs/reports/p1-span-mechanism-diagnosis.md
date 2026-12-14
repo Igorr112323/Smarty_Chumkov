@@ -1,6 +1,6 @@
 # P1-DIAGNOSIS — ZERO-FIT: tokenF1 → SpanF1, WAVE7/WAVE8
 
-**2026-12-03. Решение: NO-GO для нового head/objective.** Это development-диагноз, не WAVE9, эксперимент, acceptance или promotion. Причина — недостаток разрешённых A/C score/stage evidence, а не доказанная невыучиваемость признаков.
+**2026-12-03. Вердикт: EVIDENCE-BLOCKED / NO NEW FIT AUTHORIZED.** Это development-диагноз, не WAVE9, эксперимент, acceptance или promotion. Причина — недостаток разрешённых A/C score/stage evidence, а не доказанная невыучиваемость признаков.
 
 ## 1. Scope, HEAD и происхождение
 
@@ -114,7 +114,7 @@ TokenF1 считает union покрытых токенов; SpanF1 требу�
 
 ## 7. Решение и передача
 
-**Ровно одно решение: NO-GO. Нового FULL5 эксперимента не предлагается и не исполняется.** Нет A/C подтверждения, позволяющего выбрать конкретный минимальный set/listwise head вместо очередного generic pairwise ranker. Блокеры: отсутствуют разрешённые saved A/C ranks/margins/stage outcomes, A-head genuine OOF provenance и C-only причина W8 fold4. Missing evidence — не scientific FAIL гипотетического нового objective.
+**Ровно один вердикт: EVIDENCE-BLOCKED / NO NEW FIT AUTHORIZED. Нового FULL5 эксперимента не предлагается и не исполняется.** Нет A/C подтверждения, позволяющего выбрать конкретный минимальный set/listwise head вместо очередного generic pairwise ranker. Блокеры: отсутствуют разрешённые saved A/C ranks/margins/stage outcomes, A-head genuine OOF provenance и C-only причина W8 fold4. Missing evidence не подтверждает и не опровергает научно structured-set/null гипотезу; это не scientific FAIL objective.
 
 Для возможного **отдельно разрешённого read-only collector**, не реализации в P1, в JSON зафиксирован минимальный запрос:
 - A/C-only source-bound members, original policies и provenance head-score OOF; без T members, больших weights и новых scorer calls. A-only records/matrix не дают права заново получить fitted-A scores или назвать их OOF.
@@ -129,8 +129,9 @@ TokenF1 считает union покрытых токенов; SpanF1 требу�
 
 ## 8. Проверка и STOP
 
-- Добавлены только: один stdlib analysis script, один focused test, этот MD (≤250 строк), aggregate JSON (25,118 B, <64 KiB). JSON не содержит raw texts/IDs/coordinates/scores, только bounded aggregates и hashes.
+- Добавлены только: один stdlib analysis script, один focused test, этот MD (≤250 строк), aggregate JSON (25,344 B, <64 KiB). JSON не содержит raw texts/IDs/coordinates/scores, только bounded aggregates и hashes.
 - Воспроизведение: `.venv/bin/python tools/v7_span_mechanism_diagnostic.py`; затем `.venv/bin/python -m pytest -q tests/test_v7_span_mechanism_diagnostic.py` — **14 passed**. Проверки: authored IoU witnesses, count arithmetic, ограниченные public/static reads, отсутствие runtime/training/network imports, fail-closed на изменённый aggregate, `null` для missing data, byte-identical JSON. Это не новая scientific evaluation.
-- SHA256 aggregate JSON: `61866eb924a017ed40bbd41c5b52ff1f55ab66562aa6491ddac62149df5831e1`.
+- P0B уточнение публикации: вердикт evidence-blocked, не научное опровержение. SHA исходного metrics workflow сохранён как исторический governance context, не как immutable mechanistic input: его разрешённый P0B repair не меняет результаты P1. Git source SHAs и SHA256 aggregate/artifact bytes — разные типы идентификаторов.
+- SHA256 aggregate JSON: `e04ef68cf1752aa11b1867358d18f6514823a35bf14c491783ab3b6e1c86f144`.
 - Push сознательно не выполняется: `.github/workflows/metrics.yml` имеет unfiltered `pull_request`, rebuild/read VAL и `evaluate_protocol --split val`. P0-исключение для automatic metrics на P1 не перенесено; workflows не редактировались ради обхода.
 - **Полный STOP после отчёта.** Никаких новых fits, VAL, dispatch, collector, watcher, successor, merge/release/tag/Windows publication до отдельного прямого curator GO.
