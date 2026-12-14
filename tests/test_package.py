@@ -33,3 +33,35 @@ def test_package_two_directories_same_bytes_and_no_pin_rewrite(tmp_path):
         assert all(info.date_time == (1980, 1, 1, 0, 0, 0) for info in archive.infolist())
         assert all(info.create_system == 3 for info in archive.infolist())
     assert hashlib.sha256(first.read_bytes()).hexdigest() == json.loads((tmp_path / "first/package.json").read_text())["sha256"]
+
+
+def test_production_manifest_preserves_runtime_closure_and_excludes_research(tmp_path):
+    import ast
+    import zipfile
+    from build_package import PRODUCTION_MANIFEST
+
+    names = set(PRODUCTION_MANIFEST)
+    assert {'__main__.py', 'api.py', 'cli.py', 'module.py', 'model_features.py',
+            'model_score.py', 'model_head.json', 'ranker_weights.json'} <= names
+    assert len(names) == len(PRODUCTION_MANIFEST)
+    assert not any(Path(name).name.startswith('v7_') for name in names)
+    # Static imports, including optional/model paths, must close inside delivery.
+    for name in names:
+        if not name.endswith('.py'):
+            continue
+        package = ('spanver', *Path(name).parts[:-1])
+        for node in ast.walk(ast.parse((ROOT / 'spanver' / name).read_text())):
+            if not isinstance(node, ast.ImportFrom) or not node.level:
+                continue
+            base = package[:len(package) - node.level + 1]
+            modules = [(*base, *node.module.split('.'))] if node.module else [(*base, a.name) for a in node.names]
+            for module in modules:
+                path = Path(*module[1:])
+                for dependency in (path.with_suffix('.py'), path / '__init__.py'):
+                    if (ROOT / 'spanver' / dependency).is_file():
+                        assert dependency.as_posix() in names
+    target = build(tmp_path)
+    with zipfile.ZipFile(target) as current:
+        assert current.namelist() == ['spanver/' + n for n in PRODUCTION_MANIFEST] + ['README.txt']
+        assert not any(Path(n).name.startswith('v7_') for n in current.namelist())
+        assert all(current.read('spanver/' + n) == (ROOT / 'spanver' / n).read_bytes() for n in names)

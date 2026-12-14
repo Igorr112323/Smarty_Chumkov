@@ -6,7 +6,13 @@
 из закреплённых первичных отчётов. Исторический поставляемый runtime,
 исследовательский V6 и новый ограниченный encoder-трек не смешиваются.
 
-Сборка: [CI47668585012](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47668585012), report-source `492e8605452fa06288cf306b2bac985f7785d161`. Это SHA **редакционной сборки**, не единый заново квалифицированный model/runtime SHA. У каждой таблицы свой исходный CI scope.
+Stage1 snapshot от 06.12.2026 дополнен отдельным **post-stage1 V7 addendum за
+07–14.12.2026**; этот snapshot не описывает весь текущий HEAD как V6.
+[Текущий research ledger](current-research-ledger.md) отдельно фиксирует V7 FULL5
+WAVE1–WAVE8, reused VAL150, V6 final VAL и ModernBERT 3-fold OOF. Общего рейтинга
+между ними и independent held acceptance нет. После WAVE8 исследования остановлены.
+
+Сборка: [CI49294477927](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49294477927), report-source `5c88dac789306cfd734c9001b71d67a89f75d11f`. Это SHA **редакционной сборки**, не единый заново квалифицированный model/runtime SHA. У каждой таблицы свой исходный CI scope.
 
 ## Реферат
 
@@ -184,6 +190,8 @@ Final VAL token TP/FP/FN/TN: **1083/1560/436/1885**; span precision 0.279412, re
 |0.35|0.382775 [0.317618; 0.447060]|0.338542 [0.279359; 0.397732]|0.040000|0.018019|
 |0.4|0.395402 [0.331731; 0.458797]|0.366071 [0.306310; 0.424338]|0.009000|0.005391|
 
+Лучшая F1-точка **этого же** scalar path: F1 0.400794 [0.341085; 0.459203], tokenFPR 0.518080 [0.459183; 0.574114], λ=-0.100000. Она не проходит FPR≤.40. Потери в таблице — абсолютная разность F1 с этой точкой, не причинный эффект и не отличие от глобально лучшего возможного decoder. Отдельный selection-corrected CI разности не рассчитан.
+
 **Selection-optimistic:** frozen full-OOF policy и бюджетные максимумы используют те же OOF labels. Это описательная достижимость на development сетке, не обещание внешнего качества.
 
 | Calibration budget | Disjoint-policy outer F1 [95% CI] | Реализованный outer tokenFPR [95% CI] |
@@ -201,7 +209,7 @@ trade-off; она не смягчает FPR≤.40 и не превращает �
 
 ## 6. Каталог выполненных конфигураций: положительные и отрицательные результаты
 
-В каталоге **62 измеренных protocol-scoped конфигураций**, из них 11 controls/references. Это arms и явно обозначенные blend cells, **не** столько независимых studies/архитектур. Одна гипотеза может повторяться под другим split/контролем; exact process refits не добавляются к этому числу. Исторические unmeasured позиции не включены. Полный machine-readable каталог: [experiments.json](stage1-evidence/experiments.json).
+В каталоге **64 измеренных protocol-scoped конфигураций**, из них 11 controls/references. Это arms и явно обозначенные blend cells, **не** столько независимых studies/архитектур. Одна гипотеза может повторяться под другим split/контролем; exact process refits не добавляются к этому числу. Исторические unmeasured позиции не включены. Полный machine-readable каталог: [experiments.json](stage1-evidence/experiments.json).
 
 | ID | Протокол / конфигурация | Span TP/FP/FN | SpanF1 [95%CI] | tokenFPR [95%CI] | Решение |
 |---|---|---|---|---|---|
@@ -267,6 +275,8 @@ trade-off; она не смягчает FPR≤.40 и не превращает �
 |E060|V2 adapter: `anchored active beta=0.5`|17/72/32|0.246377|0.334107|active blend не принят|
 |E061|V3 encoder: `DeepPavlov/rubert-base-cased, frozen 177M historical`|26/45/23|0.433333|0.280987|не принят: нет gain, speed/rights blockers|
 |E062|V5 genuine CE: `best active last-block+CLS verifier (not beta0)`|25/45/24|0.420168|0.316401|не принят; TRAIN learning и exact repeat не равны downstream gain|
+|E063|modern candidate CE: `deepvk/RuModernBERT-base / base`|88/159/125|0.382609 [0.321041; 0.443478]|0.440699 [0.380300; 0.498788]|не прошёл inclusion; сохранён отрицательный point|
+|E064|modern candidate CE: `deepvk/RuModernBERT-small / small`|89/162/124|0.383621 [0.322314; 0.444874]|0.444717 [0.384796; 0.502922]|не прошёл inclusion; сохранён отрицательный point|
 
 Phase S/C/T: conditional **pair** intervals, repeatedly reused/selected VAL; document sensitivity остаётся в первичных JSON. OOF/contract/QC/final: conditional **document/source-component** intervals. У исторических adapter/encoder/CE собственные CI здесь не рассчитывались: отсутствие скобок означает «не рассчитан», не нулевую uncertainty. Для всех строк raw token/pair/fragment matrices и provenance сохранены в machine-readable каталоге/источниках.
 
@@ -288,7 +298,36 @@ Phase S/C/T: conditional **pair** intervals, repeatedly reused/selected VAL; doc
 
 ## 7. Единственный ограниченный трек современных русских encoders
 
-**Не завершён / не измерен.** Разрешён только один ограниченный трек; современный encoder не объявляется обученным по одному shortlist или upstream benchmark. [Протокол](../protocol/modern-encoder-stage1.md) фиксирует кандидатов, OOF/refits, actual-byte budget и критерий +.005. До терминальной CI-квитанции этот пункт остаётся незавершённым; весь этап не объявляется полностью завершённым.
+Ограниченный modern-encoder трек завершён:2terminal исхода, из них измерено 2. Ни один кандидат не включён в research pipeline. Technical infeasible не означает F1=0 или невозможность будущего улучшения. VAL/held не открывались.
+
+[Итоговый CI47671179178](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178), source `3f5bba46fa42d81ba65abc6c8d2b508138921f6b`. [Протокол](../protocol/modern-encoder-stage1.md); [preflight aggregate](stage1-evidence/modern-preflight.json).
+
+Intervention: native Russian ModernBERT в joint document–candidate CE;2epochs, trainable last block + новая CLS head, до1024unique encoded TRAIN windows/fit. Остальной encoder frozen. Fixed β=.10 к сохранённым stack_gbm risks; candidate coordinates, lexical/five-channel features, evidence и decoder не менялись. Это двухветочная CE-добавка, **не** замена всех пяти каналов новым encoder и не полноразмерное fine-tuning.
+
+| Slot / модель | Immutable pretrained SHA | Terminal scope | Task fit invocations completed/started | Max actual combined weight bytes |
+|---|---|---|---|---|
+|base · `deepvk/RuModernBERT-base`|`8aee6f818db9070b635a549580dc64dcfa03e39a`|measured|12/12|392988121|
+|small · `deepvk/RuModernBERT-small`|`cdfe49388e1f5261c69e4b1c8c41fa9e60b9ebef`|measured|12/12|220209137|
+
+Int8 означает dynamic qint8 Linear; embeddings/norms остаются float. Лимит **530000000decimal bytes** применяется к новому CE state плюс фактические существующие tiny2/frozen-base inference assets; config/tokenizer bytes раскрыты отдельно в preflight. Номинальные parameters не заменяют export measurement; RAM и новые speed gates не измерялись.
+
+| Измеренный кандидат | Span TP/FP/FN | SpanF1 [95% component CI] | ΔF1 vs frozen stack [paired95%CI] | tokenFPR [95% component CI] | Inclusion |
+|---|---|---|---|---|---|
+|base|88/159/125|0.382609 [0.321041; 0.443478]|-0.000187 [-0.030486; 0.030407]|0.440699 [0.380300; 0.498788]|False|
+|small|89/162/124|0.383621 [0.322314; 0.444874]|0.000825 [-0.029372; 0.030702]|0.444717 [0.384796; 0.502922]|False|
+
+base: token TP/FP/FN/TN=4563/5923/2833/7517; fresh fits=6, independent-process refits=6, all exact=True; Holm family2 p(F1)=1.000000, p(FPR)=1.000000.
+
+
+small: token TP/FP/FN/TN=4601/5977/2795/7463; fresh fits=6, independent-process refits=6, all exact=True; Holm family2 p(F1)=1.000000, p(FPR)=1.000000.
+
+
+Primary20000bootstrap resamples whole document/source components, seed20261204; whole-pair sensitivity seed20261203 в JSON. Shared draws и paired comparisons к тому же frozen honest-policy stack control. Holm family=2 на каждом metric; infeasible slots не сокращают multiplicity. Практическое inclusion: ΔF1≥+.005 absolute и outer tokenFPR≤.40, все refit/int8/offline/bytes gates; p-value сам по себе не заменяет это правило. CI conditional, не включают refit/annotation/adaptive-selection uncertainty. Chosen stack family ранее выбрана по тем же outer labels; это не independent held.
+
+**Новых full-TRAIN/base fits, VAL inference/rescue, held, runtime promotion или Release не выполнялось.** `all_pass=true` означает завершённую фиксацию исходов, не product acceptance. Ограниченный трек на этом закрыт; третьего кандидата, расширения сетки или благоприятного ретрая нет.
+
+**Сохранённый corpus-free технический инцидент:** first authored CI47669905938 имел 2 failures. Upstream ModernBertConfig.to_dict не сохраняет reference_compile; исправлено явным manifest-bound CPU/eager loader до любого pretrained/task доступа, не сменой параметров/кандидатов. [Неудачные проверки и их saved diagnostic](stage1-evidence/modern-authored-failure-diagnostic.json), [техническая поправка с неизменными scientific knobs](../../data/stage1_modern_encoder_technical_amendment.json).
+После поправки: authored tests=31, failures=0, errors=0, skipped=0; [CI47670532191](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47670532191). Это synthetic mechanics, не pretrained/task quality.
 
 ## 8. Скорость, воспроизводимость и поставка
 
@@ -340,8 +379,8 @@ release state в этой фазе нет. Lexical preview не становит
 |**ТЗ8** CLI, HTTP, локальный веб|**PARTIAL**|CLI и API имеют scoped evidence; исходный browser CSP harness failure не закрыт diagnostic green.<br>[v5_control](model-session-v5-control-ci.json), [CI47491083237](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47491083237) / `9aee30fda4`; [browser](../../data/v6_authored_browser_incident.json)|
 |**ТЗ9** Малый детерминированный source ZIP; отдельные веса и Windows EXE · [#25](https://github.com/Igorr112323/Smarty_Chumkov/issues/25) tracker:open|**PARTIAL / AWAITS PERMISSIONS**|Исторический ZIP/CLI подтверждены; #25 ждёт permissions,403 не повторяется; совокупная release acceptance не пройдена.<br>[v5_control](model-session-v5-control-ci.json), [CI47491083237](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47491083237) / `9aee30fda4`; [release](../releases/windows-publication-readiness.md)|
 |**Э1** Материалы этапа1/НТО, методика и 50+ измеренных конфигураций|**REPORTING CI**|Сводный каталог scoped по протоколам, без подсчёта exact refits как новых опытов. Не удостоверяет антиплагиат ≥80%.<br>[phaseS](v6-parallel-evidence/v6-front-study.json), [CI47513062018](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47513062018) / `6291d025bf`; [curriculum](v6-next-evidence/v6-next-experiment.json), [CI47521087736](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47521087736) / `a838d57ed9`; [oof](v6-oof-evidence/v6-oof-selection.json), [CI47531723018](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47531723018) / `544bb929e0`; [contract](v6-contract40-evidence/completed-selection.json), [CI47558515498](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47558515498) / `e80373c668`; [qc](v6-qc-evidence/ordinary-completed-selection.json), [CI47638961113](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47638961113) / `e274889dda`; [final_silver](v6-final-evidence/silver.json), [CI47654004154](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47654004154) / `ae59756758`; [final_stack](v6-final-evidence/stack.json), [CI47656167404](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47656167404) / `72fc14b483`|
-|**Э2** Современные русские encoders2025–2026, max2–3; +.005 OOF|**PENDING LIMITED TRACK**|Только один ограниченный трек; не заменён старым rubert-tiny2/ruBERT-base и не разрешает VAL tuning.<br>[ограниченный протокол](../protocol/modern-encoder-stage1.md); измерение см. §7|
-|**Э3** Реальный budget530MB int8 inference weights|**PENDING ARTIFACT CHECK**|Считаются реальные bytes экспортированных весов, float embeddings/norms раскрываются; не parameter-count estimate и не RAM.<br>[ограниченный протокол](../protocol/modern-encoder-stage1.md); измерение см. §7|
+|**Э2** Современные русские encoders2025–2026, max2–3; +.005 OOF|**COMPLETED LIMITED TRACK / NO INCLUSION**|Ровно два зафиксированных кандидата имеют terminal measured/infeasible исходы. Technical infeasible не называется отрицательным F1; нет третьего кандидата/VAL rescue/product promotion.<br>[modern](stage1-evidence/modern-encoder.json), [CI47671179178](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178) / `3f5bba46fa`|
+|**Э3** Реальный budget530MB int8 inference weights|**ACTUAL WEIGHTS CHECKED / SCOPED**|Фактические combined inference weights: deepvk/RuModernBERT-base: 392988121 B; deepvk/RuModernBERT-small: 220209137 B. Strict offline reload и float embeddings/norms раскрыты в §7/preflight. Byte budget <530000000 B не означает прохождение качества, tokenFPR, RAM/speed или договорного ориентира.<br>[modern](stage1-evidence/modern-encoder.json), [CI47671179178](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178) / `3f5bba46fa`|
 |**M1** Span F1≥.55 · [#8](https://github.com/Igorr112323/Smarty_Chumkov/issues/8) tracker:open|**FAIL / HELD NOT MEASURED**|V6 final VAL ниже цели; independent held acceptance отсутствует.<br>[final_val](v6-final-evidence/val.json), [CI47663928832](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47663928832) / `e49ccc244a`|
 |**M2** Token F1≥.58 · [#9](https://github.com/Igorr112323/Smarty_Chumkov/issues/9) tracker:open|**NOT ACCEPTED**|Исторические VAL PASS не закрывают held и не переносятся на V6.<br>[v5_control](model-session-v5-control-ci.json), [CI47491083237](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47491083237) / `9aee30fda4`; [final_val](v6-final-evidence/val.json), [CI47663928832](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47663928832) / `e49ccc244a`|
 |**M3** Pair-existence F1≥.65 · [#10](https://github.com/Igorr112323/Smarty_Chumkov/issues/10) tracker:open|**NOT ACCEPTED**|Используется pair-existence, не legacy pair; held acceptance отсутствует.<br>[v5_control](model-session-v5-control-ci.json), [CI47491083237](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47491083237) / `9aee30fda4`; [final_val](v6-final-evidence/val.json), [CI47663928832](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47663928832) / `e49ccc244a`|
@@ -370,7 +409,7 @@ release state в этой фазе нет. Lexical preview не становит
 |**D6** Legacy confidence floor · [#33](https://github.com/Igorr112323/Smarty_Chumkov/issues/33) tracker:open|**SCOPED PASS**|См. M15; risk и confidence различаются.<br>[gate31](gate-31-01-status.md)|
 |**D7** Batching/tokenization reuse · [#34](https://github.com/Igorr112323/Smarty_Chumkov/issues/34) tracker:open|**IMPLEMENTED / SPEED FAIL**|Exact batching/request-local reuse проверены; скорость всё равно FAIL.<br>[v5_repair](model-session-v5-part4-ci.json), [CI47489396680](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47489396680) / `40cf4484ac`|
 |**D8** HTTP limits/type/bind · [#35](https://github.com/Igorr112323/Smarty_Chumkov/issues/35) tracker:open|**PARTIAL**|API scoped regressions есть; общий browser harness defect открыт.<br>[gate31](gate-31-01-status.md); [browser](../../data/v6_authored_browser_incident.json)|
-|**D9** Offline/safe weights loader · [#36](https://github.com/Igorr112323/Smarty_Chumkov/issues/36) tracker:open|**SCOPED PASS**|Network-denied CLI; для нового encoder отдельный int8/offline preflight.<br>[v5_control](model-session-v5-control-ci.json), [CI47491083237](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47491083237) / `9aee30fda4`; [ограниченный протокол](../protocol/modern-encoder-stage1.md); измерение см. §7|
+|**D9** Offline/safe weights loader · [#36](https://github.com/Igorr112323/Smarty_Chumkov/issues/36) tracker:open|**SCOPED PASS**|Network-denied CLI; для нового encoder отдельный int8/offline preflight.<br>[v5_control](model-session-v5-control-ci.json), [CI47491083237](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47491083237) / `9aee30fda4`; [modern](stage1-evidence/modern-encoder.json), [CI47671179178](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178) / `3f5bba46fa`|
 |**D10** Package pin/retrain chain · [#37](https://github.com/Igorr112323/Smarty_Chumkov/issues/37) tracker:open|**PARTIAL**|Historical package SHA существует; текущая research цепочка не продвинута.<br>[v5_control](model-session-v5-control-ci.json), [CI47491083237](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47491083237) / `9aee30fda4`|
 |**D11** Устаревшие README/STATUS/compliance · [#38](https://github.com/Igorr112323/Smarty_Chumkov/issues/38) tracker:open|**CI-GENERATED SNAPSHOT**|Старый held/pair-based partial claim не используется как современная приёмка.<br>[final_val](v6-final-evidence/val.json), [CI47663928832](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47663928832) / `e49ccc244a`; [curve](stage1-evidence/tradeoff.json), [CI47667187734](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47667187734) / `5d10226f31`|
 |**D12** Threshold sweep/clean pytest collection · [#39](https://github.com/Igorr112323/Smarty_Chumkov/issues/39) tracker:open|**SCOPED / NOT GLOBAL PASS**|Free selector исправлен; mechanical passes не стирают browser failure и FAIL качества.<br>[contract](v6-contract40-evidence/completed-selection.json), [CI47558515498](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47558515498) / `e80373c668`; [browser](../../data/v6_authored_browser_incident.json)|
@@ -439,8 +478,21 @@ release state в этой фазе нет. Lexical preview не становит
 - [browser](../../data/v6_authored_browser_incident.json); SHA256 `956b3365fc3d30de3c05ccf40a533a07a2eacb29a096777f15bc989c094a1b10`
 - [release](../releases/windows-publication-readiness.md); SHA256 `871193214947554ca0d48c9e489c60c14b84f9733ca32da974a6546e80eee377`
 - [curve](stage1-evidence/tradeoff.json), [CI47667187734](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47667187734) / `5d10226f31`; SHA256 `b05ea6a53e1e247b9dac520a4da4c56d93ecdd1048b85a2867a738dae8e406d5`
+- [modern](stage1-evidence/modern-encoder.json), [CI47671179178](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178) / `3f5bba46fa`; SHA256 `6978a153905d91a31fde123c70716fcc042f43f386533333baa31687e203985a`
+- [modern_preflight](stage1-evidence/modern-preflight.json), [CI47670742618](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47670742618) / `7dfce40ca8`; SHA256 `19b9b24ddd485d4bb38664c3b49a3b18cc931db2ba733b5c7110cd17d1fa64de`
+- [modern_fixtures](stage1-evidence/modern-fixtures.json), [CI47670532191](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47670532191) / `1fe58bf1a4`; SHA256 `8b195ef7c66716a636c27b079ed252be12224b76ac90cc263739a75ce657e4c4`
+- [modern_fixture_incident](stage1-evidence/modern-authored-failure-diagnostic.json), [CI47670364522](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47670364522) / `78e1b11688`; SHA256 `eb42fb67e138c14c10f2f600335990ac591a8eb663556d81cf2598bbff71184a`
+- [registration_scope](../../data/stage1_registration_PR_scope_audit.json); SHA256 `4af769880a39b4638c65f54a0283d6b9de734ba10f2bbf382609392815914842`
 
 Сводный отчёт заменяет разрозненные материалы как текущую точку входа; сами
 исторические документы сохранены для аудита: [stage1-materials](stage1-materials.md),
 [negative-results](negative-results.md), [закрытый V6](v6-final-campaign.md).
 Повторять закрытые numerical stages для сборки отчёта не требуется и запрещено.
+
+Регистрационные push-workflows имели pre-armed cancellation guards для
+автоматических legacy PR jobs. [Scoped metadata audit](../../data/stage1_registration_PR_scope_audit.json)
+содержит полные jobs/steps только для сохранённых created windows; это **не**
+сертификат отсутствия экспозиции за всю историю. Cancellation сама по себе не
+доказывает, что source/data не были прочитаны. Выходы таких PR не использованы
+как научные доказательства; ранее зарегистрированные экспозиции/сбои сохранены
+в закрытом V6 отчёте и его receipts. Технический отчёт не «очищает» историю.

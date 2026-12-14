@@ -1,14 +1,14 @@
 {
   "schema": "stage1-evidence-compliance-v1",
   "provenance": {
-    "created_utc": "2026-12-06T15:43:47.228180+00:00",
-    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47668585012",
-    "run_id": "47668585012",
+    "created_utc": "2026-12-14T13:14:35.721977+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49294477927",
+    "run_id": "49294477927",
     "run_attempt": "1",
     "actor": "Igorr112323",
     "event": "workflow_dispatch",
-    "sha": "492e8605452fa06288cf306b2bac985f7785d161",
-    "runner_sha": "492e8605452fa06288cf306b2bac985f7785d161",
+    "sha": "5c88dac789306cfd734c9001b71d67a89f75d11f",
+    "runner_sha": "5c88dac789306cfd734c9001b71d67a89f75d11f",
     "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
   },
   "sources": {
@@ -123,6 +123,34 @@
       "sha256": "b05ea6a53e1e247b9dac520a4da4c56d93ecdd1048b85a2867a738dae8e406d5",
       "CI_run_id": 47667187734,
       "CI_source_sha": "5d10226f31277a8a24accbc428b9833b56d462ff"
+    },
+    "modern": {
+      "path": "docs/reports/stage1-evidence/modern-encoder.json",
+      "sha256": "6978a153905d91a31fde123c70716fcc042f43f386533333baa31687e203985a",
+      "CI_run_id": 47671179178,
+      "CI_source_sha": "3f5bba46fa42d81ba65abc6c8d2b508138921f6b"
+    },
+    "modern_preflight": {
+      "path": "docs/reports/stage1-evidence/modern-preflight.json",
+      "sha256": "19b9b24ddd485d4bb38664c3b49a3b18cc931db2ba733b5c7110cd17d1fa64de",
+      "CI_run_id": 47670742618,
+      "CI_source_sha": "7dfce40ca8ec0276beea4ce9e366e0601398bd5a"
+    },
+    "modern_fixtures": {
+      "path": "docs/reports/stage1-evidence/modern-fixtures.json",
+      "sha256": "8b195ef7c66716a636c27b079ed252be12224b76ac90cc263739a75ce657e4c4",
+      "CI_run_id": 47670532191,
+      "CI_source_sha": "1fe58bf1a49d153c1680be9e0e665989f4bc1d26"
+    },
+    "modern_fixture_incident": {
+      "path": "docs/reports/stage1-evidence/modern-authored-failure-diagnostic.json",
+      "sha256": "eb42fb67e138c14c10f2f600335990ac591a8eb663556d81cf2598bbff71184a",
+      "CI_run_id": 47670364522,
+      "CI_source_sha": "78e1b11688eae839b1e450197feaf238c14a34d2"
+    },
+    "registration_scope": {
+      "path": "data/stage1_registration_PR_scope_audit.json",
+      "sha256": "4af769880a39b4638c65f54a0283d6b9de734ba10f2bbf382609392815914842"
     }
   },
   "items": [
@@ -242,8 +270,8 @@
     {
       "id": "Э2",
       "requirement": "Современные русские encoders2025–2026, max2–3; +.005 OOF",
-      "status": "PENDING LIMITED TRACK",
-      "scope_and_remaining": "Только один ограниченный трек; не заменён старым rubert-tiny2/ruBERT-base и не разрешает VAL tuning.",
+      "status": "COMPLETED LIMITED TRACK / NO INCLUSION",
+      "scope_and_remaining": "Ровно два зафиксированных кандидата имеют terminal measured/infeasible исходы. Technical infeasible не называется отрицательным F1; нет третьего кандидата/VAL rescue/product promotion.",
       "evidence_sources": [
         "modern"
       ],
@@ -252,8 +280,8 @@
     {
       "id": "Э3",
       "requirement": "Реальный budget530MB int8 inference weights",
-      "status": "PENDING ARTIFACT CHECK",
-      "scope_and_remaining": "Считаются реальные bytes экспортированных весов, float embeddings/norms раскрываются; не parameter-count estimate и не RAM.",
+      "status": "ACTUAL WEIGHTS CHECKED / SCOPED",
+      "scope_and_remaining": "Фактические combined inference weights: deepvk/RuModernBERT-base: 392988121 B; deepvk/RuModernBERT-small: 220209137 B. Strict offline reload и float embeddings/norms раскрыты в §7/preflight. Byte budget <530000000 B не означает прохождение качества, tokenFPR, RAM/speed или договорного ориентира.",
       "evidence_sources": [
         "modern"
       ],
@@ -743,9 +771,13 @@
     }
   ],
   "full_product_acceptance": false,
+  "all_closed": false,
+  "all_pass": false,
+  "snapshot_kind": "multi-source scoped reporting, NOT same-source runtime acceptance or legacy nine-item CLI compliance",
   "held_result": null,
   "historical_legacy_held_pair_claim_is_current_acceptance": false,
   "release_status": "ждёт permissions",
   "release_retry_or_publication_performed": false,
-  "modern_track_complete": false
+  "modern_track_complete": true,
+  "modern_selected_research_candidate": null
 }

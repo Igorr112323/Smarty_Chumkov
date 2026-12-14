@@ -42,13 +42,94 @@ def version():
     return "0.0.0"
 
 
+# Explicit production CLI/API import closure, retained public legacy entrypoints
+# and their data assets. Never auto-include research modules found in spanver/.
+# Order preserves the existing deterministic delivery (Python, JSON, zlib).
+PRODUCTION_MANIFEST = (
+    '__init__.py',
+    '__main__.py',
+    'answer_json.py',
+    'api.py',
+    'assertions.py',
+    'batched_features.py',
+    'boundaries.py',
+    'build.py',
+    'candidates.py',
+    'claim_evidence.py',
+    'claims.py',
+    'cli.py',
+    'compiled_encoder.py',
+    'compliance.py',
+    'decode.py',
+    'detector.py',
+    'encoder_adapter.py',
+    'ensemble.py',
+    'entity_support.py',
+    'eval_report.py',
+    'evaluate.py',
+    'exact_forests.py',
+    'fast_features.py',
+    'fresh_ranker.py',
+    'io_csv.py',
+    'io_parquet.py',
+    'levers_runtime_v6.py',
+    'lexfeat.py',
+    'lexical_v6.py',
+    'local_model.py',
+    'local_ranker.py',
+    'locate.py',
+    'logic_support.py',
+    'lt/__init__.py',
+    'lt/base.py',
+    'lt/compat.py',
+    'lt/evaluator.py',
+    'lt/trainer.py',
+    'lt/transformer.py',
+    'model_features.py',
+    'model_runtime.py',
+    'model_score.py',
+    'module.py',
+    'multispan.py',
+    'pair_verifier.py',
+    'pairs.py',
+    'precision.py',
+    'protocol_candidates.py',
+    'qc.py',
+    'quantized_encoder.py',
+    'question_features.py',
+    'ragtruth.py',
+    'ranker.py',
+    'report.py',
+    'russian_stem.py',
+    'selective_refinement.py',
+    'share_calibration.py',
+    'snap.py',
+    'span_confidence.py',
+    'span_detector.py',
+    'split.py',
+    'splits.py',
+    'stage_train.py',
+    'token_ranges.py',
+    'tree_model.py',
+    'types.py',
+    'boundary_config.json',
+    'decoder_config.json',
+    'model_head.json',
+    'multispan_config.json',
+    'precision_config.json',
+    'ranker_weights.json',
+    'share_calibration.json',
+    'span_confidence.json',
+    'splits.json',
+    'type_thresholds.json',
+    'ranker_weights_v26.zlib',
+)
+
+
 def collect():
-    files = []
-    for pattern in ("**/*.py", "**/*.json", "**/*.zlib"):
-        for path in sorted((ROOT / "spanver").glob(pattern)):
-            if "__pycache__" in path.parts:
-                continue
-            files.append(path)
+    files = [ROOT / "spanver" / name for name in PRODUCTION_MANIFEST]
+    if any(not path.is_file() or path.is_symlink() for path in files):
+        raise ValueError("complete regular production manifest required")
     return files
 
 

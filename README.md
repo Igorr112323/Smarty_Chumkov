@@ -7,7 +7,16 @@
 source/head/config identities. Ни archived PASS, ни технический SUCCESS
 не являются автоматической квалификацией текущего HEAD.
 
+Stage1 snapshot от 06.12.2026 дополнен отдельным post-stage1 V7 addendum за
+07–14.12.2026 и не описывает весь текущий HEAD как V6. См.
+[текущий research ledger](docs/reports/current-research-ledger.md): протоколы
+разделены, исследования остановлены после WAVE8; WAVE9 не разрешена.
+
+Работа выполняется при финансовой поддержке Федерального государственного бюджетного учреждения „Фонд содействия развитию малых форм предприятий в научно-технической сфере“ (Фонд содействия инновациям) по договору № 20478ГУ/2026 от 13.10.2026, программа „УМНИК“, проект № 117812.
+
 Финальный V6 (reused VAL, не held): SpanF1 **0.324786 [0.207547; 0.440678]**, tokenFPR **0.452830 [0.343919; 0.556159]**. **Обе цели .50/.40 FAIL**. [CI47663928832](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47663928832), source `e49ccc244afaa1634d7d8bd66f9b88228e1041e3`. V6 закрыт; research stack не продвинут в runtime. Held не открыт; отдельная явная команда обязательна.
+
+Ограниченный modern-encoder трек завершён:2terminal исхода, из них измерено 2. Ни один кандидат не включён в research pipeline. Technical infeasible не означает F1=0 или невозможность будущего улучшения. VAL/held не открывались.
 
 ## Отчётность и доказательства
 
@@ -22,7 +31,7 @@ source/head/config identities. Ни archived PASS, ни технический S
 - [#25: ждёт permissions](docs/releases/windows-publication-readiness.md):
   подготовка публикации, **без ретрая403, Release/tag/asset operations**.
 
-Сборка: [CI47668585012](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47668585012), report-source `492e8605452fa06288cf306b2bac985f7785d161`. Это SHA **редакционной сборки**, не единый заново квалифицированный model/runtime SHA. У каждой таблицы свой исходный CI scope.
+Сборка: [CI49294477927](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49294477927), report-source `5c88dac789306cfd734c9001b71d67a89f75d11f`. Это SHA **редакционной сборки**, не единый заново квалифицированный model/runtime SHA. У каждой таблицы свой исходный CI scope.
 
 ## Использование
 

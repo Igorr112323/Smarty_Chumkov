@@ -1,0 +1,108 @@
+# Current research ledger — STOP после WAVE8
+
+Stage1 snapshot от **06.12.2026** дополнен отдельным **post-stage1 V7 addendum
+за 07–14.12.2026**. Это не описание всего текущего HEAD как V6. Старые тексты
+про automatic successor / продолжение без согласования больше не разрешают
+запуски: **WAVE9 и новые исследования не разрешены**. Внешняя human-разметка,
+handback или ручное ревью не являются скрытым условием продолжения.
+
+Договорной span-ориентир: **F1 ≥ 0.50 при actual tokenFPR ≤ 0.40**; более строгие
+M1–M20 остаются в [матрице этапа 1](stage1-technical-report.md). Внутренний research
+порог `>0.372 @ ≤0.40` не заменяет договор и также не достигнут новой моделью.
+**VAL/held закрыты**; разрешён только штатный автоматический PR metrics.
+Все строки ниже `promoted=false`: они не означают production promotion.
+Нет общего «чемпиона» между FULL5, 3-fold OOF и reused VAL; ни один из этих
+протоколов не является independent held acceptance. CI source SHA не следует
+путать с неизвестным model/runtime lineage. Raw matrices/weights остаются в CI.
+
+## 1. Отдельные протоколы — не общий рейтинг
+
+| Фаза | Run | Source SHA | Dataset / fold / policy scope | SpanF1 | Actual tokenFPR | Terminal verdict | promoted | Локальный evidence |
+|---|---|---|---|---:|---:|---|---|---|
+| Current default runtime | [49267525701](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49267525701) | `2f76c7818d76ce0755f7be0cbb7e1d44cd0d3acc` | Reused VAL150; default fixed runtime; `runtime_lineage=null`, не held | 0.4406779661 | 0.2850507983 | quality-open: span ниже 0.50 и 0.55 | false | [CI aggregate](p0-evidence/current-runtime-val150.json), [run](p0-evidence/current-runtime-run.json) |
+| V6 final VAL | [47663928832](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47663928832) | `e49ccc244afaa1634d7d8bd66f9b88228e1041e3` | Sole frozen final V6 / reused VAL, не current default и не held | 0.324786325 | 0.452830189 | CLOSED NEGATIVE / FAIL | false | [val.json](v6-final-evidence/val.json) |
+| Stage1 ModernBERT-small | [47671179178](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178) | `3f5bba46fa42d81ba65abc6c8d2b508138921f6b` | TRAIN551/213; 3-fold outer OOF; own-C; fixed CE blend β=.10 | 0.383620690 | 0.444717262 | COMPLETED LIMITED TRACK / NO INCLUSION | false | [modern aggregate](stage1-evidence/modern-encoder.json) |
+| Stage1 ModernBERT-base | [47671179178](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178) | `3f5bba46fa42d81ba65abc6c8d2b508138921f6b` | Тот же 3-fold OOF, не V7 FULL5; fixed β=.10 | 0.382608696 | 0.440699405 | COMPLETED LIMITED TRACK / NO INCLUSION | false | [modern aggregate](stage1-evidence/modern-encoder.json) |
+
+Modern общий парный control: **0.382795699 @ 0.434895833**. Small/base ΔSpanF1:
++0.000824991 / −0.000187003; conditional paired 95% CI соответственно
+[−0.029372434; +0.030701784] / [−0.030485894; +0.030407281]; Holm p=1.0 у обоих.
+E2 закрыт только в ограниченном scope: `selected_research_candidate=null`,
+`research_inclusion=false`, `runtime_promoted=false`; full-TRAIN retrain/VAL/held
+не выполнялись. E3: реальные combined weights **220 209 137 / 392 988 121 B**,
+меньше 530 000 000 B. Это byte outcome, **не** качество/FPR, RAM, speed или
+договорная приёмка. [Receipt](../../data/stage1_modern_encoder_receipt.json).
+
+### Post-stage1 V7: FULL5 TRAIN551 / 213 gold spans
+
+Каждая строка — зарегистрированный представитель/лучший допустимый point своей
+волны, а не новый независимый test. Outer 0–4; fit own-A, policy own-C, мера own-T.
+Семейства многократно исследовались на TRAIN: CI conditional, не blind и не
+selection-corrected. Historical GBM **0.371559633 @ 0.376339286** — другой
+3-fold/procedure, **unpaired**, а не парный контроль этих FULL5 экспериментов.
+
+| Wave / arm | Run | Source SHA | Policy scope | SpanF1 | Actual tokenFPR | Terminal verdict | promoted | Evidence |
+|---|---|---|---|---:|---:|---|---|---|
+| W1 CE×2/e5 + lexical50 | [47715996454](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47715996454) | `17bf6e9b6483cbed808fa888ff7619017d0a0704` | Own-C calibrated span decoder | 0.214904679 | 0.327380952 | COMPLETE NEGATIVE | false | [OOF](v7-evidence/learning-parallel-wave-001/wave1-ce-w2-e5-OOF.json) |
+| W2 CE×2/e6 goldstyle + native stack | [48223495408](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48223495408) | `fefd6870fada3910ea9ada4d364f79b7f664fc3d` | Own-A inner OOF, C-budget .35; completed failed fold only | 0.354570637 | 0.303869048 | ALL8/FULL5 COMPLETE NEGATIVE | false | [all8 OOF](v7-evidence/learning-wave2-005/all8-full-OOF.json) |
+| W3 TV0/e6 stronger — frozen control | [48278920323](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48278920323) | `5eda80d59a961c45f4733c786e1ffc27b1fe5ff5` | Native no-unit; primary own-C .40 | 0.369230769 | 0.313318452 | COMPLETE; no new eligible >.372 | false | [budget40 OOF](v7-evidence/learning-wave3-complete/budget40-OOF.json) |
+| W4 multiview fusion2 | [48474256338](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48474256338) | `9a391d68039df5a416ada95ec05e9bef29b22b5a` | A-inner OOF native fusion; primary C .40 | 0.303030303 | 0.341889881 | COMPLETE NEGATIVE | false | [complete OOF](v7-evidence/learning-wave4-fusion/complete-OOF.json) |
+| W5 GBM+small — later paired control | [49159935438](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49159935438) | `49f4ed128e9a0feae24ae6610bea781a2acdc64b` | Same-partition native own-C .40; raw journals adopted | 0.366492147 | 0.307738095 | FULL5 COMPLETE NEGATIVE | false | [result](v7-evidence/learning-wave5-mechanical-close/result.json) |
+| W6 mixed GBM+base+boundary | [49178696806](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49178696806) | `70788cc03fb6556db094b442e959bd3d15f09982` | Accepted actual FULL5, primary C .40; failed branches separate | 0.358839050 | 0.317633929 | CLOSED; measured FULL5, overall branches failed | false | [terminal](v7-evidence/learning-wave6-final/terminal-verdict.json) |
+| W7 frozen+clean gate, best new | [49262227885](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49262227885) | `749166a9ae0a29ca1f3b2ee45af86a45306c3669` | Original own-A ranker/gate, joint own-C .40; all 5 folds | 0.327455919 | 0.356547619 | COMPLETE NEGATIVE, below both paired controls | false | [selection](v7-evidence/wave7-selection/fixture-continuation/selection-result.json) |
+| W8 fixed frozen policy + saved gate | [49266076106](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49266076106) | `d1d5a1c303bad4e02bbd9ac28a6f8595116880ad` | Frozen original decoder; C-only gate threshold; zero new fits | 0.360313316 | 0.307366071 | COMPLETE NEGATIVE; −4 FP costs −3 TP | false | [fixed-policy result](v7-evidence/wave8-fixed-policy-gate/fixed-policy-result.json) |
+| Legal final input outcome | [49186112424](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49186112424) | `fe9a5f3b665cd805e4c72913870d09973def1b58` | Original source; 256 MiB cap; no substitute/partial corpus | null | null | FINAL TECHNICAL FAIL; no retry | false | [actual terminal](v7-evidence/wave7-selection/parent-terminal/input-repairs-terminal.json) |
+| Self-training final input outcome | [49186112424](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49186112424) | `fe9a5f3b665cd805e4c72913870d09973def1b58` | Existing execution; score-QC, no expanded quarantine | null | null | FINAL score-QC FAIL; no retry | false | [summary](v7-evidence/wave7-selection/parent-terminal/summary.json) |
+
+W7 ranker / ranker+gate также отрицательны: 0.303191489 @ 0.324702381 и
+0.318181818 @ 0.382291667. Пять rankers + пять gates действительно завершили
+4000 updates; их не повторяли. W8 переиспользовала пять gates без нового fit
+или encoder inference. Quality null у legal/self — **не F1=0** и не измеренная
+плохая модель. [Общий collector](v7-evidence/wave7-selection/fixture-continuation/campaign-terminal.json).
+
+### Вторичные token/answer profiles — не span acceptance
+
+| Profile | Run / source SHA | Scope | SpanF1 | Actual tokenFPR | Вторичная характеристика / verdict | promoted | Evidence |
+|---|---|---|---:|---:|---|---|---|
+| Original frozen token profile | [49176255194](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49176255194) / `0b77a6928666095b2fa75ef42e7247cee60a4f35` | Same FULL5, original frozen C40 policy | 0.369230769 | 0.313318452 | TokenF1 **0.552562664**, secondary only | false | [profiles/result](v7-evidence/parallel-token-answer-sweep/result.json) |
+| Frozen honest own-C answer profile | [49176255194](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49176255194) / `0b77a6928666095b2fa75ef42e7247cee60a4f35` | Same FULL5, C selects answer-existence objective | 0.361655773 | 0.468005952 | AnswerF1 **0.566893424 @ answerFPR 0.339887640**; not token/span pass | false | [profiles/result](v7-evidence/parallel-token-answer-sweep/result.json) |
+
+## 2. Закрытые гипотезы — не повторять
+
+| Фаза | Run / source SHA | Dataset / policy | SpanF1 | Actual tokenFPR | Terminal verdict | promoted | Evidence |
+|---|---|---|---:|---:|---|---|---|
+| QC1300 / synthetic6000 before=after | [47638961113](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47638961113) / `e274889ddafd3473f985d3f7ce15f23828000a60` | V6 TRAIN/OOF, not VAL rescue; identical before/after recipe | 0.324050633 | 0.367187500 | CLOSED; training ΔF1=0 (no-op), не gain | false | [ordinary selection](v6-qc-evidence/ordinary-completed-selection.json) |
+| Silver250 | [47654004154](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47654004154) / `ae59756758736ddec6a9dbb85bff71be9f44714d` | V6 disjoint-policy outer OOF; silver arm | 0.356846473 | 0.422247024 | CLOSED; no confirmed inclusion/gain | false | [silver](v6-final-evidence/silver.json) |
+| V6 stacking | [47656167404](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47656167404) / `72fc14b483e0e08722fbd1f6fda050d5eaf31ac5` | V6 outer OOF; stack_gbm, not V7 FULL5 | 0.382795699 | 0.434895833 | CLOSED; no qualified improvement; freeze/final VAL not repeated | false | [stack](v6-final-evidence/stack.json) |
+
+Остальные закрытые направления со всеми run/SHA/metrics указаны в таблицах выше:
+**W1–W3** synthetic→gold adaptations, epochs/clause/TV0/2+1/stronger;
+**W4** multiview fusion; **W5–W6** GBM+DL/base/augmentation/start-end и оставшиеся
+fusion arms; **legal/self** — окончательные null-quality failures;
+**W7** hard-positive/negative ranker и clean gate; **W8** fixed-policy gate.
+Вариации/новые thresholds/seeds и «следующая волна» ими не разрешаются.
+
+## 3. Security supersession закрытой V6 campaign
+
+- Исторический source: `e49ccc244afaa1634d7d8bd66f9b88228e1041e3`, [final VAL run](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47663928832).
+- Старый активный путь: `.github/workflows/v6-final-campaign.yml` — **удалён из active workflows**.
+- Архив: [`v6-final-evidence/v6-final-campaign.yml.archived`](v6-final-evidence/v6-final-campaign.yml.archived).
+- SHA256 неизменённых байтов: `fa4d7e635bccea9c4cc113302eb4e15656b15666364f94990b96248b398090a4`, совпадает с обоими historical plans.
+- Причина retirement: закрытую кампанию нельзя оставлять исполняемой с push/manual/export и `contents: write`. Архив не имеет dispatch/write маршрута. **`scientific_change=false`.**
+- Старые Actions paths, V6 reports/receipts, plans и execution guards не переписаны. `verify_archive()` проверяет historical aggregates для editorial; live render отдельно проверяет SUCCESS/source/attempt=1 через Actions.
+
+## 4. Остаток P0B и следующих этапов — без текущего расширения scope
+
+- General `ci`: collection clean/full/research dependencies смешана; history-only self-pin tests ошибочно квалифицируют current tree. `tests/test_final_numeric_v6.py::test_registration_and_core_workflow_are_independently_pinned` и execution guards должны отклонять современный source: V7 `docs/protocol.md`, изменённый packaging tool и retired workflow — не старый V6 checkout. Это ожидаемый source fail-closed, не новая научная регрессия. Массового repin, skip/xfail нет.
+- ModernBERT full-env/`transformers` compatibility — отдельный dependency/collection долг; закрытый measured OOF result не требует нового обучения и не чинит современную full environment.
+- Исторические snapshot/source-pin конфликты прочих suites остаются P0B; historical plans и старые reports/receipts не изменяются.
+- Browser CSP harness остаётся незакрытым: [сохранённый incident](../../data/v6_authored_browser_incident.json). Это не запрос новой human-разметки.
+- `runtime_lineage=null`: reused VAL150 не удостоверяет новую model identity или independent acceptance; [runtime aggregate](p0-evidence/current-runtime-val150.json).
+- **Model-speed FAIL / speed-open**: lexical SUCCESS его не закрывает; [historical model scenarios](model-session-v5-part4-ci.json). Speed gates/production requirements неизменны.
+- Основной SpanF1 ниже договорного ориентира; **held acceptance отсутствует**. Вторичные token/answer показатели и зелёные mechanical checks не закрывают этот долг.
+- Структура НТО/календарный план и не-кодовые обязательства договора остаются отдельными. Расчётный ориентир промежуточного НТО — **до 24.03.2027**, с уточнением в АС «Фонд-М». Благодарность по п.7.4 включена через README template; PDF договора, персональные/банковские данные не публикуются.
+
+Механическая проверка P0: [local preflight](p0-evidence/local-preflight.json).
+Единственный [live editorial render 49294477927](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49294477927),
+source `5c88dac789306cfd734c9001b71d67a89f75d11f`, SUCCESS; [receipt](../../data/stage1_report_p0_receipt.json).
+После финального PR-checks отчёта — полная остановка; новых автономных разрешений нет.

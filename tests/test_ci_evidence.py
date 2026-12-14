@@ -279,3 +279,30 @@ def test_aggregate_only_semantic_publication_keeps_the_same_complete_suite_guard
     assert report['all_pass']is False
     assert 'cases'not in report and 'synthetic-only'not in output.read_text()
     assert report['publication_scope'].startswith('aggregate-only post-freeze')
+
+
+def test_closed_V6_workflow_is_byte_exact_but_no_longer_executable():
+    import hashlib
+    old = '.github/workflows/v6-final-campaign.yml'
+    assert not (ROOT / old).exists()
+    archived = ROOT / 'docs/reports/v6-final-evidence/v6-final-campaign.yml.archived'
+    actual = hashlib.sha256(archived.read_bytes()).hexdigest()
+    assert actual == 'fa4d7e635bccea9c4cc113302eb4e15656b15666364f94990b96248b398090a4'
+    for name in ('v6_final_campaign_plan.json', 'v6_final_numerical_plan.json'):
+        assert json.loads((ROOT / 'data' / name).read_text())['files_sha256'][old] == actual
+    for path in (ROOT / '.github/workflows').glob('*.yml'):
+        text = path.read_text()
+        workflow = yaml.load(text, Loader=yaml.BaseLoader)
+        assert workflow['permissions']['contents'] == 'read'
+        assert 'git push' not in text and 'git commit' not in text
+        assert 'tools/final_campaign_v6.py' not in text  # No indirect V6 export/publish dispatch.
+
+
+def test_semantic_only_collects_its_32_oracles_and_enforces_saved_outcomes():
+    workflow = yaml.load((ROOT / '.github/workflows/semantic.yml').read_text(), Loader=yaml.BaseLoader)
+    steps = workflow['jobs']['acceptance-32']['steps']
+    command = next(s['run'] for s in steps if s.get('run', '').startswith('python -m pytest'))
+    assert command == 'python -m pytest -q tests/test_semantic_acceptance.py --junitxml=out/semantic/junit.xml'
+    summary = next(s for s in steps if 'summarize_semantic.py' in s.get('run', ''))
+    assert summary['if'] == 'always()'
+    assert '--enforce' in summary['run'] and '--aggregate-only' in summary['run']

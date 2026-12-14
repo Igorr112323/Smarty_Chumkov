@@ -1,0 +1,164 @@
+{
+  "protocol_version": "1.0.0",
+  "formulas": {
+    "precision": "TP/(TP+FP)",
+    "recall": "TP/(TP+FN)",
+    "f1": "2*TP/(2*TP+FP+FN)",
+    "fpr": "FP/(FP+TN)",
+    "zero_denominator": 0
+  },
+  "n_pairs": 150,
+  "n_pairs_with_spans": 46,
+  "n_neg_pairs": 104,
+  "span_level": {
+    "tp": 26,
+    "fp": 43,
+    "fn": 23,
+    "tn": null,
+    "precision": 0.37681159420289856,
+    "recall": 0.5306122448979592,
+    "f1": 0.4406779661016949,
+    "fpr": null,
+    "denominators": {
+      "precision": 69,
+      "recall": 49,
+      "f1": 118,
+      "fpr": null
+    }
+  },
+  "token_level": {
+    "tp": 1085,
+    "fp": 982,
+    "fn": 434,
+    "tn": 2463,
+    "precision": 0.524915336236091,
+    "recall": 0.7142857142857143,
+    "f1": 0.6051310652537646,
+    "fpr": 0.28505079825834545,
+    "denominators": {
+      "precision": 2067,
+      "recall": 1519,
+      "f1": 3586,
+      "fpr": 3445
+    }
+  },
+  "pair_existence": {
+    "tp": 38,
+    "fp": 31,
+    "fn": 8,
+    "tn": 73,
+    "precision": 0.5507246376811594,
+    "recall": 0.8260869565217391,
+    "f1": 0.6608695652173913,
+    "fpr": 0.2980769230769231,
+    "denominators": {
+      "precision": 69,
+      "recall": 46,
+      "f1": 115,
+      "fpr": 104
+    }
+  },
+  "fragment_candidate_level": {
+    "tp": 26,
+    "fp": 43,
+    "fn": 59,
+    "tn": 1246,
+    "precision": 0.37681159420289856,
+    "recall": 0.3058823529411765,
+    "f1": 0.33766233766233766,
+    "fpr": 0.03335919317300233,
+    "denominators": {
+      "precision": 69,
+      "recall": 85,
+      "f1": 154,
+      "fpr": 1289
+    },
+    "universe_version": "audit-candidates-v1",
+    "out_of_universe_predictions": 0,
+    "candidate_universe_size": 1374
+  },
+  "legacy_pair_level": {
+    "tp": 26,
+    "fp": 31,
+    "fn": 20,
+    "tn": 73,
+    "precision": 0.45614035087719296,
+    "recall": 0.5652173913043478,
+    "f1": 0.5048543689320388,
+    "fpr": 0.2980769230769231,
+    "denominators": {
+      "precision": 57,
+      "recall": 46,
+      "f1": 103,
+      "fpr": 104
+    }
+  },
+  "pair_level": {
+    "tp": 26,
+    "fp": 31,
+    "fn": 20,
+    "tn": 73,
+    "precision": 0.45614035087719296,
+    "recall": 0.5652173913043478,
+    "f1": 0.5048543689320388,
+    "fpr": 0.2980769230769231,
+    "denominators": {
+      "precision": 57,
+      "recall": 46,
+      "f1": 103,
+      "fpr": 104
+    }
+  },
+  "fpr": 0.2980769230769231,
+  "type_accuracy": 0.5769230769230769,
+  "type_correct": 15,
+  "iou_threshold": 0.5,
+  "tokenization": {
+    "pattern": "\\S+",
+    "coverage": "either token endpoint inside inclusive span"
+  },
+  "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+  "dataset": {
+    "path": "out/data/val.jsonl",
+    "split": "val",
+    "sha256": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6",
+    "pairs": 150
+  },
+  "question_mode": "document_plus_answer",
+  "protected": false,
+  "acceptance": false,
+  "provenance": {
+    "created_utc": "2026-12-14T10:51:40.792683+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49267525701",
+    "run_id": "49267525701",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "pull_request",
+    "sha": "2f76c7818d76ce0755f7be0cbb7e1d44cd0d3acc",
+    "runner_sha": "72e7a3b54b3b4088dd753ec914b60c540983e69f",
+    "ref": "refs/pull/50/merge"
+  },
+  "runtime_lineage": null,
+  "target_status": {
+    "targets": {
+      "span_f1_min": 0.55,
+      "token_f1_min": 0.58,
+      "pair_f1_min": 0.65,
+      "token_fpr_max": 0.35,
+      "pair_fpr_max": 0.3,
+      "fragment_fpr_max": 0.2
+    },
+    "checks": {
+      "M1_span_f1": false,
+      "M2_token_f1": true,
+      "M3_pair_f1": true,
+      "M4_token_fpr": true,
+      "M5_pair_fpr": true,
+      "M6_fragment_fpr": true
+    },
+    "all_pass": false
+  },
+  "original_report_sha256": "7aadd6ebe2fae19ad00ab4293dc2399ed54a3872bfbfe93e38e2578cc8e5320e",
+  "source_manifests_sha256": "38791aef2fa181ca2c9a683339d19930aa5fa82ab40b6b7a247e6aa831902f31",
+  "evidence_note": "Compact Check copy; full SHA manifests are in the CI artifact."
+}

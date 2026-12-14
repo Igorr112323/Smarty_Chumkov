@@ -1,14 +1,14 @@
 {
   "schema": "stage1-CI-copied-configurations-v1",
   "provenance": {
-    "created_utc": "2026-12-06T15:43:47.220077+00:00",
-    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47668585012",
-    "run_id": "47668585012",
+    "created_utc": "2026-12-14T13:14:35.712628+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49294477927",
+    "run_id": "49294477927",
     "run_attempt": "1",
     "actor": "Igorr112323",
     "event": "workflow_dispatch",
-    "sha": "492e8605452fa06288cf306b2bac985f7785d161",
-    "runner_sha": "492e8605452fa06288cf306b2bac985f7785d161",
+    "sha": "5c88dac789306cfd734c9001b71d67a89f75d11f",
+    "runner_sha": "5c88dac789306cfd734c9001b71d67a89f75d11f",
     "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
   },
   "entries": [
@@ -8537,9 +8537,285 @@
       "control": false,
       "unit": "best active cell; not all15 distinct fits",
       "source": "docs/reports/negative-results-evidence/paired-training.json"
+    },
+    {
+      "group": "modern candidate CE",
+      "configuration": "deepvk/RuModernBERT-base / base",
+      "metric": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.3342696629213483,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 5754,
+          "denominators": {
+            "f1": 648,
+            "fpr": 5352,
+            "precision": 246,
+            "recall": 402
+          },
+          "f1": 0.26851851851851855,
+          "fn": 315,
+          "fp": 159,
+          "fpr": 0.029708520179372196,
+          "out_of_universe_predictions": 1,
+          "precision": 0.35365853658536583,
+          "recall": 0.21641791044776118,
+          "tn": 5193,
+          "tp": 87,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 402,
+            "fpr": 356,
+            "precision": 207,
+            "recall": 195
+          },
+          "f1": 0.43781094527363185,
+          "fn": 107,
+          "fp": 119,
+          "fpr": 0.3342696629213483,
+          "precision": 0.4251207729468599,
+          "recall": 0.4512820512820513,
+          "tn": 237,
+          "tp": 88
+        },
+        "n_neg_pairs": 356,
+        "n_pairs": 551,
+        "n_pairs_with_spans": 195,
+        "pair_existence": {
+          "denominators": {
+            "f1": 439,
+            "fpr": 356,
+            "precision": 244,
+            "recall": 195
+          },
+          "f1": 0.5694760820045558,
+          "fn": 70,
+          "fp": 119,
+          "fpr": 0.3342696629213483,
+          "precision": 0.5122950819672131,
+          "recall": 0.6410256410256411,
+          "tn": 237,
+          "tp": 125
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 402,
+            "fpr": 356,
+            "precision": 207,
+            "recall": 195
+          },
+          "f1": 0.43781094527363185,
+          "fn": 107,
+          "fp": 119,
+          "fpr": 0.3342696629213483,
+          "precision": 0.4251207729468599,
+          "recall": 0.4512820512820513,
+          "tn": 237,
+          "tp": 88
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 460,
+            "fpr": null,
+            "precision": 247,
+            "recall": 213
+          },
+          "f1": 0.3826086956521739,
+          "fn": 125,
+          "fp": 159,
+          "fpr": null,
+          "precision": 0.3562753036437247,
+          "recall": 0.4131455399061033,
+          "tn": null,
+          "tp": 88
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 17882,
+            "fpr": 13440,
+            "precision": 10486,
+            "recall": 7396
+          },
+          "f1": 0.5103455989262946,
+          "fn": 2833,
+          "fp": 5923,
+          "fpr": 0.4406994047619048,
+          "precision": 0.43515163074575625,
+          "recall": 0.616955110870741,
+          "tn": 7517,
+          "tp": 4563
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.6022727272727273,
+        "type_correct": 53
+      },
+      "F1_CI": [
+        0.3210412147505423,
+        0.4434782608695652
+      ],
+      "FPR_CI": [
+        0.380300219458639,
+        0.4987881411363332
+      ],
+      "scope": "conditional components /3outer folds; family selected on reused TRAIN",
+      "decision": "не прошёл inclusion; сохранён отрицательный point",
+      "control": false,
+      "unit": "fixed candidate arm;6exact refits not separate experiments",
+      "source": "docs/reports/stage1-evidence/modern-encoder.json"
+    },
+    {
+      "group": "modern candidate CE",
+      "configuration": "deepvk/RuModernBERT-small / small",
+      "metric": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.33707865168539325,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 5754,
+          "denominators": {
+            "f1": 652,
+            "fpr": 5352,
+            "precision": 250,
+            "recall": 402
+          },
+          "f1": 0.26993865030674846,
+          "fn": 314,
+          "fp": 162,
+          "fpr": 0.030269058295964126,
+          "out_of_universe_predictions": 1,
+          "precision": 0.352,
+          "recall": 0.21890547263681592,
+          "tn": 5190,
+          "tp": 88,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 404,
+            "fpr": 356,
+            "precision": 209,
+            "recall": 195
+          },
+          "f1": 0.4405940594059406,
+          "fn": 106,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.4258373205741627,
+          "recall": 0.4564102564102564,
+          "tn": 236,
+          "tp": 89
+        },
+        "n_neg_pairs": 356,
+        "n_pairs": 551,
+        "n_pairs_with_spans": 195,
+        "pair_existence": {
+          "denominators": {
+            "f1": 443,
+            "fpr": 356,
+            "precision": 248,
+            "recall": 195
+          },
+          "f1": 0.5778781038374717,
+          "fn": 67,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.5161290322580645,
+          "recall": 0.6564102564102564,
+          "tn": 236,
+          "tp": 128
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 404,
+            "fpr": 356,
+            "precision": 209,
+            "recall": 195
+          },
+          "f1": 0.4405940594059406,
+          "fn": 106,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.4258373205741627,
+          "recall": 0.4564102564102564,
+          "tn": 236,
+          "tp": 89
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 464,
+            "fpr": null,
+            "precision": 251,
+            "recall": 213
+          },
+          "f1": 0.38362068965517243,
+          "fn": 124,
+          "fp": 162,
+          "fpr": null,
+          "precision": 0.3545816733067729,
+          "recall": 0.41784037558685444,
+          "tn": null,
+          "tp": 89
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 17974,
+            "fpr": 13440,
+            "precision": 10578,
+            "recall": 7396
+          },
+          "f1": 0.5119617224880383,
+          "fn": 2795,
+          "fp": 5977,
+          "fpr": 0.4447172619047619,
+          "precision": 0.4349593495934959,
+          "recall": 0.622093023255814,
+          "tn": 7463,
+          "tp": 4601
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.6067415730337079,
+        "type_correct": 54
+      },
+      "F1_CI": [
+        0.32231404958677684,
+        0.44487446503906547
+      ],
+      "FPR_CI": [
+        0.38479586948299627,
+        0.502922340842186
+      ],
+      "scope": "conditional components /3outer folds; family selected on reused TRAIN",
+      "decision": "не прошёл inclusion; сохранён отрицательный point",
+      "control": false,
+      "unit": "fixed candidate arm;6exact refits not separate experiments",
+      "source": "docs/reports/stage1-evidence/modern-encoder.json"
     }
   ],
-  "configuration_count": 62,
+  "configuration_count": 64,
   "independent_study_count": null,
   "exact_refits_counted_as_new_experiments": false,
   "limits": "scoped arms / blend cells; no pooled cross-protocol causal ranking"

@@ -32,7 +32,7 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r requirements-ci.txt
       - name: Each oracle is a separate pytest; failures are never ignored
-        run: python -m pytest -q -m semantic --junitxml=out/semantic/junit.xml
+        run: python -m pytest -q tests/test_semantic_acceptance.py --junitxml=out/semantic/junit.xml
       - name: Publish aggregate-only counts of all 32 outcomes and enforce M7
         if: always()
         run: python tools/summarize_semantic.py --input out/semantic/cases --output out/semantic/semantic.json --enforce --aggregate-only
