@@ -73,6 +73,18 @@ original base threshold/NMS/count/min-length policy and must prove per-answer
 prediction subset and non-increasing FP/tokenFPR. This is a new constrained
 policy-selection hypothesis, not a new fit or a rescue of WAVE7's failed verdict.
 
+### Next wave actually completed, not only proposed
+
+[WAVE8 fixed-policy gate FULL5](v7-wave8-fixed-policy-gate-FULL5.md) was separately
+registered and executed once in run 49266076106, attempt 1, **SUCCESS**. No new fits
+or encoder inference: the five completed gates were adopted. Its actual primary
+result is **SpanF1 0.360313316 / tokenFPR 0.307366071 / TP 69 FP 101 FN 144**.
+Versus the unchanged frozen baseline it removes 4 FP but also 3 TP, so it still
+does not improve SpanF1 or pass 0.372. Both requested strong controls remain
+better. This follow-up does not rewrite WAVE7's negative verdict or grant VAL;
+the frozen champion remains `0.369230769`. Full paired uncertainty/raw audit
+bindings are in the linked report.
+
 ## Original input branches, now terminal
 
 Legal's amended256MiB attempt is an accepted final **TECHNICAL FAIL**. No larger
