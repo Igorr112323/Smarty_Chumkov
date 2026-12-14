@@ -38,6 +38,7 @@ def test_actual_authored_fold_heads_and_gate_remain_identical_when_outer_T_gold_
     def publish(report,name):no_plaintext(report);published.append(report)
     monkeypatch.setattr(w.c,'publish',publish)
     monkeypatch.setenv('GITHUB_RUN_ID','123');monkeypatch.setenv('GITHUB_SHA','a'*40);monkeypatch.setenv('GITHUB_RUN_ATTEMPT','1')
+    monkeypatch.setenv('SPANVER_SOURCE_SHA','a'*40)  # Authored fixture only; keep both synthetic provenance SHAs aligned.
     for kind in ('ranker','gate'):monkeypatch.setitem(repair.CONFIG[kind],'updates',4)
     # A smaller AUTHORED threshold vector saves test time; production registration
     # still fixes all102 entries and tests the full factorized grid separately.

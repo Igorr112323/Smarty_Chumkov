@@ -16,6 +16,7 @@ from test_v7_wave6_self_training import row,scores
 
 def context(monkeypatch):
     monkeypatch.setenv('GITHUB_RUN_ID','321');monkeypatch.setenv('GITHUB_SHA','a'*40);monkeypatch.setenv('GITHUB_RUN_ATTEMPT','1')
+    monkeypatch.setenv('SPANVER_SOURCE_SHA','a'*40)  # Authored fixtures only; never override real scientific provenance.
 
 
 @pytest.mark.parametrize('fatal',[False,True])
