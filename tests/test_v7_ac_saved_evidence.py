@@ -811,8 +811,9 @@ def authored_probe(context=None, check_id=901):
     context = context or ac.diagnostic_context(authored_context_inputs()[0])
     body = ac.probe_request(context)
     return {'id': check_id, 'head_sha': body['head_sha'], 'name': body['name'],
-            'external_id': body['external_id'], 'status': body['status'],
-            'output': body['output'], 'app': {'slug': 'github-actions'}}
+            'html_url': f'https://github.com/{ac.REPOSITORY}/runs/{check_id}',
+            'external_id': body['external_id'], 'status': body['status'], 'conclusion': None,
+            'output': {**body['output'], 'annotations_count': 0}, 'app': {'slug': 'github-actions'}}
 
 
 def test_p1a3_r2_minimal_probe_posts_before_every_full_guard(monkeypatch, tmp_path):
@@ -886,15 +887,16 @@ def test_p1a3_r2_parent_R_depth_three_and_full_stage_order():
     import inspect,yaml
     plan = r.strict_json((ac.ROOT/ac.PLAN).read_bytes())
     assert plan['base_commit'] == ac.BASE == '82c2cf73b55481208c7ce92297345ffe7b03215c'
-    assert plan['runner_parent'] == ac.RUNNER_PARENT == '1199c2a73f8f0f01206076cea2bc6d33e8fbe006'
-    assert plan['checkout_fetch_depth'] == 3
+    assert plan['runner_parent'] == ac.RUNNER_PARENT == 'b46f94500796ba4678a46c734a5d35bb94b0f276'
+    assert plan['scientific_reference'] == ac.SCIENTIFIC_REFERENCE == '1199c2a73f8f0f01206076cea2bc6d33e8fbe006'
+    assert plan['checkout_fetch_depth'] == 5
     original = ac.git_bytes('show', ac.BASE + ':' + ac.WORKFLOW)
     assert ac.structural_equivalence(original, (ac.ROOT/ac.WORKFLOW).read_bytes())
     workflow = yaml.load((ac.ROOT/ac.WORKFLOW).read_bytes(), Loader=yaml.BaseLoader)
     job = workflow['jobs'][ac.JOB]
     assert job == ac.expected_job()
     steps = job['steps']
-    assert steps[0]['with']['fetch-depth'] == '3'
+    assert steps[0]['with']['fetch-depth'] == '5'
     assert steps[1]['with']['python-version'] == '3.11.18'
     stages = [s.get('run','').split('--stage ',1)[1] for s in steps if '--stage ' in s.get('run','')]
     assert stages == ['api-probe','guard','dependencies','tests','verify','run','api-publish']
@@ -923,7 +925,7 @@ def test_p1a3_r2_missing_base_is_diagnostic_before_plan_or_payload(monkeypatch, 
 
 
 def test_p1a3_r2_science_golden_ast_schema_and_reference_are_exact():
-    reference = ac.git_bytes('show', ac.RUNNER_PARENT + ':tools/v7_ac_collect.py')
+    reference = ac.git_bytes('show', ac.SCIENTIFIC_REFERENCE + ':tools/v7_ac_collect.py')
     current = (ac.ROOT/'tools/v7_ac_collect.py').read_bytes()
     assert ac.scientific_guard(reference, current)
     assert ac.scientific_snapshot(current) == ac.scientific_snapshot(reference)
@@ -938,7 +940,7 @@ def test_p1a3_r2_science_golden_ast_schema_and_reference_are_exact():
 
 @pytest.mark.parametrize('node_name', ['point','selector_table','A_facts','gate_statistics','PUBLIC_SCHEMA','COUNT_KEYS'])
 def test_p1a3_r2_science_ast_mutations_fail_closed(node_name):
-    reference = ac.git_bytes('show', ac.RUNNER_PARENT + ':tools/v7_ac_collect.py')
+    reference = ac.git_bytes('show', ac.SCIENTIFIC_REFERENCE + ':tools/v7_ac_collect.py')
     tree = ast.parse((ac.ROOT/'tools/v7_ac_collect.py').read_bytes())
     for n in tree.body:
         if isinstance(n, ast.FunctionDef) and n.name == node_name:
@@ -955,11 +957,43 @@ def test_p1a3_r2_science_ast_mutations_fail_closed(node_name):
 
 
 def authored_sibling_jobs(context, queued=False):
-    jobs = [{'id': 1000+i, 'name': name, 'run_id': context['run_id'],
-             'status': 'queued' if queued else 'completed', 'conclusion': None if queued else 'skipped', 'steps': []}
-            for i,name in enumerate(ac.expected_old_jobs())]
-    return jobs + [{'id': 2000, 'name': ac.JOB, 'run_id': context['run_id'],
-                    'status': 'in_progress', 'conclusion': None, 'steps': []}]
+    def record(ident,name):
+        return {'id':ident,'name':name,'run_id':context['run_id'],'run_attempt':1,'head_sha':context['head_sha'],
+                'workflow_name':'ci', 'labels':['ubuntu-22.04'],
+                'html_url':f"https://github.com/{ac.REPOSITORY}/actions/runs/{context['run_id']}/job/{ident}",
+                'runner_id':None,'runner_name':None,'steps':[],
+                'status':'queued' if queued else 'completed','conclusion':None if queued else 'skipped'}
+    jobs = [record(1000+i,name) for i,name in enumerate(ac.expected_old_jobs())]
+    own = record(2000,ac.JOB)
+    own.update(status='in_progress',conclusion=None,runner_id=100001,runner_name='AUTHORED-RUNNER')
+    return jobs+[own]
+
+
+def authored_check_job(check,context):
+    # Real Jobs representation omits app/external_id: the individual Checks GET
+    # supplies those mandatory bindings. This is a typed projection, not a name.
+    return {'id':check['id'],'run_id':context['run_id'],'run_attempt':1,'head_sha':context['head_sha'],
+            'workflow_name':'ci','html_url':check['html_url'],'labels':[], 'runner_id':None,'runner_name':None,
+            'steps':[],'name':check['name'],'status':check['status'],'conclusion':check['conclusion']}
+
+
+class AuthoredJobsAPI:
+    def __init__(self,context,batches,*,visibility=None):
+        self.context,self.batches=context,batches
+        self.visibility=visibility or [True]*len(batches)
+        self.calls=[];self.jobs_calls=0
+        self.check=authored_probe(context)
+    def request(self,method,path,body=None,*,timeout=90):
+        assert method=='GET' and body is None
+        self.calls.append((method,path,timeout))
+        if path==f"actions/runs/{self.context['run_id']}/jobs?filter=latest&per_page=100":
+            assert 0<timeout<=10
+            index=min(self.jobs_calls,len(self.batches)-1);self.jobs_calls+=1
+            records=deepcopy(self.batches[index])
+            if self.visibility[index]:records.append(authored_check_job(self.check,self.context))
+            return {'jobs':records,'total_count':len(records)}
+        assert path=='check-runs/901'
+        return deepcopy(self.check)
 
 
 @pytest.mark.parametrize('pending', ['queued','missing','own-queued'])
@@ -969,18 +1003,13 @@ def test_p1a3_r2_jobs_wait_for_all_twelve_skips(pending):
     if pending == 'missing': first.pop(0)
     if pending == 'own-queued': first[-1]['status'] = 'queued'
     final = authored_sibling_jobs(context)
-    calls, pauses, now = [], [], [0.]
-    class JobsAPI:
-        def request(self, method, path, body=None, *, timeout):
-            assert method == 'GET' and path == 'actions/runs/123/jobs?filter=latest&per_page=100'
-            assert 0 < timeout <= 10
-            calls.append(path)
-            jobs = first if len(calls) == 1 else final
-            return {'jobs': jobs, 'total_count': len(jobs)}
+    pauses, now = [], [0.]
+    api = AuthoredJobsAPI(context,[first,final])
     def pause(seconds):
         pauses.append(seconds); now[0] += seconds
-    assert ac.await_sibling_quiescence(JobsAPI(), context, clock=lambda:now[0], pause=pause) == final
-    assert len(calls) == 2 and pauses == [1] and now[0] == 1
+    result = ac.await_sibling_quiescence(api, context, check_id=901, clock=lambda:now[0], pause=pause)
+    assert result['yaml_jobs'] == final and len(result['rest_records']) == 1
+    assert api.jobs_calls == 2 and pauses == [1] and now[0] == 1
 
 
 @pytest.mark.parametrize('step', [
@@ -993,24 +1022,20 @@ def test_p1a3_r2_any_executed_legacy_step_stops_immediately(step):
     class JobsAPI:
         def request(self, *a, **k): return {'jobs': jobs, 'total_count': 13}
     with pytest.raises(r.ProtocolError, match='^legacy_job_executed$'):
-        ac.await_sibling_quiescence(JobsAPI(), context, clock=lambda:0,
+        ac.await_sibling_quiescence(JobsAPI(), context, check_id=901, clock=lambda:0,
                                    pause=lambda n:pytest.fail('wait after actual legacy execution'))
 
 
 def test_p1a3_r2_sibling_timeout_is_bounded_ninety_seconds():
     context,_,_ = authored_context_inputs()
-    jobs = authored_sibling_jobs(context, queued=True)
-    now, calls, waits = [0.], [], []
-    class JobsAPI:
-        def request(self, method, path, body=None, *, timeout):
-            calls.append(timeout)
-            return {'jobs':jobs,'total_count':13}
+    now, waits = [0.], []
+    api = AuthoredJobsAPI(context,[authored_sibling_jobs(context,queued=True)])
     def pause(seconds):
         waits.append(seconds); now[0] += seconds
     with pytest.raises(r.ProtocolError, match='^sibling_jobs_not_quiescent$'):
-        ac.await_sibling_quiescence(JobsAPI(), context, clock=lambda:now[0], pause=pause)
-    assert now[0] == 90 and len(calls) == len(waits) == 90
-    assert all(x == 1 for x in waits) and all(0 < x <= 10 for x in calls)
+        ac.await_sibling_quiescence(api, context, check_id=901, clock=lambda:now[0], pause=pause)
+    assert now[0] == 90 and api.jobs_calls == len(waits) == 90
+    assert all(x == 1 for x in waits) and all(0 < t <= 10 for _,_,t in api.calls)
 
 
 @pytest.mark.parametrize('change,code', [('duplicate','sibling_job_set_mismatch'),('extra','sibling_job_set_mismatch'),
@@ -1022,7 +1047,10 @@ def test_p1a3_r2_sibling_set_and_run_are_exact(change,code):
     elif change == 'run': jobs[0]['run_id'] += 1
     elif change == 'legacy-result': jobs[0]['conclusion'] = 'success'
     elif change == 'own-result': jobs[-1].update(status='completed', conclusion='success')
-    with pytest.raises(r.ProtocolError, match='^'+code+'$'): ac.inspect_siblings(jobs,context)
+    api = AuthoredJobsAPI(context,[jobs])
+    with pytest.raises(r.ProtocolError, match='^'+code+'$'):
+        partition=ac.typed_jobs_partition(api,jobs,context,phase='probe',check_id=901)
+        ac.inspect_siblings(partition,context)
 
 
 @pytest.mark.parametrize('field,wrong', [('id',124),('head_sha','c'*40),('head_branch','main'),
@@ -1041,34 +1069,82 @@ def test_p1a3_r2_actions_api_run_binding_stays_exact(field,wrong,monkeypatch):
 
 
 class AuthoredDispatchHistory:
-    """Offline JSON responses for the exact historical exception and pagination."""
-    def __init__(self, context, extra_runs=()):
-        exception = ac.PRE_PAYLOAD_ATTEMPT
-        self.context, self.calls = context, []
-        self.run = deepcopy(exception['run'])
-        self.jobs = authored_sibling_jobs({'run_id':self.run['id']})
-        self.jobs[-1] = {**deepcopy(exception['job']), 'steps':deepcopy(exception['step_sequence'])}
-        self.checks, self.artifacts = [], []
-        self.runs = [deepcopy(self.run), {'id':context['run_id'], 'event':'workflow_dispatch',
-                    'head_branch':ac.BRANCH, 'head_sha':context['head_sha'], 'run_attempt':1}, *extra_runs]
-        self.other_jobs = {}
-    def request(self, method, path, body=None, **kwargs):
+    """Offline realistic typed responses for both immutable exceptions."""
+    def __init__(self,context,extra_runs=()):
+        self.context,self.calls=context,[]
+        first,second=ac.PRE_PAYLOAD_ATTEMPTS
+        self.run=deepcopy(first['run']);self.second_run=deepcopy(second['run'])
+        self.jobs=self.terminal_yaml(first);self.second_jobs=self.terminal_yaml(second)
+        self.checks,self.artifacts=[],[]
+        c=authored_probe(ac.historical_context(self.second_run),second['custom_check_id'])
+        c.update(status='completed',conclusion='neutral')
+        c['output'].update(title='P1A3 diagnostic stopped / no product PASS',
+                           summary=ac.canonical(second['failure_summary']).decode(),text=ac.STOP_MARKER)
+        self.second_checks=[c];self.second_artifacts=[]
+        self.second_jobs.append(authored_check_job(c,ac.historical_context(self.second_run)))
+        self.current_run={'id':context['run_id'],'event':'workflow_dispatch','head_branch':ac.BRANCH,
+            'head_sha':context['head_sha'],'run_attempt':1,'workflow_id':ac.WORKFLOW_ID,'path':ac.WORKFLOW,'name':'ci'}
+        self.runs=[self.run,self.second_run,self.current_run]
+        self.other_jobs={};self.ordinary_runs={};self.ordinary_checks={}
+        for run in extra_runs:
+            self.register_ordinary_dispatch(run['id'], **{k:v for k,v in run.items() if k!='id'})
+    def register_ordinary_dispatch(self, run_id, **overrides):
+        assert run_id not in self.ordinary_runs and run_id not in {r['id'] for r in self.runs}
+        run={**self.current_run,'id':run_id,'head_sha':'c'*40,'status':'completed','conclusion':'success',**overrides}
+        self.ordinary_runs[run_id]=run
+        self.other_jobs[run_id]=[]
+        self.runs.append(run)
+        return run
+    def validate_routes(self):
+        excluded={self.context['run_id'],*(e['run']['id'] for e in ac.PRE_PAYLOAD_ATTEMPTS)}
+        assert all(run['id'] in self.other_jobs and run['id'] in self.ordinary_runs
+                   for run in self.runs if run['id'] not in excluded), 'ordinary dispatch missing Jobs route'
+    @staticmethod
+    def terminal_yaml(exception):
+        jobs=authored_sibling_jobs(ac.historical_context(exception['run']))
+        jobs[-1].update(deepcopy(exception['job']),steps=deepcopy(exception['step_sequence']))
+        # Replacing the synthetic collector ID must also replace its exact URL.
+        own=jobs[-1]
+        own['html_url']=f"https://github.com/{ac.REPOSITORY}/actions/runs/{own['run_id']}/job/{own['id']}"
+        return jobs
+    def request(self,method,path,body=None,**kwargs):
         self.calls.append((method,path))
-        assert method == 'GET' and body is None and '/logs' not in path and '/zip' not in path
-        if path == 'actions/runs/49563242863': return self.run
-        if path.startswith('actions/runs/49563242863/jobs?'):
-            return {'jobs':self.jobs,'total_count':len(self.jobs)}
-        if path.startswith('commits/'+ac.RUNNER_PARENT+'/check-runs?'):
-            return {'check_runs':self.checks,'total_count':len(self.checks)}
-        if path.startswith('actions/runs/49563242863/artifacts?'):
-            return {'artifacts':self.artifacts,'total_count':len(self.artifacts)}
-        if path.startswith('actions/workflows/'):
-            assert path.startswith(ac.DISPATCH_HISTORY_PATH+'&per_page=100&page=')
-            page = int(path.rsplit('=',1)[1]); start = (page-1)*100
-            return {'workflow_runs':self.runs[start:start+100], 'total_count':len(self.runs)}
-        if path.startswith('actions/runs/') and '/jobs?filter=all&per_page=100&page=1' in path:
-            jobs = self.other_jobs.get(int(path.split('/')[2]), [])
-            return {'jobs':jobs,'total_count':len(jobs)}
+        assert method=='GET' and body is None and '/logs' not in path and '/zip' not in path
+        if path=='branches/arena%2Fa09b0669-smarty-chumkov':return {'commit':{'sha':ac.RUNNER_PARENT}}
+        from urllib.parse import urlsplit, parse_qsl
+        parsed = urlsplit(path)
+        key = (method, parsed.path, tuple(sorted(parse_qsl(parsed.query, keep_blank_values=True))))
+        def route(path, query=()):
+            return ('GET', path, tuple(sorted(query)))
+        for exception, run, jobs, checks, artifacts in zip(ac.PRE_PAYLOAD_ATTEMPTS,
+                (self.run,self.second_run),(self.jobs,self.second_jobs),
+                (self.checks,self.second_checks),(self.artifacts,self.second_artifacts)):
+            base = 'actions/runs/' + str(exception['run']['id'])
+            routes = {
+                route(base): lambda: run,
+                route(base+'/jobs', (('filter','all'),('per_page','100'),('page','1'))): lambda: {'jobs':jobs,'total_count':len(jobs)},
+                route(base+'/artifacts', (('per_page','100'),('page','1'))): lambda: {'artifacts':artifacts,'total_count':len(artifacts)},
+                route('commits/'+exception['run']['head_sha']+'/check-runs', (('filter','all'),('per_page','100'),('page','1'))): lambda: {'check_runs':checks,'total_count':len(checks)},
+            }
+            check_id = exception['custom_check_id']
+            if check_id is not None:
+                routes[route('check-runs/'+str(check_id))] = lambda: checks[0]
+            if key in routes:
+                return deepcopy(routes[key]())
+        history=urlsplit(ac.DISPATCH_HISTORY_PATH)
+        hq=tuple(sorted(parse_qsl(history.query)))
+        if parsed.path == history.path and key[2] in [tuple(sorted((*hq,('per_page','100'),('page',str(i))))) for i in range(1,12)]:
+            self.validate_routes()
+            page=int(dict(key[2])['page']);start=(page-1)*100
+            return deepcopy({'workflow_runs':self.runs[start:start+100],'total_count':len(self.runs)})
+        for ident, run in self.ordinary_runs.items():
+            base='actions/runs/'+str(ident)
+            if key==route(base): return deepcopy(run)
+            if key==route(base+'/jobs',(('filter','all'),('per_page','100'),('page','1'))):
+                jobs=self.other_jobs[ident]
+                return deepcopy({'jobs':jobs,'total_count':len(jobs)})
+        for ident, check in self.ordinary_checks.items():
+            if key==route('check-runs/'+str(ident)): return deepcopy(check)
         pytest.fail('unexpected authored API path')
 
 
@@ -1077,12 +1153,12 @@ def test_p1a3_r2_history_uses_only_dispatch_endpoint_and_exact_exception():
     # More than one page is authored here; no real history scan is performed.
     extras = [{'id':10000+i,'event':'workflow_dispatch','head_branch':ac.BRANCH} for i in range(99)]
     api = AuthoredDispatchHistory(context,extras)
-    plan = {'pre_payload_infrastructure_attempt':deepcopy(ac.PRE_PAYLOAD_ATTEMPT)}
+    plan = {'pre_payload_infrastructure_attempts':deepcopy(ac.PRE_PAYLOAD_ATTEMPTS)}
     assert ac.audit_dispatch_history(api,plan,context)
     listings = [p for _,p in api.calls if p.startswith('actions/workflows/')]
     assert listings == [ac.DISPATCH_HISTORY_PATH+'&per_page=100&page='+str(i) for i in (1,2)]
     assert 'event=workflow_dispatch&branch=arena%2Fa09b0669-smarty-chumkov' in ac.DISPATCH_HISTORY_PATH
-    assert (ac.ROOT/ac.PLAN).read_bytes() and r.strict_json((ac.ROOT/ac.PLAN).read_bytes())['pre_payload_infrastructure_attempt'] == ac.PRE_PAYLOAD_ATTEMPT
+    assert (ac.ROOT/ac.PLAN).read_bytes() and r.strict_json((ac.ROOT/ac.PLAN).read_bytes())['pre_payload_infrastructure_attempts'] == ac.PRE_PAYLOAD_ATTEMPTS
 
 
 @pytest.mark.parametrize('change', ['head','run-id','attempt','event','run-result','job-id','job-run','guard',
@@ -1098,7 +1174,7 @@ def test_p1a3_r2_pre_payload_exception_accepts_nothing_else(change):
     elif change == 'job-id': api.jobs[-1]['id'] += 1
     elif change == 'job-run': api.jobs[-1]['run_id'] += 1
     elif change in ('guard','api-probe','tests','collect'):
-        name = ac.PRE_PAYLOAD_ATTEMPT['steps'][change]['name']
+        name = ac.PRE_PAYLOAD_ATTEMPTS[0]['steps'][change]['name']
         next(s for s in api.jobs[-1]['steps'] if s['name'] == name)['conclusion'] = 'success'
     elif change == 'legacy-step': api.jobs[0]['steps'] = [{'status':'completed','conclusion':'success'}]
     elif change == 'legacy-result': api.jobs[0]['conclusion'] = 'success'
@@ -1108,27 +1184,27 @@ def test_p1a3_r2_pre_payload_exception_accepts_nothing_else(change):
     elif change == 'duplicate-job': api.jobs.append(deepcopy(api.jobs[-1]))
     elif change == 'extra-step': api.jobs[-1]['steps'].append({'name':'AUTHORED-EXTRA','status':'completed','conclusion':'success'})
     elif change == 'dependencies': api.jobs[-1]['steps'][6]['conclusion'] = 'success'
-    with pytest.raises(r.ProtocolError, match='^prior_collector_job_exists$'):
-        ac.verify_pre_payload_attempt(api,ac.PRE_PAYLOAD_ATTEMPT)
+    with pytest.raises(r.ProtocolError, match='^'+('historical_run_binding' if change in ('head','run-id','attempt','event','run-result') else 'prior_collector_job_exists')+'$'):
+        ac.verify_pre_payload_attempt(api,ac.PRE_PAYLOAD_ATTEMPTS[0])
 
 
 @pytest.mark.parametrize('other_id',[1,49563242864,99999999999])
 def test_p1a3_r2_any_other_past_or_future_collector_is_rejected(other_id):
     context,_,_ = authored_context_inputs()
     api = AuthoredDispatchHistory(context,[{'id':other_id,'event':'workflow_dispatch','head_branch':ac.BRANCH}])
-    api.other_jobs[other_id] = [{'name':ac.JOB,'status':'queued','conclusion':None}]
+    api.other_jobs[other_id] = [authored_sibling_jobs({**context,'run_id':other_id,'head_sha':'c'*40})[-1]]
     with pytest.raises(r.ProtocolError, match='^prior_collector_job_exists$'):
-        ac.audit_dispatch_history(api,{'pre_payload_infrastructure_attempt':ac.PRE_PAYLOAD_ATTEMPT},context)
+        ac.audit_dispatch_history(api,{'pre_payload_infrastructure_attempts':ac.PRE_PAYLOAD_ATTEMPTS},context)
 
 
 def test_p1a3_r2_exception_plan_pin_and_new_run_id_are_not_optional():
     context,_,_ = authored_context_inputs(); api = AuthoredDispatchHistory(context)
-    exception = deepcopy(ac.PRE_PAYLOAD_ATTEMPT); exception['job']['id'] += 1
+    exception = deepcopy(ac.PRE_PAYLOAD_ATTEMPTS[0]); exception['job']['id'] += 1
     with pytest.raises(r.ProtocolError, match='^plan_pre_payload_exception$'):
         ac.verify_pre_payload_attempt(api,exception)
-    context['run_id'] = ac.PRE_PAYLOAD_ATTEMPT['run']['id']
+    context['run_id'] = ac.PRE_PAYLOAD_ATTEMPTS[0]['run']['id']
     with pytest.raises(r.ProtocolError, match='^prior_collector_job_exists$'):
-        ac.audit_dispatch_history(api,{'pre_payload_infrastructure_attempt':ac.PRE_PAYLOAD_ATTEMPT},context)
+        ac.audit_dispatch_history(api,{'pre_payload_infrastructure_attempts':ac.PRE_PAYLOAD_ATTEMPTS},context)
     assert not api.calls
 
 
@@ -1264,8 +1340,426 @@ def test_p1a3_r2_partial_failure_publishes_only_bounded_progress(monkeypatch,tmp
 
 
 def test_p1a3_r2_only_skipped_legacy_steps_are_nonexecuted():
-    context,_,_ = authored_context_inputs(); jobs = authored_sibling_jobs(context)
-    jobs[0]['steps'] = [{'status':'completed','conclusion':'skipped'}]
-    assert ac.inspect_siblings(jobs,context)
-    jobs[0]['status'] = 'queued'; jobs[0]['conclusion'] = None
-    assert not ac.inspect_siblings(jobs,context)
+    # R3 strengthens the invariant to exact steps=[], including skipped steps.
+    context,_,_=authored_context_inputs();jobs=authored_sibling_jobs(context)
+    api=AuthoredJobsAPI(context,[jobs])
+    partition=ac.typed_jobs_partition(api,jobs,context,phase='probe',check_id=901)
+    assert not ac.inspect_siblings(partition,context)  # probe Jobs projection not visible yet
+    jobs[0]['steps']=[{'status':'completed','conclusion':'skipped'}]
+    with pytest.raises(r.ProtocolError,match='^legacy_job_executed$'):
+        ac.typed_jobs_partition(api,jobs,context,phase='probe',check_id=901)
+    jobs[0]['steps']=[];jobs[0]['status']='queued';jobs[0]['conclusion']=None
+    partition=ac.typed_jobs_partition(api,jobs,context,phase='probe',check_id=901)
+    assert not ac.inspect_siblings(partition,context)
+
+
+# P1A3S-R3: typed Jobs-vs-Checks partition. All data and ZIPs below are authored;
+# none of these fixtures is genuine evidence or invokes an online CLI stage.
+def authored_typed_records(context=None):
+    context=context or authored_context_inputs()[0]
+    check=authored_probe(context)
+    return context,authored_sibling_jobs(context)+[authored_check_job(check,context)],check
+
+
+def test_p1a3_r3_ready_means_thirteen_yaml_plus_individually_verified_own_probe():
+    context,records,check=authored_typed_records()
+    api=AuthoredJobsAPI(context,[records[:-1]])
+    partition=ac.typed_jobs_partition(api,records,context,phase='probe',check_id=901)
+    assert len(partition['yaml_jobs'])==13 and len(partition['rest_records'])==1
+    assert partition['checks']==[check] and ac.inspect_siblings(partition,context)
+    assert api.calls==[('GET','check-runs/901',90)]
+    assert 'external_id' not in records[-1] and 'app' not in records[-1]
+
+
+def test_p1a3_r3_own_probe_eventual_jobs_visibility_waits_without_relaxing_readiness():
+    context,_,_=authored_context_inputs();jobs=authored_sibling_jobs(context)
+    api=AuthoredJobsAPI(context,[jobs,jobs],visibility=[False,True]);now=[0.];waits=[]
+    def pause(seconds):waits.append(seconds);now[0]+=seconds
+    partition=ac.await_sibling_quiescence(api,context,check_id=901,clock=lambda:now[0],pause=pause)
+    assert api.jobs_calls==2 and waits==[1] and len(partition['yaml_jobs'])==13 and len(partition['checks'])==1
+
+
+@pytest.mark.parametrize('field,value',[
+    ('run_attempt',2),('head_sha','c'*40),('workflow_name','AUTHORED-WRONG'),('labels',[]),
+    ('html_url','https://github.com/AUTHORED/WRONG/job/2000'),('name','AUTHORED-THIRD-RUNNER')])
+def test_p1a3_r3_yaml_type_identity_cannot_be_replaced_by_name_or_empty_labels(field,value):
+    context,records,_=authored_typed_records();records[-2][field]=value
+    api=AuthoredJobsAPI(context,[records[:-1]])
+    with pytest.raises(r.ProtocolError,match='^sibling_job_set_mismatch$'):
+        ac.typed_jobs_partition(api,records,context,phase='probe',check_id=901)
+
+
+@pytest.mark.parametrize('field,value',[
+    ('steps',[{'status':'completed','conclusion':'skipped'}]),('runner_id',1234),('runner_name','AUTHORED-RUNNER'),
+    ('conclusion','success'),('steps',[{'status':'in_progress','conclusion':None}])])
+def test_p1a3_r3_any_legacy_steps_or_runner_is_rejected_before_check_io(field,value):
+    context,records,_=authored_typed_records();records[0][field]=value
+    class NeverCheckAPI:
+        def request(self,*a,**k):pytest.fail('Checks IO after forbidden legacy runner/step')
+    with pytest.raises(r.ProtocolError,match='^legacy_job_executed$'):
+        ac.typed_jobs_partition(NeverCheckAPI(),records,context,phase='probe',check_id=901)
+
+
+@pytest.mark.parametrize('field,value',[
+    ('run_attempt',2),('head_sha','c'*40),('workflow_name','AUTHORED-WRONG'),('labels',['ubuntu-22.04']),
+    ('runner_id',1),('runner_name','AUTHORED-RUNNER'),('steps',[{'status':'in_progress','conclusion':None}]),
+    ('html_url','https://github.com/AUTHORED/WRONG/runs/901'),('app',{'slug':'AUTHORED-OTHER-APP'}),
+    ('external_id','p1a3-ac-999-1'),('name','AUTHORED-FOREIGN-CHECK')])
+def test_p1a3_r3_rest_projection_is_not_a_general_empty_runner_allowlist(field,value):
+    context,records,_=authored_typed_records();records[-1][field]=value
+    api=AuthoredJobsAPI(context,[records[:-1]])
+    with pytest.raises(r.ProtocolError,match='^sibling_job_set_mismatch$'):
+        ac.typed_jobs_partition(api,records,context,phase='probe',check_id=901)
+
+
+@pytest.mark.parametrize('damage',['foreign-prefix','foreign-run','wrong-probe-id','part-two','app','annotations',
+                                   'head','html','name','completed','probe-text','probe-summary'])
+def test_p1a3_r3_individual_checks_get_is_mandatory_and_exact(damage):
+    context,records,_=authored_typed_records();api=AuthoredJobsAPI(context,[records[:-1]])
+    c=api.check
+    if damage=='foreign-prefix':c['external_id']='AUTHORED-FOREIGN-CHECK'
+    elif damage=='foreign-run':c['external_id']='p1a3-ac-124-1'
+    elif damage=='wrong-probe-id':
+        c['id']=902;c['html_url']=f'https://github.com/{ac.REPOSITORY}/runs/902'
+        records[-1]=authored_check_job(c,context)
+    elif damage=='part-two':
+        c['external_id']='p1a3-ac-123-2';c['name']=ac.PROBE_NAME+' part 2/2';records[-1]['name']=c['name']
+    elif damage=='app':c['app']['slug']='AUTHORED-OTHER-APP'
+    elif damage=='annotations':c['output']['annotations_count']=1
+    elif damage=='head':c['head_sha']='c'*40
+    elif damage=='html':c['html_url']='https://github.com/AUTHORED/WRONG/runs/901'
+    elif damage=='name':c['name']='AUTHORED-FOREIGN-CHECK'
+    elif damage=='completed':c.update(status='completed',conclusion='neutral');records[-1].update(status='completed',conclusion='neutral')
+    elif damage=='probe-text':c['output']['text']='AUTHORED-RAW-CANARY'
+    elif damage=='probe-summary':c['output']['summary']='{}'
+    class CheckAPI:
+        def request(self,method,path,body=None,**kwargs):
+            assert method=='GET' and path=='check-runs/'+str(c['id'])
+            return c
+    with pytest.raises(r.ProtocolError) as error:
+        ac.typed_jobs_partition(CheckAPI(),records,context,phase='probe',check_id=901)
+    assert error.value.args[0] in ('sibling_job_set_mismatch','probe_roundtrip_binding')
+
+
+def test_p1a3_r3_duplicate_probe_or_yaml_ids_are_never_counted_as_readiness():
+    context,records,_=authored_typed_records();api=AuthoredJobsAPI(context,[records[:-1]])
+    for index in (0,-1):
+        with pytest.raises(r.ProtocolError,match='^sibling_job_set_mismatch$'):
+            ac.typed_jobs_partition(api,records+[deepcopy(records[index])],context,phase='probe',check_id=901)
+
+
+@pytest.mark.parametrize('which',[0,1])
+def test_p1a3_r3_both_exact_terminal_exceptions_are_accepted_without_active_verifier(monkeypatch,which):
+    context,_,_=authored_context_inputs();api=AuthoredDispatchHistory(context)
+    monkeypatch.setattr(ac,'inspect_siblings',lambda *a,**k:pytest.fail('active-only verifier on history'))
+    partition=ac.verify_pre_payload_attempt(api,ac.PRE_PAYLOAD_ATTEMPTS[which])
+    assert len(partition['yaml_jobs'])==13 and len(partition['rest_records'])==which
+    assert all(j['steps']==[] and j['runner_id'] is None for j in partition['yaml_jobs'] if j['name']!=ac.JOB)
+
+
+@pytest.mark.parametrize('damage',['guard','dependencies','tests','verify','collect','upload','step-order',
+    'legacy-steps','legacy-runner','yaml-attempt','extra-yaml','check-prefix','check-part','check-status',
+    'check-app','check-annotations','check-code','check-phase','check-progress','check-text','artifact'])
+def test_p1a3_r3_R2_historical_exception_does_not_hide_any_payload_or_other_attempt(damage):
+    context,_,_=authored_context_inputs();api=AuthoredDispatchHistory(context)
+    own=next(j for j in api.second_jobs if j['name']==ac.JOB)
+    check=api.second_checks[0]
+    if damage in ('guard','dependencies','tests','verify','collect','upload'):
+        name=ac.PRE_PAYLOAD_ATTEMPTS[1]['steps'][damage]['name']
+        next(s for s in own['steps'] if s['name']==name)['conclusion']='success'
+    elif damage=='step-order':own['steps'][3:5]=list(reversed(own['steps'][3:5]))
+    elif damage=='legacy-steps':api.second_jobs[0]['steps']=[{'status':'completed','conclusion':'skipped'}]
+    elif damage=='legacy-runner':api.second_jobs[0]['runner_id']=123
+    elif damage=='yaml-attempt':api.second_jobs[0]['run_attempt']=2
+    elif damage=='extra-yaml':api.second_jobs.append(deepcopy(api.second_jobs[0]))
+    elif damage=='check-prefix':check['external_id']='p1a3-ac-999-1'
+    elif damage=='check-part':check['external_id']='p1a3-ac-49578733193-2'
+    elif damage=='check-status':check['conclusion']='success'
+    elif damage=='check-app':check['app']['slug']='AUTHORED-FOREIGN-APP'
+    elif damage=='check-annotations':check['output']['annotations_count']=1
+    elif damage in ('check-code','check-phase','check-progress'):
+        v=r.strict_json(check['output']['summary'])
+        if damage=='check-code':v['code']='no_complete_measurement'
+        elif damage=='check-phase':v['phase']='collect'
+        else:v['verified_artifacts']=1
+        check['output']['summary']=ac.canonical(v).decode()
+    elif damage=='check-text':check['output']['text']='AUTHORED-PARTIAL-PAYLOAD'
+    elif damage=='artifact':api.second_artifacts=[{'id':1}]
+    with pytest.raises(r.ProtocolError,match='^prior_collector_job_exists$'):
+        ac.verify_pre_payload_attempt(api,ac.PRE_PAYLOAD_ATTEMPTS[1])
+
+
+def test_p1a3_r3_terminal_partition_rejects_active_use_but_keeps_own_check_out_of_yaml():
+    context,_,_=authored_context_inputs();api=AuthoredDispatchHistory(context)
+    partition=ac.verify_pre_payload_attempt(api,ac.PRE_PAYLOAD_ATTEMPTS[1])
+    assert len(partition['yaml_jobs'])==13 and len(partition['rest_records'])==1
+    with pytest.raises(r.ProtocolError,match='^only_collector_may_execute$'):
+        ac.inspect_siblings(partition,ac.historical_context(api.second_run))
+
+
+def test_p1a3_r3_other_dispatch_cannot_hide_a_p1a3_check_without_yaml_collector():
+    context,_,_=authored_context_inputs();api=AuthoredDispatchHistory(context)
+    other={**api.current_run,'id':777,'head_sha':'c'*40}
+    c=authored_probe(ac.historical_context(other))
+    record=authored_check_job(c,ac.historical_context(other))
+    class ForeignAPI:
+        def request(self,method,path,body=None,**kwargs):
+            assert method=='GET'
+            if '/jobs?' in path:return {'jobs':[record],'total_count':1}
+            assert path=='check-runs/901';return c
+    with pytest.raises(r.ProtocolError,match='^prior_collector_job_exists$'):
+        ac.verify_noncollector_dispatch(ForeignAPI(),other)
+
+
+def test_p1a3_r3_scientific_reference_is_independent_of_runner_parent(monkeypatch):
+    reference=ac.git_bytes('show',ac.SCIENTIFIC_REFERENCE+':tools/v7_ac_collect.py')
+    calls=[]
+    def read(*args,**kwargs):
+        calls.append(args)
+        assert args==('show',ac.SCIENTIFIC_REFERENCE+':tools/v7_ac_collect.py')
+        return reference
+    monkeypatch.setattr(ac,'RUNNER_PARENT','c'*40)
+    monkeypatch.setattr(ac,'git_bytes',read)
+    assert ac.scientific_guard() and len(calls)==1
+    assert ac.SCIENTIFIC_REFERENCE=='1199c2a73f8f0f01206076cea2bc6d33e8fbe006'
+    assert ac.SCIENTIFIC_AST_SHA256=='114c092bf434595b8f9647ceb6b8ddd247daa921952ad933eda90cdae015ce2a'
+    assert ac.R_COLLECTOR_SHA256==r.sha(reference)
+
+
+def test_p1a3_r3_ordered_history_plan_and_attempt_budgets():
+    plan=r.strict_json((ac.ROOT/ac.PLAN).read_bytes())
+    assert plan['runner_parent']==ac.RUNNER_PARENT=='b46f94500796ba4678a46c734a5d35bb94b0f276'
+    assert plan['scientific_reference']==ac.SCIENTIFIC_REFERENCE
+    assert plan['checkout_fetch_depth']==5 and plan['pre_payload_infrastructure_attempts']==ac.PRE_PAYLOAD_ATTEMPTS
+    assert [e['run']['id'] for e in ac.PRE_PAYLOAD_ATTEMPTS]==[49563242863,49578733193]
+    assert [e['custom_checks'] for e in ac.PRE_PAYLOAD_ATTEMPTS]==[0,1]
+    assert ac.PROTOCOL['prior_zero_payload_attempts']==2 and ac.PROTOCOL['current_measurement_dispatches']==1
+    assert ac.PROTOCOL['total_collector_dispatches']==3 and not ac.PROTOCOL['R4_authorized']
+
+
+def test_p1a3_r3_get_only_adapter_cannot_issue_writes_even_through_a_dependency(monkeypatch):
+    context,_,_=authored_context_inputs();api=AuthoredDispatchHistory(context)
+    ordinary=api.register_ordinary_dispatch(47174211396,head_sha='bc5fbb2a23aae883bda4b2d73ebc419b1c6a9fc7')
+    ordinary_context=ac.historical_context(ordinary)
+    api.other_jobs[ordinary['id']]=authored_sibling_jobs(ordinary_context)[:2]
+    api.runs=[api.run,api.second_run,ordinary]
+    plan={'pre_payload_infrastructure_attempts':ac.PRE_PAYLOAD_ATTEMPTS,'parent_runs':ac.PARENT_RUNS}
+    def try_write(client,plan):return client.request('POST','check-runs',{'AUTHORED':'MUST-NOT-REACH-TRANSPORT'})
+    monkeypatch.setattr(ac,'authenticate_sources',try_write)
+    with pytest.raises(r.ProtocolError,match='^get_only_preflight_method$'):
+        ac.get_only_rehearsal(api,plan,ac.RUNNER_PARENT)
+    assert all(method=='GET' for method,_ in api.calls)
+
+
+class AuthoredPipelineAPI(AuthoredDispatchHistory):
+    """Fake Actions/Checks service, never a real token or HTTP request."""
+    def __init__(self,context,bindings):
+        super().__init__(context)
+        self.bindings={b.artifact_id:b for b in bindings}
+        self.live={};self.audit_snapshots=[];self.next_id=901
+        self.current_run.update(status='in_progress',conclusion=None)
+    def request(self,method,path,body=None,**kwargs):
+        if path=='check-runs' and method=='POST':
+            ident=self.next_id;self.next_id+=1
+            check=deepcopy(body)
+            check.update(id=ident,html_url=f'https://github.com/{ac.REPOSITORY}/runs/{ident}',app={'slug':'github-actions'})
+            check.setdefault('conclusion',None)
+            check['output']['annotations_count']=0
+            self.live[ident]=check
+            return deepcopy(check)
+        if path.startswith('check-runs/') and int(path.split('/')[1]) in self.live:
+            ident=int(path.split('/')[1]);check=self.live[ident]
+            if method=='PATCH':
+                for k,v in body.items():check[k]=deepcopy(v)
+                check['output']['annotations_count']=0
+            else:assert method=='GET' and body is None
+            return deepcopy(check)
+        if path=='actions/runs/'+str(self.context['run_id']):
+            assert method=='GET';return deepcopy(self.current_run)
+        if path.startswith('actions/runs/'+str(self.context['run_id'])+'/jobs?'):
+            assert method=='GET' and body is None
+            yaml=authored_sibling_jobs(self.context)
+            records=yaml+[authored_check_job(c,self.context) for c in self.live.values()]
+            self.audit_snapshots.append({'yaml':len(yaml),'rest':len(self.live),
+                                        'statuses':[(c['status'],c['conclusion']) for c in self.live.values()]})
+            return {'jobs':deepcopy(records),'total_count':len(records)}
+        for run in ac.PARENT_RUNS:
+            if path=='actions/runs/'+str(run['id']):assert method=='GET';return deepcopy(run)
+        if path.startswith('actions/artifacts/'):
+            assert method=='GET' and '/zip' not in path
+            b=self.bindings[int(path.split('/')[2])]
+            return {'id':b.artifact_id,'name':b.name,'size_in_bytes':b.size,'digest':'sha256:'+b.digest,'expired':False,
+                    'workflow_run':{'id':b.run,'head_sha':b.head,'head_branch':ac.BRANCH}}
+        return super().request(method,path,body,**kwargs)
+
+
+@pytest.mark.parametrize('parts',[1,2,3])
+def test_p1a3_r3_full_authored_guard_collect_publish_reconstruct_rehearsal(monkeypatch,tmp_path,parts):
+    # Full scientific execution on invented members only; fixed identities in
+    # the public test schema are metadata, not evidence of genuine artifact IO.
+    context,_,_=authored_context_inputs();minimal=ac.diagnostic_context(context)
+    w7,w8=authored_campaign()
+    original_bindings=d.committed_bindings()
+    packets={};bindings=[]
+    for index,b in enumerate(original_bindings):
+        members=w7[index] if index<5 else w8
+        raw=packet(sorted(members.items()),compression=zipfile.ZIP_STORED)
+        packets[b.artifact_id]=raw
+        bindings.append(r.Binding(b.run,b.head,b.artifact_id,b.name,len(raw),r.sha(raw)))
+    monkeypatch.setattr(d,'committed_bindings',lambda root=ac.ROOT:tuple(bindings))
+    plan={'parent_runs':deepcopy(ac.PARENT_RUNS),'pre_payload_infrastructure_attempts':deepcopy(ac.PRE_PAYLOAD_ATTEMPTS)}
+    api=AuthoredPipelineAPI(context,bindings)
+    private=tmp_path/'authored-private'
+    monkeypatch.setattr(ac,'CONTROL',private/'control.json')
+    monkeypatch.setattr(ac,'TEST_RECEIPT',private/'tests.json')
+    monkeypatch.setattr(ac,'FAILURE',private/'failure.json')
+    monkeypatch.setattr(ac,'PUBLIC',tmp_path/'authored-public')
+    monkeypatch.setattr(ac,'check_id_from_env',lambda:901)
+    monkeypatch.setattr(ac,'runner_context',lambda:(plan,context))
+    downloaded=[]
+    def synthetic_zip(binding,target):
+        assert binding in bindings
+        fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        with os.fdopen(fd,'wb') as handle:handle.write(packets[binding.artifact_id])
+        downloaded.append(target)
+    monkeypatch.setattr(r,'gh_zip',synthetic_zip)
+    ac.api_probe(api,minimal,output_path=tmp_path/'authored-output')
+    ac.online_guard(api,plan,context)
+    ac.TEST_RECEIPT.write_bytes(ac.canonical({'collected':214,'passed':214,
+        'groups':{'P1A':164,'P1':14,'W7':1,'W8':10,'CI_evidence':25},'skips':0,'xfails':0,'deselected':0}))
+    ac.collect(api,plan,context,901)
+    assert len(downloaded)==6 and all(not p.parent.exists() for p in downloaded)
+    raw=ac.regular_bytes(ac.PUBLIC/ac.JSON_NAME,ac.MAX_RAW)
+    md=ac.regular_bytes(ac.PUBLIC/ac.MD_NAME,128*1024)
+    size=len(base64.b64encode(ac.deterministic_gzip(raw)))
+    monkeypatch.setattr(ac,'PART_CHARS',(size+parts-1)//parts)
+    assert ac.api_publish(api,minimal,901,'success','success')
+    assert len(api.audit_snapshots)==3
+    assert all(s=={'yaml':13,'rest':1,'statuses':[('in_progress',None)]} for s in api.audit_snapshots)
+    checks=list(api.live.values())
+    assert len(checks)==parts and all(c['status']=='completed' and c['conclusion']=='neutral' for c in checks)
+    result,receipt=ac.reconstruct_return_channel(checks,context)
+    assert ac.encode(result,context)==raw and ac.render_markdown(result)==md and receipt['part_count']==parts
+    records=authored_sibling_jobs(context)+[authored_check_job(c,context) for c in checks]
+    final=ac.typed_jobs_partition(api,records,context,phase='published',check_id=901)
+    assert len(final['yaml_jobs'])==13 and len(final['rest_records'])==parts
+    with pytest.raises(r.ProtocolError,match='^sibling_job_set_mismatch$'):
+        ac.typed_jobs_partition(api,records,context,phase='probe',check_id=901)
+    assert not (ac.ROOT/'docs/reports/p1a3-ac-saved-evidence.md').exists()
+
+
+def test_p1a3_r3_post_publication_parser_does_not_admit_parts_two_three_pre_publish(authored_public_report,monkeypatch):
+    context=authored_public_report['runner'];raw=ac.encode(authored_public_report)
+    size=len(base64.b64encode(ac.deterministic_gzip(raw)))
+    monkeypatch.setattr(ac,'PART_CHARS',(size+2)//3)
+    checks=authored_checks(authored_public_report)
+    for c in checks:
+        c['html_url']=f"https://github.com/{ac.REPOSITORY}/runs/{c['id']}"
+        c['output']['annotations_count']=0
+    records=authored_sibling_jobs(context)+[authored_check_job(c,context) for c in checks]
+    class CompletedAPI:
+        def request(self,method,path,body=None,**kwargs):
+            assert method=='GET';return next(c for c in checks if path=='check-runs/'+str(c['id']))
+    parsed=ac.typed_jobs_partition(CompletedAPI(),records,context,phase='published',check_id=1)
+    assert len(parsed['rest_records'])==3
+    with pytest.raises(r.ProtocolError,match='^sibling_job_set_mismatch$'):
+        ac.typed_jobs_partition(CompletedAPI(),records,context,phase='probe',check_id=1)
+
+
+@pytest.mark.parametrize('index',[0,1])
+def test_r3_historical_run_id_pinned_endpoint(index):
+    context,_,_ = authored_context_inputs()
+    api=AuthoredDispatchHistory(context)
+    exception=ac.PRE_PAYLOAD_ATTEMPTS[index]
+    (api.run if index == 0 else api.second_run)['id'] += 1
+    with pytest.raises(r.ProtocolError,match='^historical_run_binding$'):
+        ac.verify_pre_payload_attempt(api,exception)
+    base='actions/runs/'+str(exception['run']['id'])
+    paths=[p for _,p in api.calls]
+    assert base in paths and base+'/jobs?filter=all&per_page=100&page=1' in paths
+    assert base+'/artifacts?per_page=100&page=1' in paths
+    assert 'commits/'+exception['run']['head_sha']+'/check-runs?filter=all&per_page=100&page=1' in paths
+
+
+def test_r3_unexpected_authored_path():
+    context,_,_ = authored_context_inputs()
+    with pytest.raises(pytest.fail.Exception,match='unexpected authored API path'):
+        AuthoredDispatchHistory(context).request('GET','actions/runs/123456789/jobs?filter=all&per_page=100&page=1')
+
+
+def test_r3_all_literal_codes_have_sanitized_failure_receipts():
+    import ast
+    context,_,_=authored_context_inputs()
+    context=ac.diagnostic_context(context)
+    for path in (ac.ROOT/'tools/v7_ac_collect.py',ac.ROOT/'tools/v7_ac_evidence_reader.py'):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if not isinstance(node,ast.Call) or not isinstance(node.func,ast.Name) or node.func.id not in ('require','fail','ProtocolError'):
+                continue
+            i=1 if node.func.id=='require' else 0
+            if len(node.args)<=i or not isinstance(node.args[i],ast.Constant) or not isinstance(node.args[i].value,str):
+                continue
+            code=node.args[i].value
+            assert code in ac.FAILURE_CODES
+            value=ac.failure_value('collect',r.ProtocolError(code),context)
+            assert value['code']==code and value['api_status'] is None
+    value=ac.failure_value('collect',ValueError('secret-example'),context)
+    assert value['code']=='internal_stage_error' and 'secret-example' not in str(value)
+
+
+def test_ordinary_dispatch_without_registered_jobs_route_is_invalid_fixture():
+    context,_,_=authored_context_inputs();api=AuthoredDispatchHistory(context)
+    api.runs.append({**api.current_run,'id':47174211396})
+    with pytest.raises(AssertionError,match='ordinary dispatch missing Jobs route'):
+        api.validate_routes()
+
+@pytest.mark.parametrize('damage', ['none','collector','check','second','second_collector'])
+def test_r3_ordinary_dispatch_routes_and_mutations(damage):
+    context,_,_=authored_context_inputs();api=AuthoredDispatchHistory(context)
+    ordinary=api.register_ordinary_dispatch(47174211396,head_sha='bc5fbb2a23aae883bda4b2d73ebc419b1c6a9fc7')
+    ctx=ac.historical_context(ordinary)
+    api.other_jobs[ordinary['id']]=authored_sibling_jobs(ctx)[:2]
+    if damage=='collector': api.other_jobs[ordinary['id']].append(authored_sibling_jobs(ctx)[-1])
+    if damage=='check':
+        c=authored_probe(ctx,902);api.ordinary_checks[902]=c
+        api.other_jobs[ordinary['id']].append(authored_check_job(c,ctx))
+    if damage in ('second','second_collector'):
+        extra=api.register_ordinary_dispatch(47174211397)
+        if damage=='second_collector': api.other_jobs[extra['id']].append(authored_sibling_jobs(ac.historical_context(extra))[-1])
+    plan={'pre_payload_infrastructure_attempts':deepcopy(ac.PRE_PAYLOAD_ATTEMPTS)}
+    if damage in ('collector','check','second_collector'):
+        with pytest.raises(r.ProtocolError,match='^prior_collector_job_exists$'): ac.audit_dispatch_history(api,plan,context)
+    else:
+        assert ac.audit_dispatch_history(api,plan,context)
+    assert ('GET','actions/runs/47174211396/jobs?filter=all&per_page=100&page=1') in api.calls
+
+@pytest.mark.parametrize('query',['filter=all&per_page=500&page=1','filter=all&per_page=100&page=2','filter=all&per_page=100'])
+def test_r3_ordinary_fixture_rejects_unregistered_query(query):
+    context,_,_=authored_context_inputs();api=AuthoredDispatchHistory(context);api.register_ordinary_dispatch(47174211396)
+    with pytest.raises(pytest.fail.Exception,match='unexpected authored API path'):
+        api.request('GET','actions/runs/47174211396/jobs?'+query)
+
+@pytest.mark.parametrize('code',['A_candidate_alignment','C_gate_shape_range','aggregate_JSON_limit'])
+def test_r3_collect_failure_check_preserves_exact_fixed_code(monkeypatch,tmp_path,code):
+    context,_,_=authored_context_inputs(); minimal=ac.diagnostic_context(context)
+    api=AuthoredPipelineAPI(context,())
+    private=tmp_path/'private'
+    monkeypatch.setattr(ac,'CONTROL',private/'control.json')
+    monkeypatch.setattr(ac,'FAILURE',private/'failure.json')
+    monkeypatch.setattr(ac,'TEST_RECEIPT',private/'tests.json')
+    monkeypatch.setattr(ac,'check_id_from_env',lambda:901)
+    monkeypatch.setattr(ac,'authenticate_sources',lambda *args: {b.artifact_id:{} for b in d.committed_bindings()})
+    def synthetic_failure(*args,**kwargs):
+        raise r.ProtocolError(code)
+    monkeypatch.setattr(r,'read_bound',synthetic_failure)
+    ac.api_probe(api,minimal,output_path=tmp_path/'output')
+    ac.online_guard(api,{'pre_payload_infrastructure_attempts':deepcopy(ac.PRE_PAYLOAD_ATTEMPTS)},context)
+    ac.TEST_RECEIPT.write_bytes(ac.canonical({'collected':214,'passed':214,
+        'groups':{'P1A':164,'P1':14,'W7':1,'W8':10,'CI_evidence':25},'skips':0,'xfails':0,'deselected':0}))
+    with pytest.raises(r.ProtocolError,match='^'+code+'$') as error:
+        ac.collect(api,{},context,901)
+    ac.record_stage_failure('collect',error.value,minimal)
+    assert not ac.api_publish(api,minimal,901,'failure','success')
+    check=api.live[901]
+    receipt=r.strict_json(check['output']['summary'])
+    assert check['conclusion']=='neutral' and check['output']['text']==ac.STOP_MARKER
+    assert receipt['phase']=='collect' and receipt['code']==code and receipt['api_status'] is None

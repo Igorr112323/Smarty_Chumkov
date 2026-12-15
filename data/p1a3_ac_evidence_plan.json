@@ -104,9 +104,9 @@
   },
   "base_commit": "82c2cf73b55481208c7ce92297345ffe7b03215c",
   "branch": "arena/a09b0669-smarty-chumkov",
-  "checkout_fetch_depth": 3,
+  "checkout_fetch_depth": 5,
   "files_sha256": {
-    ".github/workflows/ci.yml": "c2694148f63ca294d6f3874896e9421a9955a45b7278a638bf37dad7bdc4e441",
+    ".github/workflows/ci.yml": "b6942f2d17ee330f5aec553ae2f222018e29ee1d34e6cab8103f8a2b0a52f8d5",
     "requirements-ci.txt": "f24ebe76a695f781bda3af50a2392c195a81467e94c3d4bacd14599030b06dcf",
     "requirements-stage1-modern.txt": "145acb1f9e142d6ccebfa1e580e3966668a4cac429ae31347d8e1159f2c3e90b",
     "requirements-train-lexical.txt": "af84a747329a3f82dc50ff42cf2ed7db75e13470511d407f30f55542087d49b9",
@@ -115,11 +115,11 @@
     "requirements-v7-wave6.txt": "847c9831f261606578eecf8b90b156ddc8d4b37d3cc8f8f6dd288db30755ac65",
     "requirements-v7-wave7-selection.txt": "c2090d1b22cac57dd4859b2085c5a7a49995d6106e1c4b04f3509c922955f7e4",
     "tests/test_ci_evidence.py": "34fe95732823ef44ec9915a34471fe82be0e11fc63edfa6431e9336f40a37393",
-    "tests/test_v7_ac_saved_evidence.py": "663eb8f293f56fb6e7963c64bbe6101321f5912128aead5c55aeb3862f8ed5e0",
+    "tests/test_v7_ac_saved_evidence.py": "88a81d79af97ac34291ad7d942c241047136513e9ad5473feffa32e75a798604",
     "tests/test_v7_selection_repair.py": "54493f381194a5766f029529629bf908509752982eeacfb695cf3f70a780b92e",
     "tests/test_v7_span_mechanism_diagnostic.py": "c3b8e9d97107b3d4c25f34d5af4324c1ec1c4bd54fc1b7dc3c4c43191c102568",
     "tests/test_v7_wave8_fixed_policy_gate.py": "e724279adcf9e00a05c89eab197e0727becf1d64897057ba58837b94a5f4ed38",
-    "tools/v7_ac_collect.py": "65255a780974c33e40a1bbfa719ecdcfcf425543bf8dc51cc3a78db96c4fdeda",
+    "tools/v7_ac_collect.py": "66f5fd09fca3ff8f64c0483ba619cbfe447101db4e32a21610c4abaf07f941b7",
     "tools/v7_ac_evidence_reader.py": "15332a657a6ce92f59f379c8b2ea8a06ab27dd2c9348e93f7880b51471c84982"
   },
   "historical_sha256": {
@@ -153,150 +153,325 @@
       "status": "completed"
     }
   ],
-  "pre_payload_infrastructure_attempt": {
-    "custom_check_prefix": "p1a3-ac-49563242863-",
-    "custom_checks": 0,
-    "job": {
-      "conclusion": "failure",
-      "id": 152608440177,
-      "name": "p1a3-ac-evidence",
-      "run_id": 49563242863,
-      "status": "completed"
-    },
-    "legacy_conclusion": "skipped",
-    "legacy_jobs": [
-      "ownership-policy",
-      "tests",
-      "v7-authored-training-current",
-      "v7-wave2-authored-current",
-      "v7-authored-modern-current",
-      "v7-integrity-historical-fixtures",
-      "v7-training-infrastructure-historical-fixtures",
-      "v6-historical-fixtures",
-      "v7-sealed-source-historical-fixtures",
-      "v7-wave2-historical-code-gate",
-      "annotation-ui-fixtures",
-      "public-evidence"
-    ],
-    "run": {
-      "conclusion": "failure",
-      "event": "workflow_dispatch",
-      "head_branch": "arena/a09b0669-smarty-chumkov",
-      "head_sha": "1199c2a73f8f0f01206076cea2bc6d33e8fbe006",
-      "id": 49563242863,
-      "name": "ci",
-      "path": ".github/workflows/ci.yml",
-      "run_attempt": 1,
-      "status": "completed",
-      "workflow_id": 418451279
-    },
-    "step_sequence": [
-      {
-        "conclusion": "success",
-        "name": "Set up job",
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "name": "Run actions/checkout@v4",
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "name": "Run actions/setup-python@v5",
-        "status": "completed"
-      },
-      {
+  "pre_payload_infrastructure_attempts": [
+    {
+      "custom_check_id": null,
+      "custom_check_prefix": "p1a3-ac-49563242863-",
+      "custom_checks": 0,
+      "failure_summary": null,
+      "job": {
         "conclusion": "failure",
-        "name": "Genuine first-attempt event, history, source and executable guard",
+        "id": 152608440177,
+        "name": "p1a3-ac-evidence",
+        "run_id": 49563242863,
         "status": "completed"
       },
-      {
-        "conclusion": "skipped",
-        "name": "Checks API roundtrip before any artifact payload IO",
-        "status": "completed"
-      },
-      {
-        "conclusion": "skipped",
-        "name": "Checks API probe sanitized HTTP status ",
-        "status": "completed"
-      },
-      {
-        "conclusion": "skipped",
-        "name": "Original locked W7 numerical environment, no new dependency pins",
-        "status": "completed"
-      },
-      {
-        "conclusion": "skipped",
-        "name": "Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection",
-        "status": "completed"
-      },
-      {
-        "conclusion": "skipped",
-        "name": "Structural equivalence, scope and byte-identical historical exporter",
-        "status": "completed"
-      },
-      {
-        "conclusion": "skipped",
-        "name": "Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup",
-        "status": "completed"
-      },
-      {
-        "conclusion": "skipped",
-        "name": "Guarded API-only neutral diagnostic publication, including fixed failure receipt",
-        "status": "completed"
-      },
-      {
-        "conclusion": "skipped",
-        "name": "Run actions/upload-artifact@v4",
-        "status": "completed"
-      },
-      {
-        "conclusion": "skipped",
-        "name": "Post Run actions/setup-python@v5",
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "name": "Post Run actions/checkout@v4",
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "name": "Complete job",
-        "status": "completed"
-      }
-    ],
-    "steps": {
-      "api-probe": {
-        "conclusion": "skipped",
-        "name": "Checks API roundtrip before any artifact payload IO"
-      },
-      "collect": {
-        "conclusion": "skipped",
-        "name": "Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup"
-      },
-      "guard": {
+      "legacy_conclusion": "skipped",
+      "legacy_jobs": [
+        "ownership-policy",
+        "tests",
+        "v7-authored-training-current",
+        "v7-wave2-authored-current",
+        "v7-authored-modern-current",
+        "v7-integrity-historical-fixtures",
+        "v7-training-infrastructure-historical-fixtures",
+        "v6-historical-fixtures",
+        "v7-sealed-source-historical-fixtures",
+        "v7-wave2-historical-code-gate",
+        "annotation-ui-fixtures",
+        "public-evidence"
+      ],
+      "run": {
         "conclusion": "failure",
-        "name": "Genuine first-attempt event, history, source and executable guard"
+        "event": "workflow_dispatch",
+        "head_branch": "arena/a09b0669-smarty-chumkov",
+        "head_sha": "1199c2a73f8f0f01206076cea2bc6d33e8fbe006",
+        "id": 49563242863,
+        "name": "ci",
+        "path": ".github/workflows/ci.yml",
+        "run_attempt": 1,
+        "status": "completed",
+        "workflow_id": 418451279
       },
-      "tests": {
-        "conclusion": "skipped",
-        "name": "Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection"
-      }
+      "step_sequence": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "failure",
+          "name": "Genuine first-attempt event, history, source and executable guard",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Checks API roundtrip before any artifact payload IO",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Checks API probe sanitized HTTP status ",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Original locked W7 numerical environment, no new dependency pins",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Structural equivalence, scope and byte-identical historical exporter",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Guarded API-only neutral diagnostic publication, including fixed failure receipt",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "status": "completed"
+        }
+      ],
+      "steps": {
+        "api-probe": {
+          "conclusion": "skipped",
+          "name": "Checks API roundtrip before any artifact payload IO"
+        },
+        "collect": {
+          "conclusion": "skipped",
+          "name": "Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup"
+        },
+        "dependencies": {
+          "conclusion": "skipped",
+          "name": "Original locked W7 numerical environment, no new dependency pins"
+        },
+        "guard": {
+          "conclusion": "failure",
+          "name": "Genuine first-attempt event, history, source and executable guard"
+        },
+        "tests": {
+          "conclusion": "skipped",
+          "name": "Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection"
+        },
+        "upload": {
+          "conclusion": "skipped",
+          "name": "Run actions/upload-artifact@v4"
+        },
+        "verify": {
+          "conclusion": "skipped",
+          "name": "Structural equivalence, scope and byte-identical historical exporter"
+        }
+      },
+      "uploaded_artifacts": 0
     },
-    "uploaded_artifacts": 0
-  },
+    {
+      "custom_check_id": 152664354895,
+      "custom_check_prefix": "p1a3-ac-49578733193-",
+      "custom_checks": 1,
+      "failure_summary": {
+        "api_status": null,
+        "code": "sibling_job_set_mismatch",
+        "head_sha": "b46f94500796ba4678a46c734a5d35bb94b0f276",
+        "phase": "guard",
+        "plan_sha256": null,
+        "run_id": 49578733193,
+        "status": "GUARD_FAILED",
+        "verified_artifacts": 0
+      },
+      "job": {
+        "conclusion": "failure",
+        "id": 152663940285,
+        "name": "p1a3-ac-evidence",
+        "run_id": 49578733193,
+        "status": "completed"
+      },
+      "legacy_conclusion": "skipped",
+      "legacy_jobs": [
+        "ownership-policy",
+        "tests",
+        "v7-authored-training-current",
+        "v7-wave2-authored-current",
+        "v7-authored-modern-current",
+        "v7-integrity-historical-fixtures",
+        "v7-training-infrastructure-historical-fixtures",
+        "v6-historical-fixtures",
+        "v7-sealed-source-historical-fixtures",
+        "v7-wave2-historical-code-gate",
+        "annotation-ui-fixtures",
+        "public-evidence"
+      ],
+      "run": {
+        "conclusion": "failure",
+        "event": "workflow_dispatch",
+        "head_branch": "arena/a09b0669-smarty-chumkov",
+        "head_sha": "b46f94500796ba4678a46c734a5d35bb94b0f276",
+        "id": 49578733193,
+        "name": "ci",
+        "path": ".github/workflows/ci.yml",
+        "run_attempt": 1,
+        "status": "completed",
+        "workflow_id": 418451279
+      },
+      "step_sequence": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Checks API roundtrip before any artifact payload IO",
+          "status": "completed"
+        },
+        {
+          "conclusion": "failure",
+          "name": "Genuine first-attempt event, history, source and executable guard",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Original locked W7 numerical environment, no new dependency pins",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Structural equivalence, scope and byte-identical historical exporter",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup",
+          "status": "completed"
+        },
+        {
+          "conclusion": "failure",
+          "name": "Guarded API-only neutral diagnostic publication, including fixed failure receipt",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Checks API probe sanitized HTTP status ",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "status": "completed"
+        }
+      ],
+      "steps": {
+        "api-probe": {
+          "conclusion": "success",
+          "name": "Checks API roundtrip before any artifact payload IO"
+        },
+        "collect": {
+          "conclusion": "skipped",
+          "name": "Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup"
+        },
+        "dependencies": {
+          "conclusion": "skipped",
+          "name": "Original locked W7 numerical environment, no new dependency pins"
+        },
+        "guard": {
+          "conclusion": "failure",
+          "name": "Genuine first-attempt event, history, source and executable guard"
+        },
+        "tests": {
+          "conclusion": "skipped",
+          "name": "Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection"
+        },
+        "upload": {
+          "conclusion": "skipped",
+          "name": "Run actions/upload-artifact@v4"
+        },
+        "verify": {
+          "conclusion": "skipped",
+          "name": "Structural equivalence, scope and byte-identical historical exporter"
+        }
+      },
+      "uploaded_artifacts": 0
+    }
+  ],
   "protocol": {
     "A_cardinality_source": "cross_bound_disjoint_C_empty_counts_private_join",
     "JSON_max_bytes": 98304,
     "MD_max_lines": 300,
+    "R4_authorized": false,
     "VAL_held_T_closed": true,
     "aggregate_schema_sha256": "d84e69bb2b462336615a57297439c5d539ed768be1b5eeba0fa9a97228d38b6b",
     "base64_max_chars": 132000,
     "check_annotations": false,
     "check_conclusion": "neutral",
     "cross_fold_score_pooling": false,
+    "current_measurement_dispatches": 1,
     "decoder_sensitivity": "all_original_12_range_only_no_choice",
     "deterministic_gzip_mtime": 0,
     "dispatch_history_only": true,
@@ -313,6 +488,7 @@
       "median"
     ],
     "fits": 0,
+    "fix_pushes_this_go": 1,
     "gate_quantiles": [
       0,
       0.05,
@@ -344,8 +520,12 @@
       "pytest": "8.3.5"
     },
     "part_chars": 48000,
+    "pre_payload_return_checks": 1,
+    "pre_payload_yaml_jobs": 13,
+    "prior_zero_payload_attempts": 2,
     "probe_before_artifact_payload": true,
     "probe_before_full_guard": true,
+    "publication_pushes_if_complete": 1,
     "python": "3.11.18",
     "requirements": "requirements-v7-wave7-selection.txt",
     "reruns": 0,
@@ -358,11 +538,14 @@
       -0.01,
       0.01
     ],
-    "two_genuine_builds_byte_identical": true
+    "total_collector_dispatches": 3,
+    "two_genuine_builds_byte_identical": true,
+    "typed_jobs_checks_partition": true
   },
-  "runner_parent": "1199c2a73f8f0f01206076cea2bc6d33e8fbe006",
+  "runner_parent": "b46f94500796ba4678a46c734a5d35bb94b0f276",
   "schema": "p1a3-ac-evidence-plan-v1",
   "scientific_ast_sha256": "114c092bf434595b8f9647ceb6b8ddd247daa921952ad933eda90cdae015ce2a",
+  "scientific_reference": "1199c2a73f8f0f01206076cea2bc6d33e8fbe006",
   "test_nodes": [
     "tests/test_v7_ac_saved_evidence.py",
     "tests/test_v7_span_mechanism_diagnostic.py",

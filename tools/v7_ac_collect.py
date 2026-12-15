@@ -33,7 +33,8 @@ from tools import v7_ac_evidence_reader as reader
 from tools import v7_ac_saved_evidence as prior
 
 BASE = '82c2cf73b55481208c7ce92297345ffe7b03215c'
-RUNNER_PARENT = '1199c2a73f8f0f01206076cea2bc6d33e8fbe006'
+RUNNER_PARENT = 'b46f94500796ba4678a46c734a5d35bb94b0f276'
+SCIENTIFIC_REFERENCE = '1199c2a73f8f0f01206076cea2bc6d33e8fbe006'
 AGGREGATE_SCHEMA_SHA256 = 'd84e69bb2b462336615a57297439c5d539ed768be1b5eeba0fa9a97228d38b6b'
 BRANCH = reader.BRANCH
 REPOSITORY = reader.REPOSITORY
@@ -239,9 +240,10 @@ def validate_plan(root=ROOT):
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
             'plan_allowlist')
     require(plan['test_nodes'] == list(TEST_NODES), 'plan_test_nodes')
-    require(plan['runner_parent'] == RUNNER_PARENT and plan['checkout_fetch_depth'] == 3, 'plan_runner_parent_depth')
-    require(plan['pre_payload_infrastructure_attempt'] == PRE_PAYLOAD_ATTEMPT, 'plan_pre_payload_exception')
-    require(plan['scientific_ast_sha256'] == SCIENTIFIC_AST_SHA256
+    require(plan['runner_parent'] == RUNNER_PARENT and plan['checkout_fetch_depth'] == 5, 'plan_runner_parent_depth')
+    require(plan['pre_payload_infrastructure_attempts'] == PRE_PAYLOAD_ATTEMPTS, 'plan_pre_payload_exception')
+    require(plan['scientific_reference'] == SCIENTIFIC_REFERENCE
+            and plan['scientific_ast_sha256'] == SCIENTIFIC_AST_SHA256
             and prior.digest(PUBLIC_SCHEMA) == AGGREGATE_SCHEMA_SHA256, 'scientific_schema_changed')
     scientific_guard(root=root)
     require(plan['parent_runs'] == PARENT_RUNS, 'plan_parent_runs')
@@ -355,13 +357,13 @@ def pages(api, path, key, maximum=1000):
     fail('pagination_incomplete')
 
 
-def check_run_context(api, context):
+def check_run_context(api, context, *, check_id=None, probe_context=None):
     run = api.request('GET', 'actions/runs/' + str(context['run_id']))
     require(run.get('id') == context['run_id'] and run.get('head_sha') == context['head_sha']
             and run.get('head_branch') == BRANCH and run.get('path') == WORKFLOW
             and run.get('workflow_id') == WORKFLOW_ID and run.get('event') == 'workflow_dispatch'
             and run.get('run_attempt') == 1 and run.get('name') == 'ci', 'actual_run_binding')
-    await_sibling_quiescence(api, context)
+    await_sibling_quiescence(api, context, check_id=check_id, probe_context=probe_context)
     return run
 
 
@@ -407,7 +409,7 @@ def online_guard(api, plan, context):
     check_id = check_id_from_env()
     actual = api.request('GET', 'check-runs/' + str(check_id))
     verify_probe(actual, diagnostic_context(context), check_id)
-    check_run_context(api, context)
+    check_run_context(api, context, check_id=check_id, probe_context=diagnostic_context(context))
     audit_dispatch_history(api, plan, context)
     authenticate_sources(api, plan)
     # Bind the initially minimal probe to the fully verified plan. Collect's
@@ -1490,7 +1492,7 @@ def api_publish(api, context, check_id, outcome, probe_outcome):
     try:
         _, full_context = runner_context()
         require(diagnostic_context(full_context) == diagnostic_context(context), 'publish_current_context')
-        check_run_context(api, full_context)
+        check_run_context(api, full_context, check_id=check_id)
         raw = regular_bytes(PUBLIC / JSON_NAME, MAX_RAW)
         report = reader.strict_json(raw)
         require(encode(report, full_context) == raw
@@ -1645,9 +1647,12 @@ def require_base_history(root=ROOT):
     try:
         git_bytes('cat-file', '-e', BASE + '^{commit}', root=root)
         git_bytes('cat-file', '-e', RUNNER_PARENT + '^{commit}', root=root)
+        git_bytes('cat-file', '-e', SCIENTIFIC_REFERENCE + '^{commit}', root=root)
+        reference = git_bytes('show', SCIENTIFIC_REFERENCE + ':tools/v7_ac_collect.py', root=root)
         raw = git_bytes('show', BASE + ':' + WORKFLOW, root=root)
     except reader.ProtocolError:
         fail('base_commit_unavailable')
+    require(reader.sha(reference) == R_COLLECTOR_SHA256, 'scientific_reference_pin')
     require(len(raw) == 30437 and reader.sha(raw) == BASE_CI_SHA, 'base_ci_pin')
 
 
@@ -1671,7 +1676,7 @@ def scientific_snapshot(raw):
 
 
 def scientific_guard(reference=None, current=None, *, root=ROOT):
-    reference = git_bytes('show', RUNNER_PARENT + ':tools/v7_ac_collect.py', root=root) if reference is None else reference
+    reference = git_bytes('show', SCIENTIFIC_REFERENCE + ':tools/v7_ac_collect.py', root=root) if reference is None else reference
     current = (Path(root) / 'tools/v7_ac_collect.py').read_bytes() if current is None else current
     require(reader.sha(reference) == R_COLLECTOR_SHA256, 'scientific_reference_pin')
     golden = scientific_snapshot(reference)
@@ -1687,26 +1692,32 @@ def legacy_steps_executed(job):
                for s in job.get('steps', []))
 
 
-def inspect_siblings(jobs, context):
+def inspect_siblings(partition, context):
+    """Active-only verifier over authenticated types, never historical jobs."""
+    jobs = partition['yaml_jobs']
     expected = set(expected_old_jobs()) | {JOB}
-    require(type(jobs) is list and len(jobs) <= 100, 'sibling_jobs_schema')
-    names = [j.get('name') for j in jobs]
+    names = [j['name'] for j in jobs]
     require(len(names) == len(set(names)) and set(names) <= expected, 'sibling_job_set_mismatch')
     for j in jobs:
-        require(j.get('run_id') == context['run_id'], 'sibling_run_binding')
+        require(j['run_id'] == context['run_id'], 'sibling_run_binding')
         if j['name'] != JOB:
-            require(not legacy_steps_executed(j) and j.get('conclusion') in (None, 'skipped'), 'legacy_job_executed')
+            require(j['steps'] == [] and j['runner_id'] is None and j['runner_name'] is None
+                    and j.get('conclusion') in (None, 'skipped'), 'legacy_job_executed')
     if set(names) != expected:
         return False
     own = next(j for j in jobs if j['name'] == JOB)
-    require(own.get('conclusion') is None and own.get('status') in ('queued', 'in_progress', 'waiting'),
-            'only_collector_may_execute')
-    return own.get('status') == 'in_progress' and all(
-        j['name'] == JOB or j.get('status') == 'completed' and j.get('conclusion') == 'skipped' for j in jobs)
+    require(own.get('conclusion') is None and own.get('status') in ACTIVE_JOB_STATUSES
+            and type(own['runner_id']) is int and own['runner_id'] > 0, 'only_collector_may_execute')
+    checks = partition['checks']
+    require(len(checks) <= 1 and all(c['status'] == 'in_progress' and c['conclusion'] is None for c in checks),
+            'sibling_job_set_mismatch')
+    return own['status'] == 'in_progress' and len(checks) == 1 and all(
+        j['name'] == JOB or j['status'] == 'completed' and j['conclusion'] == 'skipped' for j in jobs)
 
 
-def await_sibling_quiescence(api, context, *, clock=None, pause=None):
+def await_sibling_quiescence(api, context, *, check_id=None, probe_context=None, clock=None, pause=None):
     import time
+    check_id = check_id_from_env() if check_id is None else check_id
     clock, pause = clock or time.monotonic, pause or time.sleep
     deadline = clock() + 90
     for _ in range(91):
@@ -1716,11 +1727,17 @@ def await_sibling_quiescence(api, context, *, clock=None, pause=None):
         packet = api.request('GET', 'actions/runs/' + str(context['run_id']) + '/jobs?filter=latest&per_page=100',
                              timeout=min(10, remaining))
         jobs = packet['jobs']
-        ready = inspect_siblings(jobs, context)
-        require(type(packet.get('total_count')) is int and len(jobs) <= packet['total_count'] <= 100,
+        remaining = deadline - clock()
+        if remaining <= 0:
+            break
+        partition = typed_jobs_partition(api, jobs, context, phase='probe', check_id=check_id,
+                                         probe_context=probe_context, timeout=min(10, remaining))
+        ready = inspect_siblings(partition, context)
+        total = len(partition['yaml_jobs']) + len(partition['rest_records'])
+        require(type(packet.get('total_count')) is int and total <= packet['total_count'] <= 100,
                 'sibling_jobs_schema')
-        if ready and packet['total_count'] == len(jobs) and clock() <= deadline:
-            return jobs
+        if ready and packet['total_count'] == total and clock() <= deadline:
+            return partition
         remaining = deadline - clock()
         if remaining > 0:
             pause(min(1, remaining))
@@ -1728,48 +1745,239 @@ def await_sibling_quiescence(api, context, *, clock=None, pause=None):
 
 
 def verify_pre_payload_attempt(api, exception):
-    require(exception == PRE_PAYLOAD_ATTEMPT, 'plan_pre_payload_exception')
-    run = api.request('GET', 'actions/runs/' + str(exception['run']['id']))
-    jobs = pages(api, 'actions/runs/' + str(exception['run']['id']) + '/jobs?filter=all', 'jobs', 100)
-    require(all(run.get(k) == v for k, v in exception['run'].items())
-            and len(jobs) == 13 and {j.get('name') for j in jobs} == set(expected_old_jobs()) | {JOB},
-            'prior_collector_job_exists')
-    own = [j for j in jobs if j.get('name') == JOB]
-    require(len(own) == 1 and all(own[0].get(k) == v for k, v in exception['job'].items()),
-            'prior_collector_job_exists')
-    for j in jobs:
+    """Dedicated terminal verifier: no active-only sibling audit is used."""
+    require(exception in PRE_PAYLOAD_ATTEMPTS, 'plan_pre_payload_exception')
+    pinned_run = exception['run']
+    run_path = 'actions/runs/' + str(pinned_run['id'])
+    run = api.request('GET', run_path)
+    jobs = pages(api, run_path + '/jobs?filter=all', 'jobs', 100)
+    checks = pages(api, 'commits/' + pinned_run['head_sha'] + '/check-runs?filter=all', 'check_runs', 100)
+    artifacts = pages(api, run_path + '/artifacts', 'artifacts', 100)
+    context = historical_context(pinned_run)
+    require(all(run.get(k) == v for k, v in pinned_run.items()), 'historical_run_binding')
+    try:
+        partition = typed_jobs_partition(api, jobs, context, phase='terminal', check_id=exception['custom_check_id'])
+    except APIError:
+        raise
+    except reader.ProtocolError:
+        fail('prior_collector_job_exists')
+    yaml_jobs = partition['yaml_jobs']
+    require(len(yaml_jobs) == 13 and {j['name'] for j in yaml_jobs} == set(expected_old_jobs()) | {JOB}
+            and len(partition['rest_records']) == exception['custom_checks'], 'historical_yaml_job_set')
+    own = next(j for j in yaml_jobs if j['name'] == JOB)
+    require(all(own.get(k) == v for k, v in exception['job'].items())
+            and type(own['runner_id']) is int and own['runner_id'] > 0, 'historical_collector_binding')
+    for j in yaml_jobs:
         if j['name'] != JOB:
-            require(j.get('status') == 'completed' and j.get('conclusion') == 'skipped'
-                    and j.get('run_id') == exception['run']['id'] and not legacy_steps_executed(j),
+            require(j['status'] == 'completed' and j['conclusion'] == 'skipped'
+                    and j['steps'] == [] and j['runner_id'] is None and j['runner_name'] is None,
                     'prior_collector_job_exists')
     require([{k: step.get(k) for k in ('name', 'status', 'conclusion')}
-             for step in own[0].get('steps', [])] == exception['step_sequence'], 'prior_collector_job_exists')
-    steps = {s.get('name'): s for s in own[0].get('steps', [])}
+             for step in own['steps']] == exception['step_sequence'], 'prior_collector_job_exists')
     for spec in exception['steps'].values():
-        require(spec['name'] in steps and steps[spec['name']].get('status') == 'completed'
-                and steps[spec['name']].get('conclusion') == spec['conclusion'], 'prior_collector_job_exists')
-    checks = pages(api, 'commits/' + exception['run']['head_sha'] + '/check-runs?filter=all', 'check_runs', 100)
-    require(not any(type(c.get('external_id')) is str and c['external_id'].startswith(exception['custom_check_prefix'])
-                    for c in checks), 'prior_collector_job_exists')
-    require(not pages(api, 'actions/runs/' + str(exception['run']['id']) + '/artifacts', 'artifacts', 100),
-            'prior_collector_job_exists')
-    return True
+        require(any(s['name'] == spec['name'] and s['status'] == 'completed' and s['conclusion'] == spec['conclusion']
+                    for s in own['steps']), 'prior_collector_job_exists')
+    custom = [c for c in checks if type(c.get('external_id')) is str and c['external_id'].startswith('p1a3-ac-')]
+    require(len(custom) == exception['custom_checks']
+            and {c['id'] for c in custom} == {c['id'] for c in partition['checks']}, 'prior_collector_job_exists')
+    if custom:
+        check = partition['checks'][0]
+        require(check['id'] == exception['custom_check_id']
+                and reader.strict_json(check['output']['summary']) == exception['failure_summary'],
+                'prior_collector_job_exists')
+        # Both list and individual endpoints must agree on the whole bounded
+        # diagnostic identity/output; no successful or partial payload is valid.
+        for c in custom:
+            require(all(c.get(k) == check.get(k) for k in
+                        ('id', 'head_sha', 'external_id', 'name', 'status', 'conclusion'))
+                    and c.get('app', {}).get('slug') == 'github-actions'
+                    and all(c.get('output', {}).get(k) == check['output'].get(k)
+                            for k in ('title', 'summary', 'text', 'annotations_count')),
+                    'prior_collector_job_exists')
+    require(not artifacts, 'prior_collector_job_exists')
+    return partition
 
 
 def audit_dispatch_history(api, plan, context):
-    require(context['run_id'] != PRE_PAYLOAD_ATTEMPT['run']['id'], 'prior_collector_job_exists')
-    verify_pre_payload_attempt(api, plan['pre_payload_infrastructure_attempt'])
+    exceptions = plan['pre_payload_infrastructure_attempts']
+    require(exceptions == PRE_PAYLOAD_ATTEMPTS, 'plan_pre_payload_exception')
+    excluded = {e['run']['id'] for e in exceptions}
+    require(context['run_id'] not in excluded, 'prior_collector_job_exists')
+    for exception in exceptions:
+        verify_pre_payload_attempt(api, exception)
     runs = pages(api, DISPATCH_HISTORY_PATH, 'workflow_runs', 1000)
-    require(sum(r.get('id') == context['run_id'] for r in runs) == 1
-            and sum(r.get('id') == PRE_PAYLOAD_ATTEMPT['run']['id'] for r in runs) == 1, 'history_current_run')
+    ids = [r.get('id') for r in runs]
+    require(len(ids) == len(set(ids)) and ids.count(context['run_id']) == 1
+            and all(ids.count(old) == 1 for old in excluded), 'history_current_run')
     for run in runs:
         require(run.get('event') == 'workflow_dispatch' and run.get('head_branch') == BRANCH,
                 'dispatch_history_binding')
-        if run['id'] in (context['run_id'], PRE_PAYLOAD_ATTEMPT['run']['id']):
+        if run['id'] in excluded | {context['run_id']}:
             continue
-        jobs = pages(api, 'actions/runs/' + str(run['id']) + '/jobs?filter=all', 'jobs', 500)
-        require(not any(j.get('name') == JOB for j in jobs), 'prior_collector_job_exists')
+        verify_noncollector_dispatch(api, run)
     return True
+
+
+def historical_context(run):
+    require(type(run.get('id')) is int and 0 < run['id'] <= 10**15
+            and type(run.get('head_sha')) is str and re.fullmatch(r'[0-9a-f]{40}', run['head_sha']) is not None,
+            'dispatch_history_binding')
+    return {'run_id': run['id'], 'head_sha': run['head_sha'], 'plan_sha256': None,
+            'branch': BRANCH, 'workflow': WORKFLOW, 'attempt': 1}
+
+
+def jobs_record_identity(record, context):
+    require(type(record) is dict and type(record.get('id')) is int and 0 < record['id'] <= 10**15,
+            'sibling_job_set_mismatch')
+    require(type(record.get('run_id')) is int and record['run_id'] == context['run_id'], 'sibling_run_binding')
+    require(type(record.get('run_attempt')) is int and record['run_attempt'] == 1
+            and 'status' in record and 'conclusion' in record and record.get('head_sha') == context['head_sha']
+            and record.get('workflow_name') == 'ci' and type(record.get('steps')) is list,
+            'sibling_job_set_mismatch')
+
+
+def rest_check_projection(api, record, context, *, timeout=90):
+    """Authenticate a REST-shaped jobs projection with an individual Checks GET."""
+    require(record.get('html_url') == f"https://github.com/{REPOSITORY}/runs/{record['id']}"
+            and record.get('labels') == [] and 'runner_id' in record and record['runner_id'] is None
+            and 'runner_name' in record and record['runner_name'] is None and record['steps'] == [],
+            'sibling_job_set_mismatch')
+    require('app' not in record or type(record['app']) is dict and record['app'].get('slug') == 'github-actions',
+            'sibling_job_set_mismatch')
+    check = api.request('GET', 'check-runs/' + str(record['id']), timeout=timeout)
+    require(type(check) is dict and check.get('id') == record['id'] and check.get('head_sha') == context['head_sha']
+            and check.get('html_url') == record['html_url'] and type(check.get('app')) is dict
+            and check['app'].get('slug') == 'github-actions' and type(check.get('output')) is dict
+            and all(record.get(k) == check.get(k) for k in ('name', 'status', 'conclusion'))
+            and ('external_id' not in record or record['external_id'] == check.get('external_id')),
+            'sibling_job_set_mismatch')
+    return check
+
+
+def typed_jobs_partition(api, records, context, *, phase, check_id=None, probe_context=None, timeout=90):
+    """No name-only/empty-runner allowlist: authenticate both record types.
+
+    probe: the single in-progress own Check, before payload or publication.
+    terminal: the exact historical neutral STOP check, if an ID is pinned.
+    published: completed own parts, guarded again by full reconstruction.
+    noncollector_history: separately bound old jobs/Checks, never p1a3-ac-*.
+    """
+    require(phase in ('probe', 'terminal', 'published', 'noncollector_history'), 'sibling_job_set_mismatch')
+    require(type(records) is list and len(records) <= 100, 'sibling_jobs_schema')
+    yaml_jobs, rest_records, checks = [], [], []
+    ids, names, indices = set(), set(), set()
+    expected_names = set(expected_old_jobs()) | {JOB}
+    probe_context = context if probe_context is None else probe_context
+    require(diagnostic_context(probe_context) == diagnostic_context(context), 'probe_roundtrip_binding')
+    for record in records:
+        jobs_record_identity(record, context)
+        ident = record['id']
+        require(ident not in ids, 'sibling_job_set_mismatch')
+        ids.add(ident)
+        yaml_url = f"https://github.com/{REPOSITORY}/actions/runs/{context['run_id']}/job/{ident}"
+        if record.get('html_url') == yaml_url and record.get('labels') == ['ubuntu-22.04']:
+            name = record.get('name')
+            require(name in expected_names and name not in names and 'runner_id' in record and 'runner_name' in record,
+                    'sibling_job_set_mismatch')
+            if phase == 'noncollector_history':
+                require(name != JOB, 'prior_collector_job_exists')
+            if phase == 'probe' and name != JOB:
+                require(record['steps'] == [] and record['runner_id'] is None and record['runner_name'] is None
+                        and record.get('conclusion') in (None, 'skipped'), 'legacy_job_executed')
+            names.add(name)
+            yaml_jobs.append(record)
+            continue
+        check = rest_check_projection(api, record, context, timeout=timeout)
+        external = check.get('external_id')
+        if phase == 'noncollector_history':
+            require(not (type(external) is str and external.startswith('p1a3-ac-')), 'prior_collector_job_exists')
+        else:
+            match = re.fullmatch(f"p1a3-ac-{context['run_id']}-([123])", external) if type(external) is str else None
+            require(match is not None, 'sibling_job_set_mismatch')
+            index = int(match.group(1))
+            require(index not in indices and type(check_id) is int and check_id > 0, 'sibling_job_set_mismatch')
+            indices.add(index)
+            require(index != 1 or ident == check_id, 'sibling_job_set_mismatch')
+            require(check.get('output', {}).get('annotations_count') == 0, 'sibling_job_set_mismatch')
+            if phase != 'published':
+                require(index == 1 and check.get('name') == PROBE_NAME, 'sibling_job_set_mismatch')
+                if phase == 'probe':
+                    require(record.get('status') == 'in_progress' and record.get('conclusion') is None,
+                            'sibling_job_set_mismatch')
+                    verify_probe(check, probe_context, check_id)
+                else:
+                    require(check['status'] == 'completed' and check['conclusion'] == 'neutral'
+                            and check['output'].get('text') == STOP_MARKER, 'prior_collector_job_exists')
+            else:
+                require(check['status'] == 'completed' and check['conclusion'] == 'neutral', 'sibling_job_set_mismatch')
+                require(check['name'] == PROBE_NAME if index == 1 else
+                        re.fullmatch(re.escape(PROBE_NAME) + f' part {index}/[23]', check['name']) is not None,
+                        'sibling_job_set_mismatch')
+        rest_records.append(record)
+        checks.append(check)
+    partition = {'yaml_jobs': yaml_jobs, 'rest_records': rest_records, 'checks': checks}
+    if phase == 'published':
+        reconstruct_return_channel(checks, context)
+    return partition
+
+
+def verify_noncollector_dispatch(api, run):
+    context = historical_context(run)
+    jobs = pages(api, 'actions/runs/' + str(run['id']) + '/jobs?filter=all', 'jobs', 100)
+    partition = typed_jobs_partition(api, jobs, context, phase='noncollector_history')
+    require(not any(j['name'] == JOB for j in partition['yaml_jobs']), 'prior_collector_job_exists')
+    return partition
+
+
+def reconstruct_return_channel(checks, context):
+    """Frozen reconstruction plus an explicit deterministic-gzip header check."""
+    report, receipt = reconstruct_checks(checks, context)
+    prefix = f"p1a3-ac-{context['run_id']}-"
+    parts = {int(c['external_id'][-1]): c['output']['text'] for c in checks
+             if type(c.get('external_id')) is str and c['external_id'].startswith(prefix)}
+    gz = base64.b64decode(''.join(parts[i] for i in range(1, receipt['part_count'] + 1)), validate=True)
+    require(gz[:4] == b'\x1f\x8b\x08\x00' and gz[4:8] == b'\0' * 4
+            and gz == deterministic_gzip(encode(report, context)), 'checks_gzip_integrity')
+    return report, receipt
+
+
+def get_only_rehearsal(api, plan, origin_head):
+    """Explicit pre-dispatch live rehearsal; the adapter cannot issue writes."""
+    class GetOnly:
+        def __init__(self, underlying):
+            self.underlying = underlying
+        def request(self, method, path, body=None, **kwargs):
+            require(method == 'GET' and body is None and '/zip' not in path and '/logs' not in path,
+                    'get_only_preflight_method')
+            return self.underlying.request(method, path, **kwargs)
+    api = GetOnly(api)
+    require(origin_head == RUNNER_PARENT, 'runner_commit_binding')
+    branch = api.request('GET', 'branches/arena%2Fa09b0669-smarty-chumkov')
+    require(branch.get('commit', {}).get('sha') == RUNNER_PARENT, 'runner_commit_binding')
+    require(plan['pre_payload_infrastructure_attempts'] == PRE_PAYLOAD_ATTEMPTS, 'plan_pre_payload_exception')
+    terminal = [verify_pre_payload_attempt(api, e) for e in PRE_PAYLOAD_ATTEMPTS]
+    require([(len(p['yaml_jobs']), len(p['rest_records'])) for p in terminal] == [(13, 0), (13, 1)],
+            'prior_collector_job_exists')
+    rejected = None
+    try:
+        inspect_siblings(terminal[1], historical_context(PRE_PAYLOAD_ATTEMPTS[1]['run']))
+    except reader.ProtocolError as error:
+        require(error.args == ('only_collector_may_execute',), 'get_only_active_verifier')
+        rejected = 'only_collector_may_execute'
+    require(rejected is not None, 'get_only_active_verifier')
+    runs = pages(api, DISPATCH_HISTORY_PATH, 'workflow_runs', 1000)
+    require(len(runs) == 3 and {r['id'] for r in runs} == {49578733193, 49563242863, 47174211396},
+            'get_only_history_set')
+    ordinary = next(r for r in runs if r['id'] == 47174211396)
+    other = verify_noncollector_dispatch(api, ordinary)
+    metadata = authenticate_sources(api, plan)
+    require(len(metadata) == 6, 'plan_source_bindings')
+    return {'phase': 'get_only_preflight', 'status': 'PASS', 'origin_R2': True,
+            'historical_yaml_counts': [13, 13], 'historical_return_check_counts': [0, 1],
+            'terminal_active_rejection': rejected, 'ordinary_collector_jobs': 0,
+            'ordinary_return_checks': len(other['rest_records']), 'dispatch_history_runs': 3,
+            'source_parents': 2, 'authenticated_artifacts': 6,
+            'payload_requests': 0, 'write_requests': 0, 'log_requests': 0}
 
 
 def collector_transport_error(error):
@@ -1788,7 +1996,7 @@ def failure_value(phase, error, context):
     elif isinstance(error, reader.ProtocolError):
         args = error.args
         candidate = args[0] if len(args) == 1 and type(args[0]) is str else None
-        if candidate in FAILURE_CODES and re.fullmatch(r'[a-z0-9_]{1,64}', candidate):
+        if candidate in FAILURE_CODES and re.fullmatch(r'[A-Za-z0-9_]{1,64}', candidate):
             code = candidate
     return {'phase': phase, 'code': code, 'api_status': api_status,
             'run_id': context['run_id'], 'head_sha': context['head_sha']}
@@ -1864,7 +2072,10 @@ PROTOCOL = {
     'sanitized_probe_status_in_job_step_name': True,
     'probe_before_full_guard': True, 'failure_codes_through_checks': True,
     'sibling_quiescence_seconds': 90, 'dispatch_history_only': True,
-    'last_infrastructure_attempt': True,
+    'last_infrastructure_attempt': True, 'prior_zero_payload_attempts': 2,
+    'current_measurement_dispatches': 1, 'total_collector_dispatches': 3,
+    'fix_pushes_this_go': 1, 'publication_pushes_if_complete': 1, 'R4_authorized': False,
+    'typed_jobs_checks_partition': True, 'pre_payload_yaml_jobs': 13, 'pre_payload_return_checks': 1,
     'deterministic_gzip_mtime': 0, 'gzip_filename': '', 'part_chars': PART_CHARS,
     'max_parts': 3, 'base64_max_chars': MAX_B64,
     'feature_profile_groups': ['exact_anchor_occurrences', 'all_nonmatching_candidates_positive_answers'],
@@ -1917,7 +2128,7 @@ COLLECTOR_JOB_YAML = '''p1a3-ac-evidence:
     - uses: actions/checkout@v4
       with:
         ref: ${{ github.sha }}
-        fetch-depth: 3
+        fetch-depth: 5
         persist-credentials: false
         lfs: false
     - uses: actions/setup-python@v5
@@ -1993,37 +2204,178 @@ R_COLLECTOR_SHA256 = '15d5fa9ed6e196ee2e84f38c7b6f1738cbb29835c391cb570c51b3d327
 DIAGNOSTIC_CONTEXT_SCHEMA = {**S_CONTEXT, 'plan_sha256': nullable(HASH)}
 FAILURE_PHASES = ('api-probe', 'guard', 'dependencies', 'tests', 'verify', 'collect', 'api-publish')
 DISPATCH_HISTORY_PATH = 'actions/workflows/ci.yml/runs?event=workflow_dispatch&branch=arena%2Fa09b0669-smarty-chumkov'
-PRE_PAYLOAD_ATTEMPT = {
-    'run': {'id': 49563242863, 'head_sha': RUNNER_PARENT, 'run_attempt': 1,
-            'event': 'workflow_dispatch', 'status': 'completed', 'conclusion': 'failure',
-            'head_branch': BRANCH, 'path': WORKFLOW, 'workflow_id': WORKFLOW_ID, 'name': 'ci'},
-    'job': {'id': 152608440177, 'name': JOB, 'run_id': 49563242863,
-            'status': 'completed', 'conclusion': 'failure'},
-    'steps': {
-        'guard': {'name': 'Genuine first-attempt event, history, source and executable guard', 'conclusion': 'failure'},
-        'api-probe': {'name': 'Checks API roundtrip before any artifact payload IO', 'conclusion': 'skipped'},
-        'tests': {'name': 'Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection', 'conclusion': 'skipped'},
-        'collect': {'name': 'Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup', 'conclusion': 'skipped'}},
-    'step_sequence': [
-        {'name': 'Set up job', 'status': 'completed', 'conclusion': 'success'},
-        {'name': 'Run actions/checkout@v4', 'status': 'completed', 'conclusion': 'success'},
-        {'name': 'Run actions/setup-python@v5', 'status': 'completed', 'conclusion': 'success'},
-        {'name': 'Genuine first-attempt event, history, source and executable guard', 'status': 'completed', 'conclusion': 'failure'},
-        {'name': 'Checks API roundtrip before any artifact payload IO', 'status': 'completed', 'conclusion': 'skipped'},
-        {'name': 'Checks API probe sanitized HTTP status ', 'status': 'completed', 'conclusion': 'skipped'},
-        {'name': 'Original locked W7 numerical environment, no new dependency pins', 'status': 'completed', 'conclusion': 'skipped'},
-        {'name': 'Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection', 'status': 'completed', 'conclusion': 'skipped'},
-        {'name': 'Structural equivalence, scope and byte-identical historical exporter', 'status': 'completed', 'conclusion': 'skipped'},
-        {'name': 'Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup', 'status': 'completed', 'conclusion': 'skipped'},
-        {'name': 'Guarded API-only neutral diagnostic publication, including fixed failure receipt', 'status': 'completed', 'conclusion': 'skipped'},
-        {'name': 'Run actions/upload-artifact@v4', 'status': 'completed', 'conclusion': 'skipped'},
-        {'name': 'Post Run actions/setup-python@v5', 'status': 'completed', 'conclusion': 'skipped'},
-        {'name': 'Post Run actions/checkout@v4', 'status': 'completed', 'conclusion': 'success'},
-        {'name': 'Complete job', 'status': 'completed', 'conclusion': 'success'},
-    ],
-    'legacy_jobs': list(expected_old_jobs()), 'legacy_conclusion': 'skipped',
-    'custom_check_prefix': 'p1a3-ac-49563242863-', 'custom_checks': 0, 'uploaded_artifacts': 0,
-}
+ACTIVE_JOB_STATUSES = ('queued', 'in_progress', 'waiting', 'pending')
+PRE_PAYLOAD_ATTEMPTS = [{'run': {'id': 49563242863,
+          'head_sha': '1199c2a73f8f0f01206076cea2bc6d33e8fbe006',
+          'run_attempt': 1,
+          'event': 'workflow_dispatch',
+          'status': 'completed',
+          'conclusion': 'failure',
+          'head_branch': 'arena/a09b0669-smarty-chumkov',
+          'path': '.github/workflows/ci.yml',
+          'workflow_id': 418451279,
+          'name': 'ci'},
+  'job': {'id': 152608440177,
+          'name': 'p1a3-ac-evidence',
+          'run_id': 49563242863,
+          'status': 'completed',
+          'conclusion': 'failure'},
+  'steps': {'guard': {'name': 'Genuine first-attempt event, history, source and executable guard',
+                      'conclusion': 'failure'},
+            'api-probe': {'name': 'Checks API roundtrip before any artifact payload IO',
+                          'conclusion': 'skipped'},
+            'tests': {'name': 'Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or '
+                              'deselection',
+                      'conclusion': 'skipped'},
+            'collect': {'name': 'Genuine saved A C analyzer, two deterministic builds and guaranteed raw '
+                                'cleanup',
+                        'conclusion': 'skipped'},
+            'dependencies': {'name': 'Original locked W7 numerical environment, no new dependency pins',
+                             'conclusion': 'skipped'},
+            'verify': {'name': 'Structural equivalence, scope and byte-identical historical exporter',
+                       'conclusion': 'skipped'},
+            'upload': {'name': 'Run actions/upload-artifact@v4', 'conclusion': 'skipped'}},
+  'step_sequence': [{'name': 'Set up job', 'status': 'completed', 'conclusion': 'success'},
+                    {'name': 'Run actions/checkout@v4', 'status': 'completed', 'conclusion': 'success'},
+                    {'name': 'Run actions/setup-python@v5', 'status': 'completed', 'conclusion': 'success'},
+                    {'name': 'Genuine first-attempt event, history, source and executable guard',
+                     'status': 'completed',
+                     'conclusion': 'failure'},
+                    {'name': 'Checks API roundtrip before any artifact payload IO',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Checks API probe sanitized HTTP status ',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Original locked W7 numerical environment, no new dependency pins',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or '
+                             'deselection',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Structural equivalence, scope and byte-identical historical exporter',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Guarded API-only neutral diagnostic publication, including fixed failure receipt',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Run actions/upload-artifact@v4', 'status': 'completed', 'conclusion': 'skipped'},
+                    {'name': 'Post Run actions/setup-python@v5',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Post Run actions/checkout@v4', 'status': 'completed', 'conclusion': 'success'},
+                    {'name': 'Complete job', 'status': 'completed', 'conclusion': 'success'}],
+  'legacy_jobs': ['ownership-policy',
+                  'tests',
+                  'v7-authored-training-current',
+                  'v7-wave2-authored-current',
+                  'v7-authored-modern-current',
+                  'v7-integrity-historical-fixtures',
+                  'v7-training-infrastructure-historical-fixtures',
+                  'v6-historical-fixtures',
+                  'v7-sealed-source-historical-fixtures',
+                  'v7-wave2-historical-code-gate',
+                  'annotation-ui-fixtures',
+                  'public-evidence'],
+  'legacy_conclusion': 'skipped',
+  'custom_check_prefix': 'p1a3-ac-49563242863-',
+  'custom_checks': 0,
+  'uploaded_artifacts': 0,
+  'custom_check_id': None,
+  'failure_summary': None},
+ {'run': {'id': 49578733193,
+          'head_sha': 'b46f94500796ba4678a46c734a5d35bb94b0f276',
+          'run_attempt': 1,
+          'event': 'workflow_dispatch',
+          'status': 'completed',
+          'conclusion': 'failure',
+          'head_branch': 'arena/a09b0669-smarty-chumkov',
+          'path': '.github/workflows/ci.yml',
+          'workflow_id': 418451279,
+          'name': 'ci'},
+  'job': {'id': 152663940285,
+          'name': 'p1a3-ac-evidence',
+          'run_id': 49578733193,
+          'status': 'completed',
+          'conclusion': 'failure'},
+  'steps': {'guard': {'name': 'Genuine first-attempt event, history, source and executable guard',
+                      'conclusion': 'failure'},
+            'api-probe': {'name': 'Checks API roundtrip before any artifact payload IO',
+                          'conclusion': 'success'},
+            'tests': {'name': 'Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or '
+                              'deselection',
+                      'conclusion': 'skipped'},
+            'collect': {'name': 'Genuine saved A C analyzer, two deterministic builds and guaranteed raw '
+                                'cleanup',
+                        'conclusion': 'skipped'},
+            'dependencies': {'name': 'Original locked W7 numerical environment, no new dependency pins',
+                             'conclusion': 'skipped'},
+            'verify': {'name': 'Structural equivalence, scope and byte-identical historical exporter',
+                       'conclusion': 'skipped'},
+            'upload': {'name': 'Run actions/upload-artifact@v4', 'conclusion': 'skipped'}},
+  'step_sequence': [{'name': 'Set up job', 'status': 'completed', 'conclusion': 'success'},
+                    {'name': 'Run actions/checkout@v4', 'status': 'completed', 'conclusion': 'success'},
+                    {'name': 'Run actions/setup-python@v5', 'status': 'completed', 'conclusion': 'success'},
+                    {'name': 'Checks API roundtrip before any artifact payload IO',
+                     'status': 'completed',
+                     'conclusion': 'success'},
+                    {'name': 'Genuine first-attempt event, history, source and executable guard',
+                     'status': 'completed',
+                     'conclusion': 'failure'},
+                    {'name': 'Original locked W7 numerical environment, no new dependency pins',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or '
+                             'deselection',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Structural equivalence, scope and byte-identical historical exporter',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Guarded API-only neutral diagnostic publication, including fixed failure receipt',
+                     'status': 'completed',
+                     'conclusion': 'failure'},
+                    {'name': 'Checks API probe sanitized HTTP status ',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Run actions/upload-artifact@v4', 'status': 'completed', 'conclusion': 'skipped'},
+                    {'name': 'Post Run actions/setup-python@v5',
+                     'status': 'completed',
+                     'conclusion': 'skipped'},
+                    {'name': 'Post Run actions/checkout@v4', 'status': 'completed', 'conclusion': 'success'},
+                    {'name': 'Complete job', 'status': 'completed', 'conclusion': 'success'}],
+  'legacy_jobs': ['ownership-policy',
+                  'tests',
+                  'v7-authored-training-current',
+                  'v7-wave2-authored-current',
+                  'v7-authored-modern-current',
+                  'v7-integrity-historical-fixtures',
+                  'v7-training-infrastructure-historical-fixtures',
+                  'v6-historical-fixtures',
+                  'v7-sealed-source-historical-fixtures',
+                  'v7-wave2-historical-code-gate',
+                  'annotation-ui-fixtures',
+                  'public-evidence'],
+  'legacy_conclusion': 'skipped',
+  'custom_check_prefix': 'p1a3-ac-49578733193-',
+  'custom_checks': 1,
+  'uploaded_artifacts': 0,
+  'custom_check_id': 152664354895,
+  'failure_summary': {'phase': 'guard',
+                      'status': 'GUARD_FAILED',
+                      'run_id': 49578733193,
+                      'head_sha': 'b46f94500796ba4678a46c734a5d35bb94b0f276',
+                      'plan_sha256': None,
+                      'verified_artifacts': 0,
+                      'code': 'sibling_job_set_mismatch',
+                      'api_status': None}}]
 READER_TRANSPORT_CODES = frozenset(('authenticated_metadata_api_failed', 'authenticated_metadata_transport_failed',
  'authenticated_zip_transport_failed', 'authenticated_zip_tls_eof', 'authenticated_zip_api_failed',
  'authentication_unavailable', 'authenticated_redirect_api_failed', 'authenticated_redirect_missing',
@@ -2057,10 +2409,11 @@ FAILURE_CODES = frozenset(('actions_context', 'actions_run_id', 'actual_run_bind
  'duplicate_mechanism', 'duplicate_zip_entry', 'failure_api_status', 'failure_context_binding',
  'failure_fixed_enum', 'failure_phase_enum', 'failure_receipt_bound', 'failure_receipt_invalid',
  'failure_receipt_permissions', 'forbidden_call_in_new_code', 'forbidden_collector_call',
- 'forbidden_collector_import', 'gate_both_classes', 'git_read_failed', 'histogram_negative',
- 'historical_pin', 'historical_plan_pin_mismatch', 'historical_static_guard', 'history_current_run',
- 'internal_stage_error', 'invalid_json', 'invalid_zip_payload', 'legacy_activation_changed',
- 'legacy_job_executed', 'mechanistic_source_pin_mismatch', 'member_digest_mismatch', 'member_size_mismatch',
+ 'forbidden_collector_import', 'gate_both_classes', 'get_only_active_verifier', 'get_only_history_set',
+ 'get_only_preflight_method', 'git_read_failed', 'histogram_negative', 'historical_pin',
+ 'historical_plan_pin_mismatch', 'historical_static_guard', 'history_current_run', 'internal_stage_error',
+ 'invalid_json', 'invalid_zip_payload', 'legacy_activation_changed', 'legacy_job_executed',
+ 'mechanistic_source_pin_mismatch', 'member_digest_mismatch', 'member_size_mismatch',
  'missing_or_ambiguous_member', 'no_complete_measurement', 'no_eligible_saved_policy',
  'non_allowlisted_request', 'nondeterministic_aggregate', 'nondeterministic_genuine_output',
  'nonfinite_json', 'npz_finite_numeric_only', 'npz_inner_schema', 'npz_keys', 'npz_size',
@@ -2087,6 +2440,7 @@ FAILURE_CODES = frozenset(('actions_context', 'actions_run_id', 'actual_run_bind
  'unexpected_authenticated_redirect', 'unexpected_member_digest', 'unknown_aggregate_schema',
  'unknown_public_schema', 'unsafe_zip_entry', 'workflow_job_set', 'workflow_top_level_changed',
  'workflow_top_level_keys', 'zip_entry_limit', 'zip_file_directory_collision', 'zip_total_limit'))
+FAILURE_CODES = FAILURE_CODES | frozenset(('A_BCE_quality_identity', 'A_C_label_binding', 'A_C_overlap', 'A_anchor_range', 'A_anchor_schema', 'A_answer_alignment', 'A_candidate_alignment', 'A_competitor_scope', 'A_coordinate_alignment', 'A_design_pair_alignment', 'A_exact_anchor_identity', 'A_feature_shape', 'A_geometry_or_design_drift', 'A_native_coordinate_range', 'A_negative_role_identity', 'A_occurrence_closure', 'A_offsets', 'A_pair_normalized_BCE_weights', 'C_base_order', 'C_counts_shape', 'C_empty_policy_counts', 'C_expanded_count_mask_parity', 'C_expanded_file_binding', 'C_folds_not_disjoint', 'C_frozen_grid_changed', 'C_gate_shape_range', 'C_grid_receipt_binding', 'C_selected_copies_mismatch', 'W7_no_eligible_saved_policy', 'W7_saved_selector_equality', 'W7_selector_totals', 'actions_context', 'actions_run_id', 'actual_run_binding', 'aggregate_JSON_limit', 'aggregate_MD_limit', 'aggregate_arm_coverage', 'aggregate_confusion_grid', 'aggregate_current_context', 'aggregate_enum', 'aggregate_feature_role_units', 'aggregate_fifty_coverage', 'aggregate_fixed_tuple', 'aggregate_fold_coverage', 'aggregate_gate_rates', 'aggregate_gate_units', 'aggregate_hash', 'aggregate_histogram_units', 'aggregate_integer', 'aggregate_null_semantics', 'aggregate_number', 'aggregate_pair_units', 'aggregate_policy_coverage', 'aggregate_policy_rates', 'aggregate_primary_policy_parity', 'aggregate_profile_missingness', 'aggregate_quantiles', 'aggregate_rates', 'aggregate_schema_keys', 'aggregate_selector_tuple', 'aggregate_source_receipt', 'aggregate_span_pair_units', 'aggregate_stability_coverage', 'aggregate_table_bound', 'aggregate_test_receipt', 'all_five_W7_required', 'ambiguous_member_alias', 'ambiguous_wrapper', 'api_auth_unavailable', 'api_content_type', 'api_path', 'api_request_bound', 'api_response_bound', 'api_response_status', 'artifact_binding_mismatch', 'base_ci_pin', 'base_commit_unavailable', 'check_id_required', 'checks_MD_integrity', 'checks_base64_bound', 'checks_base64_integrity', 'checks_base64_invalid', 'checks_canonical_aggregate', 'checks_chunk_bound', 'checks_current_binding', 'checks_duplicate_or_extra_part', 'checks_exact_part_count', 'checks_gzip_EOF_or_limit', 'checks_gzip_bound', 'checks_gzip_integrity', 'checks_gzip_invalid', 'checks_missing_part', 'checks_part_binding', 'checks_part_bound', 'checks_part_name', 'checks_raw_integrity', 'checks_receipts_differ', 'checks_unique_numeric_ids', 'clean_span_TP', 'cleanup_failed', 'collector_job_not_exact', 'complete_authored_suite_required', 'control_binding', 'control_state', 'dependency_guard_required', 'dependency_install_failed', 'dispatch_history_binding', 'dispatch_sentinel_binding', 'duplicate_json_key', 'duplicate_zip_entry', 'failure_api_status', 'failure_context_binding', 'failure_fixed_enum', 'failure_phase_enum', 'failure_receipt_bound', 'failure_receipt_permissions', 'forbidden_collector_call', 'forbidden_collector_import', 'gate_both_classes', 'get_only_active_verifier', 'get_only_history_set', 'get_only_preflight_method', 'git_read_failed', 'histogram_negative', 'historical_collector_binding', 'historical_pin', 'historical_run_binding', 'historical_static_guard', 'historical_yaml_job_set', 'history_current_run', 'invalid_json', 'invalid_zip_payload', 'legacy_activation_changed', 'legacy_job_executed', 'member_digest_mismatch', 'member_size_mismatch', 'missing_or_ambiguous_member', 'non_allowlisted_request', 'nondeterministic_genuine_output', 'nonfinite_json', 'npz_finite_numeric_only', 'npz_inner_schema', 'npz_keys', 'npz_size', 'numerical_dependency_pin', 'old_exporter_json_identity', 'old_exporter_md_identity', 'old_job_semantics_changed', 'only_collector_may_execute', 'ordinary_job_condition', 'original_74_test_semantics_changed', 'outer_zip_digest_or_size_mismatch', 'overridden_original_test', 'pagination_bound', 'pagination_incomplete', 'pagination_path', 'pagination_schema', 'parent_run_binding', 'plan_allowlist', 'plan_base_workflow', 'plan_digest_format', 'plan_executable_set', 'plan_file_pin', 'plan_historical_pins', 'plan_identity', 'plan_parent_runs', 'plan_pre_payload_exception', 'plan_protocol', 'plan_runner_parent_depth', 'plan_source_bindings', 'plan_test_nodes', 'policy_base_nonunique', 'policy_gate_not_frozen', 'prior_collector_job_exists', 'private_archive_permissions', 'private_directory_permissions', 'private_order_schema', 'probe_numeric_id', 'probe_roundtrip_binding', 'public_files_not_guarded', 'publish_current_context', 'publish_probe_binding', 'regular_file_bound', 'regular_file_race', 'regular_file_size_changed', 'regular_path_required', 'runner_commit_binding', 'runner_commit_scope', 'runner_offline_flags', 'runner_python_pin', 'runner_source_modified', 'saved_C_policy_set', 'scientific_ast_changed', 'scientific_node_set_changed', 'scientific_reference_pin', 'scientific_schema_changed', 'sentinel_activation', 'sentinel_wrong_event_or_artifact', 'sibling_job_set_mismatch', 'sibling_jobs_not_quiescent', 'sibling_jobs_schema', 'sibling_run_binding', 'single_payload_attempt', 'test_receipt_required', 'unexpected_authenticated_redirect', 'unexpected_member_digest', 'unknown_aggregate_schema', 'unsafe_zip_entry', 'workflow_job_set', 'workflow_top_level_changed', 'workflow_top_level_keys', 'zip_entry_limit', 'zip_file_directory_collision', 'zip_total_limit'))
 FAILURE_SCHEMA = {'phase': enum(*FAILURE_PHASES), 'code': enum(*sorted(FAILURE_CODES)),
                   'api_status': nullable(integer(100, 599)), 'run_id': integer(1, 10**15), 'head_sha': GIT}
 
