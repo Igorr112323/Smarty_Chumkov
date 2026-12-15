@@ -33,6 +33,8 @@ from tools import v7_ac_evidence_reader as reader
 from tools import v7_ac_saved_evidence as prior
 
 BASE = '82c2cf73b55481208c7ce92297345ffe7b03215c'
+RUNNER_PARENT = '1199c2a73f8f0f01206076cea2bc6d33e8fbe006'
+AGGREGATE_SCHEMA_SHA256 = 'd84e69bb2b462336615a57297439c5d539ed768be1b5eeba0fa9a97228d38b6b'
 BRANCH = reader.BRANCH
 REPOSITORY = reader.REPOSITORY
 WORKFLOW = '.github/workflows/ci.yml'
@@ -42,6 +44,7 @@ PLAN = 'data/p1a3_ac_evidence_plan.json'
 PUBLIC = ROOT / 'out/p1a3-ac/public'
 CONTROL = ROOT / 'out/p1a3-ac/control.json'
 TEST_RECEIPT = ROOT / 'out/p1a3-ac/tests.json'
+FAILURE = ROOT / 'out/p1a3-ac/failure.json'
 JSON_NAME = 'p1a3-ac-saved-evidence.json'
 MD_NAME = 'p1a3-ac-saved-evidence.md'
 BASE_CI_SHA = 'f8b35babba6b22ca43a8f641a12e2c04744558fcf49daad360162f0564e81ab0'
@@ -219,11 +222,13 @@ def source_guard(root=ROOT):
             modules = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or '']
             require(not any(m.startswith(('torch', 'transformers', 'sklearn', 'spanver', 'tools.v7_wave'))
                             for m in modules), 'forbidden_collector_import')
+    scientific_guard(root=root)
     return True
 
 
 def validate_plan(root=ROOT):
     root = Path(root)
+    require_base_history(root)
     raw = regular_bytes(root / PLAN, 256 * 1024)
     plan = reader.strict_json(raw)
     require(plan['schema'] == 'p1a3-ac-evidence-plan-v1' and plan['base_commit'] == BASE
@@ -234,6 +239,11 @@ def validate_plan(root=ROOT):
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
             'plan_allowlist')
     require(plan['test_nodes'] == list(TEST_NODES), 'plan_test_nodes')
+    require(plan['runner_parent'] == RUNNER_PARENT and plan['checkout_fetch_depth'] == 3, 'plan_runner_parent_depth')
+    require(plan['pre_payload_infrastructure_attempt'] == PRE_PAYLOAD_ATTEMPT, 'plan_pre_payload_exception')
+    require(plan['scientific_ast_sha256'] == SCIENTIFIC_AST_SHA256
+            and prior.digest(PUBLIC_SCHEMA) == AGGREGATE_SCHEMA_SHA256, 'scientific_schema_changed')
+    scientific_guard(root=root)
     require(plan['parent_runs'] == PARENT_RUNS, 'plan_parent_runs')
     require(plan['protocol'] == PROTOCOL, 'plan_protocol')
     require(set(plan['files_sha256']) == PLAN_FILES, 'plan_executable_set')
@@ -251,25 +261,16 @@ def binding_record(b):
             'name': b.name, 'zip_bytes': b.size, 'zip_sha256': b.digest}
 
 
-def basic_context(env, event, head, parent, plan_sha):
-    """Pure validator. Online CLI supplies real files/env/git; tests do not."""
-    require(env.get('GITHUB_ACTIONS') == 'true' and env.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
-            and env.get('GITHUB_REPOSITORY') == REPOSITORY and env.get('GITHUB_REF') == 'refs/heads/' + BRANCH
-            and env.get('GITHUB_REF_NAME') == BRANCH and env.get('GITHUB_RUN_ATTEMPT') == '1', 'actions_context')
-    require(re.fullmatch(r'[1-9][0-9]{0,14}', env.get('GITHUB_RUN_ID', '')) is not None,
-            'actions_run_id')
-    require(re.fullmatch(r'[0-9a-f]{40}', head) is not None and head == env.get('GITHUB_SHA')
-            and parent == BASE, 'runner_commit_binding')
-    require(env.get('GITHUB_WORKFLOW_REF') == REPOSITORY + '/' + WORKFLOW + '@refs/heads/' + BRANCH,
-            'workflow_ref_binding')
-    inputs = event.get('inputs', {})
-    sentinel = 'p1a3-ac:' + plan_sha
-    require(re.fullmatch(r'p1a3-ac:[0-9a-f]{64}', env.get('P1A3_DISPATCH', '')) is not None
-            and env['P1A3_DISPATCH'] == sentinel and inputs.get('evidence_run') == sentinel
-            and inputs.get('evidence_artifact') == '' and env.get('P1A3_EVIDENCE_ARTIFACT') == '',
-            'dispatch_sentinel_binding')
-    return {'run_id': int(env['GITHUB_RUN_ID']), 'head_sha': head, 'plan_sha256': plan_sha,
-            'branch': BRANCH, 'workflow': WORKFLOW, 'attempt': 1}
+def basic_context(env, head, parent, plan_sha, plan):
+    """Pure exact sentinel/parent validator; raw event files are not consulted."""
+    context = actions_identity(env, head)
+    require(parent == plan['runner_parent'] == RUNNER_PARENT, 'runner_commit_binding')
+    require(type(plan_sha) is str and re.fullmatch(r'[0-9a-f]{64}', plan_sha) is not None,
+            'plan_digest_format')
+    require(env.get('P1A3_DISPATCH') == 'p1a3-ac:' + plan_sha
+            and env.get('P1A3_EVIDENCE_ARTIFACT') == '', 'dispatch_sentinel_binding')
+    context['plan_sha256'] = plan_sha
+    return context
 
 
 def runner_context():
@@ -279,10 +280,9 @@ def runner_context():
     plan, plan_sha = validate_plan()
     head = str(git_bytes('rev-parse', 'HEAD').strip(), 'ascii')
     parent = str(git_bytes('rev-parse', 'HEAD^').strip(), 'ascii')
-    env = os.environ
-    require(env.get('GITHUB_EVENT_PATH') is not None, 'missing_real_event_file')
-    event = reader.strict_json(regular_bytes(env['GITHUB_EVENT_PATH'], 4 * 1024 * 1024))
-    context = basic_context(env, event, head, parent, plan_sha)
+    require(str(git_bytes('show', '-s', '--format=%P', 'HEAD').strip(), 'ascii') == parent,
+            'runner_commit_binding')
+    context = basic_context(os.environ, head, parent, plan_sha, plan)
     changed = set(str(git_bytes('diff', '--name-only', BASE, 'HEAD'), 'utf-8').splitlines())
     require(changed <= ALLOWED_R and {WORKFLOW, PLAN, 'tools/v7_ac_collect.py',
             'tests/test_v7_ac_saved_evidence.py'} <= changed, 'runner_commit_scope')
@@ -303,7 +303,7 @@ class API:
                 and all(33 <= ord(c) <= 126 for c in token), 'api_auth_unavailable')
         self._token = token
 
-    def request(self, method, path, body=None):
+    def request(self, method, path, body=None, *, timeout=90):
         import ssl
         import urllib.error
         import urllib.request
@@ -324,7 +324,7 @@ class API:
         req = urllib.request.Request('https://api.github.com/repos/' + REPOSITORY + '/' + path,
                                      data=raw, headers=headers, method=method)
         try:
-            with opener.open(req, timeout=90) as response:
+            with opener.open(req, timeout=timeout) as response:
                 require(response.status in (200, 201), 'api_response_status')
                 require(response.headers.get_content_type() == 'application/json', 'api_content_type')
                 data = response.read(8 * 1024 * 1024 + 1)
@@ -361,11 +361,7 @@ def check_run_context(api, context):
             and run.get('head_branch') == BRANCH and run.get('path') == WORKFLOW
             and run.get('workflow_id') == WORKFLOW_ID and run.get('event') == 'workflow_dispatch'
             and run.get('run_attempt') == 1 and run.get('name') == 'ci', 'actual_run_binding')
-    jobs = pages(api, 'actions/runs/' + str(context['run_id']) + '/jobs?filter=latest', 'jobs', 100)
-    live = [j for j in jobs if j.get('conclusion') != 'skipped']
-    require(len(live) == 1 and live[0].get('name') == JOB and live[0].get('run_id') == context['run_id']
-            and all(j.get('name') in set(expected_old_jobs()) | {JOB} for j in jobs),
-            'only_collector_may_execute')
+    await_sibling_quiescence(api, context)
     return run
 
 
@@ -408,16 +404,16 @@ def read_control(context):
 
 
 def online_guard(api, plan, context):
+    check_id = check_id_from_env()
+    actual = api.request('GET', 'check-runs/' + str(check_id))
+    verify_probe(actual, diagnostic_context(context), check_id)
     check_run_context(api, context)
-    runs = pages(api, 'actions/workflows/ci.yml/runs?branch=arena%2Fa09b0669-smarty-chumkov',
-                 'workflow_runs', 1000)
-    require(sum(r.get('id') == context['run_id'] for r in runs) == 1, 'history_current_run')
-    for run in runs:
-        if run['id'] == context['run_id']:
-            continue
-        jobs = pages(api, 'actions/runs/' + str(run['id']) + '/jobs?filter=all', 'jobs', 500)
-        require(not any(j.get('name') == JOB for j in jobs), 'prior_collector_job_exists')
+    audit_dispatch_history(api, plan, context)
     authenticate_sources(api, plan)
+    # Bind the initially minimal probe to the fully verified plan. Collect's
+    # unchanged verifier will require this exact full-context probe before IO.
+    api.request('PATCH', 'check-runs/' + str(check_id), {'output': probe_request(context)['output']})
+    verify_probe(api.request('GET', 'check-runs/' + str(check_id)), context, check_id)
     write_control(context, 'guarded', 0)
 
 
@@ -1309,7 +1305,7 @@ def collect(api, plan, context, check_id):
 
 
 def compact_metadata(context):
-    check_schema(context, S_CONTEXT)
+    check_schema(context, DIAGNOSTIC_CONTEXT_SCHEMA)
     return {k: context[k] for k in ('run_id', 'head_sha', 'plan_sha256')}
 
 
@@ -1330,14 +1326,13 @@ def verify_probe(actual, context, check_id):
             and actual['output']['summary'] == probe_request(context)['output']['summary'], 'probe_roundtrip_binding')
 
 
-def api_probe(api, context):
-    require(read_control(context)['phase'] == 'guarded', 'probe_before_payload')
-    check_run_context(api, context)
+def api_probe(api, context, *, output_path=None):
+    """Only minimal context precedes POST; no plan, history or source guard."""
     created = api.request('POST', 'check-runs', probe_request(context))
     check_id = created.get('id')
     require(type(check_id) is int and 0 < check_id <= 10**15, 'probe_numeric_id')
-    # The returned ID is persisted ONLY as this Actions step output.
-    with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='ascii') as output:
+    output_path = os.environ['GITHUB_OUTPUT'] if output_path is None else output_path
+    with open(output_path, 'a', encoding='ascii') as output:
         output.write('check_run_id=' + str(check_id) + '\n')
     actual = api.request('GET', 'check-runs/' + str(check_id))
     verify_probe(actual, context, check_id)
@@ -1383,13 +1378,16 @@ def transport_requests(report):
     return bodies
 
 
-def failure_request(context, status, verified, api_status=None):
-    require(status in STOP_STATES and type(verified) is int and 0 <= verified <= 6,
-            'failure_fixed_enum')
-    require(api_status is None or type(api_status) is int and 100 <= api_status <= 599,
-            'failure_api_status')
-    summary = {'phase': 'stopped', 'status': status, **compact_metadata(context),
-               'verified_artifacts': verified, 'api_status': api_status}
+def failure_request(context, status, verified, api_status=None, failure=None):
+    require(status in STOP_STATES and type(verified) is int and 0 <= verified <= 6, 'failure_fixed_enum')
+    require(api_status is None or type(api_status) is int and 100 <= api_status <= 599, 'failure_api_status')
+    if failure is None:
+        error = APIError(api_status) if api_status is not None else reader.ProtocolError('no_complete_measurement')
+        failure = failure_value('api-publish', error, context)
+    validate_failure(failure, context)
+    summary = {'phase': failure['phase'], 'status': status, **compact_metadata(context),
+               'verified_artifacts': verified,
+               'code': failure['code'], 'api_status': failure['api_status']}
     return {'status': 'completed', 'conclusion': 'neutral',
             'output': {'title': 'P1A3 diagnostic stopped / no product PASS',
                        'summary': str(canonical(summary), 'ascii'), 'text': STOP_MARKER}}
@@ -1464,38 +1462,46 @@ def reconstruct_checks(checks, context):
 
 
 def api_publish(api, context, check_id, outcome, probe_outcome):
-    """Fixed public input directory only; never accepts a raw artifact path."""
-    check_run_context(api, context)
-    verified = 0
-    try:
-        control = read_control(context)
-        verified = control['verified_artifacts']
-    except (OSError, reader.ProtocolError):
-        control = None
+    """Failure publication never re-enters a guard that may have just failed."""
     actual = api.request('GET', 'check-runs/' + str(check_id))
-    require(actual.get('head_sha') == context['head_sha']
+    require(actual.get('id') == check_id and actual.get('name') == PROBE_NAME
+            and actual.get('head_sha') == context['head_sha']
             and actual.get('external_id') == f"p1a3-ac-{context['run_id']}-1"
             and actual.get('app', {}).get('slug') == 'github-actions', 'publish_probe_binding')
-    if outcome != 'success' or probe_outcome != 'success' or control is None or control['phase'] != 'complete':
-        status = 'PROBE_FAILED' if probe_outcome != 'success' else (
-            control['phase'] if control and control['phase'] in STOP_STATES else 'NO_COMPLETE_MEASUREMENT')
-        api.request('PATCH', 'check-runs/' + str(check_id), failure_request(context, status, verified))
+    verified, control = 0, None
+    try:
+        candidate = reader.strict_json(regular_bytes(CONTROL, 4096))
+        check_schema(candidate['context'], S_CONTEXT)
+        require(diagnostic_context(candidate['context']) == diagnostic_context(context), 'control_binding')
+        control = read_control(candidate['context'])
+        verified = control['verified_artifacts']
+    except (OSError, KeyError, reader.ProtocolError):
+        pass
+    failure = read_stage_failure(context)
+    if outcome != 'success' or probe_outcome != 'success' or control is None or control['phase'] != 'complete' or failure:
+        if failure is None:
+            phase = fallback_failed_phase(probe_outcome)
+            failure = failure_value(phase, reader.ProtocolError('no_complete_measurement'), context)
+        status = {'api-probe': 'PROBE_FAILED', 'guard': 'GUARD_FAILED', 'tests': 'TESTS_FAILED',
+                  'verify': 'SCHEMA_FAILED', 'collect': 'ANALYSIS_FAILED',
+                  'dependencies': 'TESTS_FAILED', 'api-publish': 'PUBLISH_FAILED'}[failure['phase']]
+        api.request('PATCH', 'check-runs/' + str(check_id), failure_request(context, status, verified, failure=failure))
         return False
     try:
+        _, full_context = runner_context()
+        require(diagnostic_context(full_context) == diagnostic_context(context), 'publish_current_context')
+        check_run_context(api, full_context)
         raw = regular_bytes(PUBLIC / JSON_NAME, MAX_RAW)
         report = reader.strict_json(raw)
-        require(encode(report, context) == raw and regular_bytes(PUBLIC / MD_NAME, 128 * 1024) == render_markdown(report),
-                'public_files_not_guarded')
-        bodies = transport_requests(report)
-        for i, body in enumerate(bodies, 1):
-            if i == 1:
-                api.request('PATCH', 'check-runs/' + str(check_id), body)
-            else:
-                api.request('POST', 'check-runs', body)
+        require(encode(report, full_context) == raw
+                and regular_bytes(PUBLIC / MD_NAME, 128 * 1024) == render_markdown(report), 'public_files_not_guarded')
+        for i, body in enumerate(transport_requests(report), 1):
+            api.request('PATCH', 'check-runs/' + str(check_id), body) if i == 1 else api.request('POST', 'check-runs', body)
     except Exception as error:
+        failure = record_stage_failure('api-publish', error, context)
         api.request('PATCH', 'check-runs/' + str(check_id),
-                    failure_request(context, 'PUBLISH_FAILED', verified, getattr(error, 'status', None)))
-        raise reader.ProtocolError('public_checks_publish_failed') from None
+                    failure_request(context, 'PUBLISH_FAILED', verified, failure=failure))
+        return False
     return True
 
 
@@ -1539,8 +1545,10 @@ def run_tests():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage', required=True, choices=('verify', 'tests', 'guard', 'api-probe', 'run', 'api-publish'))
+    parser.add_argument('--stage', required=True,
+                        choices=('verify', 'tests', 'dependencies', 'guard', 'api-probe', 'run', 'api-publish'))
     args = parser.parse_args(argv)
+    context = None
     try:
         if args.stage == 'verify':
             validate_plan()
@@ -1550,32 +1558,301 @@ def main(argv=None):
         if args.stage == 'tests':
             print(str(canonical(run_tests()), 'ascii'))
             return 0
-        plan, context = runner_context()
+        if args.stage == 'dependencies':
+            install_dependencies()
+            print('P1A3_LOCKED_REQUIREMENTS_OK')
+            return 0
+        # Probe and failure publisher must not depend on plan/parent/file pins.
+        context = minimal_probe_context()
         api = API(os.environ.get('GH_TOKEN', ''))
-        if args.stage == 'guard':
-            online_guard(api, plan, context)
-        elif args.stage == 'api-probe':
+        if args.stage == 'api-probe':
             api_probe(api, context)
+        elif args.stage == 'api-publish':
+            complete = api_publish(api, context, check_id_from_env(), os.environ.get('P1A3_COLLECT_OUTCOME'),
+                                   os.environ.get('P1A3_PROBE_OUTCOME'))
+            print('P1A3_STAGE_OK' if complete else 'P1A3_NO_COMPLETE_MEASUREMENT')
+            return 0 if complete else 1
         else:
-            raw_id = os.environ.get('P1A3_CHECK_RUN_ID', '')
-            require(re.fullmatch(r'[1-9][0-9]{0,14}', raw_id) is not None, 'check_id_required')
-            check_id = int(raw_id)
-            if args.stage == 'run':
-                collect(api, plan, context, check_id)
+            plan, context = runner_context()
+            if args.stage == 'guard':
+                online_guard(api, plan, context)
             else:
-                result = api_publish(api, context, check_id, os.environ.get('P1A3_COLLECT_OUTCOME'),
-                                     os.environ.get('P1A3_PROBE_OUTCOME'))
-                require(result, 'NO_COMPLETE_MEASUREMENT')
+                try:
+                    collect(api, plan, context, check_id_from_env())
+                except reader.AccessBlocked as blocked:
+                    # This is the reader's fixed transport enum, not arbitrary
+                    # exception text. It must still pass the fixed code guard.
+                    raise collector_transport_error(blocked) from None
         print('P1A3_STAGE_OK')
         return 0
     except Exception as error:
-        # No raw exception text, URL, response body, member value, token or path.
-        status = getattr(error, 'status', None)
+        phase = 'collect' if args.stage == 'run' else args.stage
+        if context is None:
+            try:
+                context = actions_identity(os.environ, str(git_bytes('rev-parse', 'HEAD').strip(), 'ascii'))
+            except Exception:
+                context = None
+        failure = failure_value(phase, error, context) if context is not None else None
+        if failure is not None:
+            try:
+                record_stage_failure(phase, error, context)
+            except Exception:
+                pass
+        status = failure['api_status'] if failure else None
         if args.stage == 'api-probe' and os.environ.get('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='ascii') as output:
                 output.write('api_status=' + (str(status) if type(status) is int else 'none') + '\n')
-        print(str(canonical({'phase': args.stage, 'status': 'STOPPED', 'api_status': status}), 'ascii'))
+        print(str(canonical({'phase': phase, 'status': 'STOPPED', 'api_status': status,
+                             'code': failure['code'] if failure else 'internal_stage_error'}), 'ascii'))
         return 1
+
+
+def actions_identity(env, head):
+    """Pure minimal genuine-Actions identity validator; no plan/sentinel IO."""
+    require(env.get('GITHUB_ACTIONS') == 'true' and env.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+            and env.get('GITHUB_REPOSITORY') == REPOSITORY and env.get('GITHUB_REF') == 'refs/heads/' + BRANCH
+            and env.get('GITHUB_REF_NAME') == BRANCH and env.get('GITHUB_RUN_ATTEMPT') == '1', 'actions_context')
+    require(re.fullmatch(r'[1-9][0-9]{0,14}', env.get('GITHUB_RUN_ID', '')) is not None, 'actions_run_id')
+    require(type(head) is str and re.fullmatch(r'[0-9a-f]{40}', head) is not None
+            and head == env.get('GITHUB_SHA'), 'runner_commit_binding')
+    return {'run_id': int(env['GITHUB_RUN_ID']), 'head_sha': head, 'plan_sha256': None,
+            'branch': BRANCH, 'workflow': WORKFLOW, 'attempt': 1}
+
+
+def probe_context_values(env, head, token):
+    context = actions_identity(env, head)
+    API(token)  # Constructor validates header-safe token format, no network IO.
+    return context
+
+
+def minimal_probe_context():
+    return probe_context_values(os.environ, str(git_bytes('rev-parse', 'HEAD').strip(), 'ascii'),
+                                os.environ.get('GH_TOKEN', ''))
+
+
+def diagnostic_context(context):
+    check_schema(context, DIAGNOSTIC_CONTEXT_SCHEMA)
+    return {**context, 'plan_sha256': None}
+
+
+def check_id_from_env():
+    raw = os.environ.get('P1A3_CHECK_RUN_ID', '')
+    require(re.fullmatch(r'[1-9][0-9]{0,14}', raw) is not None, 'check_id_required')
+    return int(raw)
+
+
+def require_base_history(root=ROOT):
+    try:
+        git_bytes('cat-file', '-e', BASE + '^{commit}', root=root)
+        git_bytes('cat-file', '-e', RUNNER_PARENT + '^{commit}', root=root)
+        raw = git_bytes('show', BASE + ':' + WORKFLOW, root=root)
+    except reader.ProtocolError:
+        fail('base_commit_unavailable')
+    require(len(raw) == 30437 and reader.sha(raw) == BASE_CI_SHA, 'base_ci_pin')
+
+
+def scientific_snapshot(raw):
+    result = {}
+    seen = []
+    for node in ast.parse(raw).body:
+        if isinstance(node, ast.FunctionDef) and node.name in SCIENTIFIC_FUNCTIONS:
+            key = 'function:' + node.name
+            seen.append(key)
+            result[key] = ast.dump(node, include_attributes=False)
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id in SCIENTIFIC_VARIABLES:
+                    key = 'constant:' + target.id
+                    seen.append(key)
+                    result[key] = ast.dump(node, include_attributes=False)
+    require(len(seen) == len(set(seen)) and len(seen) == len(SCIENTIFIC_FUNCTIONS) + len(SCIENTIFIC_VARIABLES),
+            'scientific_node_set_changed')
+    return result
+
+
+def scientific_guard(reference=None, current=None, *, root=ROOT):
+    reference = git_bytes('show', RUNNER_PARENT + ':tools/v7_ac_collect.py', root=root) if reference is None else reference
+    current = (Path(root) / 'tools/v7_ac_collect.py').read_bytes() if current is None else current
+    require(reader.sha(reference) == R_COLLECTOR_SHA256, 'scientific_reference_pin')
+    golden = scientific_snapshot(reference)
+    require(reader.sha(canonical(golden)) == SCIENTIFIC_AST_SHA256
+            and scientific_snapshot(current) == golden, 'scientific_ast_changed')
+    require(prior.digest(PUBLIC_SCHEMA) == AGGREGATE_SCHEMA_SHA256, 'scientific_schema_changed')
+    return True
+
+
+def legacy_steps_executed(job):
+    return any(s.get('status') == 'in_progress' or
+               s.get('status') == 'completed' and s.get('conclusion') != 'skipped'
+               for s in job.get('steps', []))
+
+
+def inspect_siblings(jobs, context):
+    expected = set(expected_old_jobs()) | {JOB}
+    require(type(jobs) is list and len(jobs) <= 100, 'sibling_jobs_schema')
+    names = [j.get('name') for j in jobs]
+    require(len(names) == len(set(names)) and set(names) <= expected, 'sibling_job_set_mismatch')
+    for j in jobs:
+        require(j.get('run_id') == context['run_id'], 'sibling_run_binding')
+        if j['name'] != JOB:
+            require(not legacy_steps_executed(j) and j.get('conclusion') in (None, 'skipped'), 'legacy_job_executed')
+    if set(names) != expected:
+        return False
+    own = next(j for j in jobs if j['name'] == JOB)
+    require(own.get('conclusion') is None and own.get('status') in ('queued', 'in_progress', 'waiting'),
+            'only_collector_may_execute')
+    return own.get('status') == 'in_progress' and all(
+        j['name'] == JOB or j.get('status') == 'completed' and j.get('conclusion') == 'skipped' for j in jobs)
+
+
+def await_sibling_quiescence(api, context, *, clock=None, pause=None):
+    import time
+    clock, pause = clock or time.monotonic, pause or time.sleep
+    deadline = clock() + 90
+    for _ in range(91):
+        remaining = deadline - clock()
+        if remaining <= 0:
+            break
+        packet = api.request('GET', 'actions/runs/' + str(context['run_id']) + '/jobs?filter=latest&per_page=100',
+                             timeout=min(10, remaining))
+        jobs = packet['jobs']
+        ready = inspect_siblings(jobs, context)
+        require(type(packet.get('total_count')) is int and len(jobs) <= packet['total_count'] <= 100,
+                'sibling_jobs_schema')
+        if ready and packet['total_count'] == len(jobs) and clock() <= deadline:
+            return jobs
+        remaining = deadline - clock()
+        if remaining > 0:
+            pause(min(1, remaining))
+    fail('sibling_jobs_not_quiescent')
+
+
+def verify_pre_payload_attempt(api, exception):
+    require(exception == PRE_PAYLOAD_ATTEMPT, 'plan_pre_payload_exception')
+    run = api.request('GET', 'actions/runs/' + str(exception['run']['id']))
+    jobs = pages(api, 'actions/runs/' + str(exception['run']['id']) + '/jobs?filter=all', 'jobs', 100)
+    require(all(run.get(k) == v for k, v in exception['run'].items())
+            and len(jobs) == 13 and {j.get('name') for j in jobs} == set(expected_old_jobs()) | {JOB},
+            'prior_collector_job_exists')
+    own = [j for j in jobs if j.get('name') == JOB]
+    require(len(own) == 1 and all(own[0].get(k) == v for k, v in exception['job'].items()),
+            'prior_collector_job_exists')
+    for j in jobs:
+        if j['name'] != JOB:
+            require(j.get('status') == 'completed' and j.get('conclusion') == 'skipped'
+                    and j.get('run_id') == exception['run']['id'] and not legacy_steps_executed(j),
+                    'prior_collector_job_exists')
+    require([{k: step.get(k) for k in ('name', 'status', 'conclusion')}
+             for step in own[0].get('steps', [])] == exception['step_sequence'], 'prior_collector_job_exists')
+    steps = {s.get('name'): s for s in own[0].get('steps', [])}
+    for spec in exception['steps'].values():
+        require(spec['name'] in steps and steps[spec['name']].get('status') == 'completed'
+                and steps[spec['name']].get('conclusion') == spec['conclusion'], 'prior_collector_job_exists')
+    checks = pages(api, 'commits/' + exception['run']['head_sha'] + '/check-runs?filter=all', 'check_runs', 100)
+    require(not any(type(c.get('external_id')) is str and c['external_id'].startswith(exception['custom_check_prefix'])
+                    for c in checks), 'prior_collector_job_exists')
+    require(not pages(api, 'actions/runs/' + str(exception['run']['id']) + '/artifacts', 'artifacts', 100),
+            'prior_collector_job_exists')
+    return True
+
+
+def audit_dispatch_history(api, plan, context):
+    require(context['run_id'] != PRE_PAYLOAD_ATTEMPT['run']['id'], 'prior_collector_job_exists')
+    verify_pre_payload_attempt(api, plan['pre_payload_infrastructure_attempt'])
+    runs = pages(api, DISPATCH_HISTORY_PATH, 'workflow_runs', 1000)
+    require(sum(r.get('id') == context['run_id'] for r in runs) == 1
+            and sum(r.get('id') == PRE_PAYLOAD_ATTEMPT['run']['id'] for r in runs) == 1, 'history_current_run')
+    for run in runs:
+        require(run.get('event') == 'workflow_dispatch' and run.get('head_branch') == BRANCH,
+                'dispatch_history_binding')
+        if run['id'] in (context['run_id'], PRE_PAYLOAD_ATTEMPT['run']['id']):
+            continue
+        jobs = pages(api, 'actions/runs/' + str(run['id']) + '/jobs?filter=all', 'jobs', 500)
+        require(not any(j.get('name') == JOB for j in jobs), 'prior_collector_job_exists')
+    return True
+
+
+def collector_transport_error(error):
+    """Reader transport codes only; never propagate exit detail or error text."""
+    code = error.code if isinstance(error, reader.AccessBlocked) else None
+    return reader.ProtocolError(code if type(code) is str and code in READER_TRANSPORT_CODES
+                                else 'internal_stage_error')
+
+
+def failure_value(phase, error, context):
+    check_schema(context, DIAGNOSTIC_CONTEXT_SCHEMA)
+    require(phase in FAILURE_PHASES, 'failure_phase_enum')
+    code, api_status = 'internal_stage_error', None
+    if isinstance(error, APIError):
+        code, api_status = 'checks_or_actions_api_failed', error.status
+    elif isinstance(error, reader.ProtocolError):
+        args = error.args
+        candidate = args[0] if len(args) == 1 and type(args[0]) is str else None
+        if candidate in FAILURE_CODES and re.fullmatch(r'[a-z0-9_]{1,64}', candidate):
+            code = candidate
+    return {'phase': phase, 'code': code, 'api_status': api_status,
+            'run_id': context['run_id'], 'head_sha': context['head_sha']}
+
+
+def validate_failure(value, context):
+    check_schema(value, FAILURE_SCHEMA)
+    require(value['run_id'] == context['run_id'] and value['head_sha'] == context['head_sha'], 'failure_context_binding')
+    return value
+
+
+def record_stage_failure(phase, error, context, *, path=None):
+    path = Path(path) if path is not None else FAILURE
+    value = failure_value(phase, error, context)
+    raw = canonical(value)
+    require(len(raw) <= 1024, 'failure_receipt_bound')
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    require(not any(p.is_symlink() for p in (path, *path.parents)), 'regular_path_required')
+    os.chmod(path.parent, 0o700)
+    temporary = path.with_name('.failure.pending')
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    try:
+        with os.fdopen(fd, 'wb') as handle:
+            handle.write(raw)
+        os.replace(temporary, path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+    return value
+
+
+def read_stage_failure(context, *, path=None):
+    path = Path(path) if path is not None else FAILURE
+    if not path.exists():
+        return None
+    try:
+        require(stat.S_IMODE(path.lstat().st_mode) == 0o600, 'failure_receipt_permissions')
+        return validate_failure(reader.strict_json(regular_bytes(path, 1024)), context)
+    except Exception:
+        return failure_value('api-publish', reader.ProtocolError('failure_receipt_invalid'), context)
+
+
+def fallback_failed_phase(probe_outcome):
+    if probe_outcome != 'success':
+        return 'api-probe'
+    for key, phase in (('P1A3_GUARD_OUTCOME', 'guard'), ('P1A3_DEPENDENCIES_OUTCOME', 'dependencies'),
+                       ('P1A3_TESTS_OUTCOME', 'tests'), ('P1A3_VERIFY_OUTCOME', 'verify')):
+        if os.environ.get(key) == 'failure':
+            return phase
+    return 'collect'
+
+
+def install_dependencies():
+    import subprocess
+    identity = actions_identity(os.environ, str(git_bytes('rev-parse', 'HEAD').strip(), 'ascii'))
+    context = reader.strict_json(regular_bytes(CONTROL, 4096))['context']
+    require(diagnostic_context(context) == identity and read_control(context)['phase'] == 'guarded', 'dependency_guard_required')
+    try:
+        result = subprocess.run([sys.executable, '-m', 'pip', 'install', '-r',
+                                 'requirements-v7-wave7-selection.txt'], cwd=ROOT,
+                                capture_output=True, timeout=900, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        fail('dependency_install_failed')
+    require(result.returncode == 0, 'dependency_install_failed')
 
 
 # Constants below are executable, plan-pinned protocol, not runtime input.
@@ -1585,6 +1862,9 @@ PROTOCOL = {
     'return_channel': 'api.github.com_Checks_REST_no_redirect', 'check_conclusion': 'neutral',
     'check_annotations': False, 'probe_before_artifact_payload': True,
     'sanitized_probe_status_in_job_step_name': True,
+    'probe_before_full_guard': True, 'failure_codes_through_checks': True,
+    'sibling_quiescence_seconds': 90, 'dispatch_history_only': True,
+    'last_infrastructure_attempt': True,
     'deterministic_gzip_mtime': 0, 'gzip_filename': '', 'part_chars': PART_CHARS,
     'max_parts': 3, 'base64_max_chars': MAX_B64,
     'feature_profile_groups': ['exact_anchor_occurrences', 'all_nonmatching_candidates_positive_answers'],
@@ -1637,31 +1917,31 @@ COLLECTOR_JOB_YAML = '''p1a3-ac-evidence:
     - uses: actions/checkout@v4
       with:
         ref: ${{ github.sha }}
-        fetch-depth: 2
+        fetch-depth: 3
         persist-credentials: false
         lfs: false
     - uses: actions/setup-python@v5
       with:
         python-version: '3.11.18'
-    - name: Genuine first-attempt event, history, source and executable guard
-      id: guard
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: python tools/v7_ac_collect.py --stage guard
     - name: Checks API roundtrip before any artifact payload IO
       id: probe
       env:
         GH_TOKEN: ${{ github.token }}
       run: python tools/v7_ac_collect.py --stage api-probe
-    - name: 'Checks API probe sanitized HTTP status ${{ steps.probe.outputs.api_status }}'
-      if: always() && steps.probe.outcome == 'failure'
-      run: echo P1A3_API_PROBE_STOPPED_NO_PAYLOAD
+    - name: Genuine first-attempt event, history, source and executable guard
+      id: guard
+      env:
+        GH_TOKEN: ${{ github.token }}
+        P1A3_CHECK_RUN_ID: ${{ steps.probe.outputs.check_run_id }}
+      run: python tools/v7_ac_collect.py --stage guard
     - name: Original locked W7 numerical environment, no new dependency pins
-      run: python -m pip install -r requirements-v7-wave7-selection.txt
+      id: dependencies
+      run: python tools/v7_ac_collect.py --stage dependencies
     - name: Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection
       id: authored
       run: python tools/v7_ac_collect.py --stage tests
     - name: Structural equivalence, scope and byte-identical historical exporter
+      id: verify
       run: python tools/v7_ac_collect.py --stage verify
     - name: Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup
       id: collect
@@ -1676,7 +1956,14 @@ COLLECTOR_JOB_YAML = '''p1a3-ac-evidence:
         P1A3_CHECK_RUN_ID: ${{ steps.probe.outputs.check_run_id }}
         P1A3_COLLECT_OUTCOME: ${{ steps.collect.outcome }}
         P1A3_PROBE_OUTCOME: ${{ steps.probe.outcome }}
+        P1A3_GUARD_OUTCOME: ${{ steps.guard.outcome }}
+        P1A3_DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+        P1A3_TESTS_OUTCOME: ${{ steps.authored.outcome }}
+        P1A3_VERIFY_OUTCOME: ${{ steps.verify.outcome }}
       run: python tools/v7_ac_collect.py --stage api-publish
+    - name: 'Checks API probe sanitized HTTP status ${{ steps.probe.outputs.api_status }}'
+      if: always() && steps.probe.outcome == 'failure'
+      run: echo P1A3_API_PROBE_STOPPED_NO_PAYLOAD
     - uses: actions/upload-artifact@v4
       if: success()
       with:
@@ -1687,6 +1974,121 @@ COLLECTOR_JOB_YAML = '''p1a3-ac-evidence:
         retention-days: 90
         if-no-files-found: error
 '''
+
+
+SCIENTIFIC_FUNCTIONS = ('fail', 'require', 'canonical', 'regular_bytes', 'git_bytes', 'structural_equivalence', 'expected_job',
+ 'binding_record', 'pages', 'expected_old_jobs', 'authenticate_sources', 'write_control', 'read_control',
+ 'npz_arrays', 'row_order', 'histogram', 'count_object', 'point', 'delta', 'policy_public', 'base_grid',
+ 'gate_masks', 'expand_counts', 'audit_saved_policy', 'saved_policy_rows', 'load_C', 'policy_counts',
+ 'arm_metrics', 'abstentions', 'gate_statistics', 'A_facts', 'sensitivity', 'selector_table',
+ 'analyze_campaign', 'enum', 'integer', 'number', 'array', 'nullable', 'check_schema', 'guard_public',
+ 'encode', 'make_report', 'render_markdown', 'collect', 'split_base64', 'deterministic_gzip',
+ 'transport_requests', 'decode_gzip_bounded', 'reconstruct_checks', 'run_tests')
+SCIENTIFIC_VARIABLES = ('BASE', 'MAX_RAW', 'MAX_B64', 'PART_CHARS', 'SCHEMA', 'STATUS', 'FEATURES', 'CONFIGS', 'GATES', 'ARMS',
+ 'SOURCES', 'COUNT_KEYS', 'HIST_KEYS', 'COMPONENTS', 'NULLS', 'HASH', 'GIT', 'S_CONTEXT', 'S_COUNTS',
+ 'S_DELTA', 'S_POINT', 'S_HIST', 'S_DECODER', 'S_POLICY', 'S_ABSTAIN', 'S_TIE', 'S_A_FIELDS', 'S_ARM',
+ 'S_GROUP', 'S_MEASUREMENTS', 'SAFETY_KEYS', 'PUBLIC_SCHEMA', 'S_RECEIPT')
+SCIENTIFIC_AST_SHA256 = '114c092bf434595b8f9647ceb6b8ddd247daa921952ad933eda90cdae015ce2a'
+R_COLLECTOR_SHA256 = '15d5fa9ed6e196ee2e84f38c7b6f1738cbb29835c391cb570c51b3d3278438cb'
+DIAGNOSTIC_CONTEXT_SCHEMA = {**S_CONTEXT, 'plan_sha256': nullable(HASH)}
+FAILURE_PHASES = ('api-probe', 'guard', 'dependencies', 'tests', 'verify', 'collect', 'api-publish')
+DISPATCH_HISTORY_PATH = 'actions/workflows/ci.yml/runs?event=workflow_dispatch&branch=arena%2Fa09b0669-smarty-chumkov'
+PRE_PAYLOAD_ATTEMPT = {
+    'run': {'id': 49563242863, 'head_sha': RUNNER_PARENT, 'run_attempt': 1,
+            'event': 'workflow_dispatch', 'status': 'completed', 'conclusion': 'failure',
+            'head_branch': BRANCH, 'path': WORKFLOW, 'workflow_id': WORKFLOW_ID, 'name': 'ci'},
+    'job': {'id': 152608440177, 'name': JOB, 'run_id': 49563242863,
+            'status': 'completed', 'conclusion': 'failure'},
+    'steps': {
+        'guard': {'name': 'Genuine first-attempt event, history, source and executable guard', 'conclusion': 'failure'},
+        'api-probe': {'name': 'Checks API roundtrip before any artifact payload IO', 'conclusion': 'skipped'},
+        'tests': {'name': 'Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection', 'conclusion': 'skipped'},
+        'collect': {'name': 'Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup', 'conclusion': 'skipped'}},
+    'step_sequence': [
+        {'name': 'Set up job', 'status': 'completed', 'conclusion': 'success'},
+        {'name': 'Run actions/checkout@v4', 'status': 'completed', 'conclusion': 'success'},
+        {'name': 'Run actions/setup-python@v5', 'status': 'completed', 'conclusion': 'success'},
+        {'name': 'Genuine first-attempt event, history, source and executable guard', 'status': 'completed', 'conclusion': 'failure'},
+        {'name': 'Checks API roundtrip before any artifact payload IO', 'status': 'completed', 'conclusion': 'skipped'},
+        {'name': 'Checks API probe sanitized HTTP status ', 'status': 'completed', 'conclusion': 'skipped'},
+        {'name': 'Original locked W7 numerical environment, no new dependency pins', 'status': 'completed', 'conclusion': 'skipped'},
+        {'name': 'Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection', 'status': 'completed', 'conclusion': 'skipped'},
+        {'name': 'Structural equivalence, scope and byte-identical historical exporter', 'status': 'completed', 'conclusion': 'skipped'},
+        {'name': 'Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup', 'status': 'completed', 'conclusion': 'skipped'},
+        {'name': 'Guarded API-only neutral diagnostic publication, including fixed failure receipt', 'status': 'completed', 'conclusion': 'skipped'},
+        {'name': 'Run actions/upload-artifact@v4', 'status': 'completed', 'conclusion': 'skipped'},
+        {'name': 'Post Run actions/setup-python@v5', 'status': 'completed', 'conclusion': 'skipped'},
+        {'name': 'Post Run actions/checkout@v4', 'status': 'completed', 'conclusion': 'success'},
+        {'name': 'Complete job', 'status': 'completed', 'conclusion': 'success'},
+    ],
+    'legacy_jobs': list(expected_old_jobs()), 'legacy_conclusion': 'skipped',
+    'custom_check_prefix': 'p1a3-ac-49563242863-', 'custom_checks': 0, 'uploaded_artifacts': 0,
+}
+READER_TRANSPORT_CODES = frozenset(('authenticated_metadata_api_failed', 'authenticated_metadata_transport_failed',
+ 'authenticated_zip_transport_failed', 'authenticated_zip_tls_eof', 'authenticated_zip_api_failed',
+ 'authentication_unavailable', 'authenticated_redirect_api_failed', 'authenticated_redirect_missing',
+ 'authenticated_redirect_download_failed', 'authenticated_redirect_tls_eof',
+ 'authenticated_redirect_transport_failed'))
+FAILURE_CODES = frozenset(('actions_context', 'actions_run_id', 'actual_run_binding', 'aggregate_arm_coverage',
+ 'aggregate_confusion_grid', 'aggregate_current_context', 'aggregate_enum', 'aggregate_feature_role_units',
+ 'aggregate_fifty_coverage', 'aggregate_fixed_tuple', 'aggregate_fold_coverage', 'aggregate_gate_rates',
+ 'aggregate_gate_units', 'aggregate_hash', 'aggregate_histogram_units', 'aggregate_integer',
+ 'aggregate_null_semantics', 'aggregate_number', 'aggregate_pair_units', 'aggregate_policy_coverage',
+ 'aggregate_policy_rates', 'aggregate_primary_policy_parity', 'aggregate_profile_missingness',
+ 'aggregate_quantiles', 'aggregate_rates', 'aggregate_schema_keys', 'aggregate_selector_tuple',
+ 'aggregate_source_receipt', 'aggregate_span_pair_units', 'aggregate_stability_coverage',
+ 'aggregate_table_bound', 'aggregate_test_receipt', 'ambiguous_committed_artifact',
+ 'ambiguous_member_alias', 'ambiguous_wrapper', 'api_auth_unavailable', 'api_content_type', 'api_path',
+ 'api_request_bound', 'api_response_bound', 'api_response_status', 'artifact_binding_mismatch',
+ 'authenticated_metadata_api_failed', 'authenticated_metadata_transport_failed',
+ 'authenticated_redirect_api_failed', 'authenticated_redirect_download_failed',
+ 'authenticated_redirect_missing', 'authenticated_redirect_tls_eof',
+ 'authenticated_redirect_transport_failed', 'authenticated_zip_api_failed', 'authenticated_zip_tls_eof',
+ 'authenticated_zip_transport_failed', 'authentication_unavailable', 'base_ci_pin',
+ 'base_commit_unavailable', 'check_id_required', 'checks_base64_bound', 'checks_base64_integrity',
+ 'checks_base64_invalid', 'checks_canonical_aggregate', 'checks_chunk_bound', 'checks_current_binding',
+ 'checks_duplicate_or_extra_part', 'checks_exact_part_count', 'checks_gzip_bound', 'checks_gzip_integrity',
+ 'checks_gzip_invalid', 'checks_missing_part', 'checks_or_actions_api_failed', 'checks_part_binding',
+ 'checks_part_bound', 'checks_part_name', 'checks_raw_integrity', 'checks_receipts_differ',
+ 'checks_unique_numeric_ids', 'cleanup_failed', 'collector_job_not_exact',
+ 'committed_public_receipt_mismatch', 'committed_receipt_artifact_mismatch',
+ 'complete_authored_suite_required', 'control_binding', 'control_state', 'dependency_guard_required',
+ 'dependency_install_failed', 'dispatch_history_binding', 'dispatch_sentinel_binding', 'duplicate_json_key',
+ 'duplicate_mechanism', 'duplicate_zip_entry', 'failure_api_status', 'failure_context_binding',
+ 'failure_fixed_enum', 'failure_phase_enum', 'failure_receipt_bound', 'failure_receipt_invalid',
+ 'failure_receipt_permissions', 'forbidden_call_in_new_code', 'forbidden_collector_call',
+ 'forbidden_collector_import', 'gate_both_classes', 'git_read_failed', 'histogram_negative',
+ 'historical_pin', 'historical_plan_pin_mismatch', 'historical_static_guard', 'history_current_run',
+ 'internal_stage_error', 'invalid_json', 'invalid_zip_payload', 'legacy_activation_changed',
+ 'legacy_job_executed', 'mechanistic_source_pin_mismatch', 'member_digest_mismatch', 'member_size_mismatch',
+ 'missing_or_ambiguous_member', 'no_complete_measurement', 'no_eligible_saved_policy',
+ 'non_allowlisted_request', 'nondeterministic_aggregate', 'nondeterministic_genuine_output',
+ 'nonfinite_json', 'npz_finite_numeric_only', 'npz_inner_schema', 'npz_keys', 'npz_size',
+ 'numerical_dependency_pin', 'old_exporter_json_identity', 'old_exporter_md_identity',
+ 'old_job_semantics_changed', 'online_or_training_top_level_import', 'only_collector_may_execute',
+ 'ordinary_job_condition', 'original_74_test_semantics_changed',
+ 'original_frozen_policy_nonunique_or_empty', 'outer_zip_digest_or_size_mismatch',
+ 'overridden_original_test', 'pagination_bound', 'pagination_incomplete', 'pagination_path',
+ 'pagination_schema', 'parent_run_binding', 'plan_allowlist', 'plan_base_workflow', 'plan_digest_format',
+ 'plan_executable_set', 'plan_file_pin', 'plan_historical_pins', 'plan_identity', 'plan_parent_runs',
+ 'plan_pre_payload_exception', 'plan_protocol', 'plan_runner_parent_depth', 'plan_source_bindings',
+ 'plan_test_nodes', 'policy_base_nonunique', 'policy_gate_not_frozen', 'prior_collector_job_exists',
+ 'private_archive_permissions', 'private_directory_permissions', 'private_order_schema', 'probe_numeric_id',
+ 'probe_roundtrip_binding', 'public_artifact_binding', 'public_attempt_counts', 'public_enum',
+ 'public_files_not_guarded', 'public_hash', 'public_integer', 'public_run_order', 'public_schema_keys',
+ 'public_table_bound', 'publish_current_context', 'publish_probe_binding', 'regular_file_bound',
+ 'regular_file_race', 'regular_file_size_changed', 'regular_path_required', 'residual_null_semantics',
+ 'runner_commit_binding', 'runner_commit_scope', 'runner_offline_flags', 'runner_python_pin',
+ 'runner_source_modified', 'saved_selector_equality_failed', 'scientific_ast_changed',
+ 'scientific_node_set_changed', 'scientific_reference_pin', 'scientific_schema_changed',
+ 'selector_count_shape', 'sentinel_activation', 'sentinel_wrong_event_or_artifact',
+ 'seven_count_identity_mismatch', 'sibling_job_set_mismatch', 'sibling_jobs_not_quiescent',
+ 'sibling_jobs_schema', 'sibling_run_binding', 'single_payload_attempt', 'test_receipt_required',
+ 'unexpected_authenticated_redirect', 'unexpected_member_digest', 'unknown_aggregate_schema',
+ 'unknown_public_schema', 'unsafe_zip_entry', 'workflow_job_set', 'workflow_top_level_changed',
+ 'workflow_top_level_keys', 'zip_entry_limit', 'zip_file_directory_collision', 'zip_total_limit'))
+FAILURE_SCHEMA = {'phase': enum(*FAILURE_PHASES), 'code': enum(*sorted(FAILURE_CODES)),
+                  'api_status': nullable(integer(100, 599)), 'run_id': integer(1, 10**15), 'head_sha': GIT}
 
 if __name__ == '__main__':
     raise SystemExit(main())

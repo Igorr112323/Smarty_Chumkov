@@ -537,30 +537,31 @@ def authored_context_inputs():
     return context, env, event
 
 
-@pytest.mark.parametrize('change', ['event', 'branch', 'ref', 'SHA', 'parent', 'attempt', 'workflow',
-                                   'malformed', 'wrong-plan', 'artifact', 'input-mismatch', 'run-id'])
+@pytest.mark.parametrize('change', ['event', 'branch', 'ref', 'SHA', 'parent', 'attempt', 'missing-sentinel',
+                                   'malformed', 'wrong-plan', 'artifact', 'missing-artifact', 'run-id'])
 def test_p1a3_sentinel_context_fail_closed_without_fake_actions_environment(change):
     context, env, event = authored_context_inputs()
-    head, parent = context['head_sha'], ac.BASE
+    head, parent = context['head_sha'], ac.RUNNER_PARENT
     if change == 'event': env['GITHUB_EVENT_NAME'] = 'push'
     elif change == 'branch': env['GITHUB_REF_NAME'] = 'main'
     elif change == 'ref': env['GITHUB_REF'] = 'refs/heads/main'
     elif change == 'SHA': env['GITHUB_SHA'] = 'c' * 40
-    elif change == 'parent': parent = 'c' * 40
+    elif change == 'parent': parent = ac.BASE
     elif change == 'attempt': env['GITHUB_RUN_ATTEMPT'] = '2'
-    elif change == 'workflow': env['GITHUB_WORKFLOW_REF'] = 'AUTHORED-WRONG'
+    elif change == 'missing-sentinel': del env['P1A3_DISPATCH']
     elif change == 'malformed': env['P1A3_DISPATCH'] = 'p1a3-ac:not-a-hash'
     elif change == 'wrong-plan': env['P1A3_DISPATCH'] = 'p1a3-ac:' + 'c' * 64
-    elif change == 'artifact': event['inputs']['evidence_artifact'] = 'nonempty'
-    elif change == 'input-mismatch': event['inputs']['evidence_run'] = '123'
+    elif change == 'artifact': env['P1A3_EVIDENCE_ARTIFACT'] = 'nonempty'
+    elif change == 'missing-artifact': del env['P1A3_EVIDENCE_ARTIFACT']
     elif change == 'run-id': env['GITHUB_RUN_ID'] = '-1'
     with pytest.raises(r.ProtocolError):
-        ac.basic_context(env, event, head, parent, context['plan_sha256'])
+        ac.basic_context(env, head, parent, context['plan_sha256'], {'runner_parent': ac.RUNNER_PARENT})
 
 
 def test_p1a3_pure_valid_context_and_probe_bounded_metadata():
     context, env, event = authored_context_inputs()
-    assert ac.basic_context(env, event, context['head_sha'], ac.BASE, context['plan_sha256']) == context
+    assert ac.basic_context(env, context['head_sha'], ac.RUNNER_PARENT, context['plan_sha256'],
+                            {'runner_parent': ac.RUNNER_PARENT}) == context
     body = ac.probe_request(context)
     assert set(body) == {'head_sha', 'name', 'external_id', 'status', 'output'}
     assert body['status'] == 'in_progress' and 'annotations' not in body['output']
@@ -672,8 +673,9 @@ def test_p1a3_failure_publisher_only_fixed_enum(state):
     assert request['output']['text'] == ac.STOP_MARKER
     assert 'annotations' not in request['output']
     summary = json.loads(request['output']['summary'])
-    assert set(summary) == {'phase', 'status', 'run_id', 'head_sha', 'plan_sha256', 'verified_artifacts', 'api_status'}
+    assert set(summary) == {'phase', 'status', 'run_id', 'head_sha', 'plan_sha256', 'verified_artifacts', 'code', 'api_status'}
     assert summary['status'] == state and summary['api_status'] == 403
+    assert summary['phase'] == 'api-publish' and summary['code'] == 'checks_or_actions_api_failed'
     with pytest.raises(r.ProtocolError): ac.failure_request(context, 'AUTHORED-RAW-ERROR-CANARY', 0)
 
 
@@ -694,11 +696,12 @@ def test_p1a3_return_code_has_no_storage_or_log_dependency():
 def test_p1a3_cli_online_stages_are_context_guarded_without_invoking_them():
     import inspect
     source = inspect.getsource(ac.main)
-    assert source.index('plan, context = runner_context()') < source.index("api = API(os.environ.get('GH_TOKEN', ''))")
+    assert source.index('context = minimal_probe_context()') < source.index("api = API(os.environ.get('GH_TOKEN', ''))")
+    assert source.index("if args.stage == 'api-probe':") < source.index('plan, context = runner_context()')
     assert 'online_guard(api, plan, context)' in source
     context_source = inspect.getsource(ac.runner_context)
-    assert 'basic_context(env, event, head, parent, plan_sha)' in context_source
-    assert 'GITHUB_EVENT_PATH' in context_source
+    assert 'basic_context(os.environ, head, parent, plan_sha, plan)' in context_source
+    assert 'GITHUB_EVENT_PATH' not in context_source and 'GITHUB_WORKFLOW_REF' not in context_source
 
 @pytest.mark.parametrize('parts', [1, 2, 3])
 def test_p1a3_checks_full_schema_multipart_roundtrip(authored_public_report, monkeypatch, parts):
@@ -782,7 +785,8 @@ def test_p1a3_workflow_probe_order_and_publisher_has_no_raw_paths():
     assert source.index('verify_probe(probe, context, check_id)') < source.index('reader.read_bound(')
     publisher = next(s for s in steps if '--stage api-publish' in s.get('run', ''))
     assert 'always()' in publisher['if']
-    assert set(publisher['env']) == {'GH_TOKEN','P1A3_CHECK_RUN_ID','P1A3_COLLECT_OUTCOME','P1A3_PROBE_OUTCOME'}
+    assert set(publisher['env']) == {'GH_TOKEN','P1A3_CHECK_RUN_ID','P1A3_COLLECT_OUTCOME','P1A3_PROBE_OUTCOME',
+                                     'P1A3_GUARD_OUTCOME','P1A3_DEPENDENCIES_OUTCOME','P1A3_TESTS_OUTCOME','P1A3_VERIFY_OUTCOME'}
     assert publisher['run'] == 'python tools/v7_ac_collect.py --stage api-publish'
     assert ac.PUBLIC.as_posix().endswith('/out/p1a3-ac/public')
 
@@ -795,3 +799,473 @@ def test_p1a3_w7_linear_equality_audit_matches_original_pure_audit():
     changed = deepcopy(f['saved_policy']); changed['gate_threshold'] = None
     with pytest.raises(r.ProtocolError):
         ac.audit_saved_policy(f['w8_grid'], totals, changed, .40, d.digest(f['w8_grid']))
+
+
+# P1A3S-R2: authored transport/guard regressions only. The original 74-test
+# prefix and all R scientific assertions above are retained. No Actions env is
+# fabricated, no online CLI stage is executed, and every API below is a stub.
+import ast
+import re
+
+def authored_probe(context=None, check_id=901):
+    context = context or ac.diagnostic_context(authored_context_inputs()[0])
+    body = ac.probe_request(context)
+    return {'id': check_id, 'head_sha': body['head_sha'], 'name': body['name'],
+            'external_id': body['external_id'], 'status': body['status'],
+            'output': body['output'], 'app': {'slug': 'github-actions'}}
+
+
+def test_p1a3_r2_minimal_probe_posts_before_every_full_guard(monkeypatch, tmp_path):
+    context, env, _ = authored_context_inputs()
+    # Missing/stale sentinel, parent/plan/event-file values are intentionally
+    # irrelevant to this pure probe identity validator, not to the later guard.
+    env.pop('P1A3_DISPATCH'); env.pop('P1A3_EVIDENCE_ARTIFACT')
+    env['GITHUB_WORKFLOW_REF'] = 'AUTHORED-IRRELEVANT'
+    for name in ('validate_plan', 'basic_context', 'runner_context', 'online_guard',
+                 'authenticate_sources', 'audit_dispatch_history', 'require_base_history'):
+        monkeypatch.setattr(ac, name, lambda *a, **k: pytest.fail('full guard before minimal probe'))
+    minimal = ac.probe_context_values(env, context['head_sha'], 'AUTHORED-NOT-A-REAL-TOKEN')
+    assert minimal == ac.diagnostic_context(context) and minimal['plan_sha256'] is None
+    calls = []
+    class ProbeAPI:
+        def request(self, method, path, body=None):
+            calls.append((method, path, body))
+            if method == 'POST':
+                assert body == ac.probe_request(minimal) and body['head_sha'] == env['GITHUB_SHA']
+                return {'id': 901}
+            assert method == 'GET' and path == 'check-runs/901'
+            return authored_probe(minimal)
+    output = tmp_path/'authored-step-output'
+    ac.api_probe(ProbeAPI(), minimal, output_path=output)
+    assert [(m,p) for m,p,_ in calls] == [('POST','check-runs'),('GET','check-runs/901')]
+    assert output.read_text() == 'check_run_id=901\n'
+    assert 'AUTHORED' not in ac.canonical([body for _,_,body in calls]).decode()
+
+
+@pytest.mark.parametrize('token', ['', None, 'AUTHORED\nCANARY', 'AUTHORED CANARY', 'x' * 8193])
+def test_p1a3_r2_minimal_probe_requires_header_safe_nonempty_token(token):
+    context, env, _ = authored_context_inputs()
+    with pytest.raises(r.ProtocolError, match='^api_auth_unavailable$'):
+        ac.probe_context_values(env, context['head_sha'], token)
+
+
+def test_p1a3_r2_minimal_context_reads_only_real_env_and_head(monkeypatch):
+    import inspect, os
+    called = []
+    def git_stub(*args):
+        assert args == ('rev-parse','HEAD')
+        return b'a' * 40 + b'\n'
+    def values_stub(env, head, token):
+        assert env is os.environ and head == 'a' * 40 and token == os.environ.get('GH_TOKEN', '')
+        called.append(True)
+        return 'AUTHORED-STUB-RESULT'
+    monkeypatch.setattr(ac, 'git_bytes', git_stub)
+    monkeypatch.setattr(ac, 'probe_context_values', values_stub)
+    assert ac.minimal_probe_context() == 'AUTHORED-STUB-RESULT' and called == [True]
+    src = inspect.getsource(ac.minimal_probe_context)
+    assert all(name not in src for name in ('validate_plan','runner_context','basic_context','online_guard',
+                                           'authenticate_sources','audit_dispatch_history','GITHUB_EVENT_PATH'))
+
+
+def test_p1a3_r2_stale_sentinel_is_rejected_only_by_full_pure_context():
+    context, env, event = authored_context_inputs()
+    env['P1A3_DISPATCH'] = 'p1a3-ac:' + 'c' * 64
+    assert ac.probe_context_values(env, context['head_sha'], 'AUTHORED-TOKEN')['plan_sha256'] is None
+    with pytest.raises(r.ProtocolError, match='^dispatch_sentinel_binding$'):
+        ac.basic_context(env, context['head_sha'], ac.RUNNER_PARENT, context['plan_sha256'],
+                         {'runner_parent': ac.RUNNER_PARENT})
+    env['P1A3_DISPATCH'] = 'p1a3-ac:' + context['plan_sha256']
+    env.pop('GITHUB_WORKFLOW_REF')
+    env['GITHUB_EVENT_PATH'] = 'AUTHORED-MUST-NOT-BE-OPENED'
+    event['inputs'] = {'evidence_run': 'AUTHORED-IGNORED-RAW-EVENT'}
+    assert ac.basic_context(env, context['head_sha'], ac.RUNNER_PARENT, context['plan_sha256'],
+                            {'runner_parent': ac.RUNNER_PARENT}) == context
+
+
+def test_p1a3_r2_parent_R_depth_three_and_full_stage_order():
+    import inspect,yaml
+    plan = r.strict_json((ac.ROOT/ac.PLAN).read_bytes())
+    assert plan['base_commit'] == ac.BASE == '82c2cf73b55481208c7ce92297345ffe7b03215c'
+    assert plan['runner_parent'] == ac.RUNNER_PARENT == '1199c2a73f8f0f01206076cea2bc6d33e8fbe006'
+    assert plan['checkout_fetch_depth'] == 3
+    original = ac.git_bytes('show', ac.BASE + ':' + ac.WORKFLOW)
+    assert ac.structural_equivalence(original, (ac.ROOT/ac.WORKFLOW).read_bytes())
+    workflow = yaml.load((ac.ROOT/ac.WORKFLOW).read_bytes(), Loader=yaml.BaseLoader)
+    job = workflow['jobs'][ac.JOB]
+    assert job == ac.expected_job()
+    steps = job['steps']
+    assert steps[0]['with']['fetch-depth'] == '3'
+    assert steps[1]['with']['python-version'] == '3.11.18'
+    stages = [s.get('run','').split('--stage ',1)[1] for s in steps if '--stage ' in s.get('run','')]
+    assert stages == ['api-probe','guard','dependencies','tests','verify','run','api-publish']
+    publisher = next(s for s in steps if '--stage api-publish' in s.get('run',''))
+    assert publisher['if'] == "always() && steps.probe.outputs.check_run_id != ''"
+    assert set(job['permissions'].items()) == {('contents','read'),('actions','read'),('checks','write')}
+    for s in steps:
+        if 'GH_TOKEN' in s.get('env',{}):
+            assert s['run'].split('--stage ',1)[1] in ('api-probe','guard','run','api-publish')
+    assert 'GH_TOKEN' not in job['env']
+    src = inspect.getsource(ac.runner_context)
+    assert "git_bytes('rev-parse', 'HEAD^')" in src and 'basic_context(os.environ' in src
+
+
+def test_p1a3_r2_missing_base_is_diagnostic_before_plan_or_payload(monkeypatch, tmp_path):
+    calls = []
+    def unavailable(*args, **kwargs):
+        calls.append(args)
+        raise r.ProtocolError('git_read_failed')
+    monkeypatch.setattr(ac, 'git_bytes', unavailable)
+    monkeypatch.setattr(ac, 'regular_bytes', lambda *a, **k: pytest.fail('plan read before BASE diagnosis'))
+    monkeypatch.setattr(r, 'read_bound', lambda *a, **k: pytest.fail('payload before BASE diagnosis'))
+    with pytest.raises(r.ProtocolError, match='^base_commit_unavailable$'):
+        ac.validate_plan(tmp_path)
+    assert calls == [('cat-file','-e',ac.BASE+'^{commit}')]
+
+
+def test_p1a3_r2_science_golden_ast_schema_and_reference_are_exact():
+    reference = ac.git_bytes('show', ac.RUNNER_PARENT + ':tools/v7_ac_collect.py')
+    current = (ac.ROOT/'tools/v7_ac_collect.py').read_bytes()
+    assert ac.scientific_guard(reference, current)
+    assert ac.scientific_snapshot(current) == ac.scientific_snapshot(reference)
+    assert r.sha(ac.canonical(ac.scientific_snapshot(reference))) == ac.SCIENTIFIC_AST_SHA256
+    assert d.digest(ac.PUBLIC_SCHEMA) == ac.AGGREGATE_SCHEMA_SHA256 == 'd84e69bb2b462336615a57297439c5d539ed768be1b5eeba0fa9a97228d38b6b'
+    assert len(ac.SCIENTIFIC_FUNCTIONS) == 51 and len(ac.SCIENTIFIC_VARIABLES) == 33
+    assert {'point','delta','load_C','A_facts','gate_statistics','analyze_campaign','guard_public','encode',
+            'make_report','render_markdown','selector_table','audit_saved_policy'} <= set(ac.SCIENTIFIC_FUNCTIONS)
+    assert d.encode(d.build()) == (ac.ROOT/d.OUT).read_bytes()
+    assert d.render_markdown(d.build()).encode() == (ac.ROOT/d.MD).read_bytes()
+
+
+@pytest.mark.parametrize('node_name', ['point','selector_table','A_facts','gate_statistics','PUBLIC_SCHEMA','COUNT_KEYS'])
+def test_p1a3_r2_science_ast_mutations_fail_closed(node_name):
+    reference = ac.git_bytes('show', ac.RUNNER_PARENT + ':tools/v7_ac_collect.py')
+    tree = ast.parse((ac.ROOT/'tools/v7_ac_collect.py').read_bytes())
+    for n in tree.body:
+        if isinstance(n, ast.FunctionDef) and n.name == node_name:
+            n.body.append(ast.Expr(value=ast.Constant(value='AUTHORED-SCIENCE-MUTATION')))
+            break
+        if isinstance(n, ast.Assign) and any(isinstance(t,ast.Name) and t.id == node_name for t in n.targets):
+            n.value = ast.Constant(value='AUTHORED-SCHEMA-MUTATION')
+            break
+    else:
+        pytest.fail('missing protected scientific node')
+    changed = ast.unparse(ast.fix_missing_locations(tree)).encode()
+    with pytest.raises(r.ProtocolError, match='^scientific_ast_changed$'):
+        ac.scientific_guard(reference, changed)
+
+
+def authored_sibling_jobs(context, queued=False):
+    jobs = [{'id': 1000+i, 'name': name, 'run_id': context['run_id'],
+             'status': 'queued' if queued else 'completed', 'conclusion': None if queued else 'skipped', 'steps': []}
+            for i,name in enumerate(ac.expected_old_jobs())]
+    return jobs + [{'id': 2000, 'name': ac.JOB, 'run_id': context['run_id'],
+                    'status': 'in_progress', 'conclusion': None, 'steps': []}]
+
+
+@pytest.mark.parametrize('pending', ['queued','missing','own-queued'])
+def test_p1a3_r2_jobs_wait_for_all_twelve_skips(pending):
+    context,_,_ = authored_context_inputs()
+    first = authored_sibling_jobs(context, queued=pending=='queued')
+    if pending == 'missing': first.pop(0)
+    if pending == 'own-queued': first[-1]['status'] = 'queued'
+    final = authored_sibling_jobs(context)
+    calls, pauses, now = [], [], [0.]
+    class JobsAPI:
+        def request(self, method, path, body=None, *, timeout):
+            assert method == 'GET' and path == 'actions/runs/123/jobs?filter=latest&per_page=100'
+            assert 0 < timeout <= 10
+            calls.append(path)
+            jobs = first if len(calls) == 1 else final
+            return {'jobs': jobs, 'total_count': len(jobs)}
+    def pause(seconds):
+        pauses.append(seconds); now[0] += seconds
+    assert ac.await_sibling_quiescence(JobsAPI(), context, clock=lambda:now[0], pause=pause) == final
+    assert len(calls) == 2 and pauses == [1] and now[0] == 1
+
+
+@pytest.mark.parametrize('step', [
+    {'status':'in_progress','conclusion':None}, {'status':'completed','conclusion':'success'},
+    {'status':'completed','conclusion':'failure'}, {'status':'completed','conclusion':'cancelled'}])
+def test_p1a3_r2_any_executed_legacy_step_stops_immediately(step):
+    context,_,_ = authored_context_inputs()
+    jobs = authored_sibling_jobs(context, queued=True)
+    jobs[0]['steps'] = [{'name':'AUTHORED-LEGACY-RUN-STEP', **step}]
+    class JobsAPI:
+        def request(self, *a, **k): return {'jobs': jobs, 'total_count': 13}
+    with pytest.raises(r.ProtocolError, match='^legacy_job_executed$'):
+        ac.await_sibling_quiescence(JobsAPI(), context, clock=lambda:0,
+                                   pause=lambda n:pytest.fail('wait after actual legacy execution'))
+
+
+def test_p1a3_r2_sibling_timeout_is_bounded_ninety_seconds():
+    context,_,_ = authored_context_inputs()
+    jobs = authored_sibling_jobs(context, queued=True)
+    now, calls, waits = [0.], [], []
+    class JobsAPI:
+        def request(self, method, path, body=None, *, timeout):
+            calls.append(timeout)
+            return {'jobs':jobs,'total_count':13}
+    def pause(seconds):
+        waits.append(seconds); now[0] += seconds
+    with pytest.raises(r.ProtocolError, match='^sibling_jobs_not_quiescent$'):
+        ac.await_sibling_quiescence(JobsAPI(), context, clock=lambda:now[0], pause=pause)
+    assert now[0] == 90 and len(calls) == len(waits) == 90
+    assert all(x == 1 for x in waits) and all(0 < x <= 10 for x in calls)
+
+
+@pytest.mark.parametrize('change,code', [('duplicate','sibling_job_set_mismatch'),('extra','sibling_job_set_mismatch'),
+    ('run','sibling_run_binding'),('legacy-result','legacy_job_executed'),('own-result','only_collector_may_execute')])
+def test_p1a3_r2_sibling_set_and_run_are_exact(change,code):
+    context,_,_ = authored_context_inputs(); jobs = authored_sibling_jobs(context)
+    if change == 'duplicate': jobs.append(deepcopy(jobs[0]))
+    elif change == 'extra': jobs[0]['name'] = 'AUTHORED-EXTRA-JOB'
+    elif change == 'run': jobs[0]['run_id'] += 1
+    elif change == 'legacy-result': jobs[0]['conclusion'] = 'success'
+    elif change == 'own-result': jobs[-1].update(status='completed', conclusion='success')
+    with pytest.raises(r.ProtocolError, match='^'+code+'$'): ac.inspect_siblings(jobs,context)
+
+
+@pytest.mark.parametrize('field,wrong', [('id',124),('head_sha','c'*40),('head_branch','main'),
+    ('path','.github/workflows/AUTHORED.yml'),('workflow_id',1),('event','push'),('run_attempt',2),('name','AUTHORED')])
+def test_p1a3_r2_actions_api_run_binding_stays_exact(field,wrong,monkeypatch):
+    context,_,_ = authored_context_inputs()
+    run = {'id':123,'head_sha':context['head_sha'],'head_branch':ac.BRANCH,'path':ac.WORKFLOW,
+           'workflow_id':ac.WORKFLOW_ID,'event':'workflow_dispatch','run_attempt':1,'name':'ci'}
+    run[field] = wrong
+    class RunAPI:
+        def request(self, method, path, body=None):
+            assert method == 'GET' and path == 'actions/runs/123'
+            return run
+    monkeypatch.setattr(ac,'await_sibling_quiescence',lambda *a,**k:pytest.fail('job IO after bad run binding'))
+    with pytest.raises(r.ProtocolError, match='^actual_run_binding$'): ac.check_run_context(RunAPI(),context)
+
+
+class AuthoredDispatchHistory:
+    """Offline JSON responses for the exact historical exception and pagination."""
+    def __init__(self, context, extra_runs=()):
+        exception = ac.PRE_PAYLOAD_ATTEMPT
+        self.context, self.calls = context, []
+        self.run = deepcopy(exception['run'])
+        self.jobs = authored_sibling_jobs({'run_id':self.run['id']})
+        self.jobs[-1] = {**deepcopy(exception['job']), 'steps':deepcopy(exception['step_sequence'])}
+        self.checks, self.artifacts = [], []
+        self.runs = [deepcopy(self.run), {'id':context['run_id'], 'event':'workflow_dispatch',
+                    'head_branch':ac.BRANCH, 'head_sha':context['head_sha'], 'run_attempt':1}, *extra_runs]
+        self.other_jobs = {}
+    def request(self, method, path, body=None, **kwargs):
+        self.calls.append((method,path))
+        assert method == 'GET' and body is None and '/logs' not in path and '/zip' not in path
+        if path == 'actions/runs/49563242863': return self.run
+        if path.startswith('actions/runs/49563242863/jobs?'):
+            return {'jobs':self.jobs,'total_count':len(self.jobs)}
+        if path.startswith('commits/'+ac.RUNNER_PARENT+'/check-runs?'):
+            return {'check_runs':self.checks,'total_count':len(self.checks)}
+        if path.startswith('actions/runs/49563242863/artifacts?'):
+            return {'artifacts':self.artifacts,'total_count':len(self.artifacts)}
+        if path.startswith('actions/workflows/'):
+            assert path.startswith(ac.DISPATCH_HISTORY_PATH+'&per_page=100&page=')
+            page = int(path.rsplit('=',1)[1]); start = (page-1)*100
+            return {'workflow_runs':self.runs[start:start+100], 'total_count':len(self.runs)}
+        if path.startswith('actions/runs/') and '/jobs?filter=all&per_page=100&page=1' in path:
+            jobs = self.other_jobs.get(int(path.split('/')[2]), [])
+            return {'jobs':jobs,'total_count':len(jobs)}
+        pytest.fail('unexpected authored API path')
+
+
+def test_p1a3_r2_history_uses_only_dispatch_endpoint_and_exact_exception():
+    context,_,_ = authored_context_inputs()
+    # More than one page is authored here; no real history scan is performed.
+    extras = [{'id':10000+i,'event':'workflow_dispatch','head_branch':ac.BRANCH} for i in range(99)]
+    api = AuthoredDispatchHistory(context,extras)
+    plan = {'pre_payload_infrastructure_attempt':deepcopy(ac.PRE_PAYLOAD_ATTEMPT)}
+    assert ac.audit_dispatch_history(api,plan,context)
+    listings = [p for _,p in api.calls if p.startswith('actions/workflows/')]
+    assert listings == [ac.DISPATCH_HISTORY_PATH+'&per_page=100&page='+str(i) for i in (1,2)]
+    assert 'event=workflow_dispatch&branch=arena%2Fa09b0669-smarty-chumkov' in ac.DISPATCH_HISTORY_PATH
+    assert (ac.ROOT/ac.PLAN).read_bytes() and r.strict_json((ac.ROOT/ac.PLAN).read_bytes())['pre_payload_infrastructure_attempt'] == ac.PRE_PAYLOAD_ATTEMPT
+
+
+@pytest.mark.parametrize('change', ['head','run-id','attempt','event','run-result','job-id','job-run','guard',
+    'api-probe','tests','collect','legacy-step','legacy-result','legacy-run','custom-check','artifact',
+    'duplicate-job','extra-step','dependencies'])
+def test_p1a3_r2_pre_payload_exception_accepts_nothing_else(change):
+    context,_,_ = authored_context_inputs(); api = AuthoredDispatchHistory(context)
+    if change == 'head': api.run['head_sha'] = 'c'*40
+    elif change == 'run-id': api.run['id'] += 1
+    elif change == 'attempt': api.run['run_attempt'] = 2
+    elif change == 'event': api.run['event'] = 'push'
+    elif change == 'run-result': api.run['conclusion'] = 'success'
+    elif change == 'job-id': api.jobs[-1]['id'] += 1
+    elif change == 'job-run': api.jobs[-1]['run_id'] += 1
+    elif change in ('guard','api-probe','tests','collect'):
+        name = ac.PRE_PAYLOAD_ATTEMPT['steps'][change]['name']
+        next(s for s in api.jobs[-1]['steps'] if s['name'] == name)['conclusion'] = 'success'
+    elif change == 'legacy-step': api.jobs[0]['steps'] = [{'status':'completed','conclusion':'success'}]
+    elif change == 'legacy-result': api.jobs[0]['conclusion'] = 'success'
+    elif change == 'legacy-run': api.jobs[0]['run_id'] += 1
+    elif change == 'custom-check': api.checks = [{'external_id':'p1a3-ac-49563242863-1'}]
+    elif change == 'artifact': api.artifacts = [{'id':1}]
+    elif change == 'duplicate-job': api.jobs.append(deepcopy(api.jobs[-1]))
+    elif change == 'extra-step': api.jobs[-1]['steps'].append({'name':'AUTHORED-EXTRA','status':'completed','conclusion':'success'})
+    elif change == 'dependencies': api.jobs[-1]['steps'][6]['conclusion'] = 'success'
+    with pytest.raises(r.ProtocolError, match='^prior_collector_job_exists$'):
+        ac.verify_pre_payload_attempt(api,ac.PRE_PAYLOAD_ATTEMPT)
+
+
+@pytest.mark.parametrize('other_id',[1,49563242864,99999999999])
+def test_p1a3_r2_any_other_past_or_future_collector_is_rejected(other_id):
+    context,_,_ = authored_context_inputs()
+    api = AuthoredDispatchHistory(context,[{'id':other_id,'event':'workflow_dispatch','head_branch':ac.BRANCH}])
+    api.other_jobs[other_id] = [{'name':ac.JOB,'status':'queued','conclusion':None}]
+    with pytest.raises(r.ProtocolError, match='^prior_collector_job_exists$'):
+        ac.audit_dispatch_history(api,{'pre_payload_infrastructure_attempt':ac.PRE_PAYLOAD_ATTEMPT},context)
+
+
+def test_p1a3_r2_exception_plan_pin_and_new_run_id_are_not_optional():
+    context,_,_ = authored_context_inputs(); api = AuthoredDispatchHistory(context)
+    exception = deepcopy(ac.PRE_PAYLOAD_ATTEMPT); exception['job']['id'] += 1
+    with pytest.raises(r.ProtocolError, match='^plan_pre_payload_exception$'):
+        ac.verify_pre_payload_attempt(api,exception)
+    context['run_id'] = ac.PRE_PAYLOAD_ATTEMPT['run']['id']
+    with pytest.raises(r.ProtocolError, match='^prior_collector_job_exists$'):
+        ac.audit_dispatch_history(api,{'pre_payload_infrastructure_attempt':ac.PRE_PAYLOAD_ATTEMPT},context)
+    assert not api.calls
+
+
+@pytest.mark.parametrize('phase,error,code,status', [
+    ('guard',r.ProtocolError('dispatch_sentinel_binding'),'dispatch_sentinel_binding',None),
+    ('guard',r.ProtocolError('base_commit_unavailable'),'base_commit_unavailable',None),
+    ('guard',r.ProtocolError('plan_file_pin'),'plan_file_pin',None),
+    ('guard',r.ProtocolError('parent_run_binding'),'parent_run_binding',None),
+    ('guard',r.ProtocolError('prior_collector_job_exists'),'prior_collector_job_exists',None),
+    ('guard',ac.APIError(403),'checks_or_actions_api_failed',403),
+    ('dependencies',r.ProtocolError('dependency_install_failed'),'dependency_install_failed',None),
+    ('tests',r.ProtocolError('complete_authored_suite_required'),'complete_authored_suite_required',None),
+    ('verify',r.ProtocolError('scientific_ast_changed'),'scientific_ast_changed',None),
+    ('collect',r.ProtocolError('outer_zip_digest_or_size_mismatch'),'outer_zip_digest_or_size_mismatch',None),
+    ('collect',RuntimeError('AUTHORED TOKEN URL BODY PATH MEMBER ID CANARY'),'internal_stage_error',None),
+    ('api-probe',ac.APIError(302),'checks_or_actions_api_failed',302)])
+def test_p1a3_r2_post_probe_failures_reach_checks_without_reentering_guard(monkeypatch,tmp_path,phase,error,code,status):
+    import stat
+    context = ac.diagnostic_context(authored_context_inputs()[0])
+    failure = tmp_path/'private'/'failure.json'
+    monkeypatch.setattr(ac,'FAILURE',failure)
+    monkeypatch.setattr(ac,'CONTROL',tmp_path/'absent-control.json')
+    for name in ('runner_context','validate_plan','online_guard','source_guard','authenticate_sources',
+                 'check_run_context','audit_dispatch_history'):
+        monkeypatch.setattr(ac,name,lambda *a,**k:pytest.fail('failed full guard reentered by publisher'))
+    saved = ac.record_stage_failure(phase,error,context)
+    assert set(saved) == {'phase','code','api_status','run_id','head_sha'}
+    assert saved == {'phase':phase,'code':code,'api_status':status,'run_id':123,'head_sha':'a'*40}
+    assert len(failure.read_bytes()) <= 1024
+    assert stat.S_IMODE(failure.stat().st_mode) == 0o600
+    assert stat.S_IMODE(failure.parent.stat().st_mode) == 0o700
+    calls = []
+    class FailureAPI:
+        def request(self,method,path,body=None):
+            calls.append((method,path,body))
+            assert path == 'check-runs/901'
+            if method == 'GET': return authored_probe(context)
+            assert method == 'PATCH'
+            return {}
+    assert not ac.api_publish(FailureAPI(),context,901,'failure','failure' if phase=='api-probe' else 'success')
+    assert [(m,p) for m,p,_ in calls] == [('GET','check-runs/901'),('PATCH','check-runs/901')]
+    body = calls[-1][2]; summary = r.strict_json(body['output']['summary'])
+    assert summary['phase'] == phase and summary['code'] == code and summary['api_status'] == status
+    assert summary['run_id'] == 123 and summary['head_sha'] == 'a'*40 and summary['plan_sha256'] is None
+    assert body['status'] == 'completed' and body['conclusion'] == 'neutral'
+    assert body['output']['text'] == ac.STOP_MARKER and 'annotations' not in body['output']
+    assert all(word not in (ac.canonical(body)+failure.read_bytes()).decode() for word in
+               ('AUTHORED','TOKEN','URL','BODY','PATH','MEMBER','CANARY'))
+
+
+@pytest.mark.parametrize('error', [RuntimeError('plan_file_pin'),ValueError('dispatch_sentinel_binding'),
+    OSError('AUTHORED https://secret.invalid/?token=CANARY /private/path ID'),
+    r.ProtocolError('AUTHORED-RAW-CORPUS-ID'),r.ProtocolError('authored_corpus_id_canary'),
+    r.ProtocolError('x'*65),r.ProtocolError(''),r.ProtocolError('api_path','AUTHORED-EXTRA-ARG')])
+def test_p1a3_r2_failure_code_never_serializes_arbitrary_error_text(error):
+    context = ac.diagnostic_context(authored_context_inputs()[0])
+    value = ac.failure_value('collect',error,context)
+    assert value['code'] == 'internal_stage_error' and value['api_status'] is None
+    assert re.fullmatch('[a-z0-9_]{1,64}',value['code'])
+    assert not any(x in ac.canonical(value).decode() for x in ('AUTHORED','secret','/private','CANARY','https'))
+
+
+def test_p1a3_r2_unknown_exception_is_not_stringified_or_duck_typed():
+    class NeverStringify(Exception):
+        status = 403
+        def __str__(self): pytest.fail('exception text evaluated')
+    context = ac.diagnostic_context(authored_context_inputs()[0])
+    assert ac.failure_value('guard',NeverStringify(),context)['code'] == 'internal_stage_error'
+    assert ac.failure_value('guard',NeverStringify(),context)['api_status'] is None
+
+
+@pytest.mark.parametrize('code',sorted(ac.READER_TRANSPORT_CODES))
+def test_p1a3_r2_collect_reader_transport_failure_uses_only_fixed_code(code):
+    context = ac.diagnostic_context(authored_context_inputs()[0])
+    error = r.AccessBlocked(code,exit_code=99,detail_sha256='AUTHORED-PRIVATE-DETAIL-CANARY')
+    value = ac.failure_value('collect',ac.collector_transport_error(error),context)
+    assert value['code'] == code and value['api_status'] is None
+    assert 'AUTHORED' not in ac.canonical(value).decode()
+
+
+@pytest.mark.parametrize('damage',['extra-key','code','status','context','permissions','oversize','symlink','invalid-json'])
+def test_p1a3_r2_invalid_private_failure_receipt_is_sanitized(tmp_path,damage):
+    import os
+    context = ac.diagnostic_context(authored_context_inputs()[0]); path = tmp_path/'private'/'failure.json'
+    value = ac.record_stage_failure('guard',r.ProtocolError('dispatch_sentinel_binding'),context,path=path)
+    if damage == 'extra-key': value['AUTHORED-RAW-ID'] = 'CANARY'
+    elif damage == 'code': value['code'] = 'AUTHORED-RAW-CANARY'
+    elif damage == 'status': value['api_status'] = 'https://AUTHORED.invalid/TOKEN'
+    elif damage == 'context': value['run_id'] += 1
+    if damage in ('extra-key','code','status','context'): path.write_bytes(ac.canonical(value))
+    elif damage == 'permissions': os.chmod(path,0o644)
+    elif damage == 'oversize': path.write_bytes(b'AUTHORED-CANARY'*100)
+    elif damage == 'invalid-json': path.write_bytes(b'AUTHORED-CANARY')
+    elif damage == 'symlink':
+        target = path.with_name('authored-target'); path.rename(target); path.symlink_to(target)
+    result = ac.read_stage_failure(context,path=path)
+    assert result['code'] == 'failure_receipt_invalid' and result['phase'] == 'api-publish'
+    assert 'AUTHORED' not in ac.canonical(result).decode()
+
+
+@pytest.mark.parametrize('field,value,code',[
+    ('GITHUB_ACTIONS','false','actions_context'),('GITHUB_REPOSITORY','AUTHORED/OTHER','actions_context'),
+    ('GITHUB_EVENT_NAME','push','actions_context'),('GITHUB_REF_NAME','main','actions_context'),
+    ('GITHUB_RUN_ATTEMPT','2','actions_context'),('GITHUB_RUN_ID','1e2','actions_run_id'),
+    ('GITHUB_RUN_ID','0','actions_run_id'),('GITHUB_SHA','b'*40,'runner_commit_binding')])
+def test_p1a3_r2_minimal_probe_still_requires_genuine_identity_values(field,value,code):
+    context,env,_ = authored_context_inputs(); env[field] = value
+    with pytest.raises(r.ProtocolError,match='^'+code+'$'):
+        ac.probe_context_values(env,context['head_sha'],'AUTHORED-NOT-A-REAL-TOKEN')
+
+
+@pytest.mark.parametrize('verified',[1,5])
+def test_p1a3_r2_partial_failure_publishes_only_bounded_progress(monkeypatch,tmp_path,verified):
+    full,_,_ = authored_context_inputs(); context = ac.diagnostic_context(full)
+    monkeypatch.setattr(ac,'CONTROL',tmp_path/'private'/'control.json')
+    monkeypatch.setattr(ac,'FAILURE',tmp_path/'private'/'failure.json')
+    ac.write_control(full,'SOURCE_READ_FAILED',verified)
+    ac.record_stage_failure('collect',r.ProtocolError('outer_zip_digest_or_size_mismatch'),context)
+    for name in ('runner_context','check_run_context','validate_plan','authenticate_sources'):
+        monkeypatch.setattr(ac,name,lambda *a,**k:pytest.fail('partial failure entered full guard'))
+    bodies = []
+    class PartialAPI:
+        def request(self,method,path,body=None):
+            assert path == 'check-runs/901'
+            if method == 'GET': return authored_probe(context)
+            assert method == 'PATCH'; bodies.append(body); return {}
+    assert not ac.api_publish(PartialAPI(),context,901,'failure','success')
+    assert len(bodies) == 1 and bodies[0]['output']['text'] == ac.STOP_MARKER
+    summary = r.strict_json(bodies[0]['output']['summary'])
+    assert summary['verified_artifacts'] == verified
+    assert summary['code'] == 'outer_zip_digest_or_size_mismatch' and summary['phase'] == 'collect'
+    assert 'members' not in summary and 'measurements' not in summary
+
+
+def test_p1a3_r2_only_skipped_legacy_steps_are_nonexecuted():
+    context,_,_ = authored_context_inputs(); jobs = authored_sibling_jobs(context)
+    jobs[0]['steps'] = [{'status':'completed','conclusion':'skipped'}]
+    assert ac.inspect_siblings(jobs,context)
+    jobs[0]['status'] = 'queued'; jobs[0]['conclusion'] = None
+    assert not ac.inspect_siblings(jobs,context)
