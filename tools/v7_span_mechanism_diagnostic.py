@@ -103,7 +103,11 @@ def source_facts(root):
     assert "candidate_spans(answer)" in fn(native, 'candidate_features')
     assert "row['spans']" not in fn(native, 'candidate_features')
     assert [a.arg for a in next(n for n in trees['spanver/claims.py'].body if isinstance(n, ast.FunctionDef) and n.name == 'candidate_spans').args.args] == ['answer']
-    assert 'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}' in fn('spanver/v7_inputs.py', 'nested_graph')
+    # 3.10 unparse writes ``for (pid, f)``; 3.11 writes ``for pid, f``.
+    # Compare the complete assignment AST, not version-specific formatting.
+    calibration = ast.dump(ast.parse('calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}').body[0], include_attributes=False)
+    assert any(ast.dump(n, include_attributes=False) == calibration
+               for n in ast.walk(ast.parse(fn('spanver/v7_inputs.py', 'nested_graph'))) if isinstance(n, ast.Assign))
     assert 'a = universe - target - calibration' in fn('spanver/v7_inputs.py', 'nested_graph')
     coverage = ['aligned_content_recall', 'global_content_missing', 'exact_normalized_fragment',
                 'idf_global_recall', 'idf_aligned_recall']

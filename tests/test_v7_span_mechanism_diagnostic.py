@@ -59,6 +59,36 @@ def test_only_committed_public_aggregates_and_static_sources_are_read(monkeypatc
     assert report['experiment_proposed'] is None and not report['promoted']
     assert all(v == 0 for v in report['safety'].values())
 
+    # Both stdlib tuple-target spellings must preserve every static fact.
+    # Extend this existing case: historical collected counts stay unchanged.
+    facts = diagnostic.source_facts(diagnostic.ROOT)
+    original_unparse = diagnostic.ast.unparse
+    for target in ('pid, f', '(pid, f)'):
+        def tuple_style(node):
+            text = original_unparse(node).replace('for (pid, f) in outer.items()', 'for pid, f in outer.items()')
+            return text.replace('for pid, f in outer.items()', f'for {target} in outer.items()')
+
+        with monkeypatch.context() as patch:
+            patch.setattr(diagnostic.ast, 'unparse', tuple_style)
+            assert diagnostic.source_facts(diagnostic.ROOT) == facts
+
+    # Formatting compatibility must not accept a different A/C assignment.
+    assignment = b'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}'
+    for before, after in ((b'fold + 1', b'fold + 2'), (b'% 5', b'% 6'),
+                          (b'f ==', b'f !='), (b'outer.items()', b'outer.values()'),
+                          (b'for pid, f', b'for f, pid'), (b'calibration =', b'other =')):
+        def changed_source(root, name):
+            raw = bounded_read(root, name)
+            if name == 'spanver/v7_inputs.py':
+                assert raw.count(assignment) == 1
+                return raw.replace(assignment, assignment.replace(before, after))
+            return raw
+
+        with monkeypatch.context() as patch:
+            patch.setattr(diagnostic, 'read', changed_source)
+            with pytest.raises(AssertionError):
+                diagnostic.source_facts(diagnostic.ROOT)
+
 
 def test_no_runtime_training_network_or_subprocess_imports():
     tree = ast.parse((diagnostic.ROOT / 'tools/v7_span_mechanism_diagnostic.py').read_text())

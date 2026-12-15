@@ -1,0 +1,76 @@
+Genuine bounded excerpts, transcribed from the complete externally fetched job log.
+Source: https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49411037555/job/152086415297
+Authenticated read-only API: /repos/Igorr112323/Smarty_Chumkov/actions/jobs/152086415297/logs
+Transport: HTTP 302 Location only/no-follow; direct external fetch, all chunks 0-10 read.
+Only the sections below are retained; setup/install/progress/warnings/cleanup omissions are not errors.
+No signed URL, token or credential is retained. Timestamps are literal source-log timestamps, not a statement of the local clock.
+Complete, unabridged ACTUAL record is in pre-fix-py310-full-actual.txt.
+
+[Runner/platform and job identity: selected original lines]
+2026-12-14T22:40:18.0502785Z Current runner version: '2.338.2'
+2026-12-14T22:40:18.0531472Z ##[group]Operating System
+2026-12-14T22:40:18.0532019Z Ubuntu
+2026-12-14T22:40:18.0532460Z 22.04.5
+2026-12-14T22:40:18.0532989Z LTS
+2026-12-14T22:40:18.0534534Z Image: ubuntu-22.04
+2026-12-14T22:40:18.0535003Z Version: 20261207.385.1
+2026-12-14T22:40:19.3363610Z Complete job name: tests (3.10, full)
+2026-12-14T22:40:19.6411272Z   ref: 8156061eb1edcc6ed3b7b94e24d2804a5d45a5f0
+2026-12-14T22:40:52.3953582Z Successfully set up CPython (3.10.22)
+2026-12-14T22:40:54.3263536Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-14T22:40:54.6363432Z SELECTED 159 whole files for full; no global collection or deselection
+2026-12-14T22:41:49.6543666Z COLLECTED 2311 cases in 159 selected files; DESELECTED 0
+
+[Complete chronological traceback section, no failure omitted]
+2026-12-14T22:42:54.3027690Z =================================== FAILURES ===================================
+2026-12-14T22:42:54.3028190Z ______ test_only_committed_public_aggregates_and_static_sources_are_read _______
+2026-12-14T22:42:54.3029007Z tests/test_v7_span_mechanism_diagnostic.py:55: in test_only_committed_public_aggregates_and_static_sources_are_read
+2026-12-14T22:42:54.3029623Z     report = diagnostic.build()
+2026-12-14T22:42:54.3029966Z tools/v7_span_mechanism_diagnostic.py:143: in build
+2026-12-14T22:42:54.3030328Z     facts = source_facts(root)
+2026-12-14T22:42:54.3030675Z tools/v7_span_mechanism_diagnostic.py:106: in source_facts
+2026-12-14T22:42:54.3031362Z     assert 'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}' in fn('spanver/v7_inputs.py', 'nested_graph')
+2026-12-14T22:42:54.3032021Z E   AssertionError
+2026-12-14T22:42:54.3032475Z ____________ test_saved_aggregate_tampering_fails_before_a_decision ____________
+2026-12-14T22:42:54.3033257Z tests/test_v7_span_mechanism_diagnostic.py:81: in test_saved_aggregate_tampering_fails_before_a_decision
+2026-12-14T22:42:54.3033854Z     diagnostic.build()
+2026-12-14T22:42:54.3034200Z tools/v7_span_mechanism_diagnostic.py:143: in build
+2026-12-14T22:42:54.3034922Z     facts = source_facts(root)
+2026-12-14T22:42:54.3035499Z tools/v7_span_mechanism_diagnostic.py:106: in source_facts
+2026-12-14T22:42:54.3036231Z     assert 'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}' in fn('spanver/v7_inputs.py', 'nested_graph')
+2026-12-14T22:42:54.3036868Z E   AssertionError
+2026-12-14T22:42:54.3037308Z _____ test_missing_measurements_stay_null_and_anchors_are_not_pair_counts ______
+2026-12-14T22:42:54.3038167Z tests/test_v7_span_mechanism_diagnostic.py:85: in test_missing_measurements_stay_null_and_anchors_are_not_pair_counts
+2026-12-14T22:42:54.3039252Z     report = diagnostic.build(); folds = report['published_A_C_fold_metadata']
+2026-12-14T22:42:54.3039811Z tools/v7_span_mechanism_diagnostic.py:143: in build
+2026-12-14T22:42:54.3040225Z     facts = source_facts(root)
+2026-12-14T22:42:54.3040620Z tools/v7_span_mechanism_diagnostic.py:106: in source_facts
+2026-12-14T22:42:54.3041339Z     assert 'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}' in fn('spanver/v7_inputs.py', 'nested_graph')
+2026-12-14T22:42:54.3041987Z E   AssertionError
+2026-12-14T22:42:54.3042422Z ____________ test_bounded_aggregate_is_reproducible_without_scoring ____________
+2026-12-14T22:42:54.3043195Z tests/test_v7_span_mechanism_diagnostic.py:106: in test_bounded_aggregate_is_reproducible_without_scoring
+2026-12-14T22:42:54.3043857Z     raw = diagnostic.encode(diagnostic.build())
+2026-12-14T22:42:54.3044286Z tools/v7_span_mechanism_diagnostic.py:143: in build
+2026-12-14T22:42:54.3044690Z     facts = source_facts(root)
+2026-12-14T22:42:54.3045078Z tools/v7_span_mechanism_diagnostic.py:106: in source_facts
+2026-12-14T22:42:54.3045968Z     assert 'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}' in fn('spanver/v7_inputs.py', 'nested_graph')
+2026-12-14T22:42:54.3046603Z E   AssertionError
+
+[Warnings section omitted: eight Transformers FutureWarnings, not extra failed/error nodes]
+2026-12-14T22:42:54.3056965Z - generated xml file: /home/runner/work/Smarty_Chumkov/Smarty_Chumkov/out/ci/full/unit.xml -
+2026-12-14T22:42:54.3057620Z =========================== short test summary info ============================
+2026-12-14T22:42:54.3058433Z FAILED tests/test_v7_span_mechanism_diagnostic.py::test_only_committed_public_aggregates_and_static_sources_are_read - AssertionError
+2026-12-14T22:42:54.3059429Z FAILED tests/test_v7_span_mechanism_diagnostic.py::test_saved_aggregate_tampering_fails_before_a_decision - AssertionError
+2026-12-14T22:42:54.3060450Z FAILED tests/test_v7_span_mechanism_diagnostic.py::test_missing_measurements_stay_null_and_anchors_are_not_pair_counts - AssertionError
+2026-12-14T22:42:54.3061695Z FAILED tests/test_v7_span_mechanism_diagnostic.py::test_bounded_aggregate_is_reproducible_without_scoring - AssertionError
+2026-12-14T22:42:54.3062377Z 4 failed, 2307 passed, 8 warnings in 72.37s (0:01:12)
+
+[The complete ACTUAL record follows in the separate referenced file; then these original exit/environment lines]
+2026-12-14T22:42:55.2681715Z ##[error]Process completed with exit code 1.
+2026-12-14T22:42:55.3088275Z Python 3.10.22
+2026-12-14T22:42:55.8249832Z numpy==1.26.4
+2026-12-14T22:42:55.8251727Z pyarrow==18.1.0
+2026-12-14T22:42:55.8258994Z torch==2.2.2+cpu
+2026-12-14T22:42:55.8259791Z transformers==4.44.2
+
+Interpretation (not source-log text): ACTUAL reports collection_errors=0, deselected=0, junit_present=true, pytest_exit_code=1, actual_counts=2311 tests/2307 passed/4 failures/0 errors/0 skipped, all_pass=false. No ERROR or INTERNALERROR node exists in the complete log. The full job reports the same four failed nodes at the identical assertion as clean, with no independent full-only failure. Weight assembly succeeded before pytest (official_match True), so it is not a failure hidden by the short summary. Raw unit.xml/ZIP were not downloaded. The log-reported artifact ci-py3.10-full is 16819415264, 68437 bytes, artifact ZIP SHA256 9a6459a6edad660064ba5f8d227d4ce78d6e4977b673d6ca1364de8f380b0a69; that is not a locally verified log/ZIP hash.
