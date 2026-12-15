@@ -624,7 +624,7 @@ jobs:
           if-no-files-found: error
 
   public-evidence:
-    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != ''
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:')
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
@@ -662,3 +662,71 @@ jobs:
           path: out/public-artifact
       - name: Publish only allowlisted JSON, never training/held text
         run: python tools/annotate_evidence.py --directory out/public-artifact --source-run out/source-run.json --publish-issue 26
+
+  p1a3-ac-evidence:
+    if: github.event_name == 'workflow_dispatch' && startsWith(inputs.evidence_run, 'p1a3-ac:') && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    concurrency:
+      group: p1a3-ac-evidence-one
+      cancel-in-progress: false
+    env:
+      P1A3_DISPATCH: ${{ inputs.evidence_run }}
+      P1A3_EVIDENCE_ARTIFACT: ${{ inputs.evidence_artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.18'
+      - name: Genuine first-attempt event, history, source and executable guard
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/v7_ac_collect.py --stage guard
+      - name: Checks API roundtrip before any artifact payload IO
+        id: probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/v7_ac_collect.py --stage api-probe
+      - name: 'Checks API probe sanitized HTTP status ${{ steps.probe.outputs.api_status }}'
+        if: always() && steps.probe.outcome == 'failure'
+        run: echo P1A3_API_PROBE_STOPPED_NO_PAYLOAD
+      - name: Original locked W7 numerical environment, no new dependency pins
+        run: python -m pip install -r requirements-v7-wave7-selection.txt
+      - name: Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection
+        id: authored
+        run: python tools/v7_ac_collect.py --stage tests
+      - name: Structural equivalence, scope and byte-identical historical exporter
+        run: python tools/v7_ac_collect.py --stage verify
+      - name: Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup
+        id: collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          P1A3_CHECK_RUN_ID: ${{ steps.probe.outputs.check_run_id }}
+        run: python tools/v7_ac_collect.py --stage run
+      - name: Guarded API-only neutral diagnostic publication, including fixed failure receipt
+        if: always() && steps.probe.outputs.check_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          P1A3_CHECK_RUN_ID: ${{ steps.probe.outputs.check_run_id }}
+          P1A3_COLLECT_OUTCOME: ${{ steps.collect.outcome }}
+          P1A3_PROBE_OUTCOME: ${{ steps.probe.outcome }}
+        run: python tools/v7_ac_collect.py --stage api-publish
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: p1a3-ac-evidence-${{ github.run_id }}
+          path: |
+            out/p1a3-ac/public/p1a3-ac-saved-evidence.json
+            out/p1a3-ac/public/p1a3-ac-saved-evidence.md
+          retention-days: 90
+          if-no-files-found: error
