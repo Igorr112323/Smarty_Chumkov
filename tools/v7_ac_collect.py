@@ -285,8 +285,8 @@ def validate_plan(root=ROOT):
     require(plan['schema'] == 'p1a3-ac-evidence-plan-v1' and plan['base_commit'] == BASE
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
-            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5', 'P6', 'P6b', 'P7C', 'P7T') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (17 if plan.get('wave_id') == 'P7T' else 16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5', 'P6', 'P6b', 'P7C', 'P7T', 'P8') and type(plan.get('p2_history')) is list
+                 and len(plan['p2_history']) == (18 if plan.get('wave_id') == 'P8' else 17 if plan.get('wave_id') == 'P7T' else 16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -1718,6 +1718,105 @@ def p5_collect(api, plan, context, check_id):
     write_control(context,'complete',6)
 
 
+def p8_grounded(row, coords):
+    """Deterministic lexical document/candidate relation, no labels or learned resources."""
+    import numpy as np
+    from difflib import SequenceMatcher
+    def tokens(s):return re.findall(r'[^\W_]+',s.lower().replace('ё','е'),flags=re.UNICODE)
+    document=row['document_text'];answer=row['model_output'];doc=' '.join(tokens(document))
+    ds=set(tokens(document));sentences=[set(tokens(x)) for x in re.split(r'[.!?\n]+',document) if x.strip()]
+    nums={x for x in ds if any(c.isdigit() for c in x)};result=[]
+    for a,b in coords:
+        text=answer[int(a):int(b)+1];t=tokens(text);words={x for x in t if len(x)>=3 and not x.isdigit()}
+        exact=sum(w in ds for w in words)/max(1,len(words))
+        # Fixed deterministic prefix comparator, not a fitted fuzzy model.
+        fuzzy=sum(any(w==d or len(w)>=5 and len(d)>=5 and w[:5]==d[:5] for d in ds) for w in words)/max(1,len(words))
+        numbers={x for x in t if any(c.isdigit() for c in x)}
+        j=max((len(words & v)/max(1,len(words | v)) for v in sentences),default=0.)
+        recall=max((len(words & v)/max(1,len(words)) for v in sentences),default=0.)
+        result.append([exact,fuzzy,1-exact,float(bool(numbers)),len(numbers-nums)/max(1,len(numbers)),j,recall,float(bool(t) and ' '.join(t) in doc)])
+    return np.asarray(result,dtype=np.float64).reshape(len(coords),8)
+
+
+def p8_fit(matrix, order, gold):
+    import numpy as np
+    x=np.asarray(matrix['vectors'],dtype=np.float64);off=matrix['pair_offsets'];coords=matrix['coordinates'];y=np.asarray(matrix['labels'],dtype=float);w=np.asarray(matrix['weights'],dtype=float)
+    require(x.shape==(len(y),16) and len(off)==len(order)+1 and len(coords)==len(y),'A_feature_shape')
+    extra=np.concatenate([p8_grounded(gold[pid],coords[int(off[i]):int(off[i+1])]) for i,pid in enumerate(order)])
+    x=np.concatenate([x,extra],axis=1);w=w/w.sum();mean=(x*w[:,None]).sum(axis=0);scale=np.sqrt(((x-mean)**2*w[:,None]).sum(axis=0));scale[scale<1e-12]=1
+    z=(x-mean)/scale;coef=np.zeros(z.shape[1]+1);design=np.column_stack((np.ones(len(z)),z));m=np.zeros_like(coef);v=np.zeros_like(coef)
+    for step in range(1,401):
+        prob=np.exp(-np.logaddexp(0.,-(design@coef)));grad=design.T@(w*(prob-y));grad[1:]+=.001*coef[1:]
+        m=.9*m+.1*grad;v=.999*v+.001*grad*grad;coef-=.01*(m/(1-.9**step))/(np.sqrt(v/(1-.999**step))+1e-8)
+    return mean,scale,coef
+
+
+def p8_score(row, vectors, coords, head):
+    import numpy as np
+    mean,scale,coef=head;x=np.concatenate([vectors,p8_grounded(row,coords)],axis=1);z=(x-mean)/scale
+    return np.exp(-np.logaddexp(0.,-(coef[0]+z@coef[1:]))).tolist()
+
+
+def p8_choose(rows, scored):
+    best=None;cfg=CONFIGS[0]
+    for index,threshold in enumerate([i/100 for i in range(101)]+[None]):
+        policy={'threshold':threshold,'decoder':cfg};total=[0]*7
+        for row in rows:
+            coords,scores=scored[row['pair_id']];c=p5_counts(row,p5_predict(row,coords,scores,policy));total=[x+y for x,y in zip(total,c)]
+        f1,fpr=prior.rates(total)
+        if fpr<=.4:
+            key=(f1,-fpr,threshold is None,-index)
+            if best is None or key>best[0]:best=(key,policy,total,index)
+    require(best is not None,'W7_no_eligible_saved_policy');return best[1:]
+
+
+def p8_collect(api, plan, context, check_id):
+    require(read_control(context)['phase']=='guarded','single_payload_attempt')
+    tests=reader.strict_json(regular_bytes(TEST_RECEIPT,4096));check_schema(tests,PUBLIC_SCHEMA['tests'])
+    check_run_context(api,context);verify_probe(api.request('GET','check-runs/'+str(check_id)),context,check_id)
+    authenticate_sources(api,plan);write_control(context,'collecting',0)
+    gold_binding=reader.Binding(47636261727,'9f9bf647c0a74290b06246b9034d86f071cab37d',15981936605,
+        'v6-QC-original-canonical-TRAIN-plaintext',4175718,'0185a4f21734680204df2f8773677ca3788fe06a85970c6ea92015883835e640')
+    raw=p4_member(gold_binding,'registry/gold-qc.json');require(reader.sha(raw)=='346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9','member_digest_mismatch')
+    allgold={r['pair_id']:r for r in reader.strict_json(raw)['items']};del raw
+    require(len(allgold)==551,'private_order_schema');preflight=[]
+    for fold,b in enumerate(prior.committed_bindings()[:5]):
+        akeys=('vectors','labels','weights','coordinates','pair_offsets','qualities','exact','answer_labels','answer_lengths')
+        matrix=npz_arrays(p4_member(b,'A-inner-matrix.npz'),akeys);a=row_order(p4_member(b,'A-pair-order.json'));c=row_order(p4_member(b,'own-C/C-row-order.json'))
+        chain=reader.strict_json(p4_member(b,'executed-DAG.json'));t=chain['outer_target_ids'];ct=chain['refit_A']['predict_ids']
+        require(a==chain['A_fit_ids'] and c==chain['C_calibration_ids'] and not(set(a)&set(c) or set(a)&set(t) or set(c)&set(t)) and set(ct)==set(c)|set(t) and set(a)|set(c)|set(t)==set(allgold),'private_order_schema')
+        packet=npz_arrays(p4_member(b,'C-T-unlabelled-design.npz'),('vectors','pair_offsets','coordinates','answer_lengths'))
+        preflight.append((a,c,t,ct,matrix,packet))
+    plans=[]
+    for fold,(a,c,t,ct,matrix,packet) in enumerate(preflight):
+        head=p8_fit(matrix,a,allgold);features=p5_features(packet,ct,c)
+        scored={pid:(coords,p8_score(allgold[pid],vectors,coords,head)) for pid,(vectors,coords) in features.items()}
+        policy,counts,index=p8_choose([allgold[pid] for pid in c],scored)
+        plans.append((head,policy,counts,index))
+    # All five C decisions are frozen before any T outcome is evaluated.
+    control=reader.Binding(49262227885,'749166a9ae0a29ca1f3b2ee45af86a45306c3669',16737864379,
+        'v7-wave7-targeted-selection-FULL5',7248620,'98ad5e4a0ba299e7253786a67dd76e43bd142dd1de131f3335dce23cee72c291')
+    controls=reader.strict_json(p4_member(control,'OOF-predictions.json'));names=('frozen-TV0-e6','GBM-plus-small-fusion-FULL5');folds=[];selection=[]
+    for fold,(a,c,t,ct,matrix,packet) in enumerate(preflight):
+        head,policy,cc,index=plans[fold];features=p5_features(packet,ct,t)
+        pred={pid:p5_predict(allgold[pid],coords,p8_score(allgold[pid],vectors,coords,head),policy) for pid,(vectors,coords) in features.items()}
+        arms={'P8':pred,**{name:{pid:controls[name][pid] for pid in t} for name in names}};values={}
+        for name,outputs in arms.items():
+            arr=[p5_counts(allgold[pid],outputs[pid]) for pid in t];total=[sum(x[i] for x in arr) for i in range(7)]
+            pair=[sum(bool(allgold[pid]['spans']) and bool(outputs[pid]) for pid in t),sum(not allgold[pid]['spans'] and bool(outputs[pid]) for pid in t),sum(bool(allgold[pid]['spans']) and not outputs[pid] for pid in t),sum(not allgold[pid]['spans'] and not outputs[pid] for pid in t)]
+            f1,fpr=prior.rates(total);values[name]={'counts':total,'pair_counts':pair,'span_f1':f1,'token_fpr':fpr}
+        folds.append({'fold':fold,'pairs':len(t),'arms':values});selection.append({'fold':fold,'C_counts':cc,'policy':policy,'index':index,'A_pairs':len(a),'A_candidates':len(matrix['labels'])})
+    pooled={}
+    for name in ('P8',*names):
+        total=[sum(r['arms'][name]['counts'][i] for r in folds) for i in range(7)];pair=[sum(r['arms'][name]['pair_counts'][i] for r in folds) for i in range(4)]
+        f1,fpr=prior.rates(total);pooled[name]={'counts':total,'pair_counts':pair,'span_f1':f1,'token_fpr':fpr}
+    require(sum(x['pairs'] for x in folds)==551 and sum(pooled['P8']['counts'][i] for i in (0,2))==213 and pooled[names[0]]['counts']==[72,105,141,4431,4211,2965,9229] and pooled[names[1]]['counts'][:3]==[70,99,143],'aggregate_primary_policy_parity')
+    diff={name:{'span_f1_delta':pooled['P8']['span_f1']-pooled[name]['span_f1'],'token_fpr_delta':pooled['P8']['token_fpr']-pooled[name]['token_fpr']} for name in names}
+    report={'scope':'TRAIN FULL5 P8 adaptive development, no held/VAL','run_id':context['run_id'],'head_sha':context['head_sha'],'folds':folds,'pooled':pooled,'paired_point_differences':diff,'selected_C_policies':selection,'fits':5,'tests':tests}
+    raw=canonical(report);PUBLIC.mkdir(parents=True,exist_ok=False);(PUBLIC/JSON_NAME).write_bytes(raw)
+    (PUBLIC/MD_NAME).write_text('P8 FULL5 aggregate in Checks.\n',encoding='ascii');write_control(context,'complete',6)
+
+
 def p7_full_collect(api, plan, context, check_id):
     require(read_control(context)['phase']=='guarded','single_payload_attempt')
     tests=reader.strict_json(regular_bytes(TEST_RECEIPT,4096));check_schema(tests,PUBLIC_SCHEMA['tests'])
@@ -2368,7 +2467,7 @@ def main(argv=None):
         if args.stage == 'api-probe':
             api_probe(api, context)
         elif args.stage == 'api-publish':
-            if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256*1024)).get('wave_id') in ('P4-final','P5','P6','P6b','P7C','P7T') and os.environ.get('P1A3_COLLECT_OUTCOME') == 'success':
+            if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256*1024)).get('wave_id') in ('P4-final','P5','P6','P6b','P7C','P7T','P8') and os.environ.get('P1A3_COLLECT_OUTCOME') == 'success':
                 return 0 if p4_publish(api, context, check_id_from_env()) else 1
             complete = api_publish(api, context, check_id_from_env(), os.environ.get('P1A3_COLLECT_OUTCOME'),
                                    os.environ.get('P1A3_PROBE_OUTCOME'))
@@ -2380,7 +2479,9 @@ def main(argv=None):
                 online_guard(api, plan, context)
             else:
                 try:
-                    if plan.get('wave_id') == 'P7T':
+                    if plan.get('wave_id') == 'P8':
+                        p8_collect(api, plan, context, check_id_from_env())
+                    elif plan.get('wave_id') == 'P7T':
                         p7_full_collect(api, plan, context, check_id_from_env())
                     elif plan.get('wave_id') == 'P7C':
                         p7_c_collect(api, plan, context, check_id_from_env())
@@ -2640,7 +2741,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (17 if plan.get('wave_id') == 'P7T' else 16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (18 if plan.get('wave_id') == 'P8' else 17 if plan.get('wave_id') == 'P7T' else 16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')
