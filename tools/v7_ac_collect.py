@@ -230,7 +230,8 @@ def source_guard(root=ROOT):
 def validate_plan(root=ROOT):
     root = Path(root)
     require_base_history(root)
-    raw = regular_bytes(root / PLAN, 256 * 1024)
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    raw = regular_bytes(root / ('data/p2_ac_evidence_plan.json' if p2 else PLAN), 256 * 1024)
     plan = reader.strict_json(raw)
     require(plan['schema'] == 'p1a3-ac-evidence-plan-v1' and plan['base_commit'] == BASE
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
@@ -240,10 +241,10 @@ def validate_plan(root=ROOT):
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
             'plan_allowlist')
     require(plan['test_nodes'] == list(TEST_NODES), 'plan_test_nodes')
-    require(plan['runner_parent'] == RUNNER_PARENT and plan['checkout_fetch_depth'] == 5, 'plan_runner_parent_depth')
+    require((p2 and plan['checkout_fetch_depth'] == 0 and re.fullmatch(r'[0-9a-f]{40}', plan['runner_parent']) is not None) or (not p2 and plan['runner_parent'] == RUNNER_PARENT and plan['checkout_fetch_depth'] == 5), 'plan_runner_parent_depth')
     require(plan['pre_payload_infrastructure_attempts'] == PRE_PAYLOAD_ATTEMPTS, 'plan_pre_payload_exception')
-    require(plan['scientific_reference'] == SCIENTIFIC_REFERENCE
-            and plan['scientific_ast_sha256'] == SCIENTIFIC_AST_SHA256
+    require((p2 or (plan['scientific_reference'] == SCIENTIFIC_REFERENCE
+            and plan['scientific_ast_sha256'] == SCIENTIFIC_AST_SHA256))
             and prior.digest(PUBLIC_SCHEMA) == AGGREGATE_SCHEMA_SHA256, 'scientific_schema_changed')
     scientific_guard(root=root)
     require(plan['parent_runs'] == PARENT_RUNS, 'plan_parent_runs')
@@ -266,10 +267,11 @@ def binding_record(b):
 def basic_context(env, head, parent, plan_sha, plan):
     """Pure exact sentinel/parent validator; raw event files are not consulted."""
     context = actions_identity(env, head)
-    require(parent == plan['runner_parent'] == RUNNER_PARENT, 'runner_commit_binding')
+    p2 = env.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    require(parent == plan['runner_parent'] and (p2 or parent == RUNNER_PARENT), 'runner_commit_binding')
     require(type(plan_sha) is str and re.fullmatch(r'[0-9a-f]{64}', plan_sha) is not None,
             'plan_digest_format')
-    require(env.get('P1A3_DISPATCH') == 'p1a3-ac:' + plan_sha
+    require(env.get('P1A3_DISPATCH') == ('p2-ac:' if p2 else 'p1a3-ac:') + plan_sha
             and env.get('P1A3_EVIDENCE_ARTIFACT') == '', 'dispatch_sentinel_binding')
     context['plan_sha256'] = plan_sha
     return context
@@ -1654,15 +1656,20 @@ def check_id_from_env():
 
 
 def require_base_history(root=ROOT):
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    registration = reader.strict_json(regular_bytes(Path(root) / 'data/p2_ac_evidence_plan.json', 256 * 1024)) if p2 else None
+    parent = registration['runner_parent'] if p2 else RUNNER_PARENT
+    scientific_reference = registration['scientific_reference'] if p2 else SCIENTIFIC_REFERENCE
+    expected_sha = registration['collector_reference_sha256'] if p2 else R_COLLECTOR_SHA256
     try:
         git_bytes('cat-file', '-e', BASE + '^{commit}', root=root)
-        git_bytes('cat-file', '-e', RUNNER_PARENT + '^{commit}', root=root)
-        git_bytes('cat-file', '-e', SCIENTIFIC_REFERENCE + '^{commit}', root=root)
-        reference = git_bytes('show', SCIENTIFIC_REFERENCE + ':tools/v7_ac_collect.py', root=root)
+        git_bytes('cat-file', '-e', parent + '^{commit}', root=root)
+        git_bytes('cat-file', '-e', scientific_reference + '^{commit}', root=root)
+        reference = git_bytes('show', scientific_reference + ':tools/v7_ac_collect.py', root=root)
         raw = git_bytes('show', BASE + ':' + WORKFLOW, root=root)
     except reader.ProtocolError:
         fail('base_commit_unavailable')
-    require(reader.sha(reference) == R_COLLECTOR_SHA256, 'scientific_reference_pin')
+    require(reader.sha(reference) == expected_sha, 'scientific_reference_pin')
     require(len(raw) == 30437 and reader.sha(raw) == BASE_CI_SHA, 'base_ci_pin')
 
 
@@ -1686,11 +1693,16 @@ def scientific_snapshot(raw):
 
 
 def scientific_guard(reference=None, current=None, *, root=ROOT):
-    reference = git_bytes('show', SCIENTIFIC_REFERENCE + ':tools/v7_ac_collect.py', root=root) if reference is None else reference
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    registration = reader.strict_json(regular_bytes(Path(root) / 'data/p2_ac_evidence_plan.json', 256 * 1024)) if p2 else None
+    ref_commit = registration['scientific_reference'] if p2 else SCIENTIFIC_REFERENCE
+    ref_sha = registration['collector_reference_sha256'] if p2 else R_COLLECTOR_SHA256
+    ast_sha = registration['scientific_ast_sha256'] if p2 else SCIENTIFIC_AST_SHA256
+    reference = git_bytes('show', ref_commit + ':tools/v7_ac_collect.py', root=root) if reference is None else reference
     current = (Path(root) / 'tools/v7_ac_collect.py').read_bytes() if current is None else current
-    require(reader.sha(reference) == R_COLLECTOR_SHA256, 'scientific_reference_pin')
+    require(reader.sha(reference) == ref_sha, 'scientific_reference_pin')
     golden = scientific_snapshot(reference)
-    require(reader.sha(canonical(golden)) == SCIENTIFIC_AST_SHA256
+    require(reader.sha(canonical(golden)) == ast_sha
             and scientific_snapshot(current) == golden, 'scientific_ast_changed')
     require(prior.digest(PUBLIC_SCHEMA) == AGGREGATE_SCHEMA_SHA256, 'scientific_schema_changed')
     return True
