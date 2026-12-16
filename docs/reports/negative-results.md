@@ -833,3 +833,7 @@ permission and adds no QC quality measurement; no repeated approval is requested
 ## P4: ограничение свидетельств, не отрицательный результат модели
 
 [P4 tails](p4-p3-tails.md): source-bound frozen native token probabilities, paired token-run predictions и C candidate/gold geometry в разрешённом наборе не найдены; gap/union и C oracle не измерены. Запрет на заключение об отсутствии всех возможных рычагов по одним отсутствующим данным: [decision](p4-ceiling-decision.md).
+
+### Продолжение P4: provenance поиск
+
+Проверенные producer paths пишут C policy/seven-counts, а кандидатные emissions — в mixed C-T; исторический gold loader читает общий 551-row member. Подробности и границы поиска — [аудит](p4-ceiling-audit.md#продолжение-p4-поиск-за-исходным-allowlist). Это блокер доступа к данным, не модельный отрицательный результат.

@@ -24,3 +24,21 @@ CI [49808909878](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/4980
 ## Noise и границы
 
 Число не представленных A anchor (3) не является оценкой шума меток: возможны геометрия кандидатов и иные причины. Нет независимой повторной разметки или доступных C gold-границ; уровни шума и направления смещений неизвестны. Никакие записи не карантинизированы: критериев QC по сохранённым агрегатам недостаточно.
+
+## Продолжение P4: поиск за исходным allowlist
+
+Мандат расширен до поиска собственных C members; это **не** разрешение открывать mixed C/T, T, VAL или held. В этой сессии проверены GitHub metadata и код создания перечисленных ниже сохранённых artifacts; payload архивов локально не доставлялся и members за пределами прежних проверенных source-bound aggregates не открывались.
+
+| Источник | Проверенный след | Доступное по producer / публикации |
+|---|---|---|
+| P1A3 `49601847023`, artifact `16909571919`; P2a `49795522042`, `16997922895`; P3 `49798728392`, `16999732480` | `ci.yml` upload и `tools/v7_ac_collect.py:collect` | публичные aggregate JSON/MD; исходные приватные ZIP и выбранные bytes удаляются; candidate×gold таблица не публикуется |
+| W7 `49262227885`, пять fold artifacts `16738244324`, `16738792885`, `16738826149`, `16739700438`, `16738353893` | `tools/v7_wave7_selection.py:fold`, `tools/v7_selection_calibration.py:calibrate`, `tools/v7_wave2.py:native_choose` | own-C writer сохраняет orders, empty/gate, policy grids и seven-counts; matrix координат в `C-T-unlabelled-design.npz`, emissions в `C-T-emissions.json`, оба mixed и не открывались |
+| W8 `49266076106`, artifact `16739813923` | `tools/v7_wave8_fixed_policy_gate.py` | C-order/grid/policy и seven-counts; gate probabilities записаны в mixed `C-T-gate-probabilities.json` |
+| Native TV0/e6 source и frozen binding | `tools/v7_next_product_sweep.py:fold_inputs`, `spanver/v7_inputs.py:nested_graph` | исходный reader проверяет координаты через общий `C-T` emissions member и original gold; он сначала открывает весь mixed member, так что его нельзя без изменений исполнить в данном разрешении |
+| Original gold `47636261727`, artifact `15981936605` | `tools/v7_train_inputs.py:GOLD_SOURCE`, `tools/v7_wave7_selection.py:load_gold` | сохранён `registry/gold-qc.json` на все 551 TRAIN пары; существующий loader полностью читает и декодирует документ до выделения C, в том числе для текущего fold T. Сам gold member не открывался |
+
+Чтение имен producer и metadata — не полная инспекция central directory всех возможных исторических ZIP. Поэтому не утверждается, что отдельного C geometry member физически нет в каком-либо ином артефакте. Из перечисленных связей пока **не найден source-bound собственный C-only member**, предоставляющий и координаты frozen pool, и gold geometry. P1A3/P2a/P3 содержат ранее опубликованные агрегаты, не исходные IoU.
+
+Один разрешённый новый шаг collector-а может преобразовать уже разделённый C-only вход, но не может восстановить утраченные границы из seven-counts; вызов исторического `load_gold`/`fold_inputs` открыл бы запрещённые общий gold и mixed C/T emissions. Поэтому новый CI-шаг не запускался, а пропуск не объявляется технической проверкой. Геометрия, joint/top-1/IoU bins и tokenFPR цена остаются не измерены; из этого не следует ни значение потолка, ни отсутствие рычагов. Даже с IoU-матрицей глобальный tokenFPR требует token coverage; greedy F1 — достижимая эвристика, а не автоматически доказанный глобальный максимум под бюджетом.
+
+Label-noise C-dev: N/A — нет независимой разметки или разрешённой C boundary geometry для диагностики.

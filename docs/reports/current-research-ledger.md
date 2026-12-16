@@ -118,3 +118,7 @@ CI [49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/4979
 ## P4 — измерение ограничено источником
 
 [P4 аудит](p4-ceiling-audit.md), [хвосты](p4-p3-tails.md), [decision](p4-ceiling-decision.md). CI 49808909878 success, A-occurrence proxy 210/213 не C joint oracle. C joint/top-1/IoU bins и количественный label noise не идентифицируются в разрешённых C seven-counts; решение о рычаге остаётся открытым, FULL5 не запускался. P4 first dispatch 49808544094 технически failed на sentinel до artifact IO; задокументирован в плане, retry — новый first attempt.
+
+### P4 continuation — expanded source search
+
+С разрешением на собственные C sources вне прежнего allowlist проверены producer paths и metadata P1A3/P2a/P3, W7/W8 и исходного gold; детальная карта в [P4 audit](p4-ceiling-audit.md#продолжение-p4-поиск-за-исходным-allowlist). Подтверждённого C-only candidate×gold источника пока не найдено; общий gold и C-T emissions не открывались. Нового dispatch, fit, inference, T/VAL/held доступа и решений о потолке не было. Нельзя обобщать результат на неосмотренные ZIP.
