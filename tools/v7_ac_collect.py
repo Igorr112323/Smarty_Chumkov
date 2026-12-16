@@ -285,8 +285,8 @@ def validate_plan(root=ROOT):
     require(plan['schema'] == 'p1a3-ac-evidence-plan-v1' and plan['base_commit'] == BASE
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
-            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final') and type(plan.get('p2_history')) is list
+                 and len(plan['p2_history']) == (8 if plan.get('wave_id') in ('P4-ceiling', 'P4-final') else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -1340,6 +1340,159 @@ def render_markdown(report):
     return '\n'.join(lines).encode('utf-8')
 
 
+def p4_member(binding, name):
+    """Authenticated CI-only member open; raw archive is private and ephemeral."""
+    actual = reader.gh_json('actions/artifacts/' + str(binding.artifact_id))
+    binding.check(actual)
+    with reader.private_area() as area:
+        archive = area / 'packet.zip'
+        reader.gh_zip(binding, archive)
+        require(archive.stat().st_size == binding.size and reader.file_sha(archive) == binding.digest,
+                'outer_zip_digest_or_size_mismatch')
+        with zipfile.ZipFile(archive) as packet:
+            entries = packet.infolist()
+            require(0 < len(entries) <= reader.MAX_ENTRIES, 'zip_entry_limit')
+            names = [reader._name(info) for info in entries]
+            require(len(names) == len(set(names)), 'duplicate_zip_entry')
+            found = [info for info in entries if info.filename == name or info.filename.endswith('/' + name)]
+            require(len(found) == 1 and not found[0].is_dir(), 'missing_or_ambiguous_member')
+            with packet.open(found[0]) as handle:
+                raw = handle.read(found[0].file_size + 1)
+            require(len(raw) == found[0].file_size, 'member_size_mismatch')
+    return raw
+
+
+def p4_iou(a, b):
+    intersection = min(a[1], b[1]) - max(a[0], b[0]) + 1
+    return max(0, intersection) / (max(a[1], b[1]) - min(a[0], b[0]) + 1) if intersection > 0 else 0.0
+
+
+def p4_measure(filtered, order):
+    """Maximize evaluator TP with ordered-greedy matching; token cost is achieved, not minimal."""
+    out = dict(pairs=0, gold=0, positive_pairs=0, top1_tp=0, joint_tp=0,
+               best_half_to_07=0, best_ge_07=0, below_half=0, no_candidates=0,
+               token_fp=0, token_neg=0)
+    for pid in order:
+        row, source = p4_c_row(filtered, order, pid)
+        answer, spans, coords = row['model_output'], row['spans'], source['coordinates']
+        require(type(answer) is str and type(spans) is list and type(coords) is list,
+                'C_candidate_alignment')
+        gs = [(s['start'], s['end']) for s in spans]
+        require(all(type(a) is int and type(b) is int and 0 <= a <= b < len(answer)
+                    for a,b in gs + [tuple(x) for x in coords]), 'C_candidate_alignment')
+        edges = [[p4_iou(tuple(c), g) for g in gs] for c in coords]
+        out['pairs'] += 1; out['gold'] += len(gs); out['positive_pairs'] += bool(gs)
+        for j in range(len(gs)):
+            best = max((r[j] for r in edges), default=0.)
+            if not coords: out['no_candidates'] += 1
+            if best >= .7: out['best_ge_07'] += 1
+            elif best >= .5: out['best_half_to_07'] += 1
+            else: out['below_half'] += 1
+        if any(v >= .5 for r in edges for v in r): out['top1_tp'] += 1
+        # Enumerate ordered subsets; the state retains both used gold and used
+        # candidates, matching the protocol's predicted-order greedy matcher.
+        require(len(gs) <= 16, 'C_candidate_alignment')
+        stack = [(0, ())]; seen = set(); best_mask, best_path = 0, ()
+        while stack:
+            mask, path = stack.pop()
+            key = (mask, tuple(sorted(path)))
+            if key in seen: continue
+            seen.add(key)
+            if mask.bit_count() > best_mask.bit_count(): best_mask, best_path = mask, path
+            if mask.bit_count() == len(gs): break
+            for i, q in enumerate(edges):
+                if i in path: continue
+                options = [(v, -j, j) for j, v in enumerate(q) if not (mask >> j) & 1 and v >= .5]
+                if not options: continue
+                j = max(options)[2]
+                stack.append((mask | (1 << j), path + (i,)))
+        out['joint_tp'] += best_mask.bit_count()
+        pred = [coords[i] for i in best_path]
+        tokens = [(m.start(), m.end()-1) for m in re.finditer(r'\S+', answer)]
+        def covered(intervals):
+            return {i for i,(a,b) in enumerate(tokens)
+                    if any(x <= a <= y or x <= b <= y for x,y in intervals)}
+        gt, pr = covered(gs), covered(pred)
+        out['token_fp'] += len(pr - gt); out['token_neg'] += len(tokens) - len(gt)
+    out['joint_f1'] = 2*out['joint_tp']/(out['joint_tp']+out['gold']) if out['gold'] else 0
+    out['top1_f1'] = 2*out['top1_tp']/(out['top1_tp']+out['gold']) if out['gold'] else 0
+    out['top1_pair_fraction'] = out['top1_tp']/out['pairs'] if out['pairs'] else 0
+    out['token_fpr'] = out['token_fp']/out['token_neg'] if out['token_neg'] else 0
+    return out
+
+
+def p4_collect(api, plan, context, check_id):
+    require(read_control(context)['phase'] == 'guarded', 'single_payload_attempt')
+    tests = reader.strict_json(regular_bytes(TEST_RECEIPT, 4096))
+    check_schema(tests, PUBLIC_SCHEMA['tests'])
+    check_run_context(api, context)
+    verify_probe(api.request('GET', 'check-runs/' + str(check_id)), context, check_id)
+    authenticate_sources(api, plan)
+    config_raw = regular_bytes(ROOT / 'data/v7_parallel_product_sweep_plan.json', 4*1024*1024)
+    require(reader.sha(config_raw) == 'c47006c8f288face9bad67e14b083b20488c50b8cecf5b508eecfcede66591d9', 'member_digest_mismatch')
+    configs = reader.strict_json(config_raw)['profiles']['frozen-TV0-e6']
+    gold_binding = reader.Binding(47636261727, '9f9bf647c0a74290b06246b9034d86f071cab37d',
+        15981936605, 'v6-QC-original-canonical-TRAIN-plaintext', 4175718,
+        '0185a4f21734680204df2f8773677ca3788fe06a85970c6ea92015883835e640')
+    rows, journal, forbidden_ids = [], [], set()
+    write_control(context, 'collecting', 0)
+    for fold, b in enumerate(prior.committed_bindings()[:5]):
+        selected, _ = reader.read_bound(b, ('own-C/C-row-order.json',))
+        order = row_order(selected['own-C/C-row-order.json'])
+        raw_gold = p4_member(gold_binding, 'registry/gold-qc.json')
+        require(reader.sha(raw_gold) == '346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9',
+                'member_digest_mismatch')
+        gold = reader.strict_json(raw_gold); del raw_gold
+        spec = configs[str(fold)]; source = spec['emissions_artifact']; artifact = source['artifact']
+        eb = reader.Binding(source['run_id'], source['head_sha'], artifact['id'], artifact['name'],
+                            artifact['size_in_bytes'], artifact['digest'].removeprefix('sha256:'))
+        raw = p4_member(eb, spec['emissions_file']); member_sha = reader.sha(raw)
+        body = reader.strict_json(raw); del raw
+        values = body[spec['score_source']]
+        # Save only identity strings for the final no-T-ID publication check;
+        # no non-C value is accessed before the filter.
+        forbidden_ids.update(pid for pid in values if pid not in set(order))
+        filtered = p4_filter_c(gold['items'], values, order)
+        del values, body, gold
+        result = p4_measure(filtered, order); result['fold'] = fold
+        require(result['pairs'] == [110,110,110,110,111][fold]
+                and result['gold'] == [35,51,41,48,38][fold], 'C_gate_shape_range')
+        journal.append({'fold':fold, 'gold_member_sha256':'346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9',
+                        'emissions_member_sha256':member_sha, 'C_pairs':result['pairs'],
+                        'T_emission_records_dropped':filtered['emission_records_dropped'],
+                        'non_C_gold_records_dropped':filtered['gold_records_dropped']})
+        rows.append(result)
+        del filtered, selected
+    totals = {k:sum(r[k] for r in rows) for k in ('pairs','gold','positive_pairs','top1_tp','joint_tp',
+              'best_half_to_07','best_ge_07','below_half','no_candidates','token_fp','token_neg')}
+    totals.update(joint_f1=2*totals['joint_tp']/(totals['joint_tp']+totals['gold']),
+                  top1_f1=2*totals['top1_tp']/(totals['top1_tp']+totals['gold']),
+                  top1_pair_fraction=totals['top1_tp']/totals['pairs'],
+                  token_fpr=totals['token_fp']/totals['token_neg'])
+    result = {'scope':'C-only dev', 'run_id':context['run_id'], 'head_sha':context['head_sha'],
+              'folds':rows, 'pooled':totals, 'journal':journal,
+              'joint_definition':'exact maximum TP under evaluator greedy prediction order; no FP; token price of a deterministic maximum-TP selection, not minimum',
+              'top1_definition':'oracle one matching candidate per pair if any; abstain otherwise; fraction is over all pairs',
+              'tests':tests}
+    raw = canonical(result)
+    require(all(canonical(pid) not in raw for pid in forbidden_ids), 'aggregate_schema_keys')
+    PUBLIC.mkdir(parents=True, exist_ok=False)
+    (PUBLIC / JSON_NAME).write_bytes(raw)
+    (PUBLIC / MD_NAME).write_text('C-only dev. Aggregate in Checks output.\n',encoding='ascii')
+    write_control(context, 'complete', 6)
+
+
+def p4_publish(api, context, check_id):
+    full = reader.strict_json(regular_bytes(CONTROL, 4096))
+    require(full['phase'] == 'complete', 'control_state')
+    raw = regular_bytes(PUBLIC / JSON_NAME, 48*1024)
+    data = reader.strict_json(raw)
+    require(data['run_id'] == context['run_id'] and data['head_sha'] == context['head_sha'], 'aggregate_current_context')
+    api.request('PATCH', 'check-runs/' + str(check_id), {'status':'completed','conclusion':'neutral',
+        'output':{'title':'P4 filtered C-only dev aggregate', 'summary':reader.sha(raw), 'text':raw.decode('ascii')}})
+    return True
+
+
 def collect(api, plan, context, check_id):
     from importlib.metadata import version
     require(all(version(k) == v for k, v in PROTOCOL['numerical_pins'].items()), 'numerical_dependency_pin')
@@ -1682,6 +1835,8 @@ def main(argv=None):
         if args.stage == 'api-probe':
             api_probe(api, context)
         elif args.stage == 'api-publish':
+            if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256*1024)).get('wave_id') == 'P4-final' and os.environ.get('P1A3_COLLECT_OUTCOME') == 'success':
+                return 0 if p4_publish(api, context, check_id_from_env()) else 1
             complete = api_publish(api, context, check_id_from_env(), os.environ.get('P1A3_COLLECT_OUTCOME'),
                                    os.environ.get('P1A3_PROBE_OUTCOME'))
             print('P1A3_STAGE_OK' if complete else 'P1A3_NO_COMPLETE_MEASUREMENT')
@@ -1692,7 +1847,10 @@ def main(argv=None):
                 online_guard(api, plan, context)
             else:
                 try:
-                    collect(api, plan, context, check_id_from_env())
+                    if plan.get('wave_id') == 'P4-final':
+                        p4_collect(api, plan, context, check_id_from_env())
+                    else:
+                        collect(api, plan, context, check_id_from_env())
                 except reader.AccessBlocked as blocked:
                     # This is the reader's fixed transport enum, not arbitrary
                     # exception text. It must still pass the fixed code guard.
@@ -1939,7 +2097,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (8 if plan.get('wave_id') in ('P4-ceiling', 'P4-final') else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')

@@ -1818,3 +1818,18 @@ def test_p4_read_then_filter_authored_t_canary(tmp_path, capsys):
     target.write_bytes(ac.canonical(public))
     assert b'T-999999' not in target.read_bytes()
     assert 'T-999999' not in capsys.readouterr().out
+
+
+def test_p4_authored_joint_oracle_and_token_cost():
+    gold = [{'pair_id':'C-one', 'model_output':'aa bb cc dd',
+             'spans':[{'start':0,'end':1},{'start':6,'end':7}]},
+            {'pair_id':'T-999999', 'model_output':'NEVER_LOG', 'spans':[]}]
+    emissions = {'C-one':{'coordinates':[[0,1],[6,7],[0,7]]},
+                 'T-999999':{'coordinates':[[999,999]]}}
+    order = ['C-one']; selected = ac.p4_filter_c(gold, emissions, order)
+    value = ac.p4_measure(selected, order)
+    assert value['pairs'] == 1 and value['gold'] == 2
+    assert value['joint_tp'] == 2 and value['joint_f1'] == 1
+    assert value['top1_tp'] == 1 and value['top1_f1'] == pytest.approx(2/3)
+    assert value['best_ge_07'] == 2 and value['below_half'] == 0
+    assert 'T-999999' not in ac.canonical(value).decode()
