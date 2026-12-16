@@ -1376,10 +1376,10 @@ def p4_measure(filtered, order):
         row, source = p4_c_row(filtered, order, pid)
         answer, spans, coords = row['model_output'], row['spans'], source['coordinates']
         require(type(answer) is str and type(spans) is list and type(coords) is list,
-                'C_candidate_alignment')
+                'A_candidate_alignment')
         gs = [(s['start'], s['end']) for s in spans]
         require(all(type(a) is int and type(b) is int and 0 <= a <= b < len(answer)
-                    for a,b in gs + [tuple(x) for x in coords]), 'C_candidate_alignment')
+                    for a,b in gs + [tuple(x) for x in coords]), 'A_candidate_alignment')
         edges = [[p4_iou(tuple(c), g) for g in gs] for c in coords]
         out['pairs'] += 1; out['gold'] += len(gs); out['positive_pairs'] += bool(gs)
         for j in range(len(gs)):
@@ -1391,7 +1391,7 @@ def p4_measure(filtered, order):
         if any(v >= .5 for r in edges for v in r): out['top1_tp'] += 1
         # Enumerate ordered subsets; the state retains both used gold and used
         # candidates, matching the protocol's predicted-order greedy matcher.
-        require(len(gs) <= 16, 'C_candidate_alignment')
+        require(len(gs) <= 16, 'A_candidate_alignment')
         stack = [(0, ())]; seen = set(); best_mask, best_path = 0, ()
         while stack:
             mask, path = stack.pop()
