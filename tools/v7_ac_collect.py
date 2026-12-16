@@ -150,6 +150,7 @@ def structural_equivalence(original, current):
     """Deep equality of the entire old control plane, not a text allowlist."""
     import yaml
     require(len(original) == 30437 and reader.sha(original) == BASE_CI_SHA, 'base_ci_pin')
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
     before = yaml.load(original, Loader=yaml.BaseLoader)
     after = yaml.load(current, Loader=yaml.BaseLoader)
     require(set(before) == set(after), 'workflow_top_level_keys')
@@ -160,20 +161,26 @@ def structural_equivalence(original, current):
         expected = deepcopy(job)
         if name == 'public-evidence':
             expected['if'] += " && !startsWith(inputs.evidence_run, 'p1a3-ac:')"
+            if p2:
+                expected['if'] += " && !startsWith(inputs.evidence_run, 'p2-ac:')"
         else:
             require(job['if'] == "inputs.evidence_run == ''", 'ordinary_job_condition')
         require(after['jobs'][name] == expected, 'old_job_semantics_changed')
     new = after['jobs'][JOB]
-    require(new == expected_job(), 'collector_job_not_exact')
+    expected_collector = expected_job()
+    if p2:
+        expected_collector['if'] = "github.event_name == 'workflow_dispatch' && (startsWith(inputs.evidence_run, 'p1a3-ac:') || startsWith(inputs.evidence_run, 'p2-ac:')) && inputs.evidence_artifact == ''"
+        expected_collector['steps'][0]['with']['fetch-depth'] = "${{ startsWith(inputs.evidence_run, 'p2-ac:') && '0' || '5' }}"
+    require(new == expected_collector, 'collector_job_not_exact')
     # These are the exact old predicates, not a general GitHub expression eval.
     def active(doc, event, evidence, artifact):
         result = set()
         for name in doc['jobs']:
             if name == JOB:
-                if event == 'workflow_dispatch' and evidence.startswith('p1a3-ac:') and artifact == '':
+                if event == 'workflow_dispatch' and (evidence.startswith('p1a3-ac:') or p2 and evidence.startswith('p2-ac:')) and artifact == '':
                     result.add(name)
             elif name == 'public-evidence':
-                if event == 'workflow_dispatch' and evidence and (JOB not in doc['jobs'] or not evidence.startswith('p1a3-ac:')):
+                if event == 'workflow_dispatch' and evidence and (JOB not in doc['jobs'] or not (evidence.startswith('p1a3-ac:') or p2 and evidence.startswith('p2-ac:'))):
                     result.add(name)
             elif evidence == '':
                 result.add(name)
@@ -183,7 +190,7 @@ def structural_equivalence(original, current):
                                     ('workflow_dispatch', '49431068465', 'ci-py3.11-clean')):
         require(active(before, event, value, artifact) == active(after, event, value, artifact),
                 'legacy_activation_changed')
-    sentinel = 'p1a3-ac:' + '0' * 64
+    sentinel = ('p2-ac:' if p2 else 'p1a3-ac:') + '0' * 64
     require(active(after, 'workflow_dispatch', sentinel, '') == {JOB}, 'sentinel_activation')
     for event, artifact in (('push', ''), ('pull_request', ''), ('workflow_dispatch', 'nonempty')):
         require(active(after, event, sentinel, artifact) == set(), 'sentinel_wrong_event_or_artifact')
