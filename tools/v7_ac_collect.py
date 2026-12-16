@@ -1673,13 +1673,17 @@ def check_id_from_env():
 
 
 def require_base_history(root=ROOT):
+    # Diagnose missing pinned base before attempting to read a registration.
+    try:
+        git_bytes('cat-file', '-e', BASE + '^{commit}', root=root)
+    except reader.ProtocolError:
+        fail('base_commit_unavailable')
     p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
     registration = reader.strict_json(regular_bytes(Path(root) / 'data/p2_ac_evidence_plan.json', 256 * 1024)) if p2 else None
     parent = registration['runner_parent'] if p2 else RUNNER_PARENT
     scientific_reference = registration['scientific_reference'] if p2 else SCIENTIFIC_REFERENCE
     expected_sha = registration['collector_reference_sha256'] if p2 else R_COLLECTOR_SHA256
     try:
-        git_bytes('cat-file', '-e', BASE + '^{commit}', root=root)
         git_bytes('cat-file', '-e', parent + '^{commit}', root=root)
         git_bytes('cat-file', '-e', scientific_reference + '^{commit}', root=root)
         reference = git_bytes('show', scientific_reference + ':tools/v7_ac_collect.py', root=root)
