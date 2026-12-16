@@ -879,3 +879,5 @@ P8 candidate BCE `.264264264 @ .370610119`; P9 pair existence + forcing `.367647
 - P14 lexical/logic-функции (замена неидентифицированного семантического слоя) + token runs + native и answer votes: .215053763@.104315476; условно P15 sliding windows/teacher/native/token/gate: .338095238@.273586310. Это конкретные выборы и TRAIN adaptive FULL5, не исчерпывающий тест ensemble/window families; [матрицы и ограничение embargo](p14-p15-results.md).
 
 - P16a listwise ListNet .280487805@.341592262; P16b differentiable F1 с max1 .000@.000 из-за all-fold abstain; P17 BIO Viterbi .259818731@.291071429. Это результаты конкретных зарегистрированных surrogate/decoder, не доказательство для всех listwise, F1 или CRF/HMM методов. [Матрицы и paired](p16-p17-results.md).
+
+- P18 локальный instruct Qwen2.5-0.5B Q4_K_M + fixed few-shot exact-substring parsing: TRAIN FULL5 .077071291@.120610119. На 113 документах доступен лишь префикс, 52 вывода не прошли JSON parser; результат относится к этой модели, prompt и бюджету, а не классу LLM вообще. [Матрицы](p18-results.md).
