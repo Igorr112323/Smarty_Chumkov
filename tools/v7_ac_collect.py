@@ -1866,10 +1866,46 @@ def audit_dispatch_history(api, plan, context):
     ids = [r.get('id') for r in runs]
     require(len(ids) == len(set(ids)) and ids.count(context['run_id']) == 1
             and all(ids.count(old) == 1 for old in excluded), 'history_current_run')
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    registered_history = plan['p2_history'] if p2 else []
+    registered_ids = {entry['run_id'] for entry in registered_history}
+    if p2:
+        require(len(registered_history) == 3 and len(registered_ids) == 3
+                and all(ids.count(i) == 1 for i in registered_ids)
+                and context['run_id'] not in registered_ids, 'history_current_run')
     for run in runs:
         require(run.get('event') == 'workflow_dispatch' and run.get('head_branch') == BRANCH,
                 'dispatch_history_binding')
         if run['id'] in excluded | {context['run_id']}:
+            continue
+        if run['id'] in registered_ids:
+            entry = next(e for e in registered_history if e['run_id'] == run['id'])
+            full = api.request('GET', 'actions/runs/' + str(run['id']))
+            require(full.get('head_sha') == entry['head_sha'] and full.get('status') == 'completed'
+                    and full.get('conclusion') == entry['conclusion'] and full.get('run_attempt') == 1
+                    and full.get('path') == WORKFLOW and full.get('workflow_id') == WORKFLOW_ID,
+                    'historical_run_binding')
+            jobs = pages(api, 'actions/runs/' + str(run['id']) + '/jobs?filter=all', 'jobs', 100)
+            yaml_jobs = [j for j in jobs if j.get('name') in set(expected_old_jobs()) | {JOB}]
+            require(len(yaml_jobs) == 13 and {j['name'] for j in yaml_jobs} == set(expected_old_jobs()) | {JOB},
+                    'historical_yaml_job_set')
+            own = next(j for j in yaml_jobs if j['name'] == JOB)
+            require(own.get('id') == entry['job_id'] and own.get('conclusion') == entry['conclusion']
+                    and all(j.get('status') == 'completed' and j.get('conclusion') == 'skipped'
+                            and j.get('steps') == [] for j in yaml_jobs if j['name'] != JOB),
+                    'historical_collector_binding')
+            check = api.request('GET', 'check-runs/' + str(entry['check_id']))
+            require(check.get('head_sha') == entry['head_sha'] and check.get('status') == 'completed'
+                    and check.get('conclusion') == 'neutral' and check.get('app', {}).get('slug') == 'github-actions'
+                    and check.get('external_id') == f"p1a3-ac-{run['id']}-1", 'historical_collector_binding')
+            if entry['conclusion'] == 'failure':
+                steps = {step['name']: step['conclusion'] for step in own['steps']}
+                require(steps.get('Genuine first-attempt event, history, source and executable guard') == 'failure'
+                        and steps.get('Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup') == 'skipped'
+                        and reader.strict_json(check['output']['summary'])['verified_artifacts'] == 0
+                        and check['output']['text'] == STOP_MARKER
+                        and not pages(api, 'actions/runs/' + str(run['id']) + '/artifacts', 'artifacts', 100),
+                        'prior_collector_job_exists')
             continue
         verify_noncollector_dispatch(api, run)
     return True
