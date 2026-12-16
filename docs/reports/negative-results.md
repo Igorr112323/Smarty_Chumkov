@@ -869,3 +869,5 @@ P2 [49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/4979
 ## P8–P10: новые grounded головы (adaptive TRAIN development)
 
 P8 candidate BCE `.264264264 @ .370610119`; P9 pair existence + forcing `.367647059 @ .373660714`; P10 residual pairwise `.355000000 @ .382663690`: все три ниже frozen `.369230769 @ .313318452` по SpanF1. Все 5-fold/pool raw counts, paired point differences, CI IDs, отличие от прежних волн и ограничения — в [P8–P10](p8-p10-program-summary.md). Лексические grounding признаки не равны entailment, не оценены teacher/новые данные; VAL/held не открывались. P9 не выдаётся за неаутентифицированный `.694/.304` detector.
+
+- P11: поиск teacher и данных начат; измерение не выполнено, см. [статус](p11-research-status.md). P8–P10 закрывают исследованный класс признаков, но не доказывают отрицательный результат teacher.
