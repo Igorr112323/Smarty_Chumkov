@@ -1626,8 +1626,13 @@ def p5_collect(api, plan, context, check_id):
     items=reader.strict_json(raw)['items'];del raw
     allgold={r['pair_id']:r for r in items};require(len(allgold)==551,'private_order_schema')
     rank_bins={'1':0,'2_3':0,'4_10':0,'over_10':0,'unrepresentable':0}
-    fold_predictions=[];selected_policies=[];source_receipts=[];frozen_c_rows=[]
+    fold_predictions=[];selected_policies=[];source_receipts=[];preflight=[]
     write_control(context,'collecting',0)
+    # Authenticate every required source before the first optimizer step. T
+    # control bytes remain opaque until all A fits and C policies are frozen.
+    control=reader.Binding(49262227885,'749166a9ae0a29ca1f3b2ee45af86a45306c3669',16737864379,
+        'v7-wave7-targeted-selection-FULL5',7248620,'98ad5e4a0ba299e7253786a67dd76e43bd142dd1de131f3335dce23cee72c291')
+    control_raw=p4_member(control,'OOF-predictions.json')
     for fold,b in enumerate(prior.committed_bindings()[:5]):
         a_keys=('vectors','labels','weights','coordinates','pair_offsets','qualities','exact','answer_labels','answer_lengths')
         matrix=npz_arrays(p4_member(b,'A-inner-matrix.npz'),a_keys)
@@ -1639,8 +1644,14 @@ def p5_collect(api, plan, context, check_id):
                 and not (set(a_order)&set(c_order) or set(a_order)&set(t_order) or set(c_order)&set(t_order))
                 and set(ct_order)==set(c_order)|set(t_order) and set(a_order)|set(c_order)|set(t_order)==set(allgold),
                 'private_order_schema')
-        head=p5_twohead_fit(matrix,outer=fold)
         packet=npz_arrays(p4_member(b,'C-T-unlabelled-design.npz'),('vectors','pair_offsets','coordinates','answer_lengths'))
+        spec=configs[str(fold)];src=spec['emissions_artifact'];art=src['artifact']
+        eb=reader.Binding(src['run_id'],src['head_sha'],art['id'],art['name'],art['size_in_bytes'],art['digest'].removeprefix('sha256:'))
+        body=reader.strict_json(p4_member(eb,spec['emissions_file']))
+        frozen_c={pid:body[spec['score_source']][pid] for pid in c_order};del body
+        preflight.append((b,matrix,a_order,c_order,t_order,ct_order,packet,frozen_c))
+    for fold,(b,matrix,a_order,c_order,t_order,ct_order,packet,frozen_c) in enumerate(preflight):
+        head=p5_twohead_fit(matrix,outer=fold)
         c_features=p5_features(packet,ct_order,c_order)
         scored_c={pid:(coords,p5_twohead_score(x,head).tolist()) for pid,(x,coords) in c_features.items()}
         c_rows=[allgold[pid] for pid in c_order]
@@ -1648,10 +1659,6 @@ def p5_collect(api, plan, context, check_id):
         selected_policies.append({'fold':fold,'policy':policy,'C_counts':ccounts,'grid_index':cindex,'updates':head['updates'],
                                   'A_pairs':head['pair_count'],'A_candidates':head['candidate_count']})
         # Frozen C ranks are a fixed diagnostic and do not select or fit the head.
-        spec=configs[str(fold)];src=spec['emissions_artifact'];art=src['artifact']
-        eb=reader.Binding(src['run_id'],src['head_sha'],art['id'],art['name'],art['size_in_bytes'],art['digest'].removeprefix('sha256:'))
-        body=reader.strict_json(p4_member(eb,spec['emissions_file']))
-        frozen_c={pid:body[spec['score_source']][pid] for pid in c_order};del body
         for row in c_rows:
             score=frozen_c[row['pair_id']];coords=score['coordinates'];prob=score['probabilities']
             ranked=sorted(range(len(coords)),key=lambda i:(-prob[i],coords[i][0],coords[i][1]))
@@ -1673,9 +1680,7 @@ def p5_collect(api, plan, context, check_id):
     require([len(ids) for ids,_ in fold_predictions] and len(set().union(*(set(ids) for ids,_ in fold_predictions)))==551,
             'private_order_schema')
     # Open saved controls only after all five head fits and C policy choices.
-    control=reader.Binding(49262227885,'749166a9ae0a29ca1f3b2ee45af86a45306c3669',16737864379,
-        'v7-wave7-targeted-selection-FULL5',7248620,'98ad5e4a0ba299e7253786a67dd76e43bd142dd1de131f3335dce23cee72c291')
-    allcontrols=reader.strict_json(p4_member(control,'OOF-predictions.json'))
+    allcontrols=reader.strict_json(control_raw);del control_raw
     names=('frozen-TV0-e6','GBM-plus-small-fusion-FULL5')
     result_rows=[]
     for fold,(ids,pred) in enumerate(fold_predictions):
