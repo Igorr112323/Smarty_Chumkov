@@ -1,4 +1,6 @@
-# Current research ledger — STOP после WAVE8
+# Current research ledger — P2–P7 закрыты, решение за заказчиком
+
+Финальная сверка F1: [итог P2–P7](campaign-final-2026-12.md). Решение о продолжении — за заказчиком; VAL и held закрыты. Далее сохранены хронологические записи, в том числе прежние статусы, которые не отменяют более поздние результаты.
 
 Stage1 snapshot от **06.12.2026** дополнен отдельным **post-stage1 V7 addendum
 за 07–14.12.2026**. Это не описание всего текущего HEAD как V6. Старые тексты
@@ -133,7 +135,7 @@ CI [49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/4979
 
 ### P4-финал-2 — измеренный C-only oracle
 
-CI `49820850979`, Check `153503424981`: 210/213 joint TP, FP 0, F1 `.992907801` @ tokenFPR `.009672619`; top-1 192/551 пар, F1 `.948148148`; best-IoU bins 3/207, ещё 3 ниже .5. [Аудит](p4-ceiling-audit.md#p4-финал-2-фактический-filtered-c-oracle--c-only-dev) заменяет предыдущие N/A по данному измерению. Одна модельная гипотеза предрегистрирована, но FULL5 не выполнен; [decision](p4-ceiling-decision.md). Это C-dev gold-aware oracle, не модель и не blind OOF.
+CI `49820850979`, Check `153503424981`: 210/213 joint TP, FP 0, F1 `.992907801` @ tokenFPR `.009672619`; top-1 192/551 пар, F1 `.948148148`; best-IoU bins 3/207, ещё 3 ниже .5. [Аудит](p4-ceiling-audit.md#p4-финал-2-фактический-filtered-c-oracle--c-only-dev) заменяет предыдущие N/A по данному измерению. На дату P4 модельная гипотеза была предрегистрирована, но FULL5 тогда не выполнен; позже гипотеза выполнена как P5, см. следующий раздел. [Исторический decision](p4-ceiling-decision.md). Это C-dev gold-aware oracle, не модель и не blind OOF.
 
 ## P5: two-head quality-supervised candidate ranker
 
@@ -141,7 +143,7 @@ CI `49820850979`, Check `153503424981`: 210/213 joint TP, FP 0, F1 `.992907801` 
 
 ## P6 / P6b — adaptive TRAIN development, 16.12.2026
 
-[P6 source-bound C audit](p6-first-loss-audit.md): 145 FN = 110 empty + 33 threshold + 0 cap + 2 false leader + 0 unrepresentable + 0 other (в указанном порядке; gate выключен). P6b policy-only после предрегистрации, [CI 49831663985](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49831663985): 551/213, `72/105/141`, SpanF1 `.369230769 @ tokenFPR .313318452`, точные counts совпали с frozen, Δ=0. Против GBM+small `.366492147 @ .307738095` ΔSpanF1 `+.002738623`, ΔFPR `+.005580357`. Это adaptive TRAIN development после pooled C-аудита, не слепой тест; promoted=false. Новый scorer не обучался, VAL и held закрыты. P5 negative: `.299754300 @ .336086310`, см. [отчёт](p5-twohead-ranker.md). Заявление об исчерпании всех рычагов не делается.
+[P6 source-bound C audit](p6-first-loss-audit.md): 145 FN = 110 empty + 33 threshold + 0 cap + 2 false leader + 0 unrepresentable + 0 other (в указанном порядке; gate выключен). P6b policy-only после предрегистрации, [CI 49831663985](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49831663985): 551/213, `72/105/141`, SpanF1 `.369230769 @ tokenFPR .313318452`, точные counts совпали с frozen, Δ=0. Против GBM+small `.366492147 @ .307738095` ΔSpanF1 `+.002738623`, ΔFPR `+.005580357`. Это adaptive TRAIN development после pooled C-аудита, не слепой тест; promoted=false. Новый scorer не обучался, VAL и held закрыты. P5 negative: `.299754300 @ .336086310`, см. [отчёт](p5-twohead-ranker.md). На момент P6 заявление об исчерпании всех возможных рычагов не делалось; после P7 заказчик закрыл проверенные классы, не все потенциальные методы.
 
 Инфраструктурное примечание: параллельные обычные PR-проверки `49831686182` остановились на ownership-policy: в существующем `data/ci_test_ownership.json` отсутствуют `tests/test_v7_ac_saved_evidence.py` и `tests/test_v7_greedy_set_spec.py`. Это отдельно от успешного специализированного P6b dispatch и не означает зелёный общий PR CI; реестр в рамках P6 не менялся.
 
