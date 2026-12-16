@@ -624,7 +624,7 @@ jobs:
           if-no-files-found: error
 
   public-evidence:
-    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-')
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-') && !startsWith(inputs.evidence_run, 'p12-')
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
@@ -823,6 +823,52 @@ jobs:
           p=Path('out/p11-full5.json')
           summary=p.read_text() if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'No aggregate. install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized job phase before retry.'
           data={'name':'P11 teacher FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'neutral','output':{'title':'P11 adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PY
+
+  p12-p13-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p12-p13-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    env:
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install pinned CPU and scientific dependencies
+        id: install
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Run registered P12 P13 C selection, then T once
+        id: full5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/p12_p13_full5.py
+      - name: Publish public aggregate or failure phase only
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          FULL5_OUTCOME: ${{ steps.full5.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          p=Path('out/p12-p13-full5.json')
+          summary=p.read_text() if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'No aggregate. install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized job phase before retry.'
+          data={'name':'P12 P13 FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'neutral','output':{'title':'P12 P13 adaptive TRAIN FULL5','summary':summary[:60000]}}
           req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
           print(json.loads(urllib.request.urlopen(req).read())['id'])
           PY
