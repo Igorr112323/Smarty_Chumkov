@@ -624,7 +624,7 @@ jobs:
           if-no-files-found: error
 
   public-evidence:
-    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:')
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-')
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
