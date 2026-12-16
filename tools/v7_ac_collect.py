@@ -294,10 +294,20 @@ def runner_context():
     require(str(git_bytes('show', '-s', '--format=%P', 'HEAD').strip(), 'ascii') == parent,
             'runner_commit_binding')
     context = basic_context(os.environ, head, parent, plan_sha, plan)
-    changed = set(str(git_bytes('diff', '--name-only', BASE, 'HEAD'), 'utf-8').splitlines())
-    require(changed <= ALLOWED_R and {WORKFLOW, PLAN, 'tools/v7_ac_collect.py',
-            'tests/test_v7_ac_saved_evidence.py'} <= changed, 'runner_commit_scope')
-    require(not git_bytes('diff', 'HEAD', '--', *sorted(ALLOWED_R)), 'runner_source_modified')
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    if p2:
+        # The registration commit must change only its bound plan; all executable
+        # files are separately digest-pinned by validate_plan.
+        plan_path = 'data/p2_ac_evidence_plan.json'
+        changed = set(str(git_bytes('diff', '--name-only', parent, 'HEAD'), 'utf-8').splitlines())
+        require(changed == {plan_path}, 'runner_commit_scope')
+        require(not git_bytes('diff', 'HEAD', '--', plan_path, *sorted(plan['files_sha256'])),
+                'runner_source_modified')
+    else:
+        changed = set(str(git_bytes('diff', '--name-only', BASE, 'HEAD'), 'utf-8').splitlines())
+        require(changed <= ALLOWED_R and {WORKFLOW, PLAN, 'tools/v7_ac_collect.py',
+                'tests/test_v7_ac_saved_evidence.py'} <= changed, 'runner_commit_scope')
+        require(not git_bytes('diff', 'HEAD', '--', *sorted(ALLOWED_R)), 'runner_source_modified')
     return plan, context
 
 
