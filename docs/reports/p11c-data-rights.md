@@ -11,3 +11,5 @@
 ## T overlap по метаданным
 
 [CI 49855588925](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49855588925), audit job `153626334260` и check `153627803901` прошли; весь run failure из-за ошибочно включившегося unrelated public-evidence job, sentinel исправлен. Использован привязанный SHA256 metadata mapping (267 записей), пять source-bound outer T и TRAIN-only gold; held-файлы не открыты. Для каждого из extra/v2/v3: по одной строке совпадает с T по ID и полному нормализованному документу в fold 0 и fold 2, в folds 1/3/4 совпадений по этим двум признакам нет. Эти совпавшие записи нельзя добавлять в соответствующий A. Exact-проверка не исключает совпадения фрагментов, компонентов документа и семантических парафраз; held/VAL здесь не проверены заново. Лицензия не установлена, добавления/fit не было. [Пофолдовое JSON](p11c-overlap-audit.json).
+
+Повтор после исправления sentinel: [CI 49856232482](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49856232482), job `153628601394`, check `153630255123` — success; пофолдовые результаты идентичны.
