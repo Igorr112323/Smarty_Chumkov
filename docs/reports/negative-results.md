@@ -877,3 +877,5 @@ P8 candidate BCE `.264264264 @ .370610119`; P9 pair existence + forcing `.367647
 - Заказчик закрыл ранее проверенные классы моделей, признаков, teacher/distillation/new sentence candidates и класс данных до нового легального источника после P11–P13; это не доказательство исчерпания всех возможных моделей/источников. mFAVA с известными пересечениями исключена из рассмотрения. [Итоги P11](p11-teacher-results.md), [P12–P13](p12-p13-results.md), [аудит данных](p11c-data-rights.md).
 
 - P14 lexical/logic-функции (замена неидентифицированного семантического слоя) + token runs + native и answer votes: .215053763@.104315476; условно P15 sliding windows/teacher/native/token/gate: .338095238@.273586310. Это конкретные выборы и TRAIN adaptive FULL5, не исчерпывающий тест ensemble/window families; [матрицы и ограничение embargo](p14-p15-results.md).
+
+- P16a listwise ListNet .280487805@.341592262; P16b differentiable F1 с max1 .000@.000 из-за all-fold abstain; P17 BIO Viterbi .259818731@.291071429. Это результаты конкретных зарегистрированных surrogate/decoder, не доказательство для всех listwise, F1 или CRF/HMM методов. [Матрицы и paired](p16-p17-results.md).

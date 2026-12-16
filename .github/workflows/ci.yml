@@ -972,6 +972,8 @@ jobs:
     permissions: {contents: read, checks: write}
     env:
       HF_HUB_DISABLE_XET: '1'
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
       CMAKE_BUILD_PARALLEL_LEVEL: '2'
     steps:
       - uses: actions/checkout@v4
