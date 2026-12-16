@@ -18,7 +18,9 @@ def binding(spec):
  return v.reader.Binding(src['run_id'],src['head_sha'],a['id'],a['name'],a['size_in_bytes'],a['digest'].removeprefix('sha256:'))
 
 def source_subset(eb,spec,ids):
- mixed=v.reader.strict_json(v.p4_member(eb,spec['emissions_file'])); source=mixed[spec['score_source']]; filtered={pid:source[pid] for pid in ids};del mixed,source
+ mixed=json.loads(v.p4_member(eb,spec['emissions_file'])); source=mixed[spec['score_source']]; filtered={pid:source[pid] for pid in ids};del mixed,source
+ for item in filtered.values():
+  assert all(np.isfinite(x) and 0<=x<=1 for x in item['probabilities'])
  return filtered
 
 def mixed_score(probs,nli,beta):

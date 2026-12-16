@@ -16,7 +16,7 @@ PHASE='initial'
 
 def subset_gold(ids):
  raw=v.p4_member(GOLD,'registry/gold-qc.json'); assert v.reader.sha(raw)=='346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9'
- payload=v.reader.strict_json(raw); wanted=set(ids); selected={r['pair_id']:r for r in payload['items'] if r['pair_id'] in wanted}; del raw,payload
+ payload=json.loads(raw); wanted=set(ids); selected={r['pair_id']:r for r in payload['items'] if r['pair_id'] in wanted}; del raw,payload
  assert set(selected)==wanted
  return selected
 
