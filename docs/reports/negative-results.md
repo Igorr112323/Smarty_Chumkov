@@ -857,3 +857,7 @@ permission and adds no QC quality measurement; no repeated approval is requested
 ## P5 / P6 policy-only (adaptive TRAIN development)
 
 P5 two-head ranker: `.299754300 @ tokenFPR .336086310`, `61/133/152`, против frozen `.369230769 @ .313318452`; без переноса на VAL/held. P6b: зарегистрированный поиск F1 по frozen saved C-grid вернул во всех folds исходную policy; FULL5 `72/105/141`, `.369230769 @ .313318452`, Δ к frozen ноль. Потенциальный pooled C TP-oracle +46 имел 1154 span FP и не являлся прогнозом F1. Подробности, исходные счётчики, missing-signal и provenance: [P5](p5-twohead-ranker.md), [P6](p6-first-loss-audit.md). Это не доказательство бесполезности всех новых признаков; расширенный scorer требует отдельного разрешения на fit.
+
+## P7 — forced emission по сохранённому W7 answer gate
+
+[CI 49834680612](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49834680612): adaptive FULL5 `.361858191 @ tokenFPR .384895833`, span `74/122/139`, против frozen `.369230769 @ .313318452`; ΔSpanF1 `−.007372579`, ΔFPR `+.071577381`. Это добавление spans на пустых ответах, не повтор W8 suppress-only. Сохранённый W7 gate не аутентифицирован как упомянутый пользователем detector `.694/.304`, поэтому результат не переносится на неизвестный detector. Все fold/raw и источник: [P7](p7-forced-emission.md).

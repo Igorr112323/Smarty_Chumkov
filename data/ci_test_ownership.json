@@ -1675,6 +1675,18 @@
       }
     },
     {
+      "path": "tests/test_v7_ac_saved_evidence.py",
+      "baseline_202": false,
+      "baseline_sha256": null,
+      "class": "B",
+      "environment": "p1a3-ac",
+      "primary_owner": "p1a3-ac-evidence",
+      "classification_reason": {
+        "code": "CURRENT_SPECIALIZED_WHOLE_FILE",
+        "reason": "Whole file is explicitly selected by the real source-bound collector dispatch; it is not an ordinary PR invocation."
+      }
+    },
+    {
       "path": "tests/test_v7_budget_selection.py",
       "baseline_202": true,
       "baseline_sha256": "8456ff7ebc195545f4e5334f9ee075bf0ee38909f4f9a2621122e6c1d85adf77",
@@ -1842,6 +1854,24 @@
       "classification_reason": {
         "code": "CURRENT_ORDINARY_ACTUAL_IMPORT_CLOSURE",
         "reason": "Actual whole-file command/source/environment owner retained; authored regression selection before collection."
+      }
+    },
+    {
+      "path": "tests/test_v7_greedy_set_spec.py",
+      "baseline_202": false,
+      "baseline_sha256": null,
+      "class": "D",
+      "environment": "historical P1B design",
+      "primary_owner": "p1b-design-historical",
+      "current_executable_owner": {
+        "qualification": "docs/reports/p7-forced-emission.md",
+        "whole_file_historical_owner": "p1b-design-historical",
+        "current_changed_assertion_owner": null,
+        "not_a_current_whole_tree_pass": true
+      },
+      "classification_reason": {
+        "code": "RETAINED_EXACT_HISTORICAL_SUPERSESSION",
+        "reason": "Full historical design suite locally reproduced on archived source; current-tree source pins have since changed."
       }
     },
     {
@@ -5051,6 +5081,40 @@
         "docs/reports/p0b-go4-evidence/local-validation.json"
       ],
       "workflow_job": ".github/workflows/ci.yml#v7-wave2-historical-code-gate",
+      "type": "historical-pytest"
+    },
+    "p1a3-ac-evidence": {
+      "files": [
+        "tests/test_v7_ac_saved_evidence.py"
+      ],
+      "pytest_argv": [
+        "-q",
+        "tests/test_v7_ac_saved_evidence.py"
+      ],
+      "environment": "requirements-v7-wave7-selection.txt",
+      "tested_source_sha": null,
+      "reason": "Current whole-file authored suite in the explicit P1A3 collector dispatch, including three declared historical expected xfails; not an ordinary PR job.",
+      "evidence": [
+        "docs/reports/p7-forced-emission.md"
+      ],
+      "workflow_job": ".github/workflows/ci.yml#p1a3-ac-evidence",
+      "type": "current-pytest"
+    },
+    "p1b-design-historical": {
+      "files": [
+        "tests/test_v7_greedy_set_spec.py"
+      ],
+      "pytest_argv": [
+        "-q",
+        "tests/test_v7_greedy_set_spec.py"
+      ],
+      "environment": "numpy and pytest synthetic-only; local archived tree",
+      "tested_source_sha": "b4d6d67b101438c980e3927eafb274ed10f82f52",
+      "reason": "Historical P1B design-only authored test uses source byte pins; current mutable reports have changed. Archived source ran 25 tests locally, not an ordinary current-tree CI pass.",
+      "evidence": [
+        "docs/reports/p7-forced-emission.md"
+      ],
+      "workflow_job": "local archived source; no CI job claimed",
       "type": "historical-pytest"
     }
   },
