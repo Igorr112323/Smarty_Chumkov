@@ -849,3 +849,7 @@ permission and adds no QC quality measurement; no repeated approval is requested
 ### P4-финал-2: новый C oracle, не отрицательный результат
 
 Предыдущие сообщения о недоступной C геометрии историчны: [filtered-C audit](p4-ceiling-audit.md#p4-финал-2-фактический-filtered-c-oracle--c-only-dev) измерил joint .992907801. Этот показатель не является качеством новой модели. Зарегистрированная гипотеза quality-supervision не тестировалась на FULL5 и потому не добавлена в negative-results как результат.
+
+## P5: двухголовый candidate ranker
+
+[CI 49824164324](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49824164324), [доклад](p5-twohead-ranker.md): фиксированные A BCE+IoU MSE, C-selected policy, adaptive TRAIN FULL5 .299754300 @ .336086310; 61/133/152 против frozen 72/105/141. Это IoU-quality supervision на candidate ranker, не ранее проверенные boundary heads. Предел охвата — одна preregistered objective/initialization/policy, не весь класс двухголовых сетей.

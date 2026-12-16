@@ -134,3 +134,7 @@ CI [49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/4979
 ### P4-финал-2 — измеренный C-only oracle
 
 CI `49820850979`, Check `153503424981`: 210/213 joint TP, FP 0, F1 `.992907801` @ tokenFPR `.009672619`; top-1 192/551 пар, F1 `.948148148`; best-IoU bins 3/207, ещё 3 ниже .5. [Аудит](p4-ceiling-audit.md#p4-финал-2-фактический-filtered-c-oracle--c-only-dev) заменяет предыдущие N/A по данному измерению. Одна модельная гипотеза предрегистрирована, но FULL5 не выполнен; [decision](p4-ceiling-decision.md). Это C-dev gold-aware oracle, не модель и не blind OOF.
+
+## P5: two-head quality-supervised candidate ranker
+
+[CI 49824164324](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49824164324), [отчёт с raw counts и paired point differences](p5-twohead-ranker.md): TRAIN FULL5 adaptive .299754300 @ tokenFPR .336086310 (61/133/152), frozen .369230769, GBM+small .366492147. Вердикт «принято» в смысле фиксации отрицательного эксперимента; порог >.372 не выполнен, VAL не открыт. Frozen C ranks #1/2–3/4–10/>10/absent = 130/31/34/15/3. Следующая волна — исследование признакового сигнала, не доказанная причина. Без OOF-blind claim после P4 pooled C.
