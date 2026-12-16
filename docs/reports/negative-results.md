@@ -881,3 +881,5 @@ P8 candidate BCE `.264264264 @ .370610119`; P9 pair existence + forcing `.367647
 - P16a listwise ListNet .280487805@.341592262; P16b differentiable F1 с max1 .000@.000 из-за all-fold abstain; P17 BIO Viterbi .259818731@.291071429. Это результаты конкретных зарегистрированных surrogate/decoder, не доказательство для всех listwise, F1 или CRF/HMM методов. [Матрицы и paired](p16-p17-results.md).
 
 - P18 локальный instruct Qwen2.5-0.5B Q4_K_M + fixed few-shot exact-substring parsing: TRAIN FULL5 .077071291@.120610119. На 113 документах доступен лишь префикс, 52 вывода не прошли JSON parser; результат относится к этой модели, prompt и бюджету, а не классу LLM вообще. [Матрицы](p18-results.md).
+
+- P21 English-only RAGTruth→RU, XLM-R-base all-parameter CPU fit: .000@.000 из-за abstain, выбранного всеми пятью C; это патология конкретной политики/ограниченного fit, не заключение обо всём cross-lingual transfer. Документный префикс 96 tokens усекал 548/551 RU T documents. [Матрицы](p21-crosslingual-results.md). P19/P20 не являются отрицательными качественными результатами: только synthetic resource estimates [admission](p19-p21-admission.md).
