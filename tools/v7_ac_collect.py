@@ -242,7 +242,9 @@ def validate_plan(root=ROOT):
     plan = reader.strict_json(raw)
     require(plan['schema'] == 'p1a3-ac-evidence-plan-v1' and plan['base_commit'] == BASE
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
-            and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB, 'plan_identity')
+            and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
+            and (not p2 or plan.get('wave_id') == 'P2-ac' and type(plan.get('p2_history')) is list
+                 and len(plan['p2_history']) == 3), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -1866,7 +1868,7 @@ def audit_dispatch_history(api, plan, context):
     ids = [r.get('id') for r in runs]
     require(len(ids) == len(set(ids)) and ids.count(context['run_id']) == 1
             and all(ids.count(old) == 1 for old in excluded), 'history_current_run')
-    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    p2 = 'p2_history' in plan
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
