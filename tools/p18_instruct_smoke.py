@@ -7,7 +7,7 @@ REPO='Qwen/Qwen2.5-0.5B-Instruct-GGUF'
 FILENAME='qwen2.5-0.5b-instruct-q4_k_m.gguf'
 assert os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch'
 info=HfApi().model_info(REPO,files_metadata=True);rev=info.sha;assert len(rev)==40
-card=dict(info.card_data or {});assert card.get('license')=='apache-2.0'
+card=info.card_data.to_dict() if info.card_data else {};assert card.get('license')=='apache-2.0'
 path=Path(hf_hub_download(REPO,FILENAME,revision=rev));sha=hashlib.sha256(path.read_bytes()).hexdigest()
 start=time.monotonic();model=Llama(model_path=str(path),n_ctx=2048,n_threads=2,n_batch=256,verbose=False,seed=0);load=time.monotonic()-start
 message='Документ: Ночь длится восемь часов. Ответ: Ночь длится шесть часов. Выпиши только точные неподтверждённые подстроки ответа.'
