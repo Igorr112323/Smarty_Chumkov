@@ -285,8 +285,8 @@ def validate_plan(root=ROOT):
     require(plan['schema'] == 'p1a3-ac-evidence-plan-v1' and plan['base_commit'] == BASE
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
-            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5', 'P6') and type(plan.get('p2_history')) is list
+                 and len(plan['p2_history']) == (11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -1489,7 +1489,7 @@ def p4_publish(api, context, check_id):
     data = reader.strict_json(raw)
     require(data['run_id'] == context['run_id'] and data['head_sha'] == context['head_sha'], 'aggregate_current_context')
     api.request('PATCH', 'check-runs/' + str(check_id), {'status':'completed','conclusion':'neutral',
-        'output':{'title': 'P5 FULL5 adaptive development aggregate' if data.get('scope','').startswith('TRAIN FULL5') else 'P4 filtered C-only dev aggregate', 'summary':reader.sha(raw), 'text':raw.decode('ascii')}})
+        'output':{'title': 'P5 FULL5 adaptive development aggregate' if data.get('scope','').startswith('TRAIN FULL5') else 'P6 first-loss C-only dev aggregate' if data.get('scope','').startswith('C-only dev,') else 'P4 filtered C-only dev aggregate', 'summary':reader.sha(raw), 'text':raw.decode('ascii')}})
     return True
 
 
@@ -1606,7 +1606,7 @@ def p5_choose(rows, scored):
         if fpr<=.40:
             rank=(span,fpr<=.38,-fpr,policy['threshold'] is None,-index)
             if best is None or rank>best[0]:best=(rank,policy,total,index)
-    require(best is not None,'no_eligible_saved_policy')
+    require(best is not None,'W7_no_eligible_saved_policy')
     return best[1],best[2],best[3]
 
 
@@ -1716,6 +1716,152 @@ def p5_collect(api, plan, context, check_id):
     raw=canonical(report);PUBLIC.mkdir(parents=True,exist_ok=False)
     (PUBLIC/JSON_NAME).write_bytes(raw);(PUBLIC/MD_NAME).write_text('P5 aggregate in Checks.\n',encoding='ascii')
     write_control(context,'complete',6)
+
+
+def p6_matched(row,pred):
+    used=set()
+    for span in pred:
+        options=[(p4_iou((span['start'],span['end']),(g['start'],g['end'])),-i,i)
+                 for i,g in enumerate(row['spans']) if i not in used]
+        if options:
+            q,_,i=max(options)
+            if q>=.5:used.add(i)
+    return used
+
+
+def p6_frontier(counts):
+    """Exact TP vs token-FP Pareto frontier, ties prefer fewer span FP."""
+    best={}
+    for i, c in enumerate(counts):
+        cost=int(c[4]); v=(int(c[0]),-int(c[1]),i)
+        if cost not in best or v[:2]>best[cost][:2]:best[cost]=v
+    out=[];maxtp=-1
+    for cost,v in sorted(best.items()):
+        if v[0]>maxtp:out.append((cost,v[0],-v[1],(v[2],)));maxtp=v[0]
+    return out
+
+
+def p6_global_frontier(fold_counts, budget):
+    states=[(0,0,0,())]
+    for counts in fold_counts:
+        front=p6_frontier(counts);best={}
+        for cost,tp,fp,inds in states:
+            for c,t,f,i in front:
+                price=cost+c
+                if price>budget:continue
+                key=(tp+t,-(fp+f));old=best.get(price)
+                if old is None or key>old[:2]:best[price]=(key[0],key[1],inds+i)
+        states=[];maxtp=-1
+        for price,(tp,negfp,inds) in sorted(best.items()):
+            if tp>maxtp:states.append((price,tp,-negfp,inds));maxtp=tp
+    require(bool(states),'W7_no_eligible_saved_policy')
+    return max(states,key=lambda x:(x[1],-x[0],-x[2]))
+
+
+def p6_collect(api, plan, context, check_id):
+    import numpy as np
+    require(read_control(context)['phase']=='guarded','single_payload_attempt')
+    tests=reader.strict_json(regular_bytes(TEST_RECEIPT,4096));check_schema(tests,PUBLIC_SCHEMA['tests'])
+    check_run_context(api,context);verify_probe(api.request('GET','check-runs/'+str(check_id)),context,check_id)
+    authenticate_sources(api,plan)
+    cfg=regular_bytes(ROOT/'data/v7_parallel_product_sweep_plan.json',4*1024*1024)
+    require(reader.sha(cfg)=='c47006c8f288face9bad67e14b083b20488c50b8cecf5b508eecfcede66591d9','member_digest_mismatch')
+    configs=reader.strict_json(cfg)['profiles']['frozen-TV0-e6']
+    gb=reader.Binding(47636261727,'9f9bf647c0a74290b06246b9034d86f071cab37d',15981936605,
+        'v6-QC-original-canonical-TRAIN-plaintext',4175718,'0185a4f21734680204df2f8773677ca3788fe06a85970c6ea92015883835e640')
+    raw=p4_member(gb,'registry/gold-qc.json')
+    require(reader.sha(raw)=='346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9','member_digest_mismatch')
+    gold=reader.strict_json(raw);del raw
+    bindings=prior.committed_bindings();w8=bindings[5]
+    required=tuple('folds/'+str(i)+'/'+name for i in range(5) for name in ('C-order.json','original-frozen-policy.json'))
+    w8_values,_=reader.read_bound(w8,required)
+    rows=[];feature_groups={'gold_best_scored':[],'false_leader_positive':[],'clean_leader':[]}
+    all_grids=[];totals_list=[];forbidden_ids=set();source_receipts=[]
+    write_control(context,'collecting',0)
+    for fold,b in enumerate(bindings[:5]):
+        required=('own-C/C-row-order.json','own-C/calibration/frozen/C-row-order.json',
+                  'own-C/calibration/frozen/C-counts.npz','own-C/calibration/frozen/C-grid.json')
+        values,_=reader.read_bound(b,required)
+        order=row_order(values[required[0]]);require(order==row_order(values[required[1]])
+            and order==row_order(w8_values['folds/'+str(fold)+'/C-order.json']),'C_base_order')
+        grid=reader.strict_json(values[required[3]]);require(grid==base_grid(),'C_frozen_grid_changed')
+        counts=npz_arrays(values[required[2]],('counts',))['counts']
+        require(counts.shape==(len(grid),len(order),7),'C_counts_shape')
+        totals=counts.sum(axis=1);all_grids.append(grid);totals_list.append(totals)
+        original=reader.strict_json(w8_values['folds/'+str(fold)+'/original-frozen-policy.json'])
+        policy={k:original[k] for k in ('threshold','decoder')};base_index=grid.index(policy)
+        spec=configs[str(fold)];src=spec['emissions_artifact'];a=src['artifact']
+        eb=reader.Binding(src['run_id'],src['head_sha'],a['id'],a['name'],a['size_in_bytes'],a['digest'].removeprefix('sha256:'))
+        member=p4_member(eb,spec['emissions_file']);member_sha=reader.sha(member)
+        body=reader.strict_json(member);del member
+        emissions=body[spec['score_source']];forbidden_ids.update(pid for pid in emissions if pid not in set(order))
+        filtered=p4_filter_c(gold['items'],emissions,order);del emissions,body
+        chain=reader.strict_json(p4_member(b,'executed-DAG.json'))
+        require(order==chain['C_calibration_ids'],'C_base_order')
+        ct=chain['refit_A']['predict_ids'];del chain
+        matrix=npz_arrays(p4_member(b,'C-T-unlabelled-design.npz'),('vectors','pair_offsets','coordinates','answer_lengths'))
+        features=p5_features(matrix,ct,order);del matrix,ct
+        stage=Counter();observed=[0]*7;remove_abstain=[0]*7;remove_b=[0]*7
+        for pid in order:
+            row,source=p4_c_row(filtered,order,pid);coords=source['coordinates'];prob=source['probabilities']
+            vectors,feature_coords=features[pid];require(coords==feature_coords,'A_coordinate_alignment')
+            predicted=p5_predict(row,coords,prob,policy);base=p5_counts(row,predicted)
+            if tuple(base)!=tuple(int(x) for x in counts[base_index][order.index(pid)]):fail('W7_selector_totals')
+            observed=[a+b for a,b in zip(observed,base)]
+            zero={**policy,'threshold':0.0};released=p5_predict(row,coords,prob,zero)
+            rc=p5_counts(row,released);remove_abstain=[a+b for a,b in zip(remove_abstain,rc)]
+            matched=p6_matched(row,predicted)
+            capcfg={**policy['decoder'],'max_spans':None};unlimited=p5_predict(row,coords,prob,{**policy,'decoder':capcfg})
+            unlimited_matched=p6_matched(row,unlimited)
+            ranked=sorted(range(len(coords)),key=lambda i:(-prob[i],coords[i][0],coords[i][1]))
+            pair_b=False
+            for j,g in enumerate(row['spans']):
+                qs=[p4_iou(tuple(c),(g['start'],g['end'])) for c in coords]
+                good=[i for i,q in enumerate(qs) if q>=.5]
+                if good:
+                    best=min(good,key=lambda i:(-prob[i],coords[i][0],coords[i][1]))
+                    feature_groups['gold_best_scored'].append(vectors[best])
+                if j in matched:continue
+                if not predicted:category='a_empty'
+                elif not good:category='e_unrepresentable'
+                elif not any(prob[i]>=policy['threshold'] for i in good):category='b_threshold'
+                elif len(row['spans'])>=2 and j in unlimited_matched:category='c_cap_removal_recovers'
+                elif predicted and p4_iou((predicted[0]['start'],predicted[0]['end']),(g['start'],g['end']))<.5:category='d_false_leader_or_competition'
+                else:category='other_overlap_or_nms'
+                stage[category]+=1;pair_b |= category=='b_threshold'
+            if ranked:
+                lead=ranked[0]
+                if not row['spans']:feature_groups['clean_leader'].append(vectors[lead])
+                elif all(p4_iou(tuple(coords[lead]),(g['start'],g['end']))<.5 for g in row['spans']):
+                    feature_groups['false_leader_positive'].append(vectors[lead])
+            candidate=rc if pair_b else base
+            remove_b=[a+b for a,b in zip(remove_b,candidate)]
+        require(observed==[int(x) for x in totals[base_index]] and sum(stage.values())==observed[2], 'W7_selector_totals')
+        rows.append({'fold':fold,'pairs':len(order),'baseline':observed,'stages':dict(stage),
+                     'remove_abstain_all_pairs':remove_abstain,'remove_threshold_on_b_pairs_oracle_scope':remove_b,
+                     'baseline_policy':policy})
+        source_receipts.append({'fold':fold,'C_pairs':len(order),'T_emission_records_dropped':filtered['emission_records_dropped'],
+                                'gold_non_C_dropped':filtered['gold_records_dropped'],'emissions_sha256':member_sha})
+        del features,filtered,values
+    require([r['baseline'][:3] for r in rows]==[[10,22,25],[12,13,39],[12,22,29],[14,16,34],[20,20,18]],'W7_selector_totals')
+    pool={k:[sum(r[k][i] for r in rows) for i in range(7)] for k in ('baseline','remove_abstain_all_pairs','remove_threshold_on_b_pairs_oracle_scope')}
+    stages={k:sum(r['stages'].get(k,0) for r in rows) for k in ('a_empty','b_threshold','c_cap_removal_recovers','d_false_leader_or_competition','e_unrepresentable','other_overlap_or_nms')}
+    require(sum(stages.values())==145,'W7_selector_totals')
+    token_neg=pool['baseline'][4]+pool['baseline'][6];choice=p6_global_frontier(totals_list,token_neg*40//100)
+    feat={}
+    for name,items in feature_groups.items():
+        data=np.asarray(items,dtype=float);require(data.ndim==2 and data.shape[1]==16,'A_feature_shape')
+        feat[name]={'n':len(data),'features':{key:[round(float(data[:,j].mean()),6),round(float(np.median(data[:,j])),6),round(float(data[:,j].std()),6)] for j,key in enumerate(FEATURES)}}
+    policies=[{'fold':i,'index':idx,'policy':all_grids[i][idx],'counts':[int(x) for x in totals_list[i][idx]]} for i,idx in enumerate(choice[3])]
+    report={'scope':'C-only dev, NOT outer OOF','run_id':context['run_id'],'head_sha':context['head_sha'],
+            'folds':rows,'pooled_counts':pool,'pooled_stages':stages,'features':feat,
+            'max_TP_saved_grid_budget':{'TP':choice[1],'span_FP':choice[2],'token_FP':choice[0],
+                                        'token_neg':token_neg,'tokenFPR':choice[0]/token_neg,'policies':policies,
+                                        'selection_scope':'global pooled own-C exploratory upper bound; not preregistered T policy'},
+            'journal':source_receipts,'tests':tests,'fits':0,'T_computations':0}
+    raw=canonical(report);require(all(canonical(pid) not in raw for pid in forbidden_ids),'aggregate_schema_keys')
+    PUBLIC.mkdir(parents=True,exist_ok=False);(PUBLIC/JSON_NAME).write_bytes(raw)
+    (PUBLIC/MD_NAME).write_text('P6 C-only aggregate in Checks.\n',encoding='ascii');write_control(context,'complete',6)
 
 
 def collect(api, plan, context, check_id):
@@ -2067,7 +2213,7 @@ def main(argv=None):
         if args.stage == 'api-probe':
             api_probe(api, context)
         elif args.stage == 'api-publish':
-            if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256*1024)).get('wave_id') in ('P4-final','P5') and os.environ.get('P1A3_COLLECT_OUTCOME') == 'success':
+            if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256*1024)).get('wave_id') in ('P4-final','P5','P6') and os.environ.get('P1A3_COLLECT_OUTCOME') == 'success':
                 return 0 if p4_publish(api, context, check_id_from_env()) else 1
             complete = api_publish(api, context, check_id_from_env(), os.environ.get('P1A3_COLLECT_OUTCOME'),
                                    os.environ.get('P1A3_PROBE_OUTCOME'))
@@ -2079,7 +2225,9 @@ def main(argv=None):
                 online_guard(api, plan, context)
             else:
                 try:
-                    if plan.get('wave_id') == 'P5':
+                    if plan.get('wave_id') == 'P6':
+                        p6_collect(api, plan, context, check_id_from_env())
+                    elif plan.get('wave_id') == 'P5':
                         p5_collect(api, plan, context, check_id_from_env())
                     elif plan.get('wave_id') == 'P4-final':
                         p4_collect(api, plan, context, check_id_from_env())
@@ -2331,7 +2479,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')
@@ -2974,7 +3122,7 @@ FAILURE_CODES = frozenset(('actions_context', 'actions_run_id', 'actual_run_bind
  'historical_plan_pin_mismatch', 'historical_static_guard', 'history_current_run', 'internal_stage_error',
  'invalid_json', 'invalid_zip_payload', 'legacy_activation_changed', 'legacy_job_executed',
  'mechanistic_source_pin_mismatch', 'member_digest_mismatch', 'member_size_mismatch',
- 'missing_or_ambiguous_member', 'no_complete_measurement', 'no_eligible_saved_policy',
+ 'missing_or_ambiguous_member', 'no_complete_measurement', 'W7_no_eligible_saved_policy',
  'non_allowlisted_request', 'nondeterministic_aggregate', 'nondeterministic_genuine_output',
  'nonfinite_json', 'npz_finite_numeric_only', 'npz_inner_schema', 'npz_keys', 'npz_size',
  'numerical_dependency_pin', 'old_exporter_json_identity', 'old_exporter_md_identity',
