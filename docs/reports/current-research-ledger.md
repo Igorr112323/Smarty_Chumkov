@@ -110,3 +110,7 @@ source `5c88dac789306cfd734c9001b71d67a89f75d11f`, SUCCESS; [receipt](../../data
 ### P2 decoder-axis closure (C-dev only)
 
 CI [49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49795522042): [12 decoder configurations](p2a-decoder-sweep.md) all TP=68/FN=145; CONFIGS[0]→[4] adds 2 FP, nms .1→.5 at max_spans=3 adds 11 additional FP (13 vs CONFIGS[0]). These are pooled own-C, not outer-OOF. P2b cancelled by curator: no new information sought; preregistration records CONFIGS[0]=frozen control. Equal C counts for CONFIGS[0]/[1] do not establish identical predictions or T performance.
+
+### P3 C-only measurement / no new OOF
+
+[CI 49798728392](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49798728392), [registration](p3-registration.md), [C-only FP split](p3-c-only-fp-accounting.md): frozen clean/positive FP 66/27; W8 60/26. Recomputed saved source-bound A/C evidence, zero new fits/inference/T/VAL/held opens; not a new P3 FULL5 or label-noise study. W3 previously evaluated token-run on TV0/e6 token stacking (different scorer from frozen native); gap=2 and union remain unmeasured, not disproved.
