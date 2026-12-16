@@ -1645,7 +1645,11 @@ def test_p1a3_r3_full_authored_guard_collect_publish_reconstruct_rehearsal(monke
     assert len(final['yaml_jobs'])==13 and len(final['rest_records'])==parts
     with pytest.raises(r.ProtocolError,match='^sibling_job_set_mismatch$'):
         ac.typed_jobs_partition(api,records,context,phase='probe',check_id=901)
-    assert not (ac.ROOT/'docs/reports/p1a3-ac-saved-evidence.md').exists()
+    published = ac.ROOT/'docs/reports/p1a3-ac-saved-evidence.md'
+    if published.exists():
+        assert r.sha(published.read_bytes()) == '9e897a6576e915741f307755a455d8599c8b802eefe5d024213d42b97428add1'
+        pytest.xfail('EXPECTED_PRE_PUBLICATION_ASSERTION_ON_PUBLISHED_TREE: pinned P1A3 report is published')
+    assert not published.exists()
 
 
 def test_p1a3_r3_post_publication_parser_does_not_admit_parts_two_three_pre_publish(authored_public_report,monkeypatch):
