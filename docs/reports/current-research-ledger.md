@@ -114,3 +114,7 @@ CI [49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/4979
 ### P3 C-only measurement / no new OOF
 
 [CI 49798728392](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49798728392), [registration](p3-registration.md), [C-only FP split](p3-c-only-fp-accounting.md): frozen clean/positive FP 66/27; W8 60/26. Recomputed saved source-bound A/C evidence, zero new fits/inference/T/VAL/held opens; not a new P3 FULL5 or label-noise study. W3 previously evaluated token-run on TV0/e6 token stacking (different scorer from frozen native); gap=2 and union remain unmeasured, not disproved.
+
+## P4 — измерение ограничено источником
+
+[P4 аудит](p4-ceiling-audit.md), [хвосты](p4-p3-tails.md), [decision](p4-ceiling-decision.md). CI 49808909878 success, A-occurrence proxy 210/213 не C joint oracle. C joint/top-1/IoU bins и количественный label noise не идентифицируются в разрешённых C seven-counts; решение о рычаге остаётся открытым, FULL5 не запускался. P4 first dispatch 49808544094 технически failed на sentinel до artifact IO; задокументирован в плане, retry — новый first attempt.
