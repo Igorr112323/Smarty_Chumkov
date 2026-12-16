@@ -106,3 +106,7 @@ fusion arms; **legal/self** — окончательные null-quality failures
 Единственный [live editorial render 49294477927](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49294477927),
 source `5c88dac789306cfd734c9001b71d67a89f75d11f`, SUCCESS; [receipt](../../data/stage1_report_p0_receipt.json).
 После финального PR-checks отчёта — полная остановка; новых автономных разрешений нет.
+
+### P2 decoder-axis closure (C-dev only)
+
+CI [49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49795522042): [12 decoder configurations](p2a-decoder-sweep.md) all TP=68/FN=145; CONFIGS[0]→[4] adds 2 FP, nms .1→.5 at max_spans=3 adds 11 additional FP (13 vs CONFIGS[0]). These are pooled own-C, not outer-OOF. P2b cancelled by curator: no new information sought; preregistration records CONFIGS[0]=frozen control. Equal C counts for CONFIGS[0]/[1] do not establish identical predictions or T performance.

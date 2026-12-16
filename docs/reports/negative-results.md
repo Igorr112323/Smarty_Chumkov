@@ -821,3 +821,7 @@ backend not named/connected, session Secrets403; GitHub connector lookup unsuppo
 while CLI repo/CI access works. No key/canary/configuration operations or storage
 restore proof. This new authority is not source recovery, preflight or model
 permission and adds no QC quality measurement; no repeated approval is requested.
+
+## P2: native decoder caps, own-C only
+
+[CI 49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49795522042), [12-arm table](p2a-decoder-sweep.md): max_spans 1→3 recovers 0 TP and costs 2 FP; nms=.5 costs 13 FP versus CONFIGS[0] for the compared max_spans=3 row. TP=68/FN=145 for every arm. This is C-development evidence, not an OOF claim; P2b cancelled by curator, no T evaluation.
