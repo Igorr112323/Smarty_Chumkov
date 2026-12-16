@@ -106,7 +106,7 @@
   "base_commit": "82c2cf73b55481208c7ce92297345ffe7b03215c",
   "branch": "arena/a09b0669-smarty-chumkov",
   "checkout_fetch_depth": 0,
-  "collector_reference_sha256": "f8a473c597c1447f7beede4a656490a209f20d74153f995651318985880464ae",
+  "collector_reference_sha256": "a866f0391c527e6c5b79ac4f8a217a57f456914732db9c1b348e904dd337fba5",
   "files_sha256": {
     ".github/workflows/ci.yml": "9eeb362238711cd9b8c43b3a68d5cc04a0c46847144143a7423567e706f20354",
     "requirements-ci.txt": "f24ebe76a695f781bda3af50a2392c195a81467e94c3d4bacd14599030b06dcf",
@@ -121,7 +121,7 @@
     "tests/test_v7_selection_repair.py": "54493f381194a5766f029529629bf908509752982eeacfb695cf3f70a780b92e",
     "tests/test_v7_span_mechanism_diagnostic.py": "c3b8e9d97107b3d4c25f34d5af4324c1ec1c4bd54fc1b7dc3c4c43191c102568",
     "tests/test_v7_wave8_fixed_policy_gate.py": "e724279adcf9e00a05c89eab197e0727becf1d64897057ba58837b94a5f4ed38",
-    "tools/v7_ac_collect.py": "f8a473c597c1447f7beede4a656490a209f20d74153f995651318985880464ae",
+    "tools/v7_ac_collect.py": "a866f0391c527e6c5b79ac4f8a217a57f456914732db9c1b348e904dd337fba5",
     "tools/v7_ac_evidence_reader.py": "15332a657a6ce92f59f379c8b2ea8a06ab27dd2c9348e93f7880b51471c84982"
   },
   "historical_sha256": {
@@ -187,6 +187,13 @@
       "head_sha": "0354add5cc7cd6ff36fef7cc8fe9e94feb328ef1",
       "job_id": 153460412104,
       "run_id": 49808909878
+    },
+    {
+      "check_id": 153500849838,
+      "conclusion": "failure",
+      "head_sha": "b9ea3bf0f8400899133a7bf7330e9046e3dc6575",
+      "job_id": 153499855007,
+      "run_id": 49820098203
     }
   ],
   "p2_journal": [
@@ -198,7 +205,8 @@
     "P4 dispatch 49808544094 failed pre-payload: dispatch_sentinel_binding; zero artifacts. Correct sentinel is plan SHA256.",
     "P4-final: synthetic-only helper and canary, not wired to real source or CI run; local full suite initially 409 passed 1 failed 3 xfailed because old runner_parent after publications, refreshed exact binding.",
     "P4-final-2 read-then-filter: native frozen source-bound C-only oracle; only source member bytes read in CI, C IDs gate before field access, canary in full test suite, no T calculations.",
-    "Local test rehearsal: 410 passed, 1 failed, 3 xfailed due new failure code absent from fixed enum; changed to existing enum without removing coverage."
+    "Local test rehearsal: 410 passed, 1 failed, 3 xfailed due new failure code absent from fixed enum; changed to existing enum without removing coverage.",
+    "P4 dispatch 49820098203 API probe GET 404; before source guard, verified artifacts=0, no payload; exact history registered; bounded 404 retry on same Checks endpoint."
   ],
   "parent_runs": [
     {
@@ -613,10 +621,10 @@
     "two_genuine_builds_byte_identical": true,
     "typed_jobs_checks_partition": true
   },
-  "runner_parent": "56af7d3878d96f37bfe9f1481c2fafb6135fdb14",
+  "runner_parent": "69ed58d776784814a5a3544d07ddad3a2dc1c93d",
   "schema": "p1a3-ac-evidence-plan-v1",
   "scientific_ast_sha256": "f10eb2ae7a8420ffcef1399277cd8c8cc11fa89c911bbadfe3c5b574d15cf8cc",
-  "scientific_reference": "56af7d3878d96f37bfe9f1481c2fafb6135fdb14",
+  "scientific_reference": "69ed58d776784814a5a3544d07ddad3a2dc1c93d",
   "test_nodes": [
     "tests/test_v7_ac_saved_evidence.py",
     "tests/test_v7_span_mechanism_diagnostic.py",
