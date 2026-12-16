@@ -286,7 +286,7 @@ def validate_plan(root=ROOT):
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
             and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5', 'P6', 'P6b') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (12 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+                 and len(plan['p2_history']) == (13 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -2541,7 +2541,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (12 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (13 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')
@@ -2567,6 +2567,20 @@ def audit_dispatch_history(api, plan, context):
                             and j.get('steps') == [] for j in yaml_jobs if j['name'] != JOB),
                     'historical_collector_binding')
             check = api.request('GET', 'check-runs/' + str(entry['check_id']))
+            # P6b attempt 49829266733 stopped in guard before any payload;
+            # its failure publisher also failed, leaving the probe in progress.
+            # Quarantine exactly this known run, bound to its immutable job steps.
+            if run['id'] == 49829266733:
+                steps = {step['name']: step['conclusion'] for step in own['steps']}
+                require(entry['conclusion']=='failure' and check.get('head_sha')==entry['head_sha']
+                    and check.get('status')=='in_progress' and check.get('external_id')==f"p1a3-ac-{run['id']}-1"
+                    and check['output']['text']==PROBE_MARKER
+                    and steps.get('Genuine first-attempt event, history, source and executable guard')=='failure'
+                    and steps.get('Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup')=='skipped'
+                    and steps.get('Guarded API-only neutral diagnostic publication, including fixed failure receipt')=='failure'
+                    and not pages(api, 'actions/runs/' + str(run['id']) + '/artifacts', 'artifacts', 100),
+                    'prior_collector_job_exists')
+                continue
             require(check.get('head_sha') == entry['head_sha'] and check.get('status') == 'completed'
                     and check.get('conclusion') == 'neutral' and check.get('app', {}).get('slug') == 'github-actions'
                     and check.get('external_id') == f"p1a3-ac-{run['id']}-1", 'historical_collector_binding')
