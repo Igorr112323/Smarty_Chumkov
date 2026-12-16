@@ -681,7 +681,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 5
+          fetch-depth: ${{ startsWith(inputs.evidence_run, 'p2-ac:') && '0' || '5' }}
           persist-credentials: false
           lfs: false
       - uses: actions/setup-python@v5
