@@ -1,5 +1,5 @@
 """P11 preregistered TRAIN-only teacher experiments; no raw publication."""
-import hashlib, json, os, re, sys, time
+import hashlib, io, json, os, re, sys, time, zipfile
 from pathlib import Path
 import numpy as np
 import onnxruntime as ort
@@ -21,9 +21,23 @@ def subset_gold(ids):
  return selected
 
 def pair_features(b, order, wanted):
- packet=v.npz_arrays(v.p4_member(b,'C-T-unlabelled-design.npz'),CK)
- filtered=v.p5_features(packet,order,wanted); del packet
- return filtered
+ # Mixed NPZ arrays are deserialized, then immediately filtered; unlike
+ # npz_arrays, do not run numeric checks over non-selected T values.
+ raw=v.p4_member(b,'C-T-unlabelled-design.npz')
+ assert 0 < len(raw) <= v.reader.MAX_MEMBER
+ with zipfile.ZipFile(io.BytesIO(raw)) as z:
+  infos=z.infolist(); assert len(infos)==len(CK) and {i.filename for i in infos}=={k+'.npy' for k in CK}
+  assert sum(i.file_size for i in infos)<=v.reader.MAX_TOTAL and all(i.file_size<=v.reader.MAX_MEMBER and not i.flag_bits & 65 and i.compress_type in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED) for i in infos)
+ indices={pid:i for i,pid in enumerate(order)};assert len(indices)==len(order) and set(wanted)<=set(indices)
+ with np.load(io.BytesIO(raw),allow_pickle=False) as z:
+  assert set(z.files)==set(CK)
+  offsets=z['pair_offsets'];assert len(offsets)==len(order)+1
+  ranges={pid:(int(offsets[indices[pid]]),int(offsets[indices[pid]+1])) for pid in wanted}
+  vectors=z['vectors'];selected_vectors={pid:vectors[lo:hi].copy() for pid,(lo,hi) in ranges.items()};del vectors
+  coords=z['coordinates'];selected_coords={pid:coords[lo:hi].copy() for pid,(lo,hi) in ranges.items()};del coords
+ del raw
+ assert all(np.isfinite(x).all() for x in (*selected_vectors.values(),*selected_coords.values()))
+ return {pid:(selected_vectors[pid],selected_coords[pid].tolist()) for pid in wanted}
 
 def split(s): return [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+',s) if x.strip()]
 def terms(s): return set(re.findall(r'[^\W_]+',s.lower().replace('ё','е'),flags=re.UNICODE))
