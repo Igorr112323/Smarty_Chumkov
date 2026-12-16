@@ -894,9 +894,17 @@ def test_p1a3_r2_parent_R_depth_three_and_full_stage_order():
     assert ac.structural_equivalence(original, (ac.ROOT/ac.WORKFLOW).read_bytes())
     workflow = yaml.load((ac.ROOT/ac.WORKFLOW).read_bytes(), Loader=yaml.BaseLoader)
     job = workflow['jobs'][ac.JOB]
-    assert job == ac.expected_job()
+    expected_job = ac.expected_job()
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    if p2:
+        expected_job['if'] = "github.event_name == 'workflow_dispatch' && (startsWith(inputs.evidence_run, 'p1a3-ac:') || startsWith(inputs.evidence_run, 'p2-ac:')) && inputs.evidence_artifact == ''"
+        expected_job['steps'][0]['with']['fetch-depth'] = "${{ startsWith(inputs.evidence_run, 'p2-ac:') && '0' || '5' }}"
+        p2plan = r.strict_json((ac.ROOT/'data/p2_ac_evidence_plan.json').read_bytes())
+        assert p2plan['runner_parent'] == ac.git_bytes('rev-parse','HEAD^').decode().strip()
+        assert p2plan['checkout_fetch_depth'] == 0
+    assert job == expected_job
     steps = job['steps']
-    assert steps[0]['with']['fetch-depth'] == '5'
+    assert steps[0]['with']['fetch-depth'] == ("${{ startsWith(inputs.evidence_run, 'p2-ac:') && '0' || '5' }}" if p2 else '5')
     assert steps[1]['with']['python-version'] == '3.11.18'
     stages = [s.get('run','').split('--stage ',1)[1] for s in steps if '--stage ' in s.get('run','')]
     assert stages == ['api-probe','guard','dependencies','tests','verify','run','api-publish']
@@ -925,11 +933,14 @@ def test_p1a3_r2_missing_base_is_diagnostic_before_plan_or_payload(monkeypatch, 
 
 
 def test_p1a3_r2_science_golden_ast_schema_and_reference_are_exact():
-    reference = ac.git_bytes('show', ac.SCIENTIFIC_REFERENCE + ':tools/v7_ac_collect.py')
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    plan = r.strict_json((ac.ROOT/'data/p2_ac_evidence_plan.json').read_bytes()) if p2 else None
+    ref_sha = plan['scientific_reference'] if p2 else ac.SCIENTIFIC_REFERENCE
+    reference = ac.git_bytes('show', ref_sha + ':tools/v7_ac_collect.py')
     current = (ac.ROOT/'tools/v7_ac_collect.py').read_bytes()
     assert ac.scientific_guard(reference, current)
     assert ac.scientific_snapshot(current) == ac.scientific_snapshot(reference)
-    assert r.sha(ac.canonical(ac.scientific_snapshot(reference))) == ac.SCIENTIFIC_AST_SHA256
+    assert r.sha(ac.canonical(ac.scientific_snapshot(reference))) == (plan['scientific_ast_sha256'] if p2 else ac.SCIENTIFIC_AST_SHA256)
     assert d.digest(ac.PUBLIC_SCHEMA) == ac.AGGREGATE_SCHEMA_SHA256 == 'd84e69bb2b462336615a57297439c5d539ed768be1b5eeba0fa9a97228d38b6b'
     assert len(ac.SCIENTIFIC_FUNCTIONS) == 51 and len(ac.SCIENTIFIC_VARIABLES) == 33
     assert {'point','delta','load_C','A_facts','gate_statistics','analyze_campaign','guard_public','encode',
@@ -940,7 +951,9 @@ def test_p1a3_r2_science_golden_ast_schema_and_reference_are_exact():
 
 @pytest.mark.parametrize('node_name', ['point','selector_table','A_facts','gate_statistics','PUBLIC_SCHEMA','COUNT_KEYS'])
 def test_p1a3_r2_science_ast_mutations_fail_closed(node_name):
-    reference = ac.git_bytes('show', ac.SCIENTIFIC_REFERENCE + ':tools/v7_ac_collect.py')
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    plan = r.strict_json((ac.ROOT/'data/p2_ac_evidence_plan.json').read_bytes()) if p2 else None
+    reference = ac.git_bytes('show', (plan['scientific_reference'] if p2 else ac.SCIENTIFIC_REFERENCE) + ':tools/v7_ac_collect.py')
     tree = ast.parse((ac.ROOT/'tools/v7_ac_collect.py').read_bytes())
     for n in tree.body:
         if isinstance(n, ast.FunctionDef) and n.name == node_name:
@@ -1512,18 +1525,21 @@ def test_p1a3_r3_other_dispatch_cannot_hide_a_p1a3_check_without_yaml_collector(
 
 
 def test_p1a3_r3_scientific_reference_is_independent_of_runner_parent(monkeypatch):
-    reference=ac.git_bytes('show',ac.SCIENTIFIC_REFERENCE+':tools/v7_ac_collect.py')
+    p2 = os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+    plan = r.strict_json((ac.ROOT/'data/p2_ac_evidence_plan.json').read_bytes()) if p2 else None
+    ref = plan['scientific_reference'] if p2 else ac.SCIENTIFIC_REFERENCE
+    reference=ac.git_bytes('show',ref+':tools/v7_ac_collect.py')
     calls=[]
     def read(*args,**kwargs):
         calls.append(args)
-        assert args==('show',ac.SCIENTIFIC_REFERENCE+':tools/v7_ac_collect.py')
+        assert args==('show',ref+':tools/v7_ac_collect.py')
         return reference
     monkeypatch.setattr(ac,'RUNNER_PARENT','c'*40)
     monkeypatch.setattr(ac,'git_bytes',read)
     assert ac.scientific_guard() and len(calls)==1
     assert ac.SCIENTIFIC_REFERENCE=='1199c2a73f8f0f01206076cea2bc6d33e8fbe006'
     assert ac.SCIENTIFIC_AST_SHA256=='114c092bf434595b8f9647ceb6b8ddd247daa921952ad933eda90cdae015ce2a'
-    assert ac.R_COLLECTOR_SHA256==r.sha(reference)
+    assert (plan['collector_reference_sha256'] if p2 else ac.R_COLLECTOR_SHA256)==r.sha(reference)
 
 
 def test_p1a3_r3_ordered_history_plan_and_attempt_budgets():

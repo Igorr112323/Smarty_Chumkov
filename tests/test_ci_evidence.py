@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import yaml
@@ -28,7 +29,12 @@ def test_workflow_matrix_and_mandatory_unmasked_acceptance():
     assert "pull_request" in workflows["semantic.yml"]["on"]
     assert workflows["semantic.yml"]["jobs"]["acceptance-32"]["steps"][3]["run"].startswith("python -m pytest")
     held = workflows["metrics.yml"]["jobs"]["held-acceptance"]
-    assert "workflow_dispatch" in held["if"] and "schedule" not in held["if"]
+    if os.environ.get("P1A3_DISPATCH", "").startswith("p2-ac:"):
+        assert set(workflows["metrics.yml"]["on"]) == {"workflow_dispatch", "workflow_call"}
+        assert all(job.get("if") == "${{ false }}" for job in workflows["metrics.yml"]["jobs"].values())
+        assert "p2-ac:" in workflows["ci.yml"]["jobs"]["p1a3-ac-evidence"]["if"]
+    else:
+        assert "workflow_dispatch" in held["if"] and "schedule" not in held["if"]
     assert "schedule" not in workflows["metrics.yml"]["on"]
     assert held["env"]["ACCEPTANCE_REASON"] == "${{ inputs.reason }}"
     assert ".strip()" in held["steps"][0]["run"]
