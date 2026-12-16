@@ -138,3 +138,9 @@ CI `49820850979`, Check `153503424981`: 210/213 joint TP, FP 0, F1 `.992907801` 
 ## P5: two-head quality-supervised candidate ranker
 
 [CI 49824164324](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49824164324), [отчёт с raw counts и paired point differences](p5-twohead-ranker.md): TRAIN FULL5 adaptive .299754300 @ tokenFPR .336086310 (61/133/152), frozen .369230769, GBM+small .366492147. Вердикт «принято» в смысле фиксации отрицательного эксперимента; порог >.372 не выполнен, VAL не открыт. Frozen C ranks #1/2–3/4–10/>10/absent = 130/31/34/15/3. Следующая волна — исследование признакового сигнала, не доказанная причина. Без OOF-blind claim после P4 pooled C.
+
+## P6 / P6b — adaptive TRAIN development, 16.12.2026
+
+[P6 source-bound C audit](p6-first-loss-audit.md): 145 FN = 110 empty + 33 threshold + 0 cap + 2 false leader + 0 unrepresentable + 0 other (в указанном порядке; gate выключен). P6b policy-only после предрегистрации, [CI 49831663985](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49831663985): 551/213, `72/105/141`, SpanF1 `.369230769 @ tokenFPR .313318452`, точные counts совпали с frozen, Δ=0. Против GBM+small `.366492147 @ .307738095` ΔSpanF1 `+.002738623`, ΔFPR `+.005580357`. Это adaptive TRAIN development после pooled C-аудита, не слепой тест; promoted=false. Новый scorer не обучался, VAL и held закрыты. P5 negative: `.299754300 @ .336086310`, см. [отчёт](p5-twohead-ranker.md). Заявление об исчерпании всех рычагов не делается.
+
+Инфраструктурное примечание: параллельные обычные PR-проверки `49831686182` остановились на ownership-policy: в существующем `data/ci_test_ownership.json` отсутствуют `tests/test_v7_ac_saved_evidence.py` и `tests/test_v7_greedy_set_spec.py`. Это отдельно от успешного специализированного P6b dispatch и не означает зелёный общий PR CI; реестр в рамках P6 не менялся.
