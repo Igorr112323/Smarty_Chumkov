@@ -12,15 +12,26 @@ from spanver.module import sentence_spans
 PHASE='initial'
 NAMES=('frozen-TV0-e6','GBM-plus-small-fusion-FULL5')
 
+def subset_gold(ids):
+ # Standard decoding only; strict_json's parse_constant callback would inspect
+ # non-selected numeric values before filtering in the mixed gold member.
+ raw=v.p4_member(p.GOLD,'registry/gold-qc.json')
+ assert v.reader.sha(raw)=='346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9'
+ payload=json.loads(raw);wanted=set(ids)
+ selected={r['pair_id']:r for r in payload['items'] if r['pair_id'] in wanted}
+ del payload,raw
+ assert set(selected)==wanted
+ return selected
+
 def bind(info):
  a=info['artifact'];return v.reader.Binding(info['run_id'],info['head_sha'],a['id'],a['name'],a['size_in_bytes'],a['digest'].removeprefix('sha256:'))
 
 def load_inputs(b,spec,ids):
  # Parse mixed object then select only current IDs, no data-dependent inspection of other values.
- mixed=v.reader.strict_json(v.p4_member(bind(spec['emissions_artifact']),spec['emissions_file']))
+ mixed=json.loads(v.p4_member(bind(spec['emissions_artifact']),spec['emissions_file']))
  native={i:mixed[spec['score_source']][i] for i in ids}
  token={i:mixed['stack_token_inner_OOF'][i] for i in ids};del mixed
- mixed=v.reader.strict_json(v.p4_member(b,'C-T-gate-probabilities.json'));gate={i:mixed[i] for i in ids};del mixed
+ mixed=json.loads(v.p4_member(b,'C-T-gate-probabilities.json'));gate={i:mixed[i] for i in ids};del mixed
  for pid in ids:
   s=native[pid]; t=token[pid]
   assert len(s['coordinates'])==len(s['probabilities']) and len(t['offsets'])==len(t['probabilities'])
@@ -90,14 +101,14 @@ def wave(name,plan,controls,teacher=None):
  global PHASE
  pre=[];choices=[]
  for fold,(b,spec,c,t) in enumerate(plan):
-  PHASE=name+'_C_'+str(fold);gold=p.subset_gold(c);native,token,gate=load_inputs(b,spec,c);cut=token_cut(spec)
+  PHASE=name+'_C_'+str(fold);gold=subset_gold(c);native,token,gate=load_inputs(b,spec,c);cut=token_cut(spec)
   scored={i:(p14(gold[i],native[i],token[i],gate[i],cut) if name=='P14' else p15(gold[i],native[i],token[i],gate[i],cut,teacher)) for i in c}
   policy,counts,idx=choose([gold[i] for i in c],scored)
   choices.append({'fold':fold,'policy':policy,'grid_index':idx,'C_counts':counts,'token_run_threshold':cut,'new_coordinates_C':sum(x[2] for x in scored.values())});pre.append((policy,cut));del gold,native,token,gate,scored
  # all own-C decisions fixed prior to T access
  folds=[]
  for fold,((b,spec,c,t),(policy,cut)) in enumerate(zip(plan,pre)):
-  PHASE=name+'_T_'+str(fold);gold=p.subset_gold(t);native,token,gate=load_inputs(b,spec,t)
+  PHASE=name+'_T_'+str(fold);gold=subset_gold(t);native,token,gate=load_inputs(b,spec,t)
   scored={i:(p14(gold[i],native[i],token[i],gate[i],cut) if name=='P14' else p15(gold[i],native[i],token[i],gate[i],cut,teacher)) for i in t}
   pred={i:v.p5_predict(gold[i],scored[i][0],scored[i][1],policy) for i in t}
   arms={name:stats(gold,pred,t)}
