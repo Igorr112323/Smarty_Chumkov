@@ -130,3 +130,7 @@ CI [49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/4979
 ### P4-финал — частичная реализация
 
 Разрешение read-then-filter получено. В существующий collector добавлены synthetic-only C-фильтр и тест канарейки; offline verify и 410 passed / 3 xfailed. К реальным членам и CI они не подключены, журнал member opens не создан, oracle не измерен. На физическую невозможность формата доказательств нет. [Аудит](p4-ceiling-audit.md#p4-финал-разрешённый-read-then-filter--частичная-реализация).
+
+### P4-финал-2 — измеренный C-only oracle
+
+CI `49820850979`, Check `153503424981`: 210/213 joint TP, FP 0, F1 `.992907801` @ tokenFPR `.009672619`; top-1 192/551 пар, F1 `.948148148`; best-IoU bins 3/207, ещё 3 ниже .5. [Аудит](p4-ceiling-audit.md#p4-финал-2-фактический-filtered-c-oracle--c-only-dev) заменяет предыдущие N/A по данному измерению. Одна модельная гипотеза предрегистрирована, но FULL5 не выполнен; [decision](p4-ceiling-decision.md). Это C-dev gold-aware oracle, не модель и не blind OOF.

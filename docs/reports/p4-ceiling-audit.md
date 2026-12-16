@@ -67,3 +67,32 @@ N/A не означает, что значение равно нулю или м
 В зарегистрированный файл `tests/test_v7_ac_saved_evidence.py` добавлена синтетическая канарейка `test_p4_read_then_filter_authored_t_canary`: poison-record падает при доступе к полям non-C, прямой запрос non-C запрещён, маркера нет в одном тестовом агрегате/перехваченном stdout. Локально после обновления точной привязки плана: offline verify PASS, **410 passed / 3 xfailed**, без deselection; тест не выполнялся в CI и не доказывает отсутствие T ID во всех реальных файлах/логах. Первый локальный полный suite до обновления `runner_parent`: 409 passed, 1 failed, 3 xfailed; затем исправлена привязка к актуальному parent и пройден полный suite.
 
 Получение аутентифицированных исходных C orders, ограниченное чтение соответствующих gold/emissions в CI, journal member SHA/C/drop и публикация только агрегатов остаются не выполнены. Ни один mixed или gold member этой волны не открывался. Формат исходных members **не признан физически непригодным**: преждевременно закрывать потолок по условию п.5 команды. Таблица N/A выше остаётся актуальной; oracle, top-1, IoU bins и tokenFPR не измерялись.
+
+## P4-финал-2: фактический filtered-C oracle — C-only dev
+
+**Этот раздел заменяет прежние статусы N/A выше.** [CI 49820850979](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49820850979), job `153502517487`, [Checks 153503424981](https://github.com/Igorr112323/Smarty_Chumkov/runs/153503424981), source `337dadcf974dba2dc76636812e43b4f115c6f8cd`; SHA-256 aggregate `36094813249a14724eb619215b7ea2d05136aaf6ef39e6e2454de4c54bfb0b77`. Проверен digest текста Checks; это development, не outer-OOF и не protected acceptance.
+
+| Fold | pairs | gold | joint TP/FP/FN | joint F1 | top-1 TP | top-1 F1 | top-1 пары | best IoU [.5,.7) | ≥.7 | <.5 | gold без кандидата вообще | tokenFPR joint |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 110 | 35 | 35/0/0 | 1.000000000 | 32 | 0.955223881 | 32/110 | 3 | 32 | 0 | 0 | 0.007876835 |
+| 1 | 110 | 51 | 48/0/3 | 0.969696970 | 44 | 0.926315789 | 44/110 | 0 | 48 | 3 | 0 | 0.015753938 |
+| 2 | 110 | 41 | 41/0/0 | 1.000000000 | 35 | 0.921052632 | 35/110 | 0 | 41 | 0 | 0 | 0.013496933 |
+| 3 | 110 | 48 | 48/0/0 | 1.000000000 | 45 | 0.967741935 | 45/110 | 0 | 48 | 0 | 0 | 0.000457038 |
+| 4 | 111 | 38 | 38/0/0 | 1.000000000 | 36 | 0.972972973 | 36/111 | 0 | 38 | 0 | 0 | 0.008290565 |
+| pooled | 551 | 213 | 210/0/3 | 0.992907801 | 192 | 0.948148148 | 192/551 | 3 | 207 | 3 | 0 | 0.009672619 |
+
+Best-IoU≥.5 per gold: **210/213**; из них 3 в [.5,.7), 207 в ≥.7. У трёх gold есть кандидаты, но лучший IoU<.5; ни у одного gold candidate pool не пуст. Top-1 выбирает не более одного совпадающего span на пару и при отсутствии совпадения воздерживается: 192/551 пар (192/195 positive), 192/213 gold, F1=384/(192+213)=.948148. Это gold-aware oracle, не scorer.
+
+Joint enumerates ordered subsets, rejecting candidate reuse, using frozen evaluator’s predicted-order greedy max-IoU matching and IoU≥.5. For each pair maximizes TP; picks no unmatched candidates, hence FP=0. Since no matching can exceed maximal TP and F1 increases with TP at FP=0, this is exact unconstrained current-pool span F1. Reported tokenFPR is for one deterministic maximizer, **not** minimum price: pooled 130/13440=.009672619, satisfying ≤.40, so this maximizer also proves the budget-constrained maximum equals the unconstrained one. Full frozen production decoder count/NMS limits were not imposed: this is selection from raw native pool, not a claim that frozen decoder can output the oracle set.
+
+Source-bound C order from five W7 own-C orders; gold SHA `346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9`; frozen TV0/e6 emissions identities from pinned `data/v7_parallel_product_sweep_plan.json` SHA `c47006c8f288face9bad67e14b083b20488c50b8cecf5b508eecfcede66591d9`. Frozen candidate geometry linkage relies on the original source-bound `fold_inputs` validation of the label-free candidate generator, not a fresh generator invocation. Full mixed member JSON read is user-authorized; C order filters before candidate/gold field access; other entries are discarded, no T computations or IDs in public output. Gold non-C includes A and T; T emissions count is separate. No fits, scorer or inference. The recorded aggregate is one build: the inherited job name mentions two builds but the P4-specific branch does not repeat them.
+
+| fold | emission member SHA-256 | C-pairs | T emission records dropped | non-C gold dropped |
+|---:|---|---:|---:|---:|
+| 0 | `dae9a2a6aff526c7e5a9845157d1c6a347277b5ca3e134674f02190102b47cfb` | 110 | 111 | 441 |
+| 1 | `0e10a13ca9dcd9b228bcf36413465125253079ea5673e04dec601731ff29c24d` | 110 | 110 | 441 |
+| 2 | `179eb64b8d2ffc08f6be49c261a932a8a9b29111753360cdf863bd06c55ad119` | 110 | 110 | 441 |
+| 3 | `8c50a635c53390340fc148a151bab51b5bd9e7c2ae548196c6bec50be57d89d1` | 110 | 110 | 441 |
+| 4 | `bf5787ed35c3cd3ebe6ebca22c7598dd185b9a3816c4b89c48b63507bdc40591` | 111 | 110 | 440 |
+
+Synthetic canary and authored oracle test ran within CI’s registered suite: 411 passed, 3 historical xfailed, 0 skipped/deselected. The canary checks rejected non-C row access and absence in its output/stdout; the real output additionally checks all T emission IDs against the serialized aggregate. The CI job’s API-only diagnostic check is neutral; workflow/job succeeded. Prior probe `49820098203` failed with 404 before any artifact IO; bounded same-endpoint retry and history binding are recorded in `data/p2_ac_evidence_plan.json`. Label noise: N/A — no independent relabeling.
