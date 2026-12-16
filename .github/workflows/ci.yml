@@ -624,7 +624,7 @@ jobs:
           if-no-files-found: error
 
   public-evidence:
-    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-') && !startsWith(inputs.evidence_run, 'p11c-') && !startsWith(inputs.evidence_run, 'p12-') && !startsWith(inputs.evidence_run, 'p14-') && !startsWith(inputs.evidence_run, 'p16-')
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-') && !startsWith(inputs.evidence_run, 'p11c-') && !startsWith(inputs.evidence_run, 'p12-') && !startsWith(inputs.evidence_run, 'p14-') && !startsWith(inputs.evidence_run, 'p16-') && !startsWith(inputs.evidence_run, 'p18-')
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
@@ -964,6 +964,41 @@ jobs:
           req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
           print(json.loads(urllib.request.urlopen(req).read())['id'])
           PY
+
+  p18-instruct-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p18-instruct-smoke' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    permissions: {contents: read, checks: write}
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install local CPU inference dependencies
+        id: install
+        run: python -m pip install 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: Measure on synthetic only
+        id: smoke
+        run: python tools/p18_instruct_smoke.py
+      - name: Publish aggregate or failure
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          p=Path('out/p18-smoke.json');ok=p.exists() and os.environ['SMOKE_OUTCOME']=='success'
+          summary=p.read_text() if ok else 'No synthetic result; install='+os.environ['INSTALL_OUTCOME']+' smoke='+os.environ['SMOKE_OUTCOME']
+          data={'name':'P18 synthetic resource smoke','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if ok else 'neutral','output':{'title':'P18 synthetic resource smoke','summary':summary}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
 
   p11c-mapping-audit:
     if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p11c-mapping-audit' && inputs.evidence_artifact == ''
