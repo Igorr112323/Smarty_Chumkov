@@ -63,6 +63,7 @@ FEATURES = ('lexical_probability', 'lexical_logit', 'log_characters', 'log_words
             'answer_length_fraction', 'start_fraction', 'end_fraction', 'whole_answer',
             'DL_mean', 'DL_max', 'DL_min', 'DL_start', 'DL_end', 'DL_std',
             'DL_above_half_fraction', 'DL_mean_minus_lexical')
+P2A_ROWS = []
 CONFIGS = tuple({'max_spans': m, 'nms_iou': n, 'min_span_tokens': k}
                 for m in (1, 3, None) for n in (.1, .5) for k in (1, 2))
 GATES = prior.GATES
@@ -244,7 +245,7 @@ def validate_plan(root=ROOT):
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
             and (not p2 or plan.get('wave_id') == 'P2-ac' and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == 3), 'plan_identity')
+                 and len(plan['p2_history']) == 4), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -804,6 +805,9 @@ def sensitivity(C, source, policy, fold=None):
             f1, fpr = prior.rates(total)
             print(f"P2A | {fold} | {i} | {grid[i]['decoder']} | {threshold} | {gate_threshold} | "
                   f"{int(total[0])} | {int(total[1])} | {int(total[2])} | {f1:.9f} | {fpr:.9f}")
+            P2A_ROWS.append({'fold': fold, 'decoder_index': CONFIGS.index(grid[i]['decoder']),
+                             'threshold': threshold, 'gate_threshold': gate_threshold,
+                             'counts': [int(v) for v in total], 'SpanF1': f1, 'tokenFPR': fpr})
         print('P2A count-cap CONFIGS[0..4]: represented when present in decoder rows; otherwise N/A')
     rates = [prior.rates(counts[i].sum(axis=0)) for i in indices]
     return {'scorer': source, 'base_index': index, 'threshold_neighbors': neighbors,
@@ -1318,10 +1322,15 @@ def collect(api, plan, context, check_id):
         bindings = prior.committed_bindings()
         w7 = {fold: packets[bindings[fold].artifact_id] for fold in range(5)}
         w8 = packets[bindings[5].artifact_id]
+        P2A_ROWS.clear()
         one = make_report(analyze_campaign(w7, w8), sources, context, tests)
+        first_rows = deepcopy(P2A_ROWS)
+        P2A_ROWS.clear()
         two = make_report(analyze_campaign(w7, w8), sources, context, tests)
+        second_rows = deepcopy(P2A_ROWS)
+        P2A_ROWS.clear()
         raw = encode(one, context)
-        require(raw == encode(two, context), 'nondeterministic_genuine_output')
+        require(raw == encode(two, context) and first_rows == second_rows, 'nondeterministic_genuine_output')
         markdown = render_markdown(one)
     except BaseException:
         write_control(context, 'SOURCE_READ_FAILED' if verified < 6 else 'ANALYSIS_FAILED', verified)
@@ -1339,6 +1348,8 @@ def collect(api, plan, context, check_id):
     PUBLIC.mkdir(parents=True, exist_ok=False)
     (PUBLIC / JSON_NAME).write_bytes(raw)
     (PUBLIC / MD_NAME).write_bytes(markdown)
+    if first_rows:
+        (PUBLIC / 'p2a-decoder-sweep.json').write_bytes(canonical(first_rows))
     write_control(context, 'complete', 6)
 
 
@@ -1535,6 +1546,13 @@ def api_publish(api, context, check_id, outcome, probe_outcome):
                 and regular_bytes(PUBLIC / MD_NAME, 128 * 1024) == render_markdown(report), 'public_files_not_guarded')
         for i, body in enumerate(transport_requests(report), 1):
             api.request('PATCH', 'check-runs/' + str(check_id), body) if i == 1 else api.request('POST', 'check-runs', body)
+        rows_path = PUBLIC / 'p2a-decoder-sweep.json'
+        if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and rows_path.exists():
+            rows = regular_bytes(rows_path, 48 * 1024)
+            api.request('POST', 'check-runs', {'head_sha': context['head_sha'], 'name': 'P2A C-only decoder table',
+                'external_id': f"p2a-table-{context['run_id']}", 'status': 'completed', 'conclusion': 'neutral',
+                'output': {'title': 'P2A C-only dev, NOT P2b result', 'summary': reader.sha(rows),
+                           'text': rows.decode('ascii')}})
     except Exception as error:
         failure = record_stage_failure('api-publish', error, context)
         api.request('PATCH', 'check-runs/' + str(check_id),
@@ -1872,7 +1890,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == 3 and len(registered_ids) == 3
+        require(len(registered_history) == 4 and len(registered_ids) == 4
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')
     for run in runs:
