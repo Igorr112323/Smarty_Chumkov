@@ -172,3 +172,5 @@ Ownership repair: 206 зарегистрированных файлов, 0 unreg
 - P16a ListNet .280487805@.341592262; P16b soft-F1 .000000000@.000000000 (все 5 folds abstain); P17 BIO .259818731@.291071429 — TRAIN FULL5 adaptive dev, [полные матрицы](p16-p17-results.md). Ни одна из зарегистрированных конкретных политик не прошла gate; P18 продолжается. CI 49869000167/job 153673846910/check 153677530094 success.
 
 - P18 Qwen2.5-0.5B-Instruct Q4_K_M local CPU, 551/213 FULL5: SpanF1 .077071291@tokenFPR .120610119. 113 документов усечены, 52 invalid JSON; [пререг](p18-instruct-prereg.md), [матрицы](p18-results.md), CI 49871712348/job 153683386186/check 153730814614 success. TRAIN adaptive не blind, VAL/held не открывались.
+
+- 17.12 пользователь принял технический долг pre-C проверок в исторических P4–P10 collectors; новые волны их не вызывают, долг не является основанием остановки. P16b 5/5 abstain — патология выбранной политики, не свидетельство обо всех F1 surrogate. P16–P18 результаты и ограничения — [консолидация](p16-p18-consolidation.md).
