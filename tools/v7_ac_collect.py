@@ -286,7 +286,7 @@ def validate_plan(root=ROOT):
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
             and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (8 if plan.get('wave_id') in ('P4-ceiling', 'P4-final') else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+                 and len(plan['p2_history']) == (9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -1585,7 +1585,14 @@ def api_probe(api, context, *, output_path=None):
     output_path = os.environ['GITHUB_OUTPUT'] if output_path is None else output_path
     with open(output_path, 'a', encoding='ascii') as output:
         output.write('check_run_id=' + str(check_id) + '\n')
-    actual = api.request('GET', 'check-runs/' + str(check_id))
+    import time
+    for attempt in range(6):
+        try:
+            actual = api.request('GET', 'check-runs/' + str(check_id))
+            break
+        except APIError as error:
+            if getattr(error, 'status', None) != 404 or attempt == 5: raise
+            time.sleep(1)
     verify_probe(actual, context, check_id)
 
 
@@ -2097,7 +2104,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (8 if plan.get('wave_id') in ('P4-ceiling', 'P4-final') else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')
@@ -2128,7 +2135,12 @@ def audit_dispatch_history(api, plan, context):
                     and check.get('external_id') == f"p1a3-ac-{run['id']}-1", 'historical_collector_binding')
             if entry['conclusion'] == 'failure':
                 steps = {step['name']: step['conclusion'] for step in own['steps']}
-                require(steps.get('Genuine first-attempt event, history, source and executable guard') == 'failure'
+                pre_payload_failure = (steps.get('Genuine first-attempt event, history, source and executable guard') == 'failure'
+                    or (run['id'] == 49820098203
+                        and steps.get('Checks API roundtrip before any artifact payload IO') == 'failure'
+                        and steps.get('Genuine first-attempt event, history, source and executable guard') == 'skipped'
+                        and reader.strict_json(check['output']['summary']).get('api_status') == 404))
+                require(pre_payload_failure
                         and steps.get('Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup') == 'skipped'
                         and reader.strict_json(check['output']['summary'])['verified_artifacts'] == 0
                         and check['output']['text'] == STOP_MARKER
