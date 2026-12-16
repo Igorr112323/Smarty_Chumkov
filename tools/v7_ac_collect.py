@@ -244,8 +244,8 @@ def validate_plan(root=ROOT):
     require(plan['schema'] == 'p1a3-ac-evidence-plan-v1' and plan['base_commit'] == BASE
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
-            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling') and type(plan.get('p2_history')) is list
+                 and len(plan['p2_history']) == (6 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -914,6 +914,14 @@ def analyze_campaign(w7_members, w8_members):
                      'tie_chain': parity[-1]['tie_chain']}
     require(set(signatures) == set(gold_by_id) and set(occurrences.values()) == {3}, 'A_occurrence_closure')
     unique = list(signatures.values())
+    if (os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:')
+            and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256 * 1024)).get('wave_id') == 'P4-ceiling'):
+        P2A_ROWS.clear()
+        for fold in range(5):
+            values = [signatures[pid] for pid in Cs[fold]['order']]
+            P2A_ROWS.append({'fold': fold, 'pairs': len(values), 'gold': sum(v[1] for v in values),
+                             'representable': sum(v[2] for v in values), 'exact': sum(v[3] for v in values),
+                             'unrepresentable': sum(v[1] - v[2] for v in values)})
     summary = {'A_pair_occurrences': sum(a['pairs'] for a in A_rows), 'unique_pairs': len(unique),
                'each_pair_occurrences': 3, 'unique_candidates': sum(v[0] for v in unique),
                'unique_gold_spans': sum(v[1] for v in unique), 'unique_representable_gold': sum(v[2] for v in unique),
@@ -1890,7 +1898,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (6 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')
