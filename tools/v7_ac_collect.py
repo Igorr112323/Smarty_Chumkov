@@ -286,7 +286,7 @@ def validate_plan(root=ROOT):
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
             and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5', 'P6', 'P6b') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (13 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+                 and len(plan['p2_history']) == (14 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -1725,7 +1725,7 @@ def p6b_collect(api, plan, context, check_id):
     authenticate_sources(api,plan);write_control(context,'collecting',0)
     chosen=[];orders=[]
     for fold,b in enumerate(prior.committed_bindings()[:5]):
-        members=('own-C/C-row-order.json','own-C/calibration/frozen/C-row-order.json','own-C/calibration/frozen/C-counts.npz','own-C/calibration/frozen/C-grid.json','executed-DAG.json')
+        members=('own-C/C-row-order.json','own-C/calibration/frozen/C-row-order.json','own-C/calibration/frozen/C-counts.npz','own-C/calibration/frozen/C-grid.json')
         val,_=reader.read_bound(b,members)
         order=row_order(val[members[0]]);require(order==row_order(val[members[1]]),'C_base_order')
         grid=reader.strict_json(val[members[3]]);require(grid==base_grid(),'C_frozen_grid_changed')
@@ -1737,7 +1737,7 @@ def p6b_collect(api, plan, context, check_id):
                 key=(span,-fpr,-i)
                 if best is None or key>best[0]:best=(key,i,[int(v) for v in total])
         require(best is not None,'W7_no_eligible_saved_policy')
-        chain=reader.strict_json(val[members[4]]);require(chain['C_calibration_ids']==order,'C_base_order')
+        chain=reader.strict_json(p4_member(b,'executed-DAG.json'));require(chain['C_calibration_ids']==order,'C_base_order')
         orders.append(chain['outer_target_ids']);chosen.append({'fold':fold,'grid_index':best[1],
             'policy':grid[best[1]],'C_counts':best[2]})
     require(len(set().union(*(set(ids) for ids in orders)))==551 and sum(map(len,orders))==551,'private_order_schema')
@@ -2541,7 +2541,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (13 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (14 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')
@@ -2570,6 +2570,18 @@ def audit_dispatch_history(api, plan, context):
             # P6b attempt 49829266733 stopped in guard before any payload;
             # its failure publisher also failed, leaving the probe in progress.
             # Quarantine exactly this known run, bound to its immutable job steps.
+            if run['id'] == 49829764445:
+                steps = {step['name']: step['conclusion'] for step in own['steps']}
+                receipt=reader.strict_json(check['output']['summary'])
+                require(entry['conclusion']=='failure' and check.get('head_sha')==entry['head_sha']
+                    and check.get('status')=='completed' and check.get('conclusion')=='neutral'
+                    and check.get('external_id')==f"p1a3-ac-{run['id']}-1"
+                    and receipt.get('code')=='non_allowlisted_request' and receipt.get('phase')=='collect'
+                    and check['output']['text']==STOP_MARKER
+                    and steps.get('Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup')=='failure'
+                    and not pages(api, 'actions/runs/' + str(run['id']) + '/artifacts', 'artifacts', 100),
+                    'prior_collector_job_exists')
+                continue
             if run['id'] == 49829266733:
                 steps = {step['name']: step['conclusion'] for step in own['steps']}
                 require(entry['conclusion']=='failure' and check.get('head_sha')==entry['head_sha']
