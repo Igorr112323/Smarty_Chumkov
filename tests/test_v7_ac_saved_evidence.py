@@ -941,7 +941,8 @@ def test_p1a3_r2_science_golden_ast_schema_and_reference_are_exact():
     assert ac.scientific_guard(reference, current)
     assert ac.scientific_snapshot(current) == ac.scientific_snapshot(reference)
     assert r.sha(ac.canonical(ac.scientific_snapshot(reference))) == (plan['scientific_ast_sha256'] if p2 else ac.SCIENTIFIC_AST_SHA256)
-    assert d.digest(ac.PUBLIC_SCHEMA) == ac.AGGREGATE_SCHEMA_SHA256 == 'd84e69bb2b462336615a57297439c5d539ed768be1b5eeba0fa9a97228d38b6b'
+    assert d.digest(ac.PUBLIC_SCHEMA) == (plan['aggregate_schema_sha256'] if p2 else ac.AGGREGATE_SCHEMA_SHA256)
+    assert ac.AGGREGATE_SCHEMA_SHA256 == 'd84e69bb2b462336615a57297439c5d539ed768be1b5eeba0fa9a97228d38b6b'
     assert len(ac.SCIENTIFIC_FUNCTIONS) == 51 and len(ac.SCIENTIFIC_VARIABLES) == 33
     assert {'point','delta','load_C','A_facts','gate_statistics','analyze_campaign','guard_public','encode',
             'make_report','render_markdown','selector_table','audit_saved_policy'} <= set(ac.SCIENTIFIC_FUNCTIONS)

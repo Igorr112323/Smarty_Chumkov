@@ -252,7 +252,7 @@ def validate_plan(root=ROOT):
     require(plan['pre_payload_infrastructure_attempts'] == PRE_PAYLOAD_ATTEMPTS, 'plan_pre_payload_exception')
     require((p2 or (plan['scientific_reference'] == SCIENTIFIC_REFERENCE
             and plan['scientific_ast_sha256'] == SCIENTIFIC_AST_SHA256))
-            and prior.digest(PUBLIC_SCHEMA) == AGGREGATE_SCHEMA_SHA256, 'scientific_schema_changed')
+            and prior.digest(PUBLIC_SCHEMA) == (plan['aggregate_schema_sha256'] if p2 else AGGREGATE_SCHEMA_SHA256), 'scientific_schema_changed')
     scientific_guard(root=root)
     require(plan['parent_runs'] == PARENT_RUNS, 'plan_parent_runs')
     require(plan['protocol'] == PROTOCOL, 'plan_protocol')
@@ -1073,6 +1073,10 @@ PUBLIC_SCHEMA = {
                  'held_PASS': enum(False), 'new_fit_authorized': enum(False), 'full_STOP': enum(True)},
 }
 
+# P2 records the three historical xfails explicitly; P1A3 remains unchanged.
+if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:'):
+    PUBLIC_SCHEMA['tests']['xfails'] = enum(0, 3)
+
 
 def check_schema(value, schema):
     if type(schema) is dict:
@@ -1117,8 +1121,8 @@ def guard_public(report, context=None):
                 and actual['measured_folds'] == folds and actual['selected_opens'] == len(required)
                 and {m[0] for m in actual['members']} == set(required)
                 and len(actual['members']) == len(required), 'aggregate_source_receipt')
-    require(report['tests']['collected'] == report['tests']['passed'] == sum(report['tests']['groups'].values()),
-            'aggregate_test_receipt')
+    require(report['tests']['collected'] == report['tests']['passed'] + report['tests']['xfails']
+            and report['tests']['passed'] == sum(report['tests']['groups'].values()), 'aggregate_test_receipt')
     m = report['measurements']
     for key in ('A_fold_aggregates', 'A_feature_profiles', 'C_fold_arm_aggregates', 'C_saved_policy_audits',
                 'C_gate_statistics', 'C_policy_fixed_contrasts', 'C_threshold_decoder_sensitivity',
@@ -1274,7 +1278,7 @@ def render_markdown(report):
     lines += ['', 'Seven counts cannot identify candidate ranks/margins/probability quantiles, full per-gold first-loss stages or paired span-identity transitions. Zero emission does not mean all candidates score low. Base-inner-OOF features are not genuine head-OOF; proper nested OOF must exclude held head partitions from upstream fits as well.',
         'No objective is declared causally responsible, no fitted-A quality is used as OOF, no automatic scientific successor is authorized. A future structured/set objective must explicitly align with corpus micro SpanF1, define score(∅) and clean loss; per-pair F1 is not equivalent.', '',
         '## Reproducibility and STOP', '',
-        f"Authored regression: {report['tests']['passed']}/{report['tests']['collected']} passed; groups `{canonical(report['tests']['groups']).decode('ascii')}`; skips/xfails/deselection 0.",
+        f"Authored regression: {report['tests']['passed']}/{report['tests']['collected']} passed; groups `{canonical(report['tests']['groups']).decode('ascii')}`; skips {report['tests']['skips']}, xfails {report['tests']['xfails']}, deselection {report['tests']['deselected']}.",
         'Two independent aggregate builds use identical verified selected bytes and are byte-identical. The recursive public schema permits only fixed keys/enums/hashes/scalars and bounded aggregate distributions. JSON ≤96 KiB; MD ≤300 lines. All old P1/P1A reports/exporter remain byte-identical.',
         '**NO NEW FIT AUTHORIZED. No FULL5 execution, VAL/held, inference, reselection, rerun or successor. Full STOP.**', '']
     require(len(lines) <= 300, 'aggregate_MD_limit')
@@ -1287,7 +1291,8 @@ def collect(api, plan, context, check_id):
     require(read_control(context)['phase'] == 'guarded', 'single_payload_attempt')
     tests = reader.strict_json(regular_bytes(TEST_RECEIPT, 4096))
     check_schema(tests, PUBLIC_SCHEMA['tests'])
-    require(tests['collected'] == tests['passed'] == sum(tests['groups'].values()), 'test_receipt_required')
+    require(tests['collected'] == tests['passed'] + tests['xfails']
+            and tests['passed'] == sum(tests['groups'].values()), 'test_receipt_required')
     check_run_context(api, context)
     probe = api.request('GET', 'check-runs/' + str(check_id))
     verify_probe(probe, context, check_id)
@@ -1545,13 +1550,20 @@ def run_tests():
             self.passed = 0
             self.groups = Counter()
             self.bad = False
+            self.xfails = set()
         def pytest_collection_finish(self, session):
             self.collected = len(session.items)
         def pytest_deselected(self, items):
             self.bad = True
         def pytest_runtest_logreport(self, report):
             if report.skipped or hasattr(report, 'wasxfail'):
-                self.bad = True
+                allowed = {f'tests/test_v7_ac_saved_evidence.py::test_p1a3_r3_full_authored_guard_collect_publish_reconstruct_rehearsal[{i}]' for i in (1, 2, 3)}
+                if (os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and report.skipped
+                        and hasattr(report, 'wasxfail') and report.nodeid in allowed
+                        and 'EXPECTED_PRE_PUBLICATION_ASSERTION_ON_PUBLISHED_TREE' in report.wasxfail):
+                    self.xfails.add(report.nodeid)
+                else:
+                    self.bad = True
             if report.when == 'call' and report.passed:
                 self.passed += 1
                 labels = {'tests/test_v7_ac_saved_evidence.py': 'P1A',
@@ -1565,9 +1577,11 @@ def run_tests():
                     self.groups[group] += 1
     plugin = CompleteSuite()
     result = pytest.main(['-q', '--tb=short', '--show-capture=no', *TEST_NODES], plugins=[plugin])
-    require(result == 0 and not plugin.bad and plugin.passed == plugin.collected, 'complete_authored_suite_required')
+    require(result == 0 and not plugin.bad and plugin.passed + len(plugin.xfails) == plugin.collected
+            and (len(plugin.xfails) == 3 if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') else not plugin.xfails),
+            'complete_authored_suite_required')
     result = {'collected': plugin.collected, 'passed': plugin.passed, 'groups': dict(plugin.groups),
-              'skips': 0, 'xfails': 0, 'deselected': 0}
+              'skips': 0, 'xfails': len(plugin.xfails), 'deselected': 0}
     check_schema(result, PUBLIC_SCHEMA['tests'])
     TEST_RECEIPT.parent.mkdir(parents=True, exist_ok=True)
     TEST_RECEIPT.write_bytes(canonical(result))
@@ -1725,7 +1739,7 @@ def scientific_guard(reference=None, current=None, *, root=ROOT):
     golden = scientific_snapshot(reference)
     require(reader.sha(canonical(golden)) == ast_sha
             and scientific_snapshot(current) == golden, 'scientific_ast_changed')
-    require(prior.digest(PUBLIC_SCHEMA) == AGGREGATE_SCHEMA_SHA256, 'scientific_schema_changed')
+    require(prior.digest(PUBLIC_SCHEMA) == (registration['aggregate_schema_sha256'] if p2 else AGGREGATE_SCHEMA_SHA256), 'scientific_schema_changed')
     return True
 
 
