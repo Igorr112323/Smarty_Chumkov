@@ -1112,6 +1112,42 @@ jobs:
           req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
           PYCODE
 
+  p21-crosslingual-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p21-crosslingual-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    permissions: {contents: read, actions: read, checks: write}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU scientific dependencies
+        id: install
+        run: |
+          python -m pip install 'torch==2.5.1' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers==4.46.3' 'huggingface-hub==0.26.5' 'sentencepiece==0.2.0' 'numpy==1.26.4' 'onnxruntime==1.22.1'
+      - name: Fit English only and run C then T
+        id: full5
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p21_crosslingual_full5.py
+      - name: Publish aggregate or failure phase
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          FULL5_OUTCOME: ${{ steps.full5.outcome }}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          p=Path('out/p21-full5.json');ok=p.exists() and os.environ['FULL5_OUTCOME']=='success'
+          summary=p.read_text() if ok else 'No aggregate; install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized phase before retry.'
+          data={'name':'P21 FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if ok else 'neutral','output':{'title':'P21 crosslingual adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
+
   p11c-mapping-audit:
     if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p11c-mapping-audit' && inputs.evidence_artifact == ''
     runs-on: ubuntu-22.04
