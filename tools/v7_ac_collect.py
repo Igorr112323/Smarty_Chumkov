@@ -285,8 +285,8 @@ def validate_plan(root=ROOT):
     require(plan['schema'] == 'p1a3-ac-evidence-plan-v1' and plan['base_commit'] == BASE
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
-            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5', 'P6', 'P6b') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5', 'P6', 'P6b', 'P7C') and type(plan.get('p2_history')) is list
+                 and len(plan['p2_history']) == (16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -1718,6 +1718,43 @@ def p5_collect(api, plan, context, check_id):
     write_control(context,'complete',6)
 
 
+def p7_c_collect(api, plan, context, check_id):
+    import numpy as np
+    require(read_control(context)['phase']=='guarded','single_payload_attempt')
+    tests=reader.strict_json(regular_bytes(TEST_RECEIPT,4096));check_schema(tests,PUBLIC_SCHEMA['tests'])
+    check_run_context(api,context);verify_probe(api.request('GET','check-runs/'+str(check_id)),context,check_id)
+    authenticate_sources(api,plan);write_control(context,'collecting',0)
+    w8=prior.committed_bindings()[5]
+    paths=tuple('folds/'+str(i)+'/'+n for i in range(5) for n in ('C-order.json','original-frozen-policy.json'))
+    meta,_=reader.read_bound(w8,paths);folds=[]
+    for fold,b in enumerate(prior.committed_bindings()[:5]):
+        names=('own-C/C-row-order.json','own-C/C-answer-gate-and-empty-counts.npz',
+            'own-C/calibration/frozen/C-row-order.json','own-C/calibration/frozen/C-counts.npz','own-C/calibration/frozen/C-grid.json')
+        v,_=reader.read_bound(b,names);order=row_order(v[names[0]])
+        require(order==row_order(v[names[2]])==row_order(meta['folds/'+str(fold)+'/C-order.json']),'C_base_order')
+        pkt=npz_arrays(v[names[1]],('gate','empty'));gate=pkt['gate'];empty=pkt['empty']
+        grid=reader.strict_json(v[names[4]]);require(grid==base_grid(),'C_frozen_grid_changed')
+        counts=npz_arrays(v[names[3]],('counts',))['counts'];require(counts.shape==(len(grid),len(order),7),'C_counts_shape')
+        orig=reader.strict_json(meta['folds/'+str(fold)+'/original-frozen-policy.json'])
+        policy={k:orig[k] for k in ('threshold','decoder')};idx=grid.index(policy)
+        zero=grid.index({**policy,'threshold':0.0});base=counts[idx];force=counts[zero]
+        require(np.array_equal((base[:,0]+base[:,1])==0, (base==empty).all(axis=1)),'C_empty_policy_counts')
+        require(np.all((force[:,0]+force[:,1])<=1),'C_counts_shape')
+        rows=[]
+        for threshold in (None,.1,.2,.3,.4,.5,.6,.7,.8,.9):
+            mask=np.zeros(len(order),dtype=bool) if threshold is None else ((base[:,0]+base[:,1])==0)&(gate>=threshold)
+            total=np.where(mask[:,None],force,base).sum(axis=0);total=[int(x) for x in total]
+            f1,fpr=prior.rates(total);rows.append({'threshold':threshold,'counts':total,'span_f1':f1,'token_fpr':fpr,'forced_pairs':int(mask.sum())})
+        eligible=[v for v in rows if v['token_fpr']<=.4];require(eligible,'W7_no_eligible_saved_policy')
+        chosen=max(eligible,key=lambda v:(v['span_f1'],v['threshold'] is None,-v['token_fpr'],v['threshold'] or 0))
+        folds.append({'fold':fold,'pairs':len(order),'baseline_policy':policy,'curve':rows,'selected':chosen})
+    require(sum(f['pairs'] for f in folds)==551,'C_folds_not_disjoint')
+    report={'scope':'C-only P7 forced-emission, no T/VAL/held','run_id':context['run_id'],'head_sha':context['head_sha'],
+            'folds':folds,'fits':0,'T_computations':0,'tests':tests}
+    raw=canonical(report);PUBLIC.mkdir(parents=True,exist_ok=False);(PUBLIC/JSON_NAME).write_bytes(raw)
+    (PUBLIC/MD_NAME).write_text('P7 own-C aggregate in Checks.\n',encoding='ascii');write_control(context,'complete',6)
+
+
 def p6b_collect(api, plan, context, check_id):
     require(read_control(context)['phase']=='guarded','single_payload_attempt')
     tests=reader.strict_json(regular_bytes(TEST_RECEIPT,4096));check_schema(tests,PUBLIC_SCHEMA['tests'])
@@ -2273,7 +2310,7 @@ def main(argv=None):
         if args.stage == 'api-probe':
             api_probe(api, context)
         elif args.stage == 'api-publish':
-            if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256*1024)).get('wave_id') in ('P4-final','P5','P6','P6b') and os.environ.get('P1A3_COLLECT_OUTCOME') == 'success':
+            if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256*1024)).get('wave_id') in ('P4-final','P5','P6','P6b','P7C') and os.environ.get('P1A3_COLLECT_OUTCOME') == 'success':
                 return 0 if p4_publish(api, context, check_id_from_env()) else 1
             complete = api_publish(api, context, check_id_from_env(), os.environ.get('P1A3_COLLECT_OUTCOME'),
                                    os.environ.get('P1A3_PROBE_OUTCOME'))
@@ -2285,7 +2322,9 @@ def main(argv=None):
                 online_guard(api, plan, context)
             else:
                 try:
-                    if plan.get('wave_id') == 'P6b':
+                    if plan.get('wave_id') == 'P7C':
+                        p7_c_collect(api, plan, context, check_id_from_env())
+                    elif plan.get('wave_id') == 'P6b':
                         p6b_collect(api, plan, context, check_id_from_env())
                     elif plan.get('wave_id') == 'P6':
                         p6_collect(api, plan, context, check_id_from_env())
@@ -2541,7 +2580,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')
