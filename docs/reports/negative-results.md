@@ -825,3 +825,7 @@ permission and adds no QC quality measurement; no repeated approval is requested
 ## P2: native decoder caps, own-C only
 
 [CI 49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49795522042), [12-arm table](p2a-decoder-sweep.md): max_spans 1→3 recovers 0 TP and costs 2 FP; nms=.5 costs 13 FP versus CONFIGS[0] for the compared max_spans=3 row. TP=68/FN=145 for every arm. This is C-development evidence, not an OOF claim; P2b cancelled by curator, no T evaluation.
+
+## Исторический W3 TV0/e6: token-run до P3
+
+[CI 48278920323](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/48278920323), TRAIN FULL5 551/213, уже оценил серии токенов через `v7_decoding.decode_policy` и own-C выбор token-grid (min-run 1/2/3, gap 0/1; также другие unit-merge конфигурации). `stack_token_inner_OOF__fpr_budget`: span 69/173/144, F1 .303296703 @ tokenFPR .369419643; `no_unit_merge`: 69/252/144, .258426966 @ .385714286. [Проверяемая таблица](v7-evidence/learning-wave3-complete/bounded-primary-C40.csv). Это другой scorer (`stack_token_inner_OOF`), не утверждение эквивалентности native frozen-профилю. Конкретные gap=2 и объединение с кандидатами этим не доказаны бесполезными.
