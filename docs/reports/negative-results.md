@@ -875,3 +875,5 @@ P8 candidate BCE `.264264264 @ .370610119`; P9 pair existence + forcing `.367647
 - P11a/b, P12, P13: отдельные зарегистрированные NLI-методы ниже frozen; см. [P11](p11-teacher-results.md), [P12–P13](p12-p13-results.md). Это не отрицание всех учителей или генераторов. Отклонение доступа и исправление — [журнал](p11-p13-embargo-repair.md).
 
 - Заказчик закрыл ранее проверенные классы моделей, признаков, teacher/distillation/new sentence candidates и класс данных до нового легального источника после P11–P13; это не доказательство исчерпания всех возможных моделей/источников. mFAVA с известными пересечениями исключена из рассмотрения. [Итоги P11](p11-teacher-results.md), [P12–P13](p12-p13-results.md), [аудит данных](p11c-data-rights.md).
+
+- P14 lexical/logic-функции (замена неидентифицированного семантического слоя) + token runs + native и answer votes: .215053763@.104315476; условно P15 sliding windows/teacher/native/token/gate: .338095238@.273586310. Это конкретные выборы и TRAIN adaptive FULL5, не исчерпывающий тест ensemble/window families; [матрицы и ограничение embargo](p14-p15-results.md).
