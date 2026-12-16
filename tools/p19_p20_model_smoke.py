@@ -9,7 +9,7 @@ def run():
  global PHASE
  assert os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch'
  for size in ('7B',):
-  PHASE='metadata_'+size;repo='Qwen/Qwen2.5-'+size+'-Instruct-GGUF';filename='qwen2.5-'+size.lower()+'-instruct-q4_k_m.gguf';info=HfApi().model_info(repo,files_metadata=True);rev=info.sha;assert len(rev)==40 and info.card_data.to_dict().get('license')=='apache-2.0'
+  PHASE='metadata_'+size;repo='Qwen/Qwen2.5-'+size+'-Instruct-GGUF';filename='qwen2.5-'+size.lower()+'-instruct-q4_k_m.gguf';info=HfApi().model_info(repo,files_metadata=True);rev=info.sha;assert len(rev)==40 and info.card_data.to_dict().get('license')=='apache-2.0'; options=[x.rfilename for x in info.siblings if 'q4' in x.rfilename.lower() and x.rfilename.lower().endswith('.gguf')];assert options, 'no Q4 gguf'; filename=sorted(options,key=lambda x:('q4_k_m' not in x.lower(),x))[0]
   PHASE='download_'+size;path=Path(hf_hub_download(repo,filename,revision=rev));sha=hashlib.sha256(path.read_bytes()).hexdigest()
   PHASE='load_'+size;start=time.monotonic();model=Llama(model_path=str(path),n_ctx=2048,n_threads=2,n_batch=256,verbose=False,seed=0);load=time.monotonic()-start
   message='Документ: '+('Тестовая фраза с нейтральным содержанием. '*80)+' Ответ: Ночь длится шесть часов. Кандидат: шесть часов. Ответь только ДА или НЕТ.'
