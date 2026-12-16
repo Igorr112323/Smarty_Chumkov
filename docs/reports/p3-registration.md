@@ -5,3 +5,5 @@ Wave P3, выбор исследовательского рычага до но�
 Исторический token-run на gold-e6-tv0 уже исполнялся в W3 и внесён в negative-results; это не тождество всем P3 вариантам: gap=2 и объединение с native кандидатами там не доказаны отрицательными. Значение .552562664 относится к token-level метрике **native candidate decoder**, а не является доказательством F1 непосредственно токенных вероятностей; это установлено по `data/v7_parallel_product_sweep_plan.json` (`stack_native_stronger_inner_OOF`) и `spanver/v7_product_sweep.py` (`native.decode_policy`).
 
 Для P3: прежний селективный A/C reader, прежний workflow, 5 W7 + W8 источников, только aggregate counts, VAL/held/T закрыты; без fit, inference и смены протокола. Это реаналитика, а не новое испытание token-run. Кандидаты/порог не выбираются, поэтому P3 FULL5 и запрос на VAL не следуют из неё. Исторические TRAIN-OOF цифры обозначаются историческими.
+
+Транспортное имя `p2-ac:` сохраняется у существующего workflow, но digest привязывается к новой регистрации с `wave_id=P3-fp-accounting`; это не повторный запуск P2b и не использование T.
