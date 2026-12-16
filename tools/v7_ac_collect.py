@@ -285,8 +285,8 @@ def validate_plan(root=ROOT):
     require(plan['schema'] == 'p1a3-ac-evidence-plan-v1' and plan['base_commit'] == BASE
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
-            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5', 'P6', 'P6b', 'P7C', 'P7T', 'P8', 'P9') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (20 if plan.get('wave_id') == 'P9' else 19 if plan.get('wave_id') == 'P8' else 17 if plan.get('wave_id') == 'P7T' else 16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+            and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling', 'P4-final', 'P5', 'P6', 'P6b', 'P7C', 'P7T', 'P8', 'P9', 'P10') and type(plan.get('p2_history')) is list
+                 and len(plan['p2_history']) == (21 if plan.get('wave_id') == 'P10' else 20 if plan.get('wave_id') == 'P9' else 19 if plan.get('wave_id') == 'P8' else 17 if plan.get('wave_id') == 'P7T' else 16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -1718,6 +1718,99 @@ def p5_collect(api, plan, context, check_id):
     write_control(context,'complete',6)
 
 
+def p10_fit(matrix, order, gold):
+    import numpy as np
+    off=matrix['pair_offsets'];coords=matrix['coordinates'];vec=np.asarray(matrix['vectors']);lab=np.asarray(matrix['labels']);qual=np.asarray(matrix['qualities']);weight=np.asarray(matrix['weights'])
+    extra=np.concatenate([p8_grounded(gold[pid],coords[int(off[i]):int(off[i+1])]) for i,pid in enumerate(order)])
+    x=np.concatenate([vec,extra],axis=1);w=weight/weight.sum();mean=(x*w[:,None]).sum(axis=0);scale=np.sqrt(((x-mean)**2*w[:,None]).sum(axis=0));scale[scale<1e-12]=1;z=(x-mean)/scale
+    diffs=[];weights=[]
+    for i in range(len(order)):
+        lo,hi=int(off[i]),int(off[i+1]);pos=[j for j in range(lo,hi) if lab[j]>0];neg=[j for j in range(lo,hi) if not lab[j]]
+        pos=sorted(pos,key=lambda j:(-qual[j],j))[:4];neg=sorted(neg,key=lambda j:(-vec[j,0],j))[:8]
+        n=len(pos)*len(neg)
+        for a in pos:
+            for b in neg:diffs.append(z[a]-z[b]);weights.append(1/n)
+    require(bool(diffs),'A_feature_shape');d=np.asarray(diffs);ww=np.asarray(weights);ww/=ww.sum();coef=np.zeros(x.shape[1]);m=np.zeros_like(coef);v=np.zeros_like(coef)
+    for step in range(1,401):
+        q=np.exp(-np.logaddexp(0.,d@coef));g=-(d.T@(ww*q))+.001*coef
+        m=.9*m+.1*g;v=.999*v+.001*g*g;coef-=.01*(m/(1-.9**step))/(np.sqrt(v/(1-.999**step))+1e-8)
+    return mean,scale,coef
+
+
+def p10_logits(row,vectors,coords,head,probabilities,beta):
+    import numpy as np
+    require(len(coords)==len(probabilities),'A_coordinate_alignment')
+    p=np.clip(np.asarray(probabilities),1e-6,1-1e-6);mean,scale,w=head
+    if beta:
+        z=(np.concatenate([vectors,p8_grounded(row,coords)],axis=1)-mean)/scale;logit=np.log(p/(1-p))+beta*(z@w)
+        return np.exp(-np.logaddexp(0.,-logit)).tolist()
+    return list(probabilities)
+
+
+def p10_choose(rows,features,sources,head):
+    import numpy as np
+    best=None;cfg=CONFIGS[0];index=0
+    for beta in (0.,.25,.5,1.):
+        pre=[]
+        for row in rows:
+            pid=row['pair_id'];vec,coords=features[pid];source=sources[pid];require(coords==source['coordinates'],'A_coordinate_alignment')
+            probs=p10_logits(row,vec,coords,head,source['probabilities'],beta)
+            # At max1, all threshold policies are exactly the top candidate or empty.
+            pred=p5_predict(row,coords,probs,{'threshold':0.,'decoder':cfg})
+            if pred:
+                bestscore=max(probs[i] for i,co in enumerate(coords) if co==[pred[0]['start'],pred[0]['end']])
+            else:bestscore=-1.
+            pre.append((bestscore,p5_counts(row,pred),p5_counts(row,[])))
+        for threshold in [i/100 for i in range(101)]+[None]:
+            total=np.zeros(7,dtype=np.int64)
+            for score,one,empty in pre:total+=one if threshold is not None and score>=threshold else empty
+            result=[int(v) for v in total];f1,fpr=prior.rates(result);key=(f1,-beta,-fpr,threshold is None,-index)
+            if fpr<=.4 and (best is None or key>best[0]):best=(key,beta,threshold,result,index)
+            index+=1
+    require(best is not None,'W7_no_eligible_saved_policy');return best[1:]
+
+
+def p10_collect(api, plan, context, check_id):
+    require(read_control(context)['phase']=='guarded','single_payload_attempt');tests=reader.strict_json(regular_bytes(TEST_RECEIPT,4096));check_schema(tests,PUBLIC_SCHEMA['tests'])
+    check_run_context(api,context);verify_probe(api.request('GET','check-runs/'+str(check_id)),context,check_id);authenticate_sources(api,plan);write_control(context,'collecting',0)
+    gb=reader.Binding(47636261727,'9f9bf647c0a74290b06246b9034d86f071cab37d',15981936605,'v6-QC-original-canonical-TRAIN-plaintext',4175718,'0185a4f21734680204df2f8773677ca3788fe06a85970c6ea92015883835e640')
+    raw=p4_member(gb,'registry/gold-qc.json');require(reader.sha(raw)=='346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9','member_digest_mismatch');gold={r['pair_id']:r for r in reader.strict_json(raw)['items']};del raw
+    require(len(gold)==551,'private_order_schema');cfg=regular_bytes(ROOT/'data/v7_parallel_product_sweep_plan.json',4*1024*1024);require(reader.sha(cfg)=='c47006c8f288face9bad67e14b083b20488c50b8cecf5b508eecfcede66591d9','member_digest_mismatch');configs=reader.strict_json(cfg)['profiles']['frozen-TV0-e6'];pre=[]
+    for fold,b in enumerate(prior.committed_bindings()[:5]):
+        keys=('vectors','labels','weights','coordinates','pair_offsets','qualities','exact','answer_labels','answer_lengths');matrix=npz_arrays(p4_member(b,'A-inner-matrix.npz'),keys)
+        a=row_order(p4_member(b,'A-pair-order.json'));c=row_order(p4_member(b,'own-C/C-row-order.json'));chain=reader.strict_json(p4_member(b,'executed-DAG.json'));t=chain['outer_target_ids'];ct=chain['refit_A']['predict_ids']
+        require(a==chain['A_fit_ids'] and c==chain['C_calibration_ids'] and not(set(a)&set(c) or set(a)&set(t) or set(c)&set(t)) and set(ct)==set(c)|set(t) and set(a)|set(c)|set(t)==set(gold),'private_order_schema')
+        packet=npz_arrays(p4_member(b,'C-T-unlabelled-design.npz'),('vectors','pair_offsets','coordinates','answer_lengths'));spec=configs[str(fold)];src=spec['emissions_artifact'];art=src['artifact']
+        eb=reader.Binding(src['run_id'],src['head_sha'],art['id'],art['name'],art['size_in_bytes'],art['digest'].removeprefix('sha256:'))
+        mixed=reader.strict_json(p4_member(eb,spec['emissions_file']));sources={pid:mixed[spec['score_source']][pid] for pid in c};del mixed
+        pre.append((a,c,t,ct,matrix,packet,eb,spec,sources))
+    chosen=[]
+    for a,c,t,ct,matrix,packet,eb,spec,sources in pre:
+        head=p10_fit(matrix,a,gold);features=p5_features(packet,ct,c);beta,threshold,cc,index=p10_choose([gold[pid] for pid in c],features,sources,head)
+        chosen.append((head,beta,threshold,cc,index))
+    # No outer-T outcomes before every own-C choice is frozen.
+    control=reader.Binding(49262227885,'749166a9ae0a29ca1f3b2ee45af86a45306c3669',16737864379,'v7-wave7-targeted-selection-FULL5',7248620,'98ad5e4a0ba299e7253786a67dd76e43bd142dd1de131f3335dce23cee72c291');controls=reader.strict_json(p4_member(control,'OOF-predictions.json'))
+    names=('frozen-TV0-e6','GBM-plus-small-fusion-FULL5');folds=[];selected=[]
+    for fold,(a,c,t,ct,matrix,packet,eb,spec,sources) in enumerate(pre):
+        head,beta,threshold,cc,index=chosen[fold];features=p5_features(packet,ct,t);mixed=reader.strict_json(p4_member(eb,spec['emissions_file']));src={pid:mixed[spec['score_source']][pid] for pid in t};del mixed
+        pred={}
+        for pid in t:
+            vec,coords=features[pid];item=src[pid];require(coords==item['coordinates'],'A_coordinate_alignment');scores=p10_logits(gold[pid],vec,coords,head,item['probabilities'],beta)
+            pred[pid]=p5_predict(gold[pid],coords,scores,{'threshold':threshold,'decoder':CONFIGS[0]})
+        arms={'P10':pred,**{name:{pid:controls[name][pid] for pid in t} for name in names}};values={}
+        for name,outputs in arms.items():
+            arr=[p5_counts(gold[pid],outputs[pid]) for pid in t];total=[sum(x[i] for x in arr) for i in range(7)]
+            pair=[sum(bool(gold[pid]['spans']) and bool(outputs[pid]) for pid in t),sum(not gold[pid]['spans'] and bool(outputs[pid]) for pid in t),sum(bool(gold[pid]['spans']) and not outputs[pid] for pid in t),sum(not gold[pid]['spans'] and not outputs[pid] for pid in t)]
+            f1,fpr=prior.rates(total);values[name]={'counts':total,'pair_counts':pair,'span_f1':f1,'token_fpr':fpr}
+        folds.append({'fold':fold,'pairs':len(t),'arms':values});selected.append({'fold':fold,'beta':beta,'threshold':threshold,'C_counts':cc,'grid_index':index,'A_pairs':len(a)})
+    pooled={}
+    for name in ('P10',*names):
+        total=[sum(r['arms'][name]['counts'][i] for r in folds) for i in range(7)];pair=[sum(r['arms'][name]['pair_counts'][i] for r in folds) for i in range(4)];f1,fpr=prior.rates(total);pooled[name]={'counts':total,'pair_counts':pair,'span_f1':f1,'token_fpr':fpr}
+    require(sum(x['pairs'] for x in folds)==551 and sum(pooled['P10']['counts'][i] for i in (0,2))==213 and pooled[names[0]]['counts']==[72,105,141,4431,4211,2965,9229] and pooled[names[1]]['counts'][:3]==[70,99,143],'aggregate_primary_policy_parity')
+    diff={name:{'span_f1_delta':pooled['P10']['span_f1']-pooled[name]['span_f1'],'token_fpr_delta':pooled['P10']['token_fpr']-pooled[name]['token_fpr']} for name in names};report={'scope':'TRAIN FULL5 P10 adaptive development, no held/VAL','run_id':context['run_id'],'head_sha':context['head_sha'],'folds':folds,'pooled':pooled,'paired_point_differences':diff,'selected_C_policies':selected,'fits':5,'tests':tests}
+    raw=canonical(report);PUBLIC.mkdir(parents=True,exist_ok=False);(PUBLIC/JSON_NAME).write_bytes(raw);(PUBLIC/MD_NAME).write_text('P10 FULL5 aggregate in Checks.\n',encoding='ascii');write_control(context,'complete',6)
+
+
 def p9_features(row, vectors, coords):
     import numpy as np
     x=np.concatenate([vectors,p8_grounded(row,coords)],axis=1)
@@ -2556,7 +2649,7 @@ def main(argv=None):
         if args.stage == 'api-probe':
             api_probe(api, context)
         elif args.stage == 'api-publish':
-            if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256*1024)).get('wave_id') in ('P4-final','P5','P6','P6b','P7C','P7T','P8','P9') and os.environ.get('P1A3_COLLECT_OUTCOME') == 'success':
+            if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and reader.strict_json(regular_bytes(ROOT / 'data/p2_ac_evidence_plan.json', 256*1024)).get('wave_id') in ('P4-final','P5','P6','P6b','P7C','P7T','P8','P9','P10') and os.environ.get('P1A3_COLLECT_OUTCOME') == 'success':
                 return 0 if p4_publish(api, context, check_id_from_env()) else 1
             complete = api_publish(api, context, check_id_from_env(), os.environ.get('P1A3_COLLECT_OUTCOME'),
                                    os.environ.get('P1A3_PROBE_OUTCOME'))
@@ -2568,7 +2661,9 @@ def main(argv=None):
                 online_guard(api, plan, context)
             else:
                 try:
-                    if plan.get('wave_id') == 'P9':
+                    if plan.get('wave_id') == 'P10':
+                        p10_collect(api, plan, context, check_id_from_env())
+                    elif plan.get('wave_id') == 'P9':
                         p9_collect(api, plan, context, check_id_from_env())
                     elif plan.get('wave_id') == 'P8':
                         p8_collect(api, plan, context, check_id_from_env())
@@ -2832,7 +2927,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (20 if plan.get('wave_id') == 'P9' else 19 if plan.get('wave_id') == 'P8' else 17 if plan.get('wave_id') == 'P7T' else 16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (21 if plan.get('wave_id') == 'P10' else 20 if plan.get('wave_id') == 'P9' else 19 if plan.get('wave_id') == 'P8' else 17 if plan.get('wave_id') == 'P7T' else 16 if plan.get('wave_id') == 'P7C' else 15 if plan.get('wave_id') == 'P6b' else 11 if plan.get('wave_id') == 'P6' else 10 if plan.get('wave_id') == 'P5' else 9 if plan.get('wave_id') == 'P4-final' else 8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')
