@@ -1847,3 +1847,19 @@ def test_p5_authored_decoder_and_counts_match_frozen_evaluator():
             actual=ac.p5_predict(row,coords,scores,policy)
             assert [(x['start'],x['end']) for x in expected]==[(x['start'],x['end']) for x in actual]
             assert ac.p5_counts(row,actual)==fast_counts(row,expected)
+
+
+def test_p5_twohead_authored_fixed_schedule_determinism_and_quality_gate():
+    import numpy as np
+    x=np.arange(96,dtype=np.float64).reshape(6,16)/100
+    m={'vectors':x,'labels':np.array([1,0,0,1,0,0]),
+       'qualities':np.array([.9,.2,0.,1.,.1,.3]),
+       'weights':np.array([.5,.25,.25,.5,.25,.25]),
+       'pair_offsets':np.array([0,3,6])}
+    a=ac.p5_twohead_fit(m,outer=0); b=ac.p5_twohead_fit(m,outer=0)
+    assert a==b and a['updates']==400 and not a['C_T_used_for_fit']
+    s=ac.p5_twohead_score(x,a)
+    assert s.shape==(6,) and np.isfinite(s).all() and ((s>=0)&(s<=1)).all()
+    bad=dict(m, qualities=np.array([.2,.2,0.,1.,.1,.3]))
+    with pytest.raises(ValueError,match='own-A'):
+        ac.p5_twohead_fit(bad,outer=0)

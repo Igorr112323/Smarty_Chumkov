@@ -95,7 +95,6 @@ ALLOWED_R = frozenset((WORKFLOW, PLAN, 'tools/v7_ac_collect.py',
 TEST_NODES = (
     'tests/test_v7_ac_saved_evidence.py',
     'tests/test_v7_span_mechanism_diagnostic.py',
-    'tests/test_v7_selection_repair.py::test_p5_twohead_authored_fixed_schedule_determinism_and_quality_gate',
     'tests/test_v7_selection_repair.py::test_fixed_C_grid_and_gate_factorization_match_every_frozen_decoder_on_authored_inputs',
     'tests/test_v7_wave8_fixed_policy_gate.py::test_only_gate_threshold_changes_and_every_C_pair_count_is_retained',
     'tests/test_v7_wave8_fixed_policy_gate.py::test_whole_answer_subset_and_per_pair_FP_tokenFP_monotonicity',
@@ -1494,6 +1493,67 @@ def p4_publish(api, context, check_id):
     return True
 
 
+
+def p5_twohead_fit(matrix, *, outer):
+    """P5 preregistered own-A pair-normalized binary + best-IoU MLP.
+
+    NumPy float64 Adam, one fixed seed/schedule. No data IO or policy selection.
+    """
+    import numpy as np
+    x=np.asarray(matrix['vectors'],dtype=np.float64)
+    y=np.asarray(matrix['labels'],dtype=np.float64)
+    q=np.asarray(matrix['qualities'],dtype=np.float64)
+    weights=np.asarray(matrix['weights'],dtype=np.float64)
+    offsets=np.asarray(matrix['pair_offsets'],dtype=np.int64)
+    if (x.ndim != 2 or x.shape[1] != 16 or any(v.shape != (len(x),) for v in (y,q,weights))
+            or len(offsets)<2 or offsets[0]!=0 or offsets[-1]!=len(x)
+            or (np.diff(offsets)<=0).any() or not np.isfinite(x).all()
+            or not np.isfinite(q).all() or (q<0).any() or (q>1).any()
+            or not np.array_equal(y,(q>=.5).astype(float)) or (weights<=0).any()
+            or not np.allclose(np.add.reduceat(weights,offsets[:-1]),1.,rtol=0,atol=1e-12)
+            or type(outer) is not int or outer not in range(5)):
+        raise ValueError('P5 requires exact aligned pair-normalized own-A matrix')
+    w0=weights/weights.sum(); mean=(x*w0[:,None]).sum(axis=0)
+    scale=np.sqrt(((x-mean)**2*w0[:,None]).sum(axis=0));scale[scale<1e-12]=1
+    z=(x-mean)/scale;stats={'mean':mean.tolist(),'scale':scale.tolist()}
+    rng=np.random.RandomState(20261203+outer)
+    p=[rng.uniform(-.25,.25,(16,24)),np.zeros(24),
+       rng.uniform(-1/np.sqrt(24),1/np.sqrt(24),(24,2)),np.zeros(2)]
+    m=[np.zeros_like(v) for v in p];v=[np.zeros_like(v) for v in p]
+    n=len(offsets)-1; w=weights/n
+    for step in range(1,401):
+        hidden=np.tanh(z@p[0]+p[1]); logits=hidden@p[2]+p[3]
+        probability=np.exp(-np.logaddexp(0.,-logits))
+        grad=np.empty_like(probability)
+        grad[:,0]=w*(probability[:,0]-y)
+        grad[:,1]=w*2*(probability[:,1]-q)*probability[:,1]*(1-probability[:,1])
+        dh=(grad@p[2].T)*(1-hidden*hidden)
+        grads=[z.T@dh,dh.sum(axis=0),hidden.T@grad,grad.sum(axis=0)]
+        if any(not np.isfinite(g).all() for g in grads):raise ValueError('P5 nonfinite gradient')
+        for i,g in enumerate(grads):
+            m[i]=.9*m[i]+.1*g;v[i]=.999*v[i]+.001*g*g
+            p[i]-=.01*(m[i]/(1-.9**step))/(np.sqrt(v[i]/(1-.999**step))+1e-8)
+    return {'schema':'p5-twohead-own-A-v1','outer':outer,'updates':400,
+            'statistics':stats,'parameters':[v.tolist() for v in p],
+            'pair_count':n,'candidate_count':len(x),'C_T_used_for_fit':False}
+
+
+def p5_twohead_score(vectors, head):
+    """Apply only the registered binary head; quality output is not used."""
+    import numpy as np
+    if head.get('schema')!='p5-twohead-own-A-v1' or head.get('updates')!=400:
+        raise ValueError('complete P5 head required')
+    mean=np.asarray(head['statistics']['mean']); scale=np.asarray(head['statistics']['scale'])
+    z=(np.asarray(vectors,dtype=np.float64)-mean)/scale
+    p=[np.asarray(v,dtype=np.float64) for v in head['parameters']]
+    if [v.shape for v in p] != [(16,24),(24,),(24,2),(2,)]:
+        raise ValueError('P5 architecture differs')
+    logit=(np.tanh(z@p[0]+p[1])@p[2]+p[3])[:,0]
+    result=np.exp(-np.logaddexp(0.,-logit))
+    if not np.isfinite(result).all():raise ValueError('P5 nonfinite score')
+    return result
+
+
 def p5_predict(row, coords, scores, policy):
     threshold=policy['threshold'];cfg=policy['decoder']
     if threshold is None:return []
@@ -1552,8 +1612,6 @@ def p5_choose(rows, scored):
 
 def p5_collect(api, plan, context, check_id):
     import numpy as np
-    from tools import v7_selection_fit as fitting
-    require(reader.sha(regular_bytes(ROOT/'tools/v7_selection_fit.py',4*1024*1024)) == '670a2c01cdeef3394ef5e76646d4cfe6c18be2ee1a650a034b569794cb96e55d', 'member_digest_mismatch')
     require(read_control(context)['phase']=='guarded','single_payload_attempt')
     tests=reader.strict_json(regular_bytes(TEST_RECEIPT,4096));check_schema(tests,PUBLIC_SCHEMA['tests'])
     check_run_context(api,context);verify_probe(api.request('GET','check-runs/'+str(check_id)),context,check_id)
@@ -1581,10 +1639,10 @@ def p5_collect(api, plan, context, check_id):
                 and not (set(a_order)&set(c_order) or set(a_order)&set(t_order) or set(c_order)&set(t_order))
                 and set(ct_order)==set(c_order)|set(t_order) and set(a_order)|set(c_order)|set(t_order)==set(allgold),
                 'private_order_schema')
-        head=fitting.p5_twohead_fit(matrix,outer=fold)
+        head=p5_twohead_fit(matrix,outer=fold)
         packet=npz_arrays(p4_member(b,'C-T-unlabelled-design.npz'),('vectors','pair_offsets','coordinates','answer_lengths'))
         c_features=p5_features(packet,ct_order,c_order)
-        scored_c={pid:(coords,fitting.p5_twohead_score(x,head).tolist()) for pid,(x,coords) in c_features.items()}
+        scored_c={pid:(coords,p5_twohead_score(x,head).tolist()) for pid,(x,coords) in c_features.items()}
         c_rows=[allgold[pid] for pid in c_order]
         policy,ccounts,cindex=p5_choose(c_rows,scored_c)
         selected_policies.append({'fold':fold,'policy':policy,'C_counts':ccounts,'grid_index':cindex,'updates':head['updates'],
@@ -1606,7 +1664,7 @@ def p5_collect(api, plan, context, check_id):
         t_features=p5_features(packet,ct_order,t_order)
         predicted={}
         for pid,(x,coords) in t_features.items():
-            scores=fitting.p5_twohead_score(x,head).tolist()
+            scores=p5_twohead_score(x,head).tolist()
             predicted[pid]=p5_predict(allgold[pid],coords,scores,policy)
         fold_predictions.append((list(t_order),predicted))
         source_receipts.append({'fold':fold,'source_artifact_id':b.artifact_id,'source_zip_sha256':b.digest,
