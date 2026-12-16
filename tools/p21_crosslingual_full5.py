@@ -5,8 +5,8 @@ import numpy as np
 import torch
 from transformers import AutoTokenizer,AutoModelForTokenClassification
 from huggingface_hub import HfApi
-from spanver.v7_token_labels import probability_spans
 import v7_ac_collect as v
+from spanver.v7_token_labels import probability_spans
 import p11_teacher_full5 as p
 import p14_p15_full5 as h
 
@@ -119,4 +119,4 @@ def run():
 if __name__=='__main__':
  try:run()
  except Exception as exc:
-  print('P21_FAILED_PHASE='+PHASE+' exception='+type(exc).__name__,flush=True);sys.exit(1)
+  Path('out').mkdir(exist_ok=True);Path('out/p21-phase.json').write_text(json.dumps({'phase':PHASE,'failure_type':type(exc).__name__}));print('P21_FAILED_PHASE='+PHASE+' exception='+type(exc).__name__,flush=True);sys.exit(1)

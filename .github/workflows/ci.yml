@@ -1143,7 +1143,7 @@ jobs:
           import json,os,urllib.request
           from pathlib import Path
           p=Path('out/p21-full5.json');ok=p.exists() and os.environ['FULL5_OUTCOME']=='success'
-          summary=p.read_text() if ok else 'No aggregate; install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized phase before retry.'
+          summary=p.read_text() if ok else ('No aggregate; phase='+Path('out/p21-phase.json').read_text() if Path('out/p21-phase.json').exists() else 'No aggregate; install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME'])
           data={'name':'P21 FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if ok else 'neutral','output':{'title':'P21 crosslingual adaptive TRAIN FULL5','summary':summary[:60000]}}
           req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
           PYCODE
