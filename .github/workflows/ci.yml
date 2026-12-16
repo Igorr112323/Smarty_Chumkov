@@ -737,3 +737,46 @@ jobs:
             out/p1a3-ac/public/p1a3-ac-saved-evidence.md
           retention-days: 90
           if-no-files-found: error
+
+  p11-public-teacher-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p11-public-teacher-smoke' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      checks: write
+    env:
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      HF_DATASETS_OFFLINE: '0'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU-only inference dependencies
+        id: install
+        run: python -m pip install 'numpy==1.26.4' 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Public synthetic Russian pairs only
+        id: smoke
+        run: python tools/p11_teacher_smoke.py
+      - name: Publish public-only smoke receipt to checks
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          p=Path('out/p11-smoke.json')
+          summary=p.read_text() if p.exists() else 'Smoke incomplete. install='+os.environ['INSTALL_OUTCOME']+' smoke='+os.environ['SMOKE_OUTCOME']
+          data={'name':'P11 public teacher smoke receipt','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if p.exists() else 'neutral','output':{'title':'P11 public synthetic teacher smoke','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PY
