@@ -120,6 +120,47 @@ def canonical(value):
                       ensure_ascii=True, allow_nan=False).encode('ascii')
 
 
+def p4_filter_c(gold_items, emissions, c_order):
+    """Read-then-filter: inspect only IDs before admitting C records.
+
+    The caller must authenticate both sources and the C order before calling.
+    This pure helper performs no IO and is not by itself a CI measurement.
+    """
+    if (not isinstance(c_order, list) or not c_order
+            or any(not isinstance(x, str) or not x for x in c_order)
+            or len(set(c_order)) != len(c_order)
+            or not isinstance(gold_items, list) or not isinstance(emissions, dict)):
+        raise ValueError('invalid C registration')
+    allowed = set(c_order)
+    picked = {}
+    dropped = 0
+    for row in gold_items:
+        if not isinstance(row, dict) or not isinstance(row.get('pair_id'), str):
+            raise ValueError('invalid gold identity')
+        pid = row['pair_id']
+        if pid not in allowed:
+            dropped += 1
+            continue
+        if pid in picked:
+            raise ValueError('duplicate C identity')
+        picked[pid] = row
+    if set(picked) != allowed or not allowed <= set(emissions):
+        raise ValueError('incomplete C identity')
+    # The first value/field access on emissions occurs only after the C gate.
+    only_emissions = {pid: emissions[pid] for pid in c_order}
+    return {'gold': {pid: picked[pid] for pid in c_order},
+            'emissions': only_emissions, 'C_pairs': len(c_order),
+            'gold_records_dropped': dropped,
+            'emission_records_dropped': sum(1 for pid in emissions if pid not in allowed)}
+
+
+def p4_c_row(filtered, c_order, pid):
+    """Reject any non-C identity before retrieving a row for a calculation."""
+    if pid not in set(c_order) or pid not in filtered['gold'] or pid not in filtered['emissions']:
+        raise ValueError('non-C identity')
+    return filtered['gold'][pid], filtered['emissions'][pid]
+
+
 def regular_bytes(path, maximum):
     path = Path(path)
     require(not any(p.is_symlink() for p in (path, *path.parents)), 'regular_path_required')
@@ -245,7 +286,7 @@ def validate_plan(root=ROOT):
             and plan['branch'] == BRANCH and plan['workflow'] == WORKFLOW
             and plan['workflow_id'] == WORKFLOW_ID and plan['job'] == JOB
             and (not p2 or plan.get('wave_id') in ('P2-ac', 'P3-fp-accounting', 'P4-ceiling') and type(plan.get('p2_history')) is list
-                 and len(plan['p2_history']) == (7 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
+                 and len(plan['p2_history']) == (8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)), 'plan_identity')
     expected = [binding_record(b) for b in prior.committed_bindings(root)]
     require(plan['artifacts'] == expected, 'plan_source_bindings')
     require(plan['allowlist'] == {'W7': list(reader.W7_REQUIRED), 'W8': list(reader.W8_REQUIRED)},
@@ -1898,7 +1939,7 @@ def audit_dispatch_history(api, plan, context):
     registered_history = plan['p2_history'] if p2 else []
     registered_ids = {entry['run_id'] for entry in registered_history}
     if p2:
-        require(len(registered_history) == (7 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
+        require(len(registered_history) == (8 if plan.get('wave_id') == 'P4-ceiling' else 5 if plan.get('wave_id') == 'P3-fp-accounting' else 4)
                 and len(registered_ids) == len(registered_history)
                 and all(ids.count(i) == 1 for i in registered_ids)
                 and context['run_id'] not in registered_ids, 'history_current_run')

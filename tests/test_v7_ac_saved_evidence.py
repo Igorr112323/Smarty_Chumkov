@@ -1791,3 +1791,30 @@ def test_r3_collect_failure_check_preserves_exact_fixed_code(monkeypatch,tmp_pat
     receipt=r.strict_json(check['output']['summary'])
     assert check['conclusion']=='neutral' and check['output']['text']==ac.STOP_MARKER
     assert receipt['phase']=='collect' and receipt['code']==code and receipt['api_status'] is None
+
+
+def test_p4_read_then_filter_authored_t_canary(tmp_path, capsys):
+    """Synthetic only: non-C payload is never inspected or published."""
+    class Poison(dict):
+        def __getitem__(self, key):
+            if key != 'pair_id':
+                raise AssertionError('non-C payload accessed')
+            return super().__getitem__(key)
+        def get(self, key, default=None):
+            if key != 'pair_id':
+                raise AssertionError('non-C payload accessed')
+            return super().get(key, default)
+    gold = [{'pair_id': 'C-authored', 'spans': [{'start': 0, 'end': 1}]},
+            Poison(pair_id='T-999999', spans='T-999999')]
+    emissions = {'C-authored': {'coordinates': [[0, 1]]},
+                 'T-999999': Poison(pair_id='T-999999', coordinates='T-999999')}
+    filtered = ac.p4_filter_c(gold, emissions, ['C-authored'])
+    assert ac.p4_c_row(filtered, ['C-authored'], 'C-authored')[0]['spans'][0]['end'] == 1
+    with pytest.raises(ValueError, match='non-C identity'):
+        ac.p4_c_row(filtered, ['C-authored'], 'T-999999')
+    public = {'C_pairs': filtered['C_pairs'], 'gold_records_dropped': filtered['gold_records_dropped'],
+              'emission_records_dropped': filtered['emission_records_dropped']}
+    target = tmp_path / 'aggregate.json'
+    target.write_bytes(ac.canonical(public))
+    assert b'T-999999' not in target.read_bytes()
+    assert 'T-999999' not in capsys.readouterr().out
