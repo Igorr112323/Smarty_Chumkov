@@ -995,7 +995,7 @@ jobs:
           import json,os,urllib.request
           from pathlib import Path
           p=Path('out/p18-smoke.json');ok=p.exists() and os.environ['SMOKE_OUTCOME']=='success'
-          summary=p.read_text() if ok else 'No synthetic result; install='+os.environ['INSTALL_OUTCOME']+' smoke='+os.environ['SMOKE_OUTCOME']
+          summary=p.read_text() if p.exists() else 'No synthetic result; install='+os.environ['INSTALL_OUTCOME']+' smoke='+os.environ['SMOKE_OUTCOME']
           data={'name':'P18 synthetic resource smoke','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if ok else 'neutral','output':{'title':'P18 synthetic resource smoke','summary':summary}}
           req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
           PYCODE
