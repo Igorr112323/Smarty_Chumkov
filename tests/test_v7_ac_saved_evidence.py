@@ -1833,3 +1833,17 @@ def test_p4_authored_joint_oracle_and_token_cost():
     assert value['top1_tp'] == 1 and value['top1_f1'] == pytest.approx(2/3)
     assert value['best_ge_07'] == 2 and value['below_half'] == 0
     assert 'T-999999' not in ac.canonical(value).decode()
+
+
+def test_p5_authored_decoder_and_counts_match_frozen_evaluator():
+    from spanver.v7_candidate_stacking import decode_policy
+    from tools.v7_diagnostics import fast_counts
+    row={'model_output':'aa bb cc dd','spans':[{'start':0,'end':1,'type':'x'}]}
+    coords=[[0,1],[0,4],[6,7]];scores=[.9,.8,.7]
+    for config in ac.CONFIGS:
+        for threshold in (None,.0,.75,1.):
+            policy={'decoder':config,'threshold':threshold}
+            expected=decode_policy(row['model_output'],{'coordinates':coords,'probabilities':scores},policy)
+            actual=ac.p5_predict(row,coords,scores,policy)
+            assert [(x['start'],x['end']) for x in expected]==[(x['start'],x['end']) for x in actual]
+            assert ac.p5_counts(row,actual)==fast_counts(row,expected)
