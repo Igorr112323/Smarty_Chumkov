@@ -1654,6 +1654,13 @@ def test_p1a3_r3_full_authored_guard_collect_publish_reconstruct_rehearsal(monke
     assert len(api.audit_snapshots)==3
     assert all(s=={'yaml':13,'rest':1,'statuses':[('in_progress',None)]} for s in api.audit_snapshots)
     checks=list(api.live.values())
+    if os.environ.get('P1A3_DISPATCH','').startswith('p2-ac:'):
+        tables=[c for c in checks if c.get('external_id') == f"p2a-table-{context['run_id']}"]
+        assert len(tables) == 1 and tables[0]['status'] == 'completed' and tables[0]['conclusion'] == 'neutral'
+        table_bytes = (ac.PUBLIC/'p2a-decoder-sweep.json').read_bytes()
+        assert tables[0]['output']['text'].encode('ascii') == table_bytes
+        assert tables[0]['output']['summary'] == r.sha(table_bytes)
+        checks=[c for c in checks if c not in tables]
     assert len(checks)==parts and all(c['status']=='completed' and c['conclusion']=='neutral' for c in checks)
     result,receipt=ac.reconstruct_return_channel(checks,context)
     assert ac.encode(result,context)==raw and ac.render_markdown(result)==md and receipt['part_count']==parts
