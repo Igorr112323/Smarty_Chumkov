@@ -757,7 +757,7 @@ def A_facts(members, C_gold):
     return public, profiles, signatures
 
 
-def sensitivity(C, source, policy):
+def sensitivity(C, source, policy, fold=None):
     import numpy as np
     grid, counts = C['grids'][source], C['counts'][source]
     base = {k: policy[k] for k in ('threshold', 'decoder')}
@@ -774,6 +774,16 @@ def sensitivity(C, source, policy):
             neighbors.append({'offset': offset, 'threshold': target,
                               'delta': delta(counts[other].sum(axis=0), counts[index].sum(axis=0))})
     indices = [i for i, p in enumerate(grid) if p['threshold'] == threshold]
+    if os.environ.get('P1A3_DISPATCH', '').startswith('p2-ac:') and source == 'frozen':
+        gate_threshold = policy.get('gate_threshold')
+        mask = np.ones(len(C['empty']), dtype=bool) if gate_threshold is None else C['gate'] >= gate_threshold
+        print('P2A DEV, НЕ РЕЗУЛЬТАТ | fold | grid | decoder | threshold | gate | TP | FP | FN | SpanF1 | tokenFPR')
+        for i in indices:
+            total = np.where(mask[:, None], counts[i], C['empty']).sum(axis=0)
+            f1, fpr = prior.rates(total)
+            print(f"P2A | {fold} | {i} | {grid[i]['decoder']} | {threshold} | {gate_threshold} | "
+                  f"{int(total[0])} | {int(total[1])} | {int(total[2])} | {f1:.9f} | {fpr:.9f}")
+        print('P2A count-cap CONFIGS[0..4]: represented when present in decoder rows; otherwise N/A')
     rates = [prior.rates(counts[i].sum(axis=0)) for i in indices]
     return {'scorer': source, 'base_index': index, 'threshold_neighbors': neighbors,
             'decoder_count': len(indices), 'decoder_SpanF1_min': min(p[0] for p in rates),
@@ -861,7 +871,7 @@ def analyze_campaign(w7_members, w8_members):
             'each_arm_own_policy_ranker_minus_frozen': delta(rank_counts.sum(axis=0), base_counts.sum(axis=0)),
             'each_arm_own_policy_joint_gate_minus_frozen': delta(
                 policy_counts(C, 'joint_gate', C['policies'][('joint_gate', .40)])[0].sum(axis=0), base_counts.sum(axis=0))})
-        sensitivities.append({'fold': fold, 'scorers': [sensitivity(C, 'frozen', original),
+        sensitivities.append({'fold': fold, 'scorers': [sensitivity(C, 'frozen', original, fold),
                                                        sensitivity(C, 'ranker', rank_policy)]})
         parity.append({'fold': fold, 'C_order_equal': True, 'base_grid_index': frozen_index,
                        'original_policy_sha256': prior.digest(original), 'count_mask_equal': True,

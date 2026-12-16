@@ -624,7 +624,7 @@ jobs:
           if-no-files-found: error
 
   public-evidence:
-    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:')
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:')
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
@@ -664,7 +664,7 @@ jobs:
         run: python tools/annotate_evidence.py --directory out/public-artifact --source-run out/source-run.json --publish-issue 26
 
   p1a3-ac-evidence:
-    if: github.event_name == 'workflow_dispatch' && startsWith(inputs.evidence_run, 'p1a3-ac:') && inputs.evidence_artifact == ''
+    if: github.event_name == 'workflow_dispatch' && (startsWith(inputs.evidence_run, 'p1a3-ac:') || startsWith(inputs.evidence_run, 'p2-ac:')) && inputs.evidence_artifact == ''
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     permissions:
