@@ -122,3 +122,7 @@ CI [49795522042](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/4979
 ### P4 continuation — expanded source search
 
 С разрешением на собственные C sources вне прежнего allowlist проверены producer paths и metadata P1A3/P2a/P3, W7/W8 и исходного gold; детальная карта в [P4 audit](p4-ceiling-audit.md#продолжение-p4-поиск-за-исходным-allowlist). Подтверждённого C-only candidate×gold источника пока не найдено; общий gold и C-T emissions не открывались. Нового dispatch, fit, inference, T/VAL/held доступа и решений о потолке не было. Нельзя обобщать результат на неосмотренные ZIP.
+
+### P4 продолжение-2 — резервная ветка
+
+Выдано разрешение на ограниченное чтение mixed при доказанном pre-parse C фильтре. Такой фильтр в существующих gold/emissions loaders отсутствует; отдельно проверенный подход в этой сессии не реализован, поэтому mixed и gold не открывались. [Аудит](p4-ceiling-audit.md#продолжение-2-разрешение-на-фильтрацию-при-загрузке), [decision](p4-ceiling-decision.md#продолжение-2-резервная-ветка): потолок не вычислен, ни одна численная ветка не доказана; нового CI/FULL5 не было.
