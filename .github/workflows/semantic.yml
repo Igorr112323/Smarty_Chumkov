@@ -1,12 +1,12 @@
 name: semantic
 
 on:
-  # Automatic authored-oracle runs only when their dedicated fixture changes.
+  # Automatic runs require a dedicated explicit opt-in path; PR paths are cumulative from base.
   pull_request:
-    paths: ['tests/fixtures/semantic_acceptance.json']
+    paths: ['tests/fixtures/semantic_acceptance.explicit-opt-in']
   push:
     branches: [main]
-    paths: ['tests/fixtures/semantic_acceptance.json']
+    paths: ['tests/fixtures/semantic_acceptance.explicit-opt-in']
   workflow_dispatch:
 
 permissions:
