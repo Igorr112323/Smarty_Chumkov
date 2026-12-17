@@ -71,8 +71,22 @@ jobs:
           sparse-checkout: |
             spanver
             tests/test_p36_engineering.py
+            tools/p36_windows_probe.py
+            artifacts/spanver-0.2.0.zip
+            package.sha256
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
       - name: Synthetic-only risk and directory update/rollback tests
         run: python -m unittest discover -s tests -p test_p36_engineering.py -v
+
+      - name: Windows extracted ZIP and bounded registry/service diff
+        if: matrix.os == 'windows-latest'
+        run: python tools/p36_windows_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.os == 'windows-latest'
+        with:
+          name: p36-windows-probe
+          path: out/p36-windows/windows-probe.json
+          if-no-files-found: warn
+          retention-days: 90
