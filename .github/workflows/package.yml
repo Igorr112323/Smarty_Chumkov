@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      p37_registry_only:
+        description: P37 Windows bounded key paths and baseline
+        type: boolean
+        default: false
       p37_cpu_only:
         description: 'P37 clean CPU-only storage and synthetic inference'
         type: boolean
@@ -40,7 +44,7 @@ concurrency:
 
 jobs:
   reproducible-zip:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -78,7 +82,7 @@ jobs:
           if-no-files-found: error
 
   p36-engineering:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only }}
     name: P36 update rollback synthetic smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -116,7 +120,7 @@ jobs:
           retention-days: 90
 
   p36-saved-windows-receipt:
-    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
+    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -139,7 +143,7 @@ jobs:
           PY
 
   p36-browser:
-    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
+    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -159,7 +163,7 @@ jobs:
         run: PYTHONPATH=. python tools/p36_browser_probe.py
 
   p37-provenance:
-    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
+    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 35
     env:
@@ -190,7 +194,7 @@ jobs:
           if-no-files-found: warn
 
   p37-saved-provenance-receipt:
-    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p37_cpu_only }}
+    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -212,7 +216,7 @@ jobs:
           PY
 
   p37-cpu-storage:
-    if: ${{ inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only }}
+    if: ${{ inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -252,4 +256,27 @@ jobs:
         with:
           name: p37-cpu-storage
           path: out/p37/cpu-storage.json
+          if-no-files-found: warn
+
+  p37-registry-paths:
+    if: ${{ inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools/p37_registry_probe.py
+            artifacts/spanver-0.2.0.zip
+            package.sha256
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -B tools/p37_registry_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p37-registry-paths
+          path: out/p37/registry-paths.json
           if-no-files-found: warn
