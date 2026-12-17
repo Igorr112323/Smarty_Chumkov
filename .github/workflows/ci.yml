@@ -2038,3 +2038,19 @@ jobs:
           git add docs/reports/p28-interface.json docs/reports/p28-performance.json docs/reports/p28-public-scan.json docs/reports/p28-train-functional.json docs/reports/p28-pytest-summary.json docs/reports/p28-package-verification.json
           git commit -m 'Record P28 lab package and functional evidence'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p28-regression-receipt:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p28-regression-receipt' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: '${{ github.token }}'
+          run-id: 50152720928
+          pattern: 'ci-*'
+          path: out/p28-regression-artifacts
+      - name: Publish sanitized actual results
+        run: python tools/p28_regression_receipt.py
