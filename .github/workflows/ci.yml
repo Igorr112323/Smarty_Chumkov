@@ -1576,3 +1576,21 @@ jobs:
           git add docs/reports/p19b-grid-results.json
           git commit -m 'Record P19b dense-grid FULL5 aggregate'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p21b-persist:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p21b-persist' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/download-artifact@v4
+        with: {name: p21b-aggregate, path: out/p21b, run-id: '50055794768', github-token: '${{ github.token }}'}
+      - name: Persist aggregate
+        run: |
+          cp out/p21b/p21b-full5.json docs/reports/p21b-results.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p21b-results.json
+          git commit -m 'Record P21b FULL5 aggregate'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
