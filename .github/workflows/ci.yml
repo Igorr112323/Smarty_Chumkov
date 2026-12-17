@@ -1899,3 +1899,23 @@ jobs:
           git add docs/reports/p26-inference-c-check.json
           git commit -m 'Record P26 source inference C-only parity proof'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p26-inference-failure-receipt:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p26-inference-failure-receipt' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - name: Recover sanitized pre-VAL phase receipt only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir -p out/p26-receipt
+          gh run download 50135166209 --name p26-inference-c-check --dir out/p26-receipt
+          python -c "import json; x=json.load(open('out/p26-receipt/p26-inference-phase.json')); assert x['VAL_opened'] is False; print(x)"
+          cp out/p26-receipt/p26-inference-phase.json docs/reports/p26-inference-first-failure.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p26-inference-first-failure.json
+          git commit -m 'Record P26 inference C-preflight failure phase'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
