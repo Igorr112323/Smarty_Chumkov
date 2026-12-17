@@ -2080,7 +2080,15 @@ jobs:
     permissions: {contents: read}
     steps:
       - uses: actions/checkout@v4
-        with: {ref: '${{ github.sha }}', fetch-depth: 0, persist-credentials: false, lfs: false}
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/p29_classify.py
+            /docs/reports/p28-identity-classification.json
       - name: Restricted P29 exact-path pattern-context classification
         run: python tools/p29_classify.py
       - uses: actions/upload-artifact@v4
