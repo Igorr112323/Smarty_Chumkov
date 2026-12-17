@@ -11,7 +11,7 @@
 | `spanver/api.py` | `GET /`, `/health`, `POST /verify`; web localhost:8765. Исправлен JS-срез через `Array.from`: Python-индексы являются Unicode code points, а не единицами UTF-16. |
 | Пакет | `artifacts/spanver-0.2.0.zip`, Python ≥3.10, **364425 байт** (<600000); манифест `artifacts/package.json`, pin `package.sha256`: `8911b0833d3530d93879ab3362317d729a57fd818ad4966facd4d344a1cee532`. Сборка дважды, byte equality и CRC. CI Python 3.10: [50148289105](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50148289105), source `67ecac0ced8a5dfacceb6bbfe2b420ad283d66b8`; [подтверждение в лабораторном CI](p28-package-verification.json). |
 | Веса | В ZIP нет больших весов; lexical работает без них. Дополнительный model backend требует отдельные зависимости/энкодер; наличие, размер около 530 MB и работу этой поставки P28 не подтверждает. Части `weights/rubert-tiny2` в дереве — другой отдельный комплект, не свидетельство frozen TV0/e6. Поставка весов отдельно разрешена ТЗ п.4.2. |
-| CI | `.github/workflows/package.yml`: push main, PR, ручной запуск; двойная сборка, pin и offline CLI smoke. Релизный tag пока не создаётся: задача 5 открыта. |
+| CI | `.github/workflows/package.yml`: push main, PR, ручной запуск; двойная сборка, pin и offline CLI smoke. Релизный tag `v1.0-stage1-lab` закрепляет сборку и отчёт с раскрытыми исключениями P28-CLOSE. |
 
 ## Проверки и пробелы
 
@@ -60,7 +60,7 @@ Model benchmark job завершился с ошибкой неизменённ�
 
 [Скан истории](repo-cleanliness.md) частичен и фиксирует пути кандидатов; полная чистота не установлена. При обработке patch ошибочно затронут ранее ограниченный локальным доступом AI250, подробности и ограничения в самом отчёте. Доступные профили регрессии [50152720928](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50152720928) выполнились раздельно: Python 3.10 и 3.11 каждый дали в clean **1850 passed / 4 failed / 0 xfailed**, full **2307 passed / 4 failed / 0 xfailed**, без ошибок сбора и skips. Те же четыре failure повторяются в профилях; профили и версии перекрываются, складывать их нельзя. Выделенные V7 профили: current training 167 passed, historical sealed 381, modern current 39, integrity historical 53; [полученные JUnit-счётчики и имена](p28-regression-receipt.json). V6 historical job отдельно завершился ошибкой контроля source drift до численного теста. Полный единый зелёный набор не заявляется: ownership registry разделяет источники и окружения и хранит V6 numerical как sealed historical evidence.
 
-Четыре текущие ошибки — два governance-теста об отсутствии `git push`/`git commit` во всех workflows (нынешние исследовательские workflows предусматривают запись результатов) и два исторических теста прежней формы `metrics.yml` (текущая закрытая конфигурация не разрешает автоматическое переоткрытие метрик). Исправлять эти ожидания удалением защит или вновь разрешать VAL ради зелёного статуса нельзя. Эти узлы ограниченно идентифицированы, но тесты не помечены как passed и их исключение не превращает полный набор в зелёный.
+Четыре ошибки в исходном CI 50152720928 — два governance-теста об отсутствии `git push`/`git commit` во всех workflows (нынешние исследовательские workflows предусматривают запись результатов) и два исторических теста прежней формы `metrics.yml` (текущая закрытая конфигурация не разрешает автоматическое переоткрытие метрик). Исправлять эти ожидания удалением защит или вновь разрешать VAL ради зелёного статуса нельзя. Эти узлы ограниченно идентифицированы, но тесты не помечены как passed и их исключение не превращает полный набор в зелёный.
 
 ## P28-CLOSE — карантин и профиль
 
@@ -70,8 +70,73 @@ Model benchmark job завершился с ошибкой неизменённ�
 
 `bench.yml` переведён на явно названный `--enforce-tz`: максимальный warm на 50k ≤1 с, на каждом 2M сценарии ≤60 с, warm rate 50k/50 ≤.03 с/1000; 1k остаётся отдельной диагностикой. Старый `--enforce`, старые per-scenario результаты и `all_pass` сохранены: исключение короткого model 1k из нового gate — осознанное изменение прицела по решению заказчика, не доказательство, что его warm .054 ≤.03. Оба режима не называются frozen TV0/e6.
 
+## Результат P28-CLOSE и оставшиеся оговорки
+
+[CI 50156899799](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50156899799): каждый full Python 3.10/3.11 — **2307 passed, 0 failed, 4 xfailed**, clean — **1850 passed, 0 failed, 4 xfailed**; 4 xfail — строго указанные выше исключения, одинаковые в перекрывающихся средах. Эти числа не суммируются. Сводка JUnit: [p28-close-regression.json](p28-close-regression.json). Сам CI по-прежнему красный: существующий контроллер требует нулевых skips и считает xfail в JUnit как skip; кроме того, V6 исторический drift job — quarantine. Его guard не ослаблен. Поэтому «все pytest зелёные» не заявляется; пользователь разрешил закрытие с явно перечисленными исключениями. Отдельные исторические и специализированные файлы — в разбивке ниже, а не в счёте full.
+
+[Speed CI 50156365931](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50156365931) оба job success по новому warm TZ gate; старый model `all_pass=false` сохраняется. Текущий source был `1231e40`; [model JSON](p28-close-benchmark-model.json), [lexical JSON](p28-close-benchmark-lexical.json). Короткий model 1k по-прежнему больше .03 с: первичный warm median .054328 с, повтор .052839 с; это не маскируется оценкой rate с 50k. 50k/2M model primary .275542 / 11.005897 с, lexical primary .113813 / 4.350777 с; исходные cold и условия выше.
+
+Согласованная заказчиком область проверки репозитория исключает защищённые payload. 28 путей из первичного списка совпадений пока не классифицированы; их [список и denylist](repo-cleanliness.md) сохранены. Личные данные в безопасной выборке исходников не подтверждены; неизвестные пути не выдаются за личные и не удалялись, решение о дальнейших действиях за заказчиком.
+
+По инструкции P28-CLOSE задача 5 закрывается с этими раскрытыми исключениями; это не означает полную проверку всех исторических данных, положительный CI целиком или приёмку научруком. Пакет lexical не идентифицирован как frozen TV0/e6.
+
 ## Непосредственно остаётся
 
-Квалифицировать разрешённые профили регрессии и исторические sealed evidence без открытия VAL/held, разобраться с обнаруженными ошибками, а также согласовать границы полной проверки истории без доступа к закрытым данным; только после этого решать вопрос закрытия задачи 5 и релизного tag. Ручной браузер не является блокером по решению заказчика. Разрешение на метрики не предполагается. Формулировку о полном завершении сейчас не применять.
+Ручной браузер — по инструкции, не блокер по решению заказчика. Неоднозначные пути остаются на решение заказчика; результаты и quarantine выше. Новые метрики на VAL/held не разрешены.
 
 Исследовательский контекст: frozen TV0/e6 external TRAIN outer-OOF `.369230769`; P25 `.375` — adaptive TRAIN outer-OOF; P26 `.306122` — однократный исторически использованный VAL; `.694/.304` — референс, требующий подтверждения научрука. Эти значения не являются качеством доставленного lexical runtime.
+
+## Полная разбивка owner-владельцев за пределами clean/full
+
+Registry: `data/ci_test_ownership.json`, 206 файлов: clean 125, full 34, остальные 47 ниже. Это census файлов, не число тестов; source и среды различаются. Не запускались protected-метрики и не исполнялся sealed numerical файл. Успешные job не превращаются в новые pytest PASS там, где использован только исторический guard.
+
+
+- **annotation-browser** (1): соответствующий профиль job в CI 50156899799 success; исторический/current scope не смешивать. Файлы: `tests/test_new_human_v6_browser.py`.
+
+- **p1a3-ac-evidence** (1): не запускался: отдельный научный evidence owner вне P28. Файлы: `tests/test_v7_ac_saved_evidence.py`.
+
+- **p1b-design-historical** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_v7_greedy_set_spec.py`.
+
+- **retained-auto_label_qc_plan_v6** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_auto_label_qc_plan_v6.py`.
+
+- **retained-contract40_completion_v6** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_contract40_completion_v6.py`.
+
+- **retained-contract40_existing_audit_v6** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_contract40_existing_audit_v6.py`.
+
+- **retained-contract40_reporting_v6** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_contract40_reporting_v6.py`.
+
+- **retained-contract40_v6** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_contract40_v6.py`.
+
+- **retained-qc_ordinary_v6** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_qc_ordinary_v6.py`.
+
+- **retained-qc_preflight_completion_v6** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_qc_preflight_completion_v6.py`.
+
+- **retained-qc_target_completion_v6** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_qc_target_completion_v6.py`.
+
+- **retained-stage1_modern_encoder** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_stage1_modern_encoder.py`.
+
+- **retained-v7_engineering_pilot** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_v7_engineering_pilot.py`.
+
+- **retained-v7_engineering_pilot_002** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_v7_engineering_pilot_002.py`.
+
+- **retained-v7_preparation** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_v7_preparation.py`.
+
+- **retained-v7_window_scope** (1): исторический/retained owner по registry; отдельного нового pytest в этом CI нет. Файлы: `tests/test_v7_window_scope.py`.
+
+- **semantic** (1): не повторялся: запрет новой метрической волны; ручной браузер не требуется. Файлы: `tests/test_semantic_acceptance.py`.
+
+- **v6-historical** (1): retired/quarantine: source-drift job failed до pytest; guard неизменён. Файлы: `tests/test_final_campaign_v6.py`.
+
+- **v6-numerical-sealed-evidence** (1): исторический sealed evidence, новый numeric pytest запрещён. Файлы: `tests/test_final_numeric_v6.py`.
+
+- **v7-integrity-historical** (1): соответствующий профиль job в CI 50156899799 success; исторический/current scope не смешивать. Файлы: `tests/test_v7_integrity.py`.
+
+- **v7-modern-current** (4): соответствующий профиль job в CI 50156899799 success; исторический/current scope не смешивать. Файлы: `tests/test_v7_common_fit.py`, `tests/test_v7_token_model.py`, `tests/test_v7_wave5_boundary.py`, `tests/test_v7_wave5_fit.py`.
+
+- **v7-sealed-historical** (16): соответствующий профиль job в CI 50156899799 success; исторический/current scope не смешивать. Файлы: `tests/test_v7_legal_prepare.py`, `tests/test_v7_next_product_sweep.py`, `tests/test_v7_parallel_product_sweep.py`, `tests/test_v7_wave5.py`, `tests/test_v7_wave5_close.py`, `tests/test_v7_wave5_finish.py`, `tests/test_v7_wave5_last_close.py`, `tests/test_v7_wave5_mechanical_close.py`, `tests/test_v7_wave6_common.py`, `tests/test_v7_wave6_finish.py`, `tests/test_v7_wave6_recovery.py`, `tests/test_v7_wave7_error_navigation.py`, `tests/test_v7_wave7_error_results.py`, `tests/test_v7_wave7_selection.py`, `tests/test_v7_wave7_selection_continue.py`, `tests/test_v7_wave8_fixed_policy_gate.py`.
+
+- **v7-training-current** (2): соответствующий профиль job в CI 50156899799 success; исторический/current scope не смешивать. Файлы: `tests/test_v7_checkpoint.py`, `tests/test_v7_streaming_mil.py`.
+
+- **v7-training-historical** (1): соответствующий профиль job в CI 50156899799 success; исторический/current scope не смешивать. Файлы: `tests/test_v7_training_infrastructure.py`.
+
+- **v7-wave2-current** (4): соответствующий профиль job в CI 50156899799 success; исторический/current scope не смешивать. Файлы: `tests/test_v7_fit_engine.py`, `tests/test_v7_learning.py`, `tests/test_v7_runtime_continuation.py`, `tests/test_v7_stacking.py`.
