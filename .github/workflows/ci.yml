@@ -1454,3 +1454,26 @@ jobs:
           git add docs/reports/p19b-diagnostic.json
           git commit -m 'Record P19b own-C aggregate diagnostics'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p21b-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p21b-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install scientific dependencies
+        run: |
+          python -m pip install 'torch==2.5.1' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers==4.46.3' 'huggingface-hub==0.26.5' 'sentencepiece==0.2.0' 'numpy==1.26.4' 'onnxruntime==1.22.1'
+      - name: English fit, five C policies then T
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p21b_full5.py
+      - name: Preserve aggregate only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: p21b-aggregate, path: 'out/p21b-*.json', retention-days: 30, if-no-files-found: warn}
