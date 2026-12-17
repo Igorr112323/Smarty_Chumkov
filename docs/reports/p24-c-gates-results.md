@@ -47,3 +47,7 @@ Two input-only alternatives, never gold-boundary snapping: expand span to inters
 Conditional FULL5 is **not run**: the request simultaneously says not to open T on this step and requests T-based FULL5 after a passing gate. A separate clarification is needed before T; this is an incomplete branch, not a scientific negative or a winning result. VAL and held remain closed. P3 other-system gap remains unresolved under the no-fit constraint.
 
 CI C battery `50124137926` job `154553859114`; token-source and gap `50125906654` job `154560048473`; snap C `50125032405` job `154557006453`. Each indicated job succeeded; workflow-level status includes unrelated jobs. Details [C JSON](p24-c-gates.json), [gap JSON](p24-encoder-gap-c.json).
+
+## Subsequent authorized P24-A T closure
+
+The user subsequently resolved the T authorization and allowed the fixed P24-A FULL5. It is now complete: [results and matrices](p24a-results.md), [access journal](p24a-access-journal.json), CI 50127498305 job 154565627221. Zero spans changed on T; same .369230769/.313318452 as frozen. The preceding pending-authorization sentence records the earlier state and is superseded. No VAL/held opened; P3 missing-system limitations remain.

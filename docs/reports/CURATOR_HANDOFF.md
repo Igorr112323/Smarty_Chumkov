@@ -68,3 +68,7 @@ See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campa
 ### P24 C-only continuation pending
 
 See [P24 report](p24-c-gates-results.md). Gate A passed with 8 near-boundary own-C FP, but C-selected token snap did not increase span F1; no T was opened in view of the explicit T ban in the request. Conditional FULL5 needs clarification. Upstream frozen encoder own-C token probabilities are stored with provenance; they are not the final native GBM posterior. No P24 scientific negative is asserted.
+
+### P24-A authorization resolved; fixed-policy FULL5 closed
+
+User provided T authorization. [FULL5](p24a-results.md), CI 50127498305 job 154565627221: 0 T spans changed; 72/105/141 and .369230769/.313318452, equal to frozen. No winner, VAL/held closed. The earlier pending-authorization note is superseded. Remaining P24 P3 N/A is not a negative finding; no further classes without separate authorization.

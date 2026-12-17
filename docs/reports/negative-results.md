@@ -891,3 +891,7 @@ See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campa
 ### P22–P23 gate-only addendum
 
 [P22](p22-gate-results.md): token AUC .529564, answer AUC .650591 after 256/256 full-document EN chunk training; preregistered joint C gate fails. Answer-level separation exists in this exploratory statistic; no P22 T. [P23](p23-gate-results.md): emitted frozen TP/FP 68/93; best pooled candidate AUC .557559 (P9), so **complementarity gate failed**, no P23 T or veto evaluation. Both are adaptive TRAIN and neither is evidence about all related approaches. CI 50095230864 and 50106294451; no new VAL, held closed. [Campaign consolidation](campaign-final-2026-12.md#p22p23-gate-addendum).
+
+### P24-A fixed C-selected boundary snap
+
+[Authorized FULL5](p24a-results.md): the single composite identity/shrink/identity/identity/identity policy changed zero T spans; pooled 72/105/141, .369230769/.313318452, identical to frozen. C had changed one span but no span F1 gain. Completed negative for this registered policy, not every boundary adjustment. Adaptive TRAIN; CI 50127498305 job 154565627221; no VAL/held. Other P24 fallback and upstream-token limitations remain in [C report](p24-c-gates-results.md).

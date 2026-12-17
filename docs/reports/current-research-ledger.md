@@ -189,3 +189,7 @@ See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campa
 ### P24 — C battery; continuation pending
 
 [P24 C results](p24-c-gates-results.md): gate A passes (8 own-C FP in [.3,.5)); gold-free snap C chose shrink only fold 1, pooled span F1 unchanged. Upstream encoder gap 1–3 stays below frozen C; GBM fallback 16 TP/37 FP fails the registered clean-FP criterion. P9/P16a/P17 fallback not measured without forbidden fit. T is not opened: conditional FULL5 conflicts with the same request's explicit T prohibition and requires clarification; do not classify incomplete P24 as a full negative. CI 50124137926 / 50125906654 / 50125032405.
+
+### P24-A target authorization resolved — complete
+
+The pending T authorization was provided; the fixed prior C choices produced 0 changed T spans. [FULL5 matrices](p24a-results.md), CI 50127498305 job 154565627221: 72/105/141, .369230769/.313318452, equal to frozen; Δ vs GBM+small +.002738623/+.005580357. Adaptive TRAIN, no winner, no VAL/held. [Canary and access journal](p24a-access-journal.json). Earlier P24 P3 N/A limitations remain; no claim all fallback methods are negative.
