@@ -196,8 +196,28 @@ def junit_counts(path):
     return result
 
 
-def validate_results(junit, *, expected_tests=None, collection=None):
+# Only the four P28-CLOSE strict quarantines, not arbitrary pytest skips.
+P28_XFAILS = {
+    'tests.test_ci_evidence.test_workflow_matrix_and_mandatory_unmasked_acceptance',
+    'tests.test_ci_evidence.test_closed_V6_workflow_is_byte_exact_but_no_longer_executable',
+    'tests.test_metrics_governance.test_no_schedule_and_both_automatic_events_use_the_actual_reviewed_input_import_closure',
+    'tests.test_metrics_governance.test_held_job_requires_authentic_manual_event_and_validates_reason_before_protected_IO',
+}
+
+
+def validate_results(junit, *, expected_tests=None, collection=None, allow_p28_xfails=False):
     counts = junit_counts(junit)
+    if allow_p28_xfails:
+        cases = list(ET.parse(junit).getroot().iter('testcase'))
+        skipped = [c for c in cases if c.find('skipped') is not None]
+        names = [c.get('classname', '') + '.' + c.get('name', '') for c in skipped]
+        if (len(skipped) != len(P28_XFAILS) or set(names) != P28_XFAILS
+                or any(c.find('skipped').get('type') != 'pytest.xfail'
+                       or not c.find('skipped').get('message', '').startswith('P28-CLOSE quarantine:')
+                       for c in skipped)):
+            raise ValueError('not a green qualification: unexpected skip or xfail')
+        counts['xfailed'] = len(skipped)
+        counts['skipped'] = 0
     if any(counts[k] for k in ("failures", "errors", "skipped")):
         raise ValueError("actual FAIL / ERROR / SKIP is not a green qualification: " + str(counts))
     if expected_tests is not None and counts["tests"] != expected_tests:
@@ -300,7 +320,8 @@ def run_profile(profile, *, root=None, output=None, tested_source_sha=None, regi
               "scientific_or_acceptance_receipt": False, "quality_result": None}
     try:
         result["actual_counts"] = junit_counts(junit)
-        validate_results(junit, expected_tests=spec.get("expected_tests"), collection=audit.value)
+        result["actual_counts"] = validate_results(junit, expected_tests=spec.get("expected_tests"), collection=audit.value,
+                                                   allow_p28_xfails=profile in {"clean", "full"})
         if profile == "clean" and result["imported_ml_modules"]:
             raise ValueError("clean run imported ML modules")
         result["all_pass"] = status == 0

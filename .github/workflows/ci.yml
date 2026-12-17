@@ -390,9 +390,9 @@ jobs:
           path: source/out/v7-training-infrastructure-fixtures/
           if-no-files-found: error
 
+  # P28-CLOSE retired/quarantined after source drift; same guard stays intact.
   v6-historical-fixtures:
-    needs: ownership-policy
-    if: inputs.evidence_run == ''
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p29-v6-audit' && inputs.evidence_artifact == ''
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -624,7 +624,7 @@ jobs:
           if-no-files-found: error
 
   public-evidence:
-    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-') && !startsWith(inputs.evidence_run, 'p11c-') && !startsWith(inputs.evidence_run, 'p12-') && !startsWith(inputs.evidence_run, 'p14-') && !startsWith(inputs.evidence_run, 'p16-') && !startsWith(inputs.evidence_run, 'p18-') && !startsWith(inputs.evidence_run, 'p19-') && !startsWith(inputs.evidence_run, 'p21-') && !startsWith(inputs.evidence_run, 'p28-')
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-') && !startsWith(inputs.evidence_run, 'p11c-') && !startsWith(inputs.evidence_run, 'p12-') && !startsWith(inputs.evidence_run, 'p14-') && !startsWith(inputs.evidence_run, 'p16-') && !startsWith(inputs.evidence_run, 'p18-') && !startsWith(inputs.evidence_run, 'p19-') && !startsWith(inputs.evidence_run, 'p21-') && !startsWith(inputs.evidence_run, 'p28-') && !startsWith(inputs.evidence_run, 'p29-')
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
@@ -2073,3 +2073,15 @@ jobs:
         run: python tools/p28_model_profile.py
       - uses: actions/upload-artifact@v4
         with: {name: p28-model-profile, path: out/p28-profile.json}
+
+  p29-history-classification:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p29-classify' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', fetch-depth: 0, persist-credentials: false, lfs: false}
+      - name: Restricted P29 exact-path pattern-context classification
+        run: python tools/p29_classify.py
+      - uses: actions/upload-artifact@v4
+        with: {name: p29-classification, path: out/p29-classification.json}

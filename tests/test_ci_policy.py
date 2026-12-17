@@ -161,6 +161,25 @@ def test_missing_junit_false_zero_and_collection_failures_are_fail_closed(tmp_pa
         c.validate_results(path, collection=collection)
 
 
+
+def test_only_the_four_recorded_strict_xfails_are_accepted(tmp_path):
+    path = tmp_path / 'xfails.xml'
+    root = ET.Element('testsuite', tests='4', failures='0', errors='0', skipped='4')
+    for node in sorted(c.P28_XFAILS):
+        cls, name = node.rsplit('.', 1)
+        case = ET.SubElement(root, 'testcase', classname=cls, name=name)
+        ET.SubElement(case, 'skipped', type='pytest.xfail', message='P28-CLOSE quarantine: authored fixture')
+    ET.ElementTree(root).write(path)
+    got = c.validate_results(path, allow_p28_xfails=True)
+    assert got == {'tests': 4, 'passed': 0, 'failures': 0, 'errors': 0, 'skipped': 0, 'xfailed': 4}
+    with pytest.raises(ValueError, match='not a green'):
+        c.validate_results(path)  # ordinary profiles remain fail-closed
+    root.find('testcase/skipped').set('type', 'pytest.skip')
+    ET.ElementTree(root).write(path)
+    with pytest.raises(ValueError, match='unexpected skip'):
+        c.validate_results(path, allow_p28_xfails=True)
+
+
 def test_training_five_and_thirteen_are_a_whole_file_partition_not_skips():
     data = c.load_registry()
     current = data['profiles']['v7-training-current']
