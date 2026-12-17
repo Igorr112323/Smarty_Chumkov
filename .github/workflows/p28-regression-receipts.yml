@@ -1,0 +1,20 @@
+name: P28 regression receipt
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  summarize:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: '${{ github.token }}'
+          run-id: 50152720928
+          pattern: 'ci-*'
+          path: out/p28-regression-artifacts
+      - name: Publish sanitized actual results
+        run: python tools/p28_regression_receipt.py
