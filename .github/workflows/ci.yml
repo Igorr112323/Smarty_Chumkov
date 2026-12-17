@@ -1919,3 +1919,30 @@ jobs:
           git add docs/reports/p26-inference-first-failure.json
           git commit -m 'Record P26 inference C-preflight failure phase'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p26-val-once:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p26-val-once' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt -r requirements-v7-wave5.txt onnxruntime==1.22.1
+      - name: Single authorized VAL, fixed paired evaluator
+        env: {GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', SPANVER_ACCEPTANCE: '1'}
+        run: python tools/p26_val_once.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p26-val-aggregate-journal, path: 'out/p26-val-*.json*', retention-days: 30, if-no-files-found: warn}
+      - name: Persist VAL aggregate and access journal
+        run: |
+          cp out/p26-val-result.json docs/reports/p26-val-result.json
+          cp out/p26-val-access-journal.jsonl docs/reports/p26-val-access-journal.jsonl
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p26-val-result.json docs/reports/p26-val-access-journal.jsonl
+          git commit -m 'Record P26 single authorized VAL aggregate and access journal'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
