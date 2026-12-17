@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      browser_only:
+        description: 'Run only the synthetic headless UI probe'
+        type: boolean
+        default: false
       receipt_only:
         description: 'Publish only the saved P36 Windows probe from run 50181617376'
         type: boolean
@@ -24,7 +28,7 @@ concurrency:
 
 jobs:
   reproducible-zip:
-    if: ${{ !inputs.receipt_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -62,7 +66,7 @@ jobs:
           if-no-files-found: error
 
   p36-engineering:
-    if: ${{ !inputs.receipt_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only }}
     name: P36 update rollback synthetic smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -121,3 +125,23 @@ jobs:
           text = json.dumps(value, ensure_ascii=True, separators=(',', ':'))
           print('::notice title=P36-Windows-Receipt::' + text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
           PY
+
+  p36-browser:
+    if: ${{ inputs.browser_only && !inputs.receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools/p36_browser_probe.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install playwright==1.49.1
+      - name: Headless synthetic local web interaction
+        run: PYTHONPATH=. python tools/p36_browser_probe.py
