@@ -3,9 +3,21 @@
   "scope": "Historical public workflow job metadata and committed workflow/source only; no dataset or protected artifact opened",
   "status": "STOP: prior protected structural read established; zero prior reads not established",
   "metadata_access_journal": [
-    {"source": "GitHub Actions API, run 47175887634 and job 144501526921", "kind": "run and step metadata", "protected_payload_opened": false},
-    {"source": "git commit 7ab3c3227bdad4f2514bbca6e883a783dae8a301, .github/workflows/metrics.yml and tools/freeze_data.py", "kind": "source code only", "protected_payload_opened": false},
-    {"source": "data/frozen_manifest.json", "kind": "published manifest metadata", "protected_payload_opened": false}
+    {
+      "source": "GitHub Actions API, run 47175887634 and job 144501526921",
+      "kind": "run and step metadata",
+      "protected_payload_opened": false
+    },
+    {
+      "source": "git commit 7ab3c3227bdad4f2514bbca6e883a783dae8a301, .github/workflows/metrics.yml and tools/freeze_data.py",
+      "kind": "source code only",
+      "protected_payload_opened": false
+    },
+    {
+      "source": "data/frozen_manifest.json",
+      "kind": "published manifest metadata",
+      "protected_payload_opened": false
+    }
   ],
   "counterexample": {
     "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47175887634/job/144501526921",
@@ -18,12 +30,16 @@
     "step_conclusion": "success",
     "command": "python tools/freeze_data.py --acceptance --reason <nonempty reason> --out out/data",
     "source_evidence": "tools/freeze_data.py at the run commit invokes log_access for protected sources, reads artifacts/gold1200_v3.jsonl through read_jsonl, selects test/extra rows, constructs and writes held351_v4.jsonl",
-    "quality_step_conclusions": {"held_prediction": "skipped", "held_target_gates": "skipped"},
+    "quality_step_conclusions": {
+      "held_prediction": "skipped",
+      "held_target_gates": "skipped"
+    },
     "interpretation": "The historical data-freeze did read protected source rows and write v4 before the proposed P36-P39 blind run, but job metadata shows no held prediction or target-gate evaluation in this run. This predates the V6 final-numerical plan and does not by itself establish that held influenced model development. It nevertheless disproves an unqualified assertion of zero pre-measurement protected reads."
   },
   "historical_access_journal_artifact": "At this run commit, freeze default wrote out/data/access.jsonl; the workflow upload lists did not include that file. The individual historical journal record was not retrieved; conclusion derives from the successful step plus versioned source and outputs, not from a claim of an examined journal record.",
   "all_campaign_journals_enumerated": false,
   "why_not": "Stopped on decisive historical counterexample; no assertion made about the number of reads within the later V6 campaign or completeness of available logs.",
   "historical_structural_run_is_p39_measurement": false,
-  "p39_held_measurement_attempt_consumed": false
+  "p39_held_measurement_attempt_consumed": false,
+  "p40_correction": "P39 incorrectly stated the default log path was out/data/access.jsonl: main() supplies --access-log default out/acceptance/access.jsonl, which the historical acceptance-evidence artifact upload includes. The journal contents have not been opened or verified."
 }
