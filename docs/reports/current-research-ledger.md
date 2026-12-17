@@ -185,3 +185,7 @@ See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campa
 ### P22–P23 gate-only addendum
 
 [P22](p22-gate-results.md): token AUC .529564, answer AUC .650591 after 256/256 full-document EN chunk training; preregistered joint C gate fails. Answer-level separation exists in this exploratory statistic; no P22 T. [P23](p23-gate-results.md): emitted frozen TP/FP 68/93; best pooled candidate AUC .557559 (P9), so **complementarity gate failed**, no P23 T or veto evaluation. Both are adaptive TRAIN and neither is evidence about all related approaches. CI 50095230864 and 50106294451; no new VAL, held closed. [Campaign consolidation](campaign-final-2026-12.md#p22p23-gate-addendum).
+
+### P24 — C battery; continuation pending
+
+[P24 C results](p24-c-gates-results.md): gate A passes (8 own-C FP in [.3,.5)); gold-free snap C chose shrink only fold 1, pooled span F1 unchanged. Upstream encoder gap 1–3 stays below frozen C; GBM fallback 16 TP/37 FP fails the registered clean-FP criterion. P9/P16a/P17 fallback not measured without forbidden fit. T is not opened: conditional FULL5 conflicts with the same request's explicit T prohibition and requires clarification; do not classify incomplete P24 as a full negative. CI 50124137926 / 50125906654 / 50125032405.
