@@ -1,0 +1,83 @@
+{
+  "backend": "existing lexical default, not frozen TV0/e6",
+  "workload": "fixed repetitive Russian synthetic fixture from tools/benchmark_protocol.py; separate process; cold initialization and warmed runs; timing includes verify only",
+  "platform": "Linux-6.8.0-1077-azure-x86_64-with-glibc2.35",
+  "python": "3.11.18",
+  "cpu_count": 4,
+  "rows": [
+    {
+      "answer_chars": 1000,
+      "document_chars": 1000,
+      "limit_seconds": 0.03,
+      "cold_seconds": 0.05604855599995062,
+      "samples_seconds": [
+        0.01755773499996849,
+        0.017235951999964527,
+        0.017371575999959532,
+        0.017491280000058396,
+        0.017475240999942798
+      ],
+      "median_seconds": 0.017475240999942798,
+      "max_seconds": 0.01755773499996849,
+      "runs": 5,
+      "spans": 0,
+      "status": "measured",
+      "cold_within_limit": false,
+      "all_warm_within_limit": true
+    },
+    {
+      "answer_chars": 50000,
+      "document_chars": 50000,
+      "limit_seconds": 1.0,
+      "cold_seconds": 0.15294910700004039,
+      "samples_seconds": [
+        0.11310880299993187,
+        0.11381343400000787,
+        0.11513950899995962,
+        0.11308261499993932,
+        0.11493399300002238
+      ],
+      "median_seconds": 0.11381343400000787,
+      "max_seconds": 0.11513950899995962,
+      "runs": 5,
+      "spans": 0,
+      "status": "measured",
+      "cold_within_limit": true,
+      "all_warm_within_limit": true
+    },
+    {
+      "answer_chars": 1000,
+      "document_chars": 2000000,
+      "limit_seconds": 60.0,
+      "cold_seconds": 2.4220983709999473,
+      "samples_seconds": [
+        2.3488286890000154
+      ],
+      "median_seconds": 2.3488286890000154,
+      "max_seconds": 2.3488286890000154,
+      "runs": 1,
+      "spans": 1,
+      "status": "measured",
+      "cold_within_limit": true,
+      "all_warm_within_limit": true
+    },
+    {
+      "answer_chars": 2000000,
+      "document_chars": 2000000,
+      "limit_seconds": 60.0,
+      "cold_seconds": 4.513670600999944,
+      "samples_seconds": [
+        4.350776709000002
+      ],
+      "median_seconds": 4.350776709000002,
+      "max_seconds": 4.350776709000002,
+      "runs": 1,
+      "spans": 0,
+      "status": "measured",
+      "cold_within_limit": true,
+      "all_warm_within_limit": true
+    }
+  ],
+  "held_opened": false,
+  "VAL_opened": false
+}
