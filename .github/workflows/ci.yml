@@ -1789,3 +1789,38 @@ jobs:
           git add docs/reports/p24a-results.json docs/reports/p24a-access-journal.json
           git commit -m 'Record P24-A authorized FULL5 and C T access journal'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p25-fallback:
+    if: github.event_name == 'workflow_dispatch' && (inputs.evidence_run == 'p25-fallback-c' || inputs.evidence_run == 'p25-fallback-t') && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: C-only grid or fixed-vector target FULL5
+        env: {GH_TOKEN: '${{ github.token }}', EVIDENCE_RUN: '${{ inputs.evidence_run }}'}
+        run: |
+          if [ "$EVIDENCE_RUN" = p25-fallback-c ]; then python tools/p25_fallback.py C; else python tools/p25_fallback.py T; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p25-aggregate-and-journal, path: 'out/p25-*.json', retention-days: 30, if-no-files-found: warn}
+      - name: Persist aggregates before next phase
+        env: {EVIDENCE_RUN: '${{ inputs.evidence_run }}'}
+        run: |
+          if [ "$EVIDENCE_RUN" = p25-fallback-c ]; then
+            cp out/p25-c-selection.json docs/reports/p25-c-selection.json
+            sha256sum docs/reports/p25-c-selection.json | cut -d ' ' -f 1 > docs/reports/p25-c-selection.sha256
+            git add docs/reports/p25-c-selection.json docs/reports/p25-c-selection.sha256
+          else
+            cp out/p25-full5.json docs/reports/p25-full5.json
+            cp out/p25-access-journal.json docs/reports/p25-access-journal.json
+            git add docs/reports/p25-full5.json docs/reports/p25-access-journal.json
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record P25 fixed phase aggregate and access journal'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
