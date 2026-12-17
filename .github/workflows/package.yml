@@ -5,9 +5,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      receipt_only:
+        description: 'Publish only the saved P36 Windows probe from run 50181617376'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 env:
   SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -18,6 +24,7 @@ concurrency:
 
 jobs:
   reproducible-zip:
+    if: ${{ !inputs.receipt_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -55,6 +62,7 @@ jobs:
           if-no-files-found: error
 
   p36-engineering:
+    if: ${{ !inputs.receipt_only }}
     name: P36 update rollback synthetic smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -90,3 +98,26 @@ jobs:
           path: out/p36-windows/windows-probe.json
           if-no-files-found: warn
           retention-days: 90
+
+  p36-saved-windows-receipt:
+    if: ${{ inputs.receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Download only previously saved synthetic Windows receipt
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50181617376
+          name: p36-windows-probe
+          path: p36-receipt
+      - name: Publish the saved aggregate receipt in a Check annotation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('p36-receipt/windows-probe.json')
+          value = json.loads(p.read_text(encoding='utf-8'))
+          text = json.dumps(value, ensure_ascii=True, separators=(',', ':'))
+          print('::notice title=P36-Windows-Receipt::' + text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          PY
