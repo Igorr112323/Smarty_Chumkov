@@ -1664,3 +1664,21 @@ jobs:
           git push origin HEAD:arena/a09b0669-smarty-chumkov
       - uses: actions/upload-artifact@v4
         with: {name: p23-gate-summary, path: out/p23-gate.json, retention-days: 30, if-no-files-found: error}
+
+  p22-gate-persist:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p22-gate-persist' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/download-artifact@v4
+        with: {name: p22-gate-summary, path: out/p22, run-id: '50095230864', github-token: '${{ github.token }}'}
+      - name: Persist aggregate
+        run: |
+          cp out/p22/p22-gate.json docs/reports/p22-gate.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p22-gate.json
+          git commit -m 'Record P22 own-C aggregate gate'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
