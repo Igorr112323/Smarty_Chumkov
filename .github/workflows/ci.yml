@@ -1392,3 +1392,22 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with: {name: p20-recovery, path: 'out/p20-full5.json', retention-days: 30, if-no-files-found: warn}
+
+  p20-recovery-persist:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-recovery-persist' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/download-artifact@v4
+        with: {name: p20-recovery, path: out/recovery, run-id: '50023166657', github-token: '${{ github.token }}'}
+      - name: Record aggregate directly in repository
+        run: |
+          cp out/recovery/p20-full5.json docs/reports/p20-recovered-results.json
+          python -m json.tool docs/reports/p20-recovered-results.json >/dev/null
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p20-recovered-results.json
+          git commit -m 'Record P20 recovered FULL5 aggregate from CI'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
