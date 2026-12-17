@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      provenance_receipt_only:
+        description: 'Publish saved P37 provenance only'
+        type: boolean
+        default: false
       provenance_only:
         description: 'P37 source-only frozen/P26/GBM hash audit, no dataset or mixed cache'
         type: boolean
@@ -32,7 +36,7 @@ concurrency:
 
 jobs:
   reproducible-zip:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -70,7 +74,7 @@ jobs:
           if-no-files-found: error
 
   p36-engineering:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only }}
     name: P36 update rollback synthetic smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -108,7 +112,7 @@ jobs:
           retention-days: 90
 
   p36-saved-windows-receipt:
-    if: ${{ inputs.receipt_only && !inputs.provenance_only }}
+    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -131,7 +135,7 @@ jobs:
           PY
 
   p36-browser:
-    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only }}
+    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -151,7 +155,7 @@ jobs:
         run: PYTHONPATH=. python tools/p36_browser_probe.py
 
   p37-provenance:
-    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only }}
+    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 35
     env:
@@ -180,3 +184,25 @@ jobs:
           name: p37-held-provenance
           path: out/p37/held-provenance.json
           if-no-files-found: warn
+
+  p37-saved-provenance-receipt:
+    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50183843852
+          name: p37-held-provenance
+          path: p37-receipt
+      - name: Publish compressed saved receipt in bounded annotations
+        run: |
+          python - <<'PY'
+          import base64,zlib
+          from pathlib import Path
+          raw=Path('p37-receipt/held-provenance.json').read_bytes()
+          text=base64.b64encode(zlib.compress(raw,9)).decode('ascii')
+          chunks=[text[i:i+2500] for i in range(0,len(text),2500)]
+          for i,chunk in enumerate(chunks): print(f'::notice title=P37-Receipt-{i+1:03d}-of-{len(chunks):03d}::{chunk}')
+          PY
