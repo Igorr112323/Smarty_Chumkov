@@ -1,0 +1,68 @@
+{
+  "platform": "Windows-10-10.0.26100-SP0",
+  "python": "3.10.11",
+  "scope": "extracted ZIP lexical synthetic CLI; two CPU affinity; hashes only for three complete queried registry subtrees, and names-only service snapshot",
+  "zip_sha256": "8f4adafd08690fb38ff91610e9703bc751d2124c80b20fada4316901500f1262",
+  "cli": {
+    "returncode": 0,
+    "valid": true,
+    "cpu_affinity_count": 2
+  },
+  "registry": {
+    "HKCU\\Software": {
+      "before": {
+        "returncode": 0,
+        "stdout_bytes": 643529,
+        "sha256": "b496657127097b3fe683dda2d70cf4d5e55f52572807c190c1d430e95112e4f1"
+      },
+      "after": {
+        "returncode": 0,
+        "stdout_bytes": 646178,
+        "sha256": "25d5e328824f43f2783f97532aca3a06c237567582a92ad260a6d097bf9eed8b"
+      },
+      "identical": false
+    },
+    "HKLM\\SOFTWARE": {
+      "before": {
+        "returncode": null,
+        "error": "timeout"
+      },
+      "after": {
+        "returncode": null,
+        "error": "timeout"
+      },
+      "identical": false
+    },
+    "HKLM\\SYSTEM\\CurrentControlSet\\Services": {
+      "before": {
+        "returncode": 0,
+        "stdout_bytes": 1682041,
+        "sha256": "f720fa232b25bf534d373937bf598e8bcbae84e99e7717688e826cf33fa61322"
+      },
+      "after": {
+        "returncode": 0,
+        "stdout_bytes": 1682041,
+        "sha256": "62d6af573bd06f93ff0aba07809dbf6e4ff426f8319a327e9f836958ca18f7bc"
+      },
+      "identical": false
+    }
+  },
+  "services": {
+    "before": {
+      "returncode": 0,
+      "service_count": 259,
+      "names_sha256": "0e9a6f046305a02e95a1b4a1fb9f4738eb56b8302ff92abca15fcfae557e7980"
+    },
+    "after": {
+      "returncode": 0,
+      "service_count": 259,
+      "names_sha256": "0e9a6f046305a02e95a1b4a1fb9f4738eb56b8302ff92abca15fcfae557e7980"
+    },
+    "identical": true
+  },
+  "no_changed_hash_in_checked_scope": false,
+  "notes": "reg query success does not prove accessible subkeys were exhaustive; no process isolation/Windows 10 fixed version; simultaneous runner changes may affect differences; no model, browser, 2M or RAM-limit checks.",
+  "source_run": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50181617376",
+  "receipt_run": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50182722469",
+  "interpretation": "Changes in broad registry hashes do not identify their cause or prove the application modified keys; HKLM SOFTWARE timed out. No registry values retained."
+}
