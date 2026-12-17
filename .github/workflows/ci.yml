@@ -1946,3 +1946,38 @@ jobs:
           git add docs/reports/p26-val-result.json docs/reports/p26-val-access-journal.jsonl
           git commit -m 'Record P26 single authorized VAL aggregate and access journal'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p27-variance:
+    if: github.event_name == 'workflow_dispatch' && (inputs.evidence_run == 'p27-variance-c' || inputs.evidence_run == 'p27-variance-t') && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: P27 C fit and selection or frozen-policy T, no VAL or held
+        env: {GH_TOKEN: '${{ github.token }}', EVIDENCE_RUN: '${{ inputs.evidence_run }}'}
+        run: |
+          if [ "$EVIDENCE_RUN" = p27-variance-c ]; then python tools/p27_variance.py C; else python tools/p27_variance.py T; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p27-aggregate-or-receipt, path: 'out/p27-*.json*', retention-days: 30, if-no-files-found: warn}
+      - name: Persist immutable C policies or full TRAIN aggregate
+        env: {EVIDENCE_RUN: '${{ inputs.evidence_run }}'}
+        run: |
+          if [ "$EVIDENCE_RUN" = p27-variance-c ]; then
+            cp out/p27-c-selection.json docs/reports/p27-c-selection.json
+            cp out/p27-heads-policies.json.gz docs/reports/p27-heads-policies.json.gz
+            git add docs/reports/p27-c-selection.json docs/reports/p27-heads-policies.json.gz
+          else
+            cp out/p27-full5.json docs/reports/p27-full5.json
+            cp out/p27-access-journal.json docs/reports/p27-access-journal.json
+            git add docs/reports/p27-full5.json docs/reports/p27-access-journal.json
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record P27 phase aggregate and frozen policies'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
