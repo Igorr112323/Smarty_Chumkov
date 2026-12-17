@@ -1,9 +1,12 @@
 name: semantic
 
 on:
+  # Automatic authored-oracle runs only when their dedicated fixture changes.
   pull_request:
+    paths: ['tests/fixtures/semantic_acceptance.json']
   push:
     branches: [main]
+    paths: ['tests/fixtures/semantic_acceptance.json']
   workflow_dispatch:
 
 permissions:

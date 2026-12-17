@@ -2054,3 +2054,22 @@ jobs:
           path: out/p28-regression-artifacts
       - name: Publish sanitized actual results
         run: python tools/p28_regression_receipt.py
+
+  p28-model-profile:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p28-model-profile' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install existing model runtime
+        run: python -m pip install -r requirements-ci-full.txt
+      - name: Assemble pinned local model
+        run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - name: Single synthetic warm cProfile
+        run: python tools/p28_model_profile.py
+      - uses: actions/upload-artifact@v4
+        with: {name: p28-model-profile, path: out/p28-profile.json}

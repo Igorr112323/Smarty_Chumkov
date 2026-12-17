@@ -66,6 +66,7 @@ def main(argv=None):
     parser.add_argument("--head", default=str(ROOT / "spanver/model_head.json"))
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--enforce", action="store_true")
+    parser.add_argument("--enforce-tz", action="store_true", help="gate warm 50k, 2M and rate from 50k; retain legacy diagnostics")
     parser.add_argument("--worker", action="store_true")
     parser.add_argument("--backend", choices=("lexical", "model"))
     parser.add_argument("--answer-chars", type=int)
@@ -113,8 +114,13 @@ def main(argv=None):
     report["session_all_pass"] = all(row.get("session_passed", False) for row in report["scenarios"])
     report["session_scope"] = "Additional user-session limits; original frozen gates remain unchanged"
     report["all_pass"] = all(row["passed"] for row in report["scenarios"])
+    # Session TZ: explicit warm 50k <=1s and 2M <=60s, rate from 50k <=.03s/1k.
+    # Keep old per-scenario passed/all_pass and 1k diagnostic untouched.
+    tz_rows = [r for r in report["scenarios"] if r["answer_chars"] == 50000 or max(r["answer_chars"], r["document_chars"]) == 2000000]
+    report["tz_warm_gate"] = bool(tz_rows) and all(r.get("status") == "measured" and r["max_seconds"] <= (1.0 if r["answer_chars"] == 50000 else 60.0) and (r["answer_chars"] != 50000 or r["max_seconds"] / 50 <= .03) for r in tz_rows)
+    report["tz_gate_scope"] = "warm max; explicit 50k <=1s, each 2M <=60s, rate max/50 <=.03s per 1k; 1k diagnostic separately reported"
     write_json(args.output, report)
-    return 1 if args.enforce and not report["all_pass"] else 0
+    return 1 if (args.enforce and not report["all_pass"]) or (args.enforce_tz and not report["tz_warm_gate"]) else 0
 
 
 if __name__ == "__main__":
