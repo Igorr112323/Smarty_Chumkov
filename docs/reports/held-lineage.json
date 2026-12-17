@@ -1,6 +1,6 @@
 {
-  "schema": "p38-held-lineage-v1",
-  "status": "stop_split_git_history_not_established",
+  "schema": "p39-held-lineage-v1",
+  "status": "stop_prior_structural_protected_access",
   "measurement_attempt_consumed": false,
   "protected_metadata_access_performed": false,
   "held_or_val_payload_opened": false,
@@ -33,14 +33,27 @@
       "finding": "The exact v4 split has no creation commit and its v3 source first appears after detector development began, although before V6 final numerical plan. No claim that it predates all development is supported."
     },
     "id_only_disjointness": {
-      "status": "not_run_after_history_stop",
+      "status": "not_run_after_p39_stop",
       "held_train_overlap": null,
       "held_val_overlap": null,
       "held_pairs_observed": null,
       "held_gold_count_observed": null,
       "historical_manifest_declared_pairs": 351,
       "historical_manifest_declared_spans": 248,
-      "note": "Manifest counts are published prior metadata, not observed P38 counts or proof of zero overlap."
+      "note": "Manifest counts are published prior metadata, not observed P38 counts or proof of zero overlap.",
+      "file": "p39-disjointness.json"
+    },
+    "audit": {
+      "status": "stop_prior_protected_read",
+      "at_least_one_successful_structural_run": true,
+      "file": "p39-access-audit.json",
+      "complete_enumeration": false
+    },
+    "manifest_regeneration": {
+      "status": "not_run_after_stop",
+      "file": "p39-manifest.json"
     }
-  }
+  },
+  "p39_metadata_access_journal": "p39-access-audit.json",
+  "p39_metadata_scope": "GitHub Actions job/steps and published source/manifest metadata only; no dataset/archive contents"
 }
