@@ -72,3 +72,7 @@ See [P24 report](p24-c-gates-results.md). Gate A passed with 8 near-boundary own
 ### P24-A authorization resolved; fixed-policy FULL5 closed
 
 User provided T authorization. [FULL5](p24a-results.md), CI 50127498305 job 154565627221: 0 T spans changed; 72/105/141 and .369230769/.313318452, equal to frozen. No winner, VAL/held closed. The earlier pending-authorization note is superseded. Remaining P24 P3 N/A is not a negative finding; no further classes without separate authorization.
+
+### P25 — numeric TRAIN winner, VAL still closed
+
+P25 conservative policy [results](p25-results.md), [fold-pinned research configuration](p25-conservative-config.json), [access journal](p25-access-journal.json): F1 .375 @ FPR .327158 (75/112/138) adaptive TRAIN, two preregistered vectors; C/T CI 50129067370 / 50129653542. The prior P2–P24 closure is not a P25 negative. Explicit VAL prohibition conflicts with conditional authorization in same request; no VAL was read. Before proceeding resolve permission and predefine one frozen VAL profile (five fold thresholds are not a single deployment policy), without selecting it on T. Held closed.

@@ -1,0 +1,52 @@
+{
+  "status": "experimental adaptive TRAIN FULL5 configuration, not deployment-ready and not VAL tested",
+  "policy": "conservative",
+  "frozen_profile": "frozen-TV0-e6",
+  "fallback": "GBM-plus-small",
+  "trigger": "frozen emitted zero spans",
+  "fold_thresholds": [
+    null,
+    0.75,
+    null,
+    0.65,
+    null
+  ],
+  "decoder": "existing per-fold C-selected gbm-small__fpr_budget decoder; override threshold only, use spanver.v7_candidate_stacking.decode_policy",
+  "C_selection_sha256": "af8fb0cb69c3985480ab0ba0ef02395dbe2015ba12e2945a7e7aa42839195ffb",
+  "per_fold_member_bindings": [
+    {
+      "fold": 0,
+      "frozen_member_sha256": "dae9a2a6aff526c7e5a9845157d1c6a347277b5ca3e134674f02190102b47cfb",
+      "gbm_member_sha256": "416c909349db6ecb8c480792cab10033ba2932db29a3c44e5323ac0be5dfd951",
+      "gbm_C_policy_member_sha256": "aef6ed2a417c4b010adfd5eacec5280affb2dc244879a67d8da6ab7513dfc939"
+    },
+    {
+      "fold": 1,
+      "frozen_member_sha256": "0e10a13ca9dcd9b228bcf36413465125253079ea5673e04dec601731ff29c24d",
+      "gbm_member_sha256": "502360128cd9df2326109ee3f9c0244e5f1cde8d47f306cf01e1022f3df6dfa4",
+      "gbm_C_policy_member_sha256": "07fd243c4cab4d006367d351841995da8025688508bcc45ba70477e7f1535318"
+    },
+    {
+      "fold": 2,
+      "frozen_member_sha256": "179eb64b8d2ffc08f6be49c261a932a8a9b29111753360cdf863bd06c55ad119",
+      "gbm_member_sha256": "27cbbe9dc32c5c7c164d64e9f974083a36a6e8f5a71398e04226d362ad50a8a7",
+      "gbm_C_policy_member_sha256": "4aab4ab74c3a84559fb6f8ce3a20454a451e7ba378a367884c9f2d9500b5d4ee"
+    },
+    {
+      "fold": 3,
+      "frozen_member_sha256": "8c50a635c53390340fc148a151bab51b5bd9e7c2ae548196c6bec50be57d89d1",
+      "gbm_member_sha256": "f17ea11d225b8521c6b9792b08d0e267f940435db4b8cfa3cbd12ea8070eaa5c",
+      "gbm_C_policy_member_sha256": "7814fec74f32f7d67c4e03575477a955edbf4a8d92ec4f12198238d138b153d9"
+    },
+    {
+      "fold": 4,
+      "frozen_member_sha256": "bf5787ed35c3cd3ebe6ebca22c7598dd185b9a3816c4b89c48b63507bdc40591",
+      "gbm_member_sha256": "56403b51090d0279cb769ec00f4bd64923e0389940039ea40fd5cf386c0fbeb8",
+      "gbm_C_policy_member_sha256": "d35accfbe6fd321ba455741fbd69ddf53c4efd9cbc698d815a7b11e601eea4e2"
+    }
+  ],
+  "source_bindings": "tools/p25_fallback.py:setup,gbm_binding; data/v7_parallel_product_sweep_plan.json; tools/p24_c_gates.py:GBM",
+  "target_run": 50129653542,
+  "VAL": "not opened: conditional authorization conflicts with explicit VAL prohibition; mapping five historical fold policies to a single frozen deployment/VAL profile is not specified",
+  "held": "closed"
+}

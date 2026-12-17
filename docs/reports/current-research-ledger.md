@@ -193,3 +193,7 @@ See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campa
 ### P24-A target authorization resolved — complete
 
 The pending T authorization was provided; the fixed prior C choices produced 0 changed T spans. [FULL5 matrices](p24a-results.md), CI 50127498305 job 154565627221: 72/105/141, .369230769/.313318452, equal to frozen; Δ vs GBM+small +.002738623/+.005580357. Adaptive TRAIN, no winner, no VAL/held. [Canary and access journal](p24a-access-journal.json). Earlier P24 P3 N/A limitations remain; no claim all fallback methods are negative.
+
+### P25 fallback — adaptive TRAIN numeric criterion passed
+
+[Preregistration](p25-fallback-prereg.md), [C and target matrices](p25-results.md), [configuration](p25-conservative-config.json), [C/T journal](p25-access-journal.json). CI C 50129067370, T 50129653542. Conservative vector off/.75/off/.65/off: T span 75/112/138, token 4593/4397/2803/9043, answer 102/85/93/271, F1/FPR .375/.327157738, >.372 at FPR≤.40. Best vector .371084337/.375148810. Adaptive TRAIN and two candidates; not a blind result. P24-C remains failed. VAL and held not opened because the same user request explicitly prohibits VAL despite a conditional sanction; no single VAL deployment mapping from five fold-specific policies has been established.

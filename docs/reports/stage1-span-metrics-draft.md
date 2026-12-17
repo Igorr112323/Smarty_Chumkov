@@ -43,3 +43,7 @@ See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campa
 ### P24-A authorized FULL5 closure
 
 Precommitted boundary-snap choice changed one span on C and zero on T. Adaptive TRAIN FULL5 span 72/105/141, F1 .369230769 at tokenFPR .313318452, identical to frozen; ΔF1/ΔFPR versus GBM+small +.002738623/+.005580357. [Matrices, canary and provenance](p24a-results.md); no VAL/held and no new winner. This result applies to the registered policy only; other P24 fallback diagnostics were not all measurable without refitting.
+
+### P25 adaptive TRAIN candidate
+
+Own-C-selected conservative frozen-empty fallback attained T span 75/112/138, F1 .375 @ tokenFPR .327158, vs frozen .369231/.313318 and GBM+small .366492/.307738. Two policy vectors were preregistered; C/T TRAIN adaptive, not a blind or VAL result. [Full details](p25-results.md). Fold-specific configuration requires a prespecified single VAL profile; VAL and held remain closed.
