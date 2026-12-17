@@ -1350,3 +1350,45 @@ jobs:
           req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
           print(json.loads(urllib.request.urlopen(req).read())['id'])
           PY
+
+  p20-recovery:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-recovery' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: 299f9f1291fe21b756795204644e3dda2ef117e4, persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {name: p20-policies, path: out/p20, run-id: '49953024762', github-token: '${{ github.token }}'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p20-T-*', path: out/p20, merge-multiple: true, run-id: '49953024762', github-token: '${{ github.token }}'}
+      - name: Recover failed shard (after five original C policies)
+        id: shard
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          set +e
+          python tools/p20_sharded_full5.py T 3 7 > out/recovery-phase.txt 2>&1
+          status=$?
+          tail -c 5000 out/recovery-phase.txt
+          exit $status
+      - name: Aggregate original 39 and recovered shard
+        run: python tools/p20_sharded_full5.py aggregate
+      - name: Publish results as GitHub check
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request
+          from pathlib import Path
+          x=Path('out/p20-full5.json').read_text()
+          d={'name':'P20 repaired FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success','output':{'title':'P20 original 39 shards plus recovered 3-7','summary':x[:60000]}}
+          q=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(d).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(q).read())['id'])
+          PY
+      - name: Preserve aggregate and sanitized phase
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: p20-recovery, path: 'out/p20-full5.json', retention-days: 30, if-no-files-found: warn}
