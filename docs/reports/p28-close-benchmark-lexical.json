@@ -1,0 +1,161 @@
+{
+  "provenance": {
+    "created_utc": "2026-12-17T21:00:35.846421+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50156365931",
+    "run_id": "50156365931",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "1231e40eb7f16780eb44cabaf9c847938f4280d9",
+    "runner_sha": "1231e40eb7f16780eb44cabaf9c847938f4280d9",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "platform": "Linux-6.8.0-1077-azure-x86_64-with-glibc2.35",
+  "python": "3.11.18",
+  "cpu_count": 4,
+  "cpu": "x86_64",
+  "method": "separate process per scenario; cold and warmed timings; all warmed samples must meet target; 10k diagnostic only",
+  "scenarios": [
+    {
+      "backend": "lexical",
+      "scenario": "answer-1000",
+      "answer_chars": 1000,
+      "document_chars": 1000,
+      "limit_seconds": 0.025,
+      "process_wall_seconds": 0.12357745299999578,
+      "cold_seconds": 0.036404892000007294,
+      "samples_seconds": [
+        0.009930357999991202,
+        0.00984362699998087,
+        0.00981205899998372,
+        0.009740940999989789,
+        0.009735933999991175
+      ],
+      "median_seconds": 0.00981205899998372,
+      "max_seconds": 0.009930357999991202,
+      "runs": 5,
+      "spans": 0,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": 0.03,
+      "session_passed": true
+    },
+    {
+      "backend": "lexical",
+      "scenario": "answer-10000",
+      "answer_chars": 10000,
+      "document_chars": 5000,
+      "limit_seconds": null,
+      "process_wall_seconds": 0.411626683999998,
+      "cold_seconds": 0.07194878300001051,
+      "samples_seconds": [
+        0.06085311600000409,
+        0.06150552100001505,
+        0.0612164860000064,
+        0.06177880300000993,
+        0.062180880999989085
+      ],
+      "median_seconds": 0.06150552100001505,
+      "max_seconds": 0.062180880999989085,
+      "runs": 5,
+      "spans": 0,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": null,
+      "session_passed": true
+    },
+    {
+      "backend": "lexical",
+      "scenario": "answer-50000",
+      "answer_chars": 50000,
+      "document_chars": 5000,
+      "limit_seconds": 0.8,
+      "process_wall_seconds": 0.24575232600000163,
+      "cold_seconds": 0.04571254900000099,
+      "samples_seconds": [
+        0.03312775200001283,
+        0.033267824000006385,
+        0.03349722100000463,
+        0.03290128099999379,
+        0.03343379500000765
+      ],
+      "median_seconds": 0.033267824000006385,
+      "max_seconds": 0.03349722100000463,
+      "runs": 5,
+      "spans": 0,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": 1.0,
+      "session_passed": true
+    },
+    {
+      "backend": "lexical",
+      "scenario": "answer-2000000",
+      "answer_chars": 2000000,
+      "document_chars": 5000,
+      "limit_seconds": 45.0,
+      "process_wall_seconds": 2.5165957319999848,
+      "cold_seconds": 1.260080381999984,
+      "samples_seconds": [
+        1.2202181680000024
+      ],
+      "median_seconds": 1.2202181680000024,
+      "max_seconds": 1.2202181680000024,
+      "runs": 1,
+      "spans": 0,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": 60.0,
+      "session_passed": true
+    },
+    {
+      "backend": "lexical",
+      "scenario": "document-2000000-short-answer",
+      "answer_chars": 1000,
+      "document_chars": 2000000,
+      "limit_seconds": 45.0,
+      "process_wall_seconds": 2.7613753310000106,
+      "cold_seconds": 1.3740306530000055,
+      "samples_seconds": [
+        1.3500242409999998
+      ],
+      "median_seconds": 1.3500242409999998,
+      "max_seconds": 1.3500242409999998,
+      "runs": 1,
+      "spans": 1,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": 60.0,
+      "session_passed": true
+    },
+    {
+      "backend": "lexical",
+      "scenario": "document-2000000-answer-2000000",
+      "answer_chars": 2000000,
+      "document_chars": 2000000,
+      "limit_seconds": 45.0,
+      "process_wall_seconds": 5.429669568999998,
+      "cold_seconds": 2.7548442840000007,
+      "samples_seconds": [
+        2.6358687450000104
+      ],
+      "median_seconds": 2.6358687450000104,
+      "max_seconds": 2.6358687450000104,
+      "runs": 1,
+      "spans": 0,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": 60.0,
+      "session_passed": true
+    }
+  ],
+  "backend": "lexical",
+  "session_all_pass": true,
+  "session_scope": "Additional user-session limits; original frozen gates remain unchanged",
+  "all_pass": true,
+  "tz_warm_gate": true,
+  "tz_gate_scope": "warm max; explicit 50k <=1s, each 2M <=60s, rate max/50 <=.03s per 1k; 1k diagnostic separately reported",
+  "original_report_sha256": "841a6a7f1723683c0ad5b34f6d6825343a009d9055e4063455468d110ddcdc2c",
+  "source_manifests_sha256": "26334c4a6b6bc60c7ea4a18224d6571e71ccf6f9a26033ec7739f45d88cca21a",
+  "evidence_note": "Compact Check copy; full SHA manifests are in the CI artifact."
+}

@@ -181,3 +181,47 @@
 - `docs/reports/v7-evidence/learning-wave2-005/first-train-updates-39.json` — 1
 - `docs/reports/v7-evidence/learning-wave2-005/first-train-updates-40.json` — 1
 - `docs/reports/v7-evidence/learning-wave3-complete/actual-durable-journals-all80-plus-reused20.json` — 1
+
+
+## P28-CLOSE: разрешённая область и denylist
+
+Заказчик принял инцидент предыдущего сканирования и разрешил обследовать только незащищённые файлы. Для последующей классификации исключены:
+
+- `Dataset/**`, `artifacts/**`, `out/**`, `weights/**`, `models/**` — корпуса, mixed payload, бинарные результаты и веса;
+- `data/v6_ai250/**`, включая `data/v6_ai250/blind-input.json` — raw AI250;
+- `data/v6_final_campaign/val-*.json`, и любые имена с `val`, `held`, `blind`, `payload`, `ai250` — закрытые материалы или их метаданные;
+- `data/**` и `docs/reports/**` из классификационного повтора целиком — предосторожность от нераспознанных raw/исторических payload;
+- везде `*.jsonl`, `*.csv`, `*.tsv`, `*.parquet`, `*.bin`, `*.zip`, `*.gz` — возможные корпуса/бинарные данные.
+
+Это область сканирования, а не новый runtime guard. Сопоставление 138 ранее отмеченных путей исходного кода/workflow без значений: [сводка](p28-identity-classification.json). Публичная/служебная provenance-идентичность обнаружена в историческом `.github/workflows/translate_ragtruth.yml`. Другие срабатывания на рассмотренных исходниках — выражения/декораторы программного кода; среди текущих безопасных файлов личных данных не подтверждено. В архивной классификации остаются 28 непроверенных путей, включая ниже; нельзя назвать их содержимое личными данными без проверки, равно как и гарантировать обратное. В частности, прежние телефонные кандидаты находятся в исключённых data/receipt путях; их значения не перечитывались. Никакие персональные значения не публикуются и историю не переписываем.
+
+### Не классифицировано из-за ограничений доступа
+
+- `data/v6_ai250/blind-input.json`
+- `data/v7_learning_wave2_001_handoff_diagnostic_receipt.json`
+- `data/v7_learning_wave2_results.json`
+- `data/v7_learning_wave5_verification_receipt.json`
+- `data/v7_preparation_registration_PR_scope_audit.json`
+- `docs/reports/p0b-go4-evidence/v6-core-run-metadata.json`
+- `docs/reports/p0b-go4-evidence/v6-numerical-run-metadata.json`
+- `docs/reports/v6-next-evidence/v6-next-prepare.json`
+- `docs/reports/v6-oof-evidence/human-allocation-proposal.json`
+- `docs/reports/v6-oof-evidence/v6-human-proposal.json`
+- `docs/reports/v6-qc-evidence/plaintext-authored-saved-JUnit-run.json`
+- `docs/reports/v7-evidence/learning-wave2-005/first-train-updates-39.json`
+- `docs/reports/v7-evidence/learning-wave2-005/first-train-updates-40.json`
+- `docs/reports/v7-evidence/learning-wave3-complete/actual-durable-journals-all80-plus-reused20.json`
+- `docs/reports/v7-evidence/learning-wave6-final/execution-start-receipt.json`
+- `docs/reports/v7-evidence/learning-wave6-final/terminal-authentication.json`
+- `docs/reports/v7-evidence/learning-wave6-recovery/actual-recovery-aggregates.json`
+- `docs/reports/v7-evidence/learning-wave6-recovery/new-legal-archive-diagnosis-authentication.json`
+- `docs/reports/v7-evidence/learning-wave6-recovery/readonly-diagnosis-authentication.json`
+- `docs/reports/v7-evidence/parallel-token-answer-sweep/authentication.json`
+- `docs/reports/v7-evidence/wave7-error-navigation/authentication.json`
+- `docs/reports/v7-evidence/wave7-selection/fixture-continuation-start-receipt.json`
+- `docs/reports/v7-evidence/wave7-selection/fixture-continuation/authentication.json`
+- `docs/reports/v7-evidence/wave7-selection/parent-terminal/authentication.json`
+- `docs/reports/v7-evidence/wave7-selection/parent/authentication.json`
+- `docs/reports/v7-evidence/wave7-selection/start-receipt.json`
+- `docs/reports/v7-evidence/wave8-fixed-policy-gate/authentication.json`
+- `docs/reports/v7-evidence/wave8-fixed-policy-gate/start-receipt.json`
