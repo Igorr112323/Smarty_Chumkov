@@ -76,3 +76,7 @@ User provided T authorization. [FULL5](p24a-results.md), CI 50127498305 job 1545
 ### P25 — numeric TRAIN winner, VAL still closed
 
 P25 conservative policy [results](p25-results.md), [fold-pinned research configuration](p25-conservative-config.json), [access journal](p25-access-journal.json): F1 .375 @ FPR .327158 (75/112/138) adaptive TRAIN, two preregistered vectors; C/T CI 50129067370 / 50129653542. The prior P2–P24 closure is not a P25 negative. Explicit VAL prohibition conflicts with conditional authorization in same request; no VAL was read. Before proceeding resolve permission and predefine one frozen VAL profile (five fold thresholds are not a single deployment policy), without selecting it on T. Held closed.
+
+### P26 pending single VAL attempt
+
+[Profile and pre-access status](p26-val-profile.md), commit e66efa7: common C-only threshold .65, F1 .371501272, FPR .366071429. CI 50131717596 source-only preflight found required model members, but no composite inference/paired evaluator or C replay has yet been validated. No P26 VAL attempt or result; held closed. Old VAL is reused, not blind. Continue with one source-pinned composite pipeline, selected-only C/VAL access and C-only parity before the one authorized VAL opening; no policy changes or retries after a VAL result.
