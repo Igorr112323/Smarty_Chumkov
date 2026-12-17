@@ -624,7 +624,7 @@ jobs:
           if-no-files-found: error
 
   public-evidence:
-    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-') && !startsWith(inputs.evidence_run, 'p11c-') && !startsWith(inputs.evidence_run, 'p12-') && !startsWith(inputs.evidence_run, 'p14-') && !startsWith(inputs.evidence_run, 'p16-') && !startsWith(inputs.evidence_run, 'p18-') && !startsWith(inputs.evidence_run, 'p19-') && !startsWith(inputs.evidence_run, 'p21-') && !startsWith(inputs.evidence_run, 'p28-') && !startsWith(inputs.evidence_run, 'p29-')
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-') && !startsWith(inputs.evidence_run, 'p11c-') && !startsWith(inputs.evidence_run, 'p12-') && !startsWith(inputs.evidence_run, 'p14-') && !startsWith(inputs.evidence_run, 'p16-') && !startsWith(inputs.evidence_run, 'p18-') && !startsWith(inputs.evidence_run, 'p19-') && !startsWith(inputs.evidence_run, 'p21-') && !startsWith(inputs.evidence_run, 'p28-') && !startsWith(inputs.evidence_run, 'p29-') && !startsWith(inputs.evidence_run, 'p30-')
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
@@ -2117,3 +2117,21 @@ jobs:
           assert len(payload)<3900
           print('::notice title=P29-FRAME::'+payload,flush=True)
           PY
+
+  p30-field-classification:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p30-classify' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/p29_classify.py
+            /tools/p30_fields.py
+      - name: Inspect authorized seven pattern contexts without values
+        run: python tools/p30_fields.py
