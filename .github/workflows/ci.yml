@@ -2040,7 +2040,7 @@ jobs:
           git push origin HEAD:arena/a09b0669-smarty-chumkov
 
   p28-regression-receipt:
-    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p28-regression-receipt' && inputs.evidence_artifact == ''
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p28-regression-receipt' && inputs.evidence_artifact != ''
     runs-on: ubuntu-22.04
     permissions: {contents: read, actions: read}
     steps:
@@ -2049,10 +2049,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: '${{ github.token }}'
-          run-id: 50156899799
+          run-id: '${{ inputs.evidence_artifact }}'
           pattern: 'ci-*'
           path: out/p28-regression-artifacts
       - name: Publish sanitized actual results
+        env: {P28_REGRESSION_SOURCE: '${{ inputs.evidence_artifact }}'}
         run: python tools/p28_regression_receipt.py
 
   p28-model-profile:
