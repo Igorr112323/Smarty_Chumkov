@@ -1217,6 +1217,94 @@ jobs:
           req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
           PYCODE
 
+  p20-calibration:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-sharded-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4], shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: Own C shard
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p20_sharded_full5.py C ${{ matrix.fold }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p20-C-${{ matrix.fold }}-${{ matrix.shard }}', path: 'out/p20/C-${{ matrix.fold }}-${{ matrix.shard }}.json', retention-days: 1, if-no-files-found: error}
+
+  p20-select:
+    needs: p20-calibration
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-sharded-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        env: {CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p20-C-*', path: out/p20, merge-multiple: true}
+      - run: python tools/p20_sharded_full5.py select
+      - uses: actions/upload-artifact@v4
+        with: {name: p20-policies, path: 'out/p20/policy-*.json', retention-days: 1, if-no-files-found: error}
+
+  p20-target:
+    needs: p20-select
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-sharded-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4], shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {name: p20-policies, path: out/p20}
+      - name: T after all C policies
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p20_sharded_full5.py T ${{ matrix.fold }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p20-T-${{ matrix.fold }}-${{ matrix.shard }}', path: 'out/p20/T-${{ matrix.fold }}-${{ matrix.shard }}.json', retention-days: 1, if-no-files-found: error}
+
+  p20-publish:
+    needs: p20-target
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-sharded-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read, actions: read, checks: write}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        env: {CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p20-T-*', path: out/p20, merge-multiple: true}
+      - run: python tools/p20_sharded_full5.py aggregate
+      - name: Publish aggregate
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          summary=Path('out/p20-full5.json').read_text();data={'name':'P20 sharded FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success','output':{'title':'P20 sharded verifier adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
+
   p11c-mapping-audit:
     if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p11c-mapping-audit' && inputs.evidence_artifact == ''
     runs-on: ubuntu-22.04
