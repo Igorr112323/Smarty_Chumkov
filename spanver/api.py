@@ -102,7 +102,7 @@ async function run() {
       tr.appendChild(cell(span.risk.toFixed(4)));
       tr.appendChild(cell(span.type));
       tr.appendChild(cell(span.confidence.toFixed(4)));
-      const text = answer.slice(span.start, span.end + 1);
+      const text = Array.from(answer).slice(span.start, span.end + 1).join('');
       const td = document.createElement('td');
       td.className = 'frag';
       const mark = document.createElement('mark');

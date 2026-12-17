@@ -70,6 +70,8 @@ def test_root_serves_local_ui():
         assert 'fetch(\'/verify\'' in page
         assert "http://" not in page and "https://" not in page
         assert "<link" not in page
+        # Python offsets count Unicode code points; JS UTF-16 slice would split emoji.
+        assert "Array.from(answer).slice(span.start, span.end + 1).join('')" in page
     finally:
         server.shutdown()
         server.server_close()

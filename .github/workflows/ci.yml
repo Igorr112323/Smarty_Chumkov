@@ -1981,3 +1981,62 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Record P27 phase aggregate and frozen policies'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p28-laboratory:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p28-laboratory' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Build deterministic lab package
+        run: |
+          python tools/build_package.py --out out/p28-package
+          python tools/build_package.py --out out/p28-package-second
+          cmp out/p28-package/spanver-0.2.0.zip out/p28-package-second/spanver-0.2.0.zip
+          python tools/verify_package.py --directory out/p28-package
+          cmp artifacts/spanver-0.2.0.zip out/p28-package/spanver-0.2.0.zip
+      - name: CLI, localhost HTML and HTTP API on extracted package
+        run: python tools/p28_package_smoke.py
+      - name: Synthetic performance timing
+        run: python tools/p28_benchmark.py
+      - name: Bounded public-source scan
+        run: python tools/p28_public_scan.py
+      - name: Install full regression and source-reader dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt -r requirements-v7-wave5.txt -r requirements-ci-governance.txt onnxruntime==1.22.1
+      - name: Fixed eight TRAIN examples, output shape only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p28_train_smoke.py
+      - name: Assemble committed optional encoder bundle for regression
+        run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - name: Run entire current pytest suite and record actual outcome
+        run: |
+          set +e
+          timeout 1800 python -m pytest -q tests --tb=no -o junit_logging=no --junitxml=out/p28-pytest.xml > out/p28-pytest.log 2>&1
+          status=$?
+          python tools/p28_pytest_summary.py "$status"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p28-laboratory-evidence
+          path: |
+            out/p28-*.json
+            out/p28-package/spanver-0.2.0.zip
+            out/p28-package/package.json
+            out/p28-package/verification.json
+            out/p28-package/SHA256SUMS
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist sanitized P28 evidence
+        run: |
+          cp out/p28-interface.json out/p28-performance.json out/p28-public-scan.json out/p28-train-functional.json out/p28-pytest-summary.json docs/reports/
+          cp out/p28-package/verification.json docs/reports/p28-package-verification.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p28-interface.json docs/reports/p28-performance.json docs/reports/p28-public-scan.json docs/reports/p28-train-functional.json docs/reports/p28-pytest-summary.json docs/reports/p28-package-verification.json
+          git commit -m 'Record P28 lab package and functional evidence'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
