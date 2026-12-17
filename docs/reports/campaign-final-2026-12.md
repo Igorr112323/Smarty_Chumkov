@@ -59,3 +59,9 @@ All results adaptive TRAIN FULL5, not independent/blind. No new classes authoriz
 * [P21b document coverage repair](p21b-results.md): 551/551 C and 551/551 T whole documents presented in separate chunks; English fit still sees 96-token prefixes. All five C abstain, pooled 0/0/213, F1/FPR 0/0. Both classes' pair maximum scores fall in coarse [0,.1) bin; this does not prove absence of any within-bin signal. FULL5 50055794768 job 154313583410; artifact-to-git 50063254974.
 
 This closes the requested engineering repairs, not all possible research. No sanctioned VAL run is claimed. Historical mixed payload technical debt and prior blind/nonblind disclosures remain as documented in earlier reports.
+
+## P22–P23 gate addendum
+
+P22 and P23 were added by separate authorization after the P20/P19b/P21b consolidation. [P22 C gate](p22-gate-results.md), CI 50095230864: full-document EN chunk fit and RU C full-document inference; pooled token AUC .529564 and answer AUC .650591. Preregistered gate required both ≥.55: P22 gate-negative; no P22 T. The answer AUC is an observed exploratory signal, so it would be wrong to assert that all cross-lingual answer-level discrimination is absent. Training supervises individual chunks, whereas inference max-pools; it is not end-to-end max-pooling training.
+
+[P23 C gate](p23-gate-results.md), CI 50106294451: frozen emitted candidates only, 68 TP/93 FP. Pooled AUC P19b .408523, P20 .500000, P11 .500316, P9 .557559, all in preregistered direction, no signal ≥.60. **Complementarity gate failed**; no P23 T and no output-veto policies evaluated. This is not evidence about other veto signals or frozen-empty candidates. No new winner >.372@FPR≤.40; no new VAL, held closed; adaptive TRAIN. Stop new classes absent new user authorization.
