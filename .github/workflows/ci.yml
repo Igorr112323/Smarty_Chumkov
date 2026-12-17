@@ -1847,3 +1847,29 @@ jobs:
           git add docs/reports/p26-source-preflight.json
           git commit -m 'Record P26 source preflight without VAL access'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p26-c-reproduction:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p26-c-reproduction' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Reproduce registered C using paired evaluator, no VAL
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p26_c_reproduce.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p26-c-reproduction, path: 'out/p26-c-*.json', retention-days: 30, if-no-files-found: warn}
+      - name: Persist exact C reproduction
+        run: |
+          cp out/p26-c-reproduction.json docs/reports/p26-c-reproduction.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p26-c-reproduction.json
+          git commit -m 'Record P26 paired C-only reproduction'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
