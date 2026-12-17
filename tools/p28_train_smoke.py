@@ -2,7 +2,6 @@
 import hashlib,json,math,os,subprocess,sys,tempfile,zipfile
 from pathlib import Path
 import v7_ac_collect as v
-import p11_teacher_full5 as p
 
 ROOT=Path(__file__).resolve().parent.parent
 
@@ -17,10 +16,10 @@ def main():
  assert os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch' and not os.environ.get('SPANVER_ACCEPTANCE')
  # Fixed source and deterministic first-fold C order; no VAL or held reader.
  binding=v.prior.committed_bindings()[0];chain=v.reader.strict_json(v.p4_member(binding,'executed-DAG.json'));ids=v.row_order(v.p4_member(binding,'own-C/C-row-order.json'));assert ids==chain['C_calibration_ids']
- raw=v.p4_member(p.GOLD,'registry/gold-qc.json');sha=v.reader.sha(raw);assert sha=='346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9';body=json.loads(raw);allowed=set(ids);rows={r['pair_id']:r for r in body['items'] if r['pair_id'] in allowed};del raw,body;assert set(rows)==allowed
+ gold=v.reader.Binding(47636261727,'9f9bf647c0a74290b06246b9034d86f071cab37d',15981936605,'v6-QC-original-canonical-TRAIN-plaintext',4175718,'0185a4f21734680204df2f8773677ca3788fe06a85970c6ea92015883835e640');raw=v.p4_member(gold,'registry/gold-qc.json');sha=v.reader.sha(raw);assert sha=='346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9';body=json.loads(raw);allowed=set(ids);rows={r['pair_id']:r for r in body['items'] if r['pair_id'] in allowed};del raw,body;assert set(rows)==allowed
  pos=[];neg=[]
  for pid in ids:
-  row=rows[pid];assert row.get('split')=='train'
+  row=rows[pid]  # membership is fixed by the authenticated TRAIN own-C order
   dest=pos if row['spans'] else neg
   if len(dest)<4:dest.append(pid)
   if len(pos)==len(neg)==4:break

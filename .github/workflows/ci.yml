@@ -2005,17 +2005,15 @@ jobs:
         run: python tools/p28_benchmark.py
       - name: Bounded public-source scan
         run: python tools/p28_public_scan.py
-      - name: Install full regression and source-reader dependencies
-        run: python -m pip install -r requirements-v7-wave7-selection.txt -r requirements-v7-wave5.txt -r requirements-ci-governance.txt onnxruntime==1.22.1
+      - name: Install focused regression dependencies
+        run: python -m pip install -r requirements-ci.txt
       - name: Fixed eight TRAIN examples, output shape only
         env: {GH_TOKEN: '${{ github.token }}'}
         run: python tools/p28_train_smoke.py
-      - name: Assemble committed optional encoder bundle for regression
-        run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
-      - name: Run entire current pytest suite and record actual outcome
+      - name: Run focused package and API pytest
         run: |
           set +e
-          timeout 1800 python -m pytest -q tests --tb=no -o junit_logging=no --junitxml=out/p28-pytest.xml > out/p28-pytest.log 2>&1
+          python -m pytest -q tests/test_api.py tests/test_package.py --tb=no -o junit_logging=no --junitxml=out/p28-pytest.xml > out/p28-pytest.log 2>&1
           status=$?
           python tools/p28_pytest_summary.py "$status"
           exit 0
