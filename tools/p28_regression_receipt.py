@@ -6,7 +6,7 @@ for folder in sorted(root.iterdir()):
  if not folder.is_dir():continue
  item={'artifact':folder.name};xmls=list(folder.rglob('unit.xml'));executions=list(folder.rglob('execution.json'))
  if executions:
-  x=json.loads(executions[0].read_text());item['execution']={k:x.get(k) for k in ('profile','pytest_exit_code','actual_counts','all_pass','validation_error','collection')}
+  x=json.loads(executions[0].read_text());item['execution']={k:x.get(k) for k in ('profile','pytest_exit_code','actual_counts','all_pass','validation_error')}
  if xmls:
   cases=list(ET.parse(xmls[0]).getroot().iter('testcase'));item['junit']={'tests':len(cases),'failed':sum(c.find('failure') is not None for c in cases),'errors':sum(c.find('error') is not None for c in cases),'skipped':sum(c.find('skipped') is not None for c in cases),'xfail':sum(c.find('skipped') is not None and c.find('skipped').get('type')=='pytest.xfail' for c in cases),'failed_nodes':[c.get('classname','')+'.'+c.get('name','') for c in cases if c.find('failure') is not None or c.find('error') is not None]};item['junit']['passed']=item['junit']['tests']-item['junit']['failed']-item['junit']['errors']-item['junit']['skipped']
  reports.append(item)
