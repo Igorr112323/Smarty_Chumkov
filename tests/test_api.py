@@ -23,7 +23,7 @@ def test_verify_endpoint():
         )
         with urllib.request.urlopen(request, timeout=20) as response:
             payload = json.loads(response.read().decode("utf-8"))
-        assert set(payload) == {"spans", "ai_share", "meta"}
+        assert set(payload) == {"spans", "ai_share", "meta", "answer_risk"}
         assert isinstance(payload["spans"], list)
         assert 0.0 <= payload["ai_share"] <= 1.0
     finally:

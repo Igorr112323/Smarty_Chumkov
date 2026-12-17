@@ -65,7 +65,7 @@ def test_explicit_threshold_disables_ranker():
     document = "Завод."
     ranked = verify(answer, document)
     legacy = verify(answer, document, threshold=0.98, use_ranker=False)
-    assert set(legacy) == {"spans", "ai_share", "meta"}
+    assert set(legacy) == {"spans", "ai_share", "meta", "answer_risk"}
     assert all(span["risk"] >= 0.98 for span in legacy["spans"])
     assert set(ranked) == set(legacy)
 

@@ -40,6 +40,14 @@ def main(argv=None):
     serve_parser.add_argument("--backend", choices=("lexical", "model"), default="lexical")
     serve_parser.add_argument("--weights", default=None)
     serve_parser.add_argument("--head", default=HEAD_FILE)
+    update_parser = subparsers.add_parser("update", help="Verify and replace a directory delivery; keep a previous copy")
+    update_parser.add_argument("--current", required=True)
+    update_parser.add_argument("--candidate", required=True)
+    update_parser.add_argument("--sha256-manifest", required=True)
+    rollback_parser = subparsers.add_parser("rollback", help="Restore the retained previous directory")
+    rollback_parser.add_argument("--current", required=True)
+    manifest_parser = subparsers.add_parser("update-manifest", help="Print hashes for a trusted directory")
+    manifest_parser.add_argument("--directory", required=True)
     evaluate_parser = subparsers.add_parser("evaluate")
     evaluate_parser.add_argument("--data", default="out/data/val.jsonl")
     evaluate_parser.add_argument("--split", default="val")
@@ -52,6 +60,20 @@ def main(argv=None):
     compliance_parser.add_argument("--out", default="artifacts/compliance.json")
     compliance_parser.add_argument("--markdown", action="store_true")
     args = parser.parse_args(argv)
+    if args.command in ("update", "rollback", "update-manifest"):
+        from .update import UpdateError, manifest, rollback, update
+        try:
+            if args.command == "update":
+                result = update(args.current, args.candidate, args.sha256_manifest)
+            elif args.command == "rollback":
+                result = rollback(args.current)
+            else:
+                result = manifest(args.directory)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        except (UpdateError, OSError) as error:
+            print(f"update error: {error}")
+            return 2
     if args.command == "build":
         return build(args.dataset, args.out)
     if args.command == "verify":

@@ -19,6 +19,18 @@ README = """spanver {version}
       (fresh D1 ranker использует документ+ответ; вопрос не включает старые v26-веса)
   python -m spanver serve --port 8765
   страница: http://127.0.0.1:8765/
+  answer_risk: максимум risk выданных spans; пустой список = 0.
+  Это описательная агрегация, не вероятность и не авторство.
+
+Обновление каталога (код, конфиг и веса должны быть внутри CURRENT):
+  python -m spanver update --current CURRENT --candidate NEW --sha256-manifest SHA256.json
+  python -m spanver rollback --current CURRENT
+SHA256.json — доверенный JSON-манифест относительных путей. Подготовка у поставщика:
+  python -m spanver update-manifest --directory NEW > SHA256.json
+Хеши не подтверждают авторство, smoke исполняет код, симлинки запрещены.
+Только доверенный кандидат; папки не перекрываются, остановите процессы.
+Сохраняются CURRENT.previous и CURRENT.replaced; rollback сохраняет замену.
+При повторном обновлении вручную сохраните и освободите служебные копии.
 
 Модельный режим (нужны torch и локальный encoder bundle; для HF также transformers):
   python -m spanver verify --backend model --weights models\\encoder --answer a.txt --document d.txt
@@ -49,6 +61,7 @@ PRODUCTION_MANIFEST = (
     '__init__.py',
     '__main__.py',
     'answer_json.py',
+    'answer_risk.py',
     'api.py',
     'assertions.py',
     'batched_features.py',
@@ -122,6 +135,7 @@ PRODUCTION_MANIFEST = (
     'span_confidence.json',
     'splits.json',
     'type_thresholds.json',
+    'update.py',
     'ranker_weights_v26.zlib',
 )
 

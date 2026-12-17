@@ -205,7 +205,8 @@ class Predictor:
                            'feature_schema_version': model_features.FEATURE_SCHEMA_VERSION,
                            'weights_key': self.bundle['sha'][:16], 'elapsed_ms': int(1000*(time.perf_counter()-start)),
                            **share_meta, **({'paired_verifier':paired_stats}if self.paired is not None else {})}}
-        return result
+        from .answer_risk import attach
+        return attach(result)
 
 
 def verify_ensemble(answer, document, weights, head_path=DEFAULT_HEAD):

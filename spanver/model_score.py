@@ -337,7 +337,8 @@ def verify_model(answer, document, weights, head_path=HEAD_FILE, threshold=None,
     contract_share, share_meta = estimate(text, document or '')
     scored = score_rows(rows, pack["head"])
     chosen = select_spans(scored, limit, max_spans)
-    return {
+    from .answer_risk import attach
+    return attach({
         "spans": spans_payload(chosen, text),
         "ai_share": contract_share,
         "meta": {
@@ -349,4 +350,4 @@ def verify_model(answer, document, weights, head_path=HEAD_FILE, threshold=None,
             "candidates": len(rows),
             "weights_key": bundle["sha"][:16],
         },
-    }
+    })

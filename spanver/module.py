@@ -417,7 +417,8 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
     from .share_calibration import estimate
     ai_share, share_meta = estimate(text, doc)
     elapsed = int(round((time.perf_counter() - started) * 1000))
-    return {
+    from .answer_risk import attach
+    return attach({
         "spans": spans,
         "ai_share": ai_share,
         "meta": {
@@ -427,7 +428,7 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
             **share_meta,
             "elapsed_ms": elapsed,
         },
-    }
+    })
 
 
 def verify(answer, document, threshold=None, weights=None, max_spans=None, nms_iou=None, use_ranker=True,
