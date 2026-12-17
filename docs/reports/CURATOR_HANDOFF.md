@@ -1,7 +1,7 @@
 # ФАЙЛ-ПЕРЕДАЧА ДЛЯ НОВОГО КУРАТОРА
 
 
-**P34:** [Полная карта метрик и технических статусов](full-metrics-map.md) — внутренний материал, не для Фонда.
+**P35:** [Полная карта метрик и дословная сверка](full-metrics-map.md) · [выдержки ТЗ](tz-excerpts-4-1-4-2.md) — внутренние материалы, не для Фонда.
 
 **P31: QA досье: пройден.** Дословный вид формулы и две пометки согласованы; числовые результаты не менялись. [Досье](stage1-handover-dossier.md), [запись QA](p29-hygiene.md#p31--финальная-вычитка-досье).
 
@@ -103,3 +103,8 @@ P25 conservative policy [results](p25-results.md), [fold-pinned research configu
 [Pre-registration](p27-variance-prereg.md), [FULL5 matrices and dispersion](p27-results.md), CI 50142737613 / 50143410344. Seed-bag is identical to frozen because all three native heads were deterministic; pooled .369230769/.313318452. Regularized .331460674/.284375; five-fold SD .090657 vs frozen .102124 is descriptive only. No P27 candidate >.372. No new VAL/held; no new classes without specific authorization.
 
 For scientific-supervisor review: frozen TV0/e6 `.369` external TRAIN OOF; P25 `.375` adaptive TRAIN outer-OOF; P26 `.306` — однократный исторически использованный VAL, иной профиль. Референс `.694/.304` требует подтверждения научрука. Итоговая внутренняя формулировка и исключения — [чек-лист](tz-checklist.md), [черновик](stage1-span-metrics-draft.md); blind acceptance не заявляется, held закрыт.
+
+
+### P35 — сверка предоставленных выдержек
+
+Основной показатель ответов frozen pair-existence: P 0,542373 / R 0,492308 / F1 0,516129 / FPR 0,227528, TRAIN OOF не held, порог на этом профиле выполнен; [reproduction exact](p35-answer-reproduction.json). `.694/.304` — отдельный reference, требует подтверждения научрука. Режим без весов: ZIP 364425 B < 100 MB; с весами: ZIP+encoder/config 120734164 B < 1,5 GB; ZIP < 0,6 MB. Размеры зависимостей не измерены. [Полная сверка включая непроверенные положения](full-metrics-map.md#3-главная-таблица--дословная-сверка-п4142); [дословные выдержки](tz-excerpts-4-1-4-2.md).

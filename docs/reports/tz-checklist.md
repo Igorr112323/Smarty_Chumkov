@@ -1,7 +1,7 @@
 # Чек-лист ТЗ — P28
 
 
-**P34:** [Полная карта метрик и технических статусов](full-metrics-map.md) — внутренний материал, не для Фонда.
+**P35:** [Полная карта метрик и дословная сверка](full-metrics-map.md) · [выдержки ТЗ](tz-excerpts-4-1-4-2.md) — внутренние материалы, не для Фонда.
 
 **Внутренний черновик, не отправлять.** ТЗ и границы статусов сверены по указаниям заказчика; документы для Фонда готовит научрук. Значение F1 ≥ 0.50 — целевой ориентир по пп. 4.1 и 6, а не отдельное условие закрытия работ. Проверки ниже не являются приёмкой.
 
@@ -22,8 +22,15 @@
 
 | Пункт | Статус и выявленный разрыв | Доказательство |
 |---|---|---|
-| 4.1 п.3 — пять признаков на токен | В ZIP есть все пять `doc_attention_share`, `attention_entropy`, `cos_proximity`, `doc_overlap`, `uncertainty` во **внутреннем model-режиме**; default lexical три нейронных не считает, CLI/API массив не выдают. Соответствие названий двух лексических каналов точному тексту ТЗ не подтверждено. | `spanver/fast_features.py::answer_token_features`, `lexical_token_channels`, `ensemble.Predictor.__call__`; [инвентарь](p32-tz-product-review.md#пять-признаков-на-токен). |
+| 4.1 п.3 — пять признаков на токен | В ZIP есть все пять `doc_attention_share`, `attention_entropy`, `cos_proximity`, `doc_overlap`, `uncertainty` во **внутреннем model-режиме**; default lexical три нейронных не считает, CLI/API массив не выдают. В предоставленной выдержке два других канала не конкретизированы; пять значений внутренние, не отдельный публичный массив. | `spanver/fast_features.py::answer_token_features`, `lexical_token_channels`, `ensemble.Predictor.__call__`; [инвентарь](p32-tz-product-review.md#пять-признаков-на-токен). |
 | 4.1 п.4 — доля участия ИИ | Значение 0–1 и калибровка смеси источников есть; **оценка реальной AI-доли не подтверждена**: измеряется незакопированность предложений, не известное авторство. | `spanver/share_calibration.py::estimate`, `fit`, `share_calibration.json`; [демонстрация 0/.25/.5/.75/1](p32-synthetic-share.json) и [ограничения](p32-tz-product-review.md#доля-участия-ии--калибровка). |
-| 4.2 — хранение | ZIP 364425 B; ZIP + отдельный encoder/config 120734164 B > 100 MB, < 1,5 GB; распакованная сборка + encoder/config 122295052 B. Зависимости не включены; полная установка и RAM не измерены. | `artifacts/package.json`, `weights/rubert-tiny2/manifest.json`, [расчёт](p32-tz-product-review.md#хранение-обновление-windows). |
+| 4.2 — хранение | По измеренным файлам: ZIP без весов 364425 B < 0,6 MB и < 100 MB; ZIP + отдельный encoder/config 120734164 B < 1,5 GB. Зависимости не включены; полная установка и RAM не измерены. | `artifacts/package.json`, `weights/rubert-tiny2/manifest.json`, [расчёт](p32-tz-product-review.md#хранение-обновление-windows). |
 | 4.2 — обновление с прежней версией | **Механизм не найден:** автоматическое сохранение и откат предыдущей версии в CLI/API не реализованы. | `spanver/cli.py`, `spanver/api.py`; [сверка](p32-tz-product-review.md#хранение-обновление-windows). |
 | 4.2 — Windows 10+ | Windows `exe` lexical CLI smoke есть; ZIP/Python, web/API, model и именно Windows 10 отдельно не проверены. | [.github/workflows/exe.yml](../../.github/workflows/exe.yml), [CI 50164248172](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50164248172). |
+
+
+## P35 — ответы и режимы хранения
+
+**Внутренний материал.** Основная аутентифицированная строка ответов — pair-existence frozen TRAIN OOF, не held: P 0,542373 / R 0,492308 / F1 0,516129 / FPR 0,227528; ориентир 0,50/0,40 выполнен на этой области. [Reproduction exact](p35-answer-reproduction.json). Другая строка — `.694/.304`, **требует подтверждения научрука**.
+
+Режим без весов: ZIP 364425 B < 100 MB; режим с весами: ZIP + encoder/config 120734164 B < 1,5 GB; сам ZIP < 0,6 MB. ✅ по измеренным файлам; зависимости и полное использование диска не измерены. Все положения предоставленных выдержек, в том числе нерешённые, перечислены в [карте](full-metrics-map.md#3-главная-таблица--дословная-сверка-п4142).
