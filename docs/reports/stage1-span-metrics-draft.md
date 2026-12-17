@@ -47,3 +47,7 @@ Precommitted boundary-snap choice changed one span on C and zero on T. Adaptive 
 ### P25 adaptive TRAIN candidate
 
 Own-C-selected conservative frozen-empty fallback attained T span 75/112/138, F1 .375 @ tokenFPR .327158, vs frozen .369231/.313318 and GBM+small .366492/.307738. Two policy vectors were preregistered; C/T TRAIN adaptive, not a blind or VAL result. [Full details](p25-results.md). Fold-specific configuration requires a prespecified single VAL profile; VAL and held remain closed.
+
+### P26: one authorized historically reused VAL
+
+Single fixed .65 fallback profile: VAL span 15/34/34, token 1014/1217/505/2228, answer 27/22/19/82, F1 .306122449 at FPR .353265602; frozen .25/.299274311 and GBM+small .343434343/.381712627. [Paired results, C reproduction and access](p26-val-results.md). P25 .375/.327158 is adaptive TRAIN; this VAL was previously exposed, not independent blind confirmation. Held closed; no retry or policy tuning.

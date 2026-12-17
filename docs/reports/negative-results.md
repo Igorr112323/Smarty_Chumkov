@@ -895,3 +895,7 @@ See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campa
 ### P24-A fixed C-selected boundary snap
 
 [Authorized FULL5](p24a-results.md): the single composite identity/shrink/identity/identity/identity policy changed zero T spans; pooled 72/105/141, .369230769/.313318452, identical to frozen. C had changed one span but no span F1 gain. Completed negative for this registered policy, not every boundary adjustment. Adaptive TRAIN; CI 50127498305 job 154565627221; no VAL/held. Other P24 fallback and upstream-token limitations remain in [C report](p24-c-gates-results.md).
+
+### P26 fixed common threshold: authorized one-shot reused VAL
+
+[Result](p26-val-results.md): .65 fallback, 150 pairs/49 gold, span **15/34/34**, F1 **.306122449** at tokenFPR **.353265602**; below the specified .372. Frozen .25/.299274311, GBM+small .343434343/.381712627. CI 50136890721 job 154598739880; paired and fixed before VAL, no rerun or retuning. P25 TRAIN .375/.327158 remains adaptive development. VAL was historically reused/exposed, so this is not a blind independent validation; held remains closed. Applies to this registered profile, not all fallback methods.

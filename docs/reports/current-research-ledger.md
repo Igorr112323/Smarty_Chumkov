@@ -201,3 +201,7 @@ The pending T authorization was provided; the fixed prior C choices produced 0 c
 ### P26 — threshold selected, source audit complete, VAL not opened
 
 User authorized one VAL attempt. [Pre-VAL profile](p26-val-profile.md) commit `e66efa7`: common threshold .65 selected from pooled own-C at FPR≤.38, span 73/107/140, F1 .371501272, tokenFPR .366071429. [Source-only preflight](p26-source-preflight.json) CI 50131717596 job 154580557854 confirms required source member presence; no VAL access. Exact composite inference + C parity rehearsal is not yet implemented and no VAL attempt or result exists. Historical VAL was reused and is not independent; held remains closed.
+
+### P26 — authorized one-shot VAL completed
+
+[Results and raw matrices](p26-val-results.md); CI 50136890721 job 154598739880. P26 .65 span 15/34/34, token 1014/1217/505/2228, answer 27/22/19/82, **.306122449/.353265602**: below .372; P25 .375/.327158 remains adaptive TRAIN. Paired frozen +.056122449/+.053991292; GBM+small −.037311894/−.028447025. [Access journal](p26-val-access-journal.jsonl) and C-only parity receipts linked in report. VAL historically reused/exposed, not blind; held closed. Earlier pending-VAL status is superseded. No repeats or new tuning.

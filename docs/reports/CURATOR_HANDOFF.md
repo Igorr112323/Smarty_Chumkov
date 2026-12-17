@@ -80,3 +80,7 @@ P25 conservative policy [results](p25-results.md), [fold-pinned research configu
 ### P26 pending single VAL attempt
 
 [Profile and pre-access status](p26-val-profile.md), commit e66efa7: common C-only threshold .65, F1 .371501272, FPR .366071429. CI 50131717596 source-only preflight found required model members, but no composite inference/paired evaluator or C replay has yet been validated. No P26 VAL attempt or result; held closed. Old VAL is reused, not blind. Continue with one source-pinned composite pipeline, selected-only C/VAL access and C-only parity before the one authorized VAL opening; no policy changes or retries after a VAL result.
+
+### P26 one-shot VAL complete; prior pending note superseded
+
+[Report and matrices](p26-val-results.md); CI 50136890721 job 154598739880, [journal](p26-val-access-journal.jsonl). P26 .65 gives span 15/34/34, .306122449/.353265602; below .372, no second VAL profile/replay or tuning. Frozen .25/.299274311, GBM+small .343434343/.381712627. C evaluator exact P25 P26/frozen and P24 GBM-empty; separate inference parity one C pair/fold. P25 .375 remains adaptive TRAIN, historical VAL reused (≈.44 is old), held closed; further decision is the user's.

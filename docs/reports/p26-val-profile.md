@@ -19,3 +19,7 @@ The shared paired decoder/evaluator `tools/p26_paired.py` SHA256 `e43ce8b2bc6946
 The separate source inference pipeline `tools/p26_inference.py` SHA256 `038566abaef96a748213459337c66ac0a779578ce753d0c2f5008919a646c332` exactly reproduces both model scores and all three outputs on one original C pair per fold (not all C), [receipt](p26-inference-c-check.json) CI 50136200515 job 154596305769. First C-only attempt 50135166209 stopped before VAL because inherited `HF_HUB_OFFLINE=1` blocked public immutable model provisioning; a targeted environment fix allowed the successful C-only check, [phase receipt](p26-inference-first-failure.json). No VAL attempt was made in either.
 
 For this single profile, use the historically registered frozen V7 VAL routing `SHA256(document_text) mod 5`, identical fold mapping for frozen and GBM+small, original own-C selected frozen/GBM decoders, threshold .65 for fallback only. One paired computation of P26, frozen, and GBM+small; no refit, searches, or other policy. Bind the model artifact and member hashes from [preflight](p26-source-preflight.json) and the C receipts before the sole VAL member read. Reused VAL is not blind. Held closed.
+
+## Authorized single VAL completed
+
+The earlier pending status is superseded: [VAL results](p26-val-results.md) CI 50136890721 job 154598739880, P26 F1 .306122449 at FPR .353265602, below .372. One run, no repeat or tuning; held closed. VAL is historically reused/exposed, not independent blind evidence.
