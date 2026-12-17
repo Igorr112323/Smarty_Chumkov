@@ -1,5 +1,44 @@
 # P28-FINISH — проверка истории репозитория
 
+## P29 — классификация 27 разрешённых путей
+
+По санкции заказчика точечная обработка только контекста email/телефонных совпадений в CI [50163078978](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50163078978), job 154690991086. Классификация эвристическая, не устанавливает личность; значения не публикуются и в git не сохраняются. Возможно личное включает неоднозначные числовые совпадения, которые могут быть идентификаторами или числами. Из 28 исходных путей 27 просмотрены, `data/v6_ai250/blind-input.json` **исключён и не сканировался**; val-/held-/blind/payload также исключены. [Машинная сводка без масок](p29-classification.json). Ничего не удалялось; переписывания истории нет.
+
+Первый CI [50162844319](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50162844319) отменён во время обычного checkout, до шага классификации: нет достоверного подтверждения, успел ли checkout материализовать запрещённые файлы. Повтор использовал sparse checkout только двух управляющих файлов; данные исключённых путей в рабочее дерево этим шагом не выгружались. Это ограничение не скрывается.
+
+| Путь | Результат |
+|---|---|
+| `data/v6_ai250/blind-input.json` | исключено: denylist |
+| `data/v7_learning_wave2_001_handoff_diagnostic_receipt.json` | служебное |
+| `data/v7_learning_wave2_results.json` | код-false-positive |
+| `data/v7_learning_wave5_verification_receipt.json` | возможно личное |
+| `data/v7_preparation_registration_PR_scope_audit.json` | служебное |
+| `docs/reports/p0b-go4-evidence/v6-core-run-metadata.json` | служебное |
+| `docs/reports/p0b-go4-evidence/v6-numerical-run-metadata.json` | служебное |
+| `docs/reports/v6-next-evidence/v6-next-prepare.json` | возможно личное |
+| `docs/reports/v6-oof-evidence/human-allocation-proposal.json` | возможно личное |
+| `docs/reports/v6-oof-evidence/v6-human-proposal.json` | возможно личное |
+| `docs/reports/v6-qc-evidence/plaintext-authored-saved-JUnit-run.json` | служебное |
+| `docs/reports/v7-evidence/learning-wave2-005/first-train-updates-39.json` | возможно личное |
+| `docs/reports/v7-evidence/learning-wave2-005/first-train-updates-40.json` | возможно личное |
+| `docs/reports/v7-evidence/learning-wave3-complete/actual-durable-journals-all80-plus-reused20.json` | возможно личное |
+| `docs/reports/v7-evidence/learning-wave6-final/execution-start-receipt.json` | служебное |
+| `docs/reports/v7-evidence/learning-wave6-final/terminal-authentication.json` | служебное |
+| `docs/reports/v7-evidence/learning-wave6-recovery/actual-recovery-aggregates.json` | служебное |
+| `docs/reports/v7-evidence/learning-wave6-recovery/new-legal-archive-diagnosis-authentication.json` | служебное |
+| `docs/reports/v7-evidence/learning-wave6-recovery/readonly-diagnosis-authentication.json` | служебное |
+| `docs/reports/v7-evidence/parallel-token-answer-sweep/authentication.json` | служебное |
+| `docs/reports/v7-evidence/wave7-error-navigation/authentication.json` | служебное |
+| `docs/reports/v7-evidence/wave7-selection/fixture-continuation-start-receipt.json` | служебное |
+| `docs/reports/v7-evidence/wave7-selection/fixture-continuation/authentication.json` | служебное |
+| `docs/reports/v7-evidence/wave7-selection/parent-terminal/authentication.json` | служебное |
+| `docs/reports/v7-evidence/wave7-selection/parent/authentication.json` | служебное |
+| `docs/reports/v7-evidence/wave7-selection/start-receipt.json` | служебное |
+| `docs/reports/v7-evidence/wave8-fixed-policy-gate/authentication.json` | служебное |
+| `docs/reports/v7-evidence/wave8-fixed-policy-gate/start-receipt.json` | служебное |
+
+Ниже — сохранённая история P28; формулировки о 28 неклассифицированных путях описывают состояние **до** P29 и не отменяют классификацию выше.
+
 **Внутренний материал, не отправлять. Полной чистоты не подтверждаем.** `git log --all --patch --no-ext-diff --no-textconv` в текущем clone: анализ строк patch по сигнатурам приватных ключей, GitHub-токенов, AWS access ID, email и российских телефонных кандидатов; без сохранения значений совпадений. Проанализировано 620 коммитов с изменениями в выбранных путях, 2399766 строк; всего в доступных refs 662 коммита на момент запуска. Исключены Dataset/, artifacts/, out/, weights/, models/ и расширения jsonl/csv/tsv/parquet/bin/zip/gz. Поэтому это **не полный content scan всей истории**. Содержимое исключённых путей и ссылки, отсутствующие в данном clone, не квалифицированы. Commit author metadata не включена.
 
 Результат: private key — 0, GitHub token — 0, AWS access ID — 0; email-кандидаты: 11 разных замаскированных значений в 157 путях; кандидаты телефонов: 4 разных замаскированных значений в 9 путях. Это совпадения по паттернам, а не подтверждённые секреты/персональные данные: среди них могут быть служебные адреса и случайные последовательности цифр. Значения не публикуются. Список путей ниже; цифра — число различных совпадений в соответствующем файле за историю, не число людей. Ключи по другим форматам, бинарные данные и иные персональные данные не исключены. История не переписывалась, никакие находки не удалялись.
