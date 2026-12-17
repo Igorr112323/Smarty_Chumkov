@@ -1,0 +1,5 @@
+# P20 targeted crash recovery
+
+Original P20 prereg `p20-sharded-prereg.md`; original dispatch 49953024762, head 299f9f1. All 40 C jobs and C-selection succeeded before T. 39 of 40 T artifacts exist. Original target (fold 3, shard 7), job 154006337528, failed 17 seconds into the inference step; log retrieval externally returns EOF, so the cause and degree of exposure are unknown. This is not a scientific negative. The 39 successful outputs and original five C policies remain read-only.
+
+Recovery: repeat exactly fold 3 shard 7 using the same pinned original code, same model/settings, and original completed policies; retrieve all 39 original T artifacts within GitHub Actions (local blob download/log inaccessible), combine only aggregate counts. Repeat is non-blind and not an independent test; no policy retuning. Report recovery CI id and any failure. Publish aggregate as check and git report, not raw data. If artifacts disappear or another failure occurs, report technical fail, do not fabricate a FULL5 result. No VAL or held access is authorized by this repair itself.
