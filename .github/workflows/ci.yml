@@ -1824,3 +1824,26 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Record P25 fixed phase aggregate and access journal'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p26-source-preflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p26-source-preflight' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - name: Verify input model and decoder source members without VAL
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p26_source_preflight.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p26-source-preflight, path: 'out/p26-*.json', retention-days: 30, if-no-files-found: warn}
+      - name: Persist source-only audit
+        run: |
+          cp out/p26-source-preflight.json docs/reports/p26-source-preflight.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p26-source-preflight.json
+          git commit -m 'Record P26 source preflight without VAL access'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
