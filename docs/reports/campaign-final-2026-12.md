@@ -49,3 +49,13 @@ P7 использовал сохранённый W7 answer-existence gate. **Е�
 «Работы выполнены в полном объёме (задачи 1–5 ТЗ), цель достигнута по двум уровням из трёх, по третьему фактическое значение .36923 (frozen TV0/e6, outer-OOF); потолок слоя выбора .99291 при текущем пуле кандидатов».
 
 Это **проект формулировки для научрука**, а не установленный из одних TRAIN-метрик факт исполнения ТЗ или protected acceptance. Значение answer `.694/.304` требует подтверждения научрука, а потолок — gold-aware own-C oracle. [Полная история](current-research-ledger.md), [negative-results](negative-results.md), [передача куратору](CURATOR_HANDOFF.md).
+
+## Final engineering-repair campaign addendum: P20, P19b, P21b
+
+All results adaptive TRAIN FULL5, not independent/blind. No new classes authorized. Held closed; no new VAL. Frozen control span F1/token FPR .369230769/.313318452; GBM+small .366492147/.307738095. Gate >.372@≤.40 not met by these repairs.
+
+* [P20 recovery and raw folds](p20-recovered-results.md): 39 original target shards plus one exact-policy repeated failed shard; original failure cause unknown and retry nonblind. Pooled span 8/159/205, token 191/895/7205/12545, answer 32/119/163/237, F1 .0421053/FPR .0665923. Original 49953024762; retry/aggregation 50023166657; artifact-to-git 50028888791. The original run and recovery workflow had failures; the recovery computation/aggregation succeeded, and its failed check publication was bypassed via the preserved aggregate artifact.
+* [P19b diagnostic and dense-grid repeat](p19b-results.md): 536/551 valid parses, candidate class distributions reported; all five selected abstain, pooled 0/0/213, F1/FPR 0/0. Dense grid creates no new decision sets for fixed three-valued scores. Diagnostic 50029121258; FULL5 50038413165; artifact-to-git 50055659233.
+* [P21b document coverage repair](p21b-results.md): 551/551 C and 551/551 T whole documents presented in separate chunks; English fit still sees 96-token prefixes. All five C abstain, pooled 0/0/213, F1/FPR 0/0. Both classes' pair maximum scores fall in coarse [0,.1) bin; this does not prove absence of any within-bin signal. FULL5 50055794768 job 154313583410; artifact-to-git 50063254974.
+
+This closes the requested engineering repairs, not all possible research. No sanctioned VAL run is claimed. Historical mixed payload technical debt and prior blind/nonblind disclosures remain as documented in earlier reports.

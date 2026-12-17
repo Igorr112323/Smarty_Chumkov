@@ -177,3 +177,7 @@ Ownership repair: 206 зарегистрированных файлов, 0 unreg
 
 - P19/P20: Qwen2.5-7B Q4 synthetic smoke 150.92s/1265-token prompt; P19 ~23.27h/fold при 5 кандидатах, P20 ~4.65h/fold на один короткий ответ/один чанк без C/T и прочих накладных. В этих неисследованных ресурсных схемах FULL5 не запускался; это не отрицательный quality-result. 3B исключён из-за Qwen Research License. [Admission](p19-p21-admission.md).
 - P21: XLM-R-base, full CPU fit на 256 EN RAGTruth, FULL5 551/213: все 5 C выбрали abstain, pooled .000@.000; 548/551 RU documents ограничены 96 tokens. Scope adaptive dev, не blind; [пререг](p21-crosslingual-prereg.md), [матрицы](p21-crosslingual-results.md), CI 49889835855/job153747555838/check153755748928. VAL/held не открывались.
+
+### Final P20 / P19b / P21b engineering repairs
+
+See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campaign-addendum-p20-p19b-p21b) and raw fold reports [P20](p20-recovered-results.md), [P19b](p19b-results.md), [P21b](p21b-results.md). Adaptive TRAIN FULL5: P20 .042105/.066592; P19b and P21b .000/.000 (all C abstain). P20 has a disclosed nonblind targeted shard replay; P21b full-document presentation is 551/551 T, but training retains 96-token EN prefixes. The P21b coarse score bins do not prove absence of within-bin class separation. No new >.372@≤.40 winner, no new VAL, held closed. Stop new classes without separate authorization.

@@ -883,3 +883,7 @@ P8 candidate BCE `.264264264 @ .370610119`; P9 pair existence + forcing `.367647
 - P18 локальный instruct Qwen2.5-0.5B Q4_K_M + fixed few-shot exact-substring parsing: TRAIN FULL5 .077071291@.120610119. На 113 документах доступен лишь префикс, 52 вывода не прошли JSON parser; результат относится к этой модели, prompt и бюджету, а не классу LLM вообще. [Матрицы](p18-results.md).
 
 - P21 English-only RAGTruth→RU, XLM-R-base all-parameter CPU fit: .000@.000 из-за abstain, выбранного всеми пятью C; это патология конкретной политики/ограниченного fit, не заключение обо всём cross-lingual transfer. Документный префикс 96 tokens усекал 548/551 RU T documents. [Матрицы](p21-crosslingual-results.md). P19/P20 не являются отрицательными качественными результатами: только synthetic resource estimates [admission](p19-p21-admission.md).
+
+### Final P20 / P19b / P21b engineering repairs
+
+See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campaign-addendum-p20-p19b-p21b) and raw fold reports [P20](p20-recovered-results.md), [P19b](p19b-results.md), [P21b](p21b-results.md). Adaptive TRAIN FULL5: P20 .042105/.066592; P19b and P21b .000/.000 (all C abstain). P20 has a disclosed nonblind targeted shard replay; P21b full-document presentation is 551/551 T, but training retains 96-token EN prefixes. The P21b coarse score bins do not prove absence of within-bin class separation. No new >.372@≤.40 winner, no new VAL, held closed. Stop new classes without separate authorization.

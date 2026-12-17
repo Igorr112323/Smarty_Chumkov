@@ -56,3 +56,7 @@ Held закрыт (только финальный замер). VAL — толь
 ## 10. ПЕРЕДАЧА И ПРОВЕРКА
 
 Основной итог — [campaign-final-2026-12.md](campaign-final-2026-12.md), внутренний черновик — [stage1-span-metrics-draft.md](stage1-span-metrics-draft.md). Перед любым внешним использованием научрук подтверждает source `.694/.304`, применимость формулировок ТЗ и проверяет исходные документы. Решение о продолжении только за заказчиком.
+
+### Final P20 / P19b / P21b engineering repairs
+
+See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campaign-addendum-p20-p19b-p21b) and raw fold reports [P20](p20-recovered-results.md), [P19b](p19b-results.md), [P21b](p21b-results.md). Adaptive TRAIN FULL5: P20 .042105/.066592; P19b and P21b .000/.000 (all C abstain). P20 has a disclosed nonblind targeted shard replay; P21b full-document presentation is 551/551 T, but training retains 96-token EN prefixes. The P21b coarse score bins do not prove absence of within-bin class separation. No new >.372@≤.40 winner, no new VAL, held closed. Stop new classes without separate authorization.

@@ -31,3 +31,7 @@ P7 проверил forced emission на сохранённом W7 answer gate: 
 Кампания P2–P7 закрыта, консолидация выполнена; решение о продолжении принимает заказчик. На собственном C first-loss 145 FN: 110 пустой вывод, 33 threshold, 2 ложный лидер, 0 cap и 0 прочее; gate выключен. Это C-only диагностика, не разложение 141 outer-T FN. Joint oracle охватывает 210 из 213 gold с IoU≥.5. В проверенных классах рычагов с правдоподобным EV не осталось; это не доказательство невозможности улучшения за рамками проверенного. [Итог кампании](campaign-final-2026-12.md).
 
 По новому разрешению позднее проверены P8–P10: `.264264264 / .367647059 / .355000000` SpanF1 на adaptive TRAIN FULL5, все ниже frozen; [raw и FPR](p8-p10-program-summary.md). Это не независимая приёмка.
+
+### Final P20 / P19b / P21b engineering repairs
+
+See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campaign-addendum-p20-p19b-p21b) and raw fold reports [P20](p20-recovered-results.md), [P19b](p19b-results.md), [P21b](p21b-results.md). Adaptive TRAIN FULL5: P20 .042105/.066592; P19b and P21b .000/.000 (all C abstain). P20 has a disclosed nonblind targeted shard replay; P21b full-document presentation is 551/551 T, but training retains 96-token EN prefixes. The P21b coarse score bins do not prove absence of within-bin class separation. No new >.372@≤.40 winner, no new VAL, held closed. Stop new classes without separate authorization.
