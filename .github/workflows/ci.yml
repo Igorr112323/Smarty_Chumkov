@@ -1558,3 +1558,21 @@ jobs:
       - run: python tools/p19b_grid_full5.py aggregate
       - uses: actions/upload-artifact@v4
         with: {name: p19b-grid-aggregate, path: out/p19b-grid-full5.json, retention-days: 30, if-no-files-found: error}
+
+  p19b-grid-persist:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-grid-persist' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/download-artifact@v4
+        with: {name: p19b-grid-aggregate, path: out/grid, run-id: '50038413165', github-token: '${{ github.token }}'}
+      - name: Persist aggregate
+        run: |
+          cp out/grid/p19b-grid-full5.json docs/reports/p19b-grid-results.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p19b-grid-results.json
+          git commit -m 'Record P19b dense-grid FULL5 aggregate'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
