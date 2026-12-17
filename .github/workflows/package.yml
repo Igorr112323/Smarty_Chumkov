@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      p37_cpu_only:
+        description: 'P37 clean CPU-only storage and synthetic inference'
+        type: boolean
+        default: false
       provenance_receipt_only:
         description: 'Publish saved P37 provenance only'
         type: boolean
@@ -36,7 +40,7 @@ concurrency:
 
 jobs:
   reproducible-zip:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -74,7 +78,7 @@ jobs:
           if-no-files-found: error
 
   p36-engineering:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
     name: P36 update rollback synthetic smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -112,7 +116,7 @@ jobs:
           retention-days: 90
 
   p36-saved-windows-receipt:
-    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only }}
+    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -135,7 +139,7 @@ jobs:
           PY
 
   p36-browser:
-    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only }}
+    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -155,7 +159,7 @@ jobs:
         run: PYTHONPATH=. python tools/p36_browser_probe.py
 
   p37-provenance:
-    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only }}
+    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 35
     env:
@@ -186,7 +190,7 @@ jobs:
           if-no-files-found: warn
 
   p37-saved-provenance-receipt:
-    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only }}
+    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p37_cpu_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -206,3 +210,46 @@ jobs:
           chunks=[text[i:i+2500] for i in range(0,len(text),2500)]
           for i,chunk in enumerate(chunks): print(f'::notice title=P37-Receipt-{i+1:03d}-of-{len(chunks):03d}::{chunk}')
           PY
+
+  p37-cpu-storage:
+    if: ${{ inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools/assemble_weights.py
+            tools/p37_cpu_disk.py
+            weights/rubert-tiny2
+            models/rubert-tiny2
+            artifacts/spanver-0.2.0.zip
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Build fresh CPU-only venv (no GPU packages)
+        run: |
+          python -m venv --copies /tmp/p37-cpuvenv
+          /tmp/p37-cpuvenv/bin/pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.2.2+cpu' 'numpy==1.26.4' 'transformers==4.44.2'
+      - name: Assemble local encoder and measure installed files
+        run: |
+          mkdir -p /tmp/p37-encoder
+          cp models/rubert-tiny2/{config.json,special_tokens_map.json,tokenizer.json,tokenizer_config.json,vocab.txt} /tmp/p37-encoder/
+          python tools/assemble_weights.py weights/rubert-tiny2 /tmp/p37-encoder
+          PYTHONPATH=. /tmp/p37-cpuvenv/bin/python tools/p37_cpu_disk.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p37-cpu-storage
+          path: out/p37/cpu-storage.json
+          if-no-files-found: warn
