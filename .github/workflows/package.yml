@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      provenance_only:
+        description: 'P37 source-only frozen/P26/GBM hash audit, no dataset or mixed cache'
+        type: boolean
+        default: false
       browser_only:
         description: 'Run only the synthetic headless UI probe'
         type: boolean
@@ -28,7 +32,7 @@ concurrency:
 
 jobs:
   reproducible-zip:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -66,7 +70,7 @@ jobs:
           if-no-files-found: error
 
   p36-engineering:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only }}
     name: P36 update rollback synthetic smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -104,7 +108,7 @@ jobs:
           retention-days: 90
 
   p36-saved-windows-receipt:
-    if: ${{ inputs.receipt_only }}
+    if: ${{ inputs.receipt_only && !inputs.provenance_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -127,7 +131,7 @@ jobs:
           PY
 
   p36-browser:
-    if: ${{ inputs.browser_only && !inputs.receipt_only }}
+    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -145,3 +149,34 @@ jobs:
       - run: python -m pip install playwright==1.49.1
       - name: Headless synthetic local web interaction
         run: PYTHONPATH=. python tools/p36_browser_probe.py
+
+  p37-provenance:
+    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools/p37_provenance.py
+            tools/p26_paired.py
+            tools/p26_inference.py
+            docs/reports/p26-source-preflight.json
+            docs/reports/p26-c-reproduction.json
+            docs/reports/p26-inference-c-check.json
+            docs/reports/p26-val-profile.json
+            docs/reports/p25-c-selection.json
+            docs/reports/v7-evidence/wave8-fixed-policy-gate/authentication.json
+      - name: Hash only prelisted immutable model and policy members
+        run: python tools/p37_provenance.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p37-held-provenance
+          path: out/p37/held-provenance.json
+          if-no-files-found: warn
