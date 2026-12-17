@@ -899,3 +899,7 @@ See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campa
 ### P26 fixed common threshold: authorized one-shot reused VAL
 
 [Result](p26-val-results.md): .65 fallback, 150 pairs/49 gold, span **15/34/34**, F1 **.306122449** at tokenFPR **.353265602**; below the specified .372. Frozen .25/.299274311, GBM+small .343434343/.381712627. CI 50136890721 job 154598739880; paired and fixed before VAL, no rerun or retuning. P25 TRAIN .375/.327158 remains adaptive development. VAL was historically reused/exposed, so this is not a blind independent validation; held remains closed. Applies to this registered profile, not all fallback methods.
+
+### P27 deterministic seed bag / fixed regularization
+
+[FULL5](p27-results.md), CI 50143410344 job 154621519690: three scorer heads (seeds 20261203/17/29, identical A matrices and parameters) had zero probability diversity and reproduced frozen 72/105/141, .369230769/.313318452; no conclusion about independently seeded encoders. Regularized head 59/84/154, .331460674/.284375. Its fold-F1 population SD .090657 vs frozen .102124 is merely descriptive (n=5), with lower F1. Neither arm passes strict .372; no new VAL/held, adaptive TRAIN. Historical P25 TRAIN win and P26 separate exposed VAL retained without conflation.

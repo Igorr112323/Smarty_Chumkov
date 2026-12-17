@@ -84,3 +84,9 @@ P25 conservative policy [results](p25-results.md), [fold-pinned research configu
 ### P26 one-shot VAL complete; prior pending note superseded
 
 [Report and matrices](p26-val-results.md); CI 50136890721 job 154598739880, [journal](p26-val-access-journal.jsonl). P26 .65 gives span 15/34/34, .306122449/.353265602; below .372, no second VAL profile/replay or tuning. Frozen .25/.299274311, GBM+small .343434343/.381712627. C evaluator exact P25 P26/frozen and P24 GBM-empty; separate inference parity one C pair/fold. P25 .375 remains adaptive TRAIN, historical VAL reused (≈.44 is old), held closed; further decision is the user's.
+
+### P27 closure / proposed final report
+
+[Pre-registration](p27-variance-prereg.md), [FULL5 matrices and dispersion](p27-results.md), CI 50142737613 / 50143410344. Seed-bag is identical to frozen because all three native heads were deterministic; pooled .369230769/.313318452. Regularized .331460674/.284375; five-fold SD .090657 vs frozen .102124 is descriptive only. No P27 candidate >.372. No new VAL/held; no new classes without specific authorization.
+
+For scientific-supervisor review: «работы выполнены в полном объёме (задачи 1–5 ТЗ), цель достигнута по двум уровням из трёх, по третьему фактическое значение: P25 .375000/.327158 на adaptive TRAIN outer-OOF; P26 .306122/.353266 на однократном исторически использованном VAL, иной .65 профиль». Confirm TЗ completion and answer reference independently; no blind acceptance claimed, held closed. Earlier VAL .44 was historical/reused, not a new result.

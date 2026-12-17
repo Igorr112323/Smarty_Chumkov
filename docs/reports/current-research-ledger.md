@@ -205,3 +205,7 @@ User authorized one VAL attempt. [Pre-VAL profile](p26-val-profile.md) commit `e
 ### P26 — authorized one-shot VAL completed
 
 [Results and raw matrices](p26-val-results.md); CI 50136890721 job 154598739880. P26 .65 span 15/34/34, token 1014/1217/505/2228, answer 27/22/19/82, **.306122449/.353265602**: below .372; P25 .375/.327158 remains adaptive TRAIN. Paired frozen +.056122449/+.053991292; GBM+small −.037311894/−.028447025. [Access journal](p26-val-access-journal.jsonl) and C-only parity receipts linked in report. VAL historically reused/exposed, not blind; held closed. Earlier pending-VAL status is superseded. No repeats or new tuning.
+
+### P27 — TRAIN-only variance wave closed
+
+[Prereg](p27-variance-prereg.md), [C lock](p27-c-selection.json), [FULL5 raw matrices](p27-results.md), [journal](p27-access-journal.json). C CI 50142737613 job 154619156016; T CI 50143410344 job 154621519690. Seed-bag 72/105/141, .369230769/.313318452, identical to frozen because three fixed-seed stronger heads have zero score diversity; this is not bagging independent encoder fits. Regularized 59/84/154, .331460674/.284375. Five-fold population SD .102124 seed-bag/frozen, .090657 regularized, .100838 GBM+small; descriptive only. No P27 winner. P25 .375/.327158 adaptive TRAIN; P26 .306122/.353266 one-shot reused VAL for separate common threshold, not blind. No P27 VAL/held; no new classes without user authorization.

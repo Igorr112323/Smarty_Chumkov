@@ -51,3 +51,7 @@ Own-C-selected conservative frozen-empty fallback attained T span 75/112/138, F1
 ### P26: one authorized historically reused VAL
 
 Single fixed .65 fallback profile: VAL span 15/34/34, token 1014/1217/505/2228, answer 27/22/19/82, F1 .306122449 at FPR .353265602; frozen .25/.299274311 and GBM+small .343434343/.381712627. [Paired results, C reproduction and access](p26-val-results.md). P25 .375/.327158 is adaptive TRAIN; this VAL was previously exposed, not independent blind confirmation. Held closed; no retry or policy tuning.
+
+### P27 — TRAIN development dispersion
+
+[Registered FULL5](p27-results.md): deterministic three-seed native head bag equals frozen at 72/105/141, .369230769/.313318452; regularized head 59/84/154, .331460674/.284375. Fold F1 population SD .102124 vs .090657 respectively, a five-fold descriptive statistic, not a causal or generalization-variance conclusion. P25 .375/.327158 remains adaptive TRAIN and P26 .306122/.353266 one-time reused VAL of a different common-threshold profile; held closed. Proposed two-of-three-level TЗ completion wording remains for scientific-supervisor verification, not blind acceptance.
