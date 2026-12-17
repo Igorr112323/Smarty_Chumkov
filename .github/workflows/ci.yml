@@ -1411,3 +1411,46 @@ jobs:
           git add docs/reports/p20-recovered-results.json
           git commit -m 'Record P20 recovered FULL5 aggregate from CI'
           git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p19b-diagnostic:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-diagnostic' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4], shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: C diagnostic only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p19b_diagnostic.py ${{ matrix.fold }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p19b-C-${{ matrix.fold }}-${{ matrix.shard }}', path: 'out/p19b/C-${{ matrix.fold }}-${{ matrix.shard }}.json', retention-days: 7, if-no-files-found: error}
+
+  p19b-diagnostic-persist:
+    needs: p19b-diagnostic
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-diagnostic' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+        env: {CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p19b-C-*', path: out/p19b, merge-multiple: true}
+      - run: python tools/p19b_diagnostic.py aggregate
+      - name: Persist aggregate only
+        run: |
+          cp out/p19b-diagnostic.json docs/reports/p19b-diagnostic.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p19b-diagnostic.json
+          git commit -m 'Record P19b own-C aggregate diagnostics'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
