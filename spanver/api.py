@@ -176,15 +176,25 @@ class Handler(BaseHTTPRequestHandler):
         if urlparse(self.path).path != "/verify":
             self.send_json(404, {"error": "not found"})
             return
-        length = int(self.headers.get("Content-Length") or 0)
-        raw = self.rfile.read(length) if length else b""
+        from .module import validate_input, MAX_CHARS
         try:
-            payload = json.loads(raw.decode("utf-8") or "{}")
-            answer = payload.get("answer") or ""
-            document = payload.get("document") or ""
-            question = payload.get("question") or None
-        except (ValueError, UnicodeDecodeError):
-            self.send_json(400, {"error": "invalid json"})
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0:
+                raise ValueError("missing body")
+            # Up to twelve ASCII bytes per escaped non-BMP code point.
+            if length > 3 * 12 * MAX_CHARS + 65536:
+                self.send_json(413, {"error": "request too large"})
+                return
+            raw = self.rfile.read(length)
+            payload = json.loads(raw.decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise ValueError("object expected")
+            answer = payload.get("answer")
+            document = payload.get("document")
+            question = payload.get("question")
+            validate_input(answer, document, question)
+        except (ValueError, RecursionError):
+            self.send_json(400, {"error": "expected UTF-8 JSON with answer and document strings, up to 2000000 characters each"})
             return
         try:
             result = self.payload(answer, document, question)
@@ -197,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
-def serve(port=8765, host="0.0.0.0", backend="lexical", weights=None, head=HEAD_FILE):
+def serve(port=8765, host="127.0.0.1", backend="lexical", weights=None, head=HEAD_FILE):
     Handler.backend = backend
     Handler.weights = weights
     Handler.head = head

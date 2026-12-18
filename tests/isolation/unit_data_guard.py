@@ -41,6 +41,27 @@ def forbidden_path(value, *, root=ROOT):
 
 
 def _check_python_child(executable, argv, cwd, environment):
+    # CPython on Windows passes CreateProcess arguments to its audit hook.
+    # Decode them with the OS rules and preserve all guard checks below.
+    if os.name == "nt" and isinstance(argv, str):
+        import ctypes
+        from ctypes import wintypes
+        parse = ctypes.windll.shell32.CommandLineToArgvW
+        parse.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_int)]
+        parse.restype = ctypes.POINTER(wintypes.LPWSTR)
+        free = ctypes.windll.kernel32.LocalFree
+        free.argtypes = [ctypes.c_void_p]
+        free.restype = ctypes.c_void_p
+        size = ctypes.c_int()
+        args = parse(argv, ctypes.byref(size))
+        if not args:
+            raise PermissionError("unit-data-guard: invalid Windows arguments")
+        try:
+            argv = args[:size.value]
+        finally:
+            free(args)
+        if not executable and argv:
+            executable = argv[0]
     name = Path(os.fsdecode(executable)).name.lower()
     if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
         # Native processes are not instrumented by a Python audit hook.

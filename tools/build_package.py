@@ -102,6 +102,7 @@ PRODUCTION_MANIFEST = (
     'model_runtime.py',
     'model_score.py',
     'module.py',
+    'measurement.py',
     'multispan.py',
     'pair_verifier.py',
     'pairs.py',
@@ -180,7 +181,7 @@ def build(out="artifacts"):
         "python_requires": ">=3.10",
         "version": version(),
     }
-    (target_dir / "package.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (target_dir / "package.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"package {name}")
     print(f"bytes {size}")
     print(f"size_kb {summary['size_kb']}")
@@ -197,7 +198,7 @@ def main(argv=None):
     target = build(args.out)
     if args.update_pin:
         digest = hashlib.sha256(target.read_bytes()).hexdigest()
-        (ROOT / "package.sha256").write_text(f"{digest}  {target.name}\n", encoding="utf-8")
+        (ROOT / "package.sha256").write_text(f"{digest}  {target.name}\n", encoding="utf-8", newline="\n")
     return 0
 
 

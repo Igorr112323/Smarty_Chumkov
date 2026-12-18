@@ -102,6 +102,40 @@ _SPACE_RE = re.compile(r"\s+")
 _FORMAT_SAFE_RE = re.compile(r"^[\x00-\xac\xae-\u052f\u2000-\u200a\u2010-\u2029\u2030-\u205f\u2116]*$")
 
 
+from contextvars import ContextVar
+from functools import wraps
+
+_request_cache = ContextVar("spanver_request_cache", default=None)
+
+
+def _within_request(fn):
+    @wraps(fn)
+    def call(*args, **kwargs):
+        token = _request_cache.set({})
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _request_cache.reset(token)
+    return call
+
+
+def _memo_word(fn):
+    @wraps(fn)
+    def call(value):
+        cache = _request_cache.get()
+        if cache is None or not isinstance(value, str) or len(value) > 256:
+            return fn(value)
+        key = (fn, value)
+        if key in cache:
+            return cache[key]
+        result = fn(value)
+        if len(cache) < 2048:
+            cache[key] = result
+        return result
+    return call
+
+
+@_memo_word
 def normalize(text):
     """Same text as locate._apply, without building six unused origin maps.
 
@@ -170,6 +204,7 @@ ALIASES = {
 }
 
 
+@_memo_word
 def stem(token):
     lowered = token.lower()
     if lowered in EXCEPTIONS:
@@ -431,8 +466,25 @@ def _finish(text, doc, spans, document_tokens, started, support_by_span=None):
     })
 
 
+MAX_CHARS = 2_000_000
+
+
+def validate_input(answer, document, question=None):
+    for name, value in (("answer", answer), ("document", document), ("question", question)):
+        if value is None and name == "question":
+            continue
+        if not isinstance(value, str):
+            raise ValueError(f"{name} must be a string")
+        if len(value) > MAX_CHARS:
+            raise ValueError(f"{name} exceeds {MAX_CHARS} characters")
+        if not value.isascii():
+            value.encode("utf-8", errors="strict")
+
+
+@_within_request
 def verify(answer, document, threshold=None, weights=None, max_spans=None, nms_iou=None, use_ranker=True,
            question=None):
+    validate_input(answer, document, question)
     started = time.perf_counter()
     text = answer or ""
     doc = document or ""
