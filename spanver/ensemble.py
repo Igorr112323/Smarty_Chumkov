@@ -149,6 +149,9 @@ class Predictor:
     model_predictor = None
 
     def __init__(self, weights, head_path=DEFAULT_HEAD):
+        import os
+        self._salt = os.urandom(16)
+        self._recent = None
         self.head = load_head(head_path, weights)
         from . import share_calibration
         if share_calibration.FILE.is_file():
@@ -180,6 +183,24 @@ class Predictor:
     def __call__(self, answer, document):
         import time
         start = time.perf_counter()
+        from . import share_calibration
+        from .answer_risk import attach
+        from copy import deepcopy
+        key = None
+        # Only a single immutable-weight instance can reuse its previous numerical
+        # decision. Never retain the caller's text, tokenizer IDs or mutable result.
+        if (self.paired is None and isinstance(answer, str) and isinstance(document, str)
+                and len(answer) + len(document) <= 100000):
+            import hashlib
+            key = tuple(hashlib.blake2b(x.encode('utf8'),key=self._salt,digest_size=32).digest()
+                        for x in (answer,document))
+            old = self._recent
+            if old and old[0] == key:
+                result = deepcopy(old[1])
+                result['ai_share'], share_meta = share_calibration.estimate(answer,document)
+                result['meta'].update(share_meta,elapsed_ms=int(1000*(time.perf_counter()-start)),
+                                      inference_cache_hit=True)
+                return attach(result)
         from .fast_features import feature_table as runtime_feature_table
         table, tokens = runtime_feature_table(self.bundle, answer or '', document or '')
         scored = precision.apply(score_table(table, self.head, self.head['policy']['alpha'], self.model_predictor), answer or '', document or '')
@@ -205,7 +226,9 @@ class Predictor:
                            'feature_schema_version': model_features.FEATURE_SCHEMA_VERSION,
                            'weights_key': self.bundle['sha'][:16], 'elapsed_ms': int(1000*(time.perf_counter()-start)),
                            **share_meta, **({'paired_verifier':paired_stats}if self.paired is not None else {})}}
-        from .answer_risk import attach
+        result['meta']['inference_cache_hit'] = False
+        if key is not None and all(set(s) <= {'start','end','type','risk','confidence'} for s in spans):
+            self._recent = (key,deepcopy(result))
         return attach(result)
 
 
