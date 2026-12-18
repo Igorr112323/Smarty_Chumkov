@@ -34,6 +34,7 @@ class Predictor:
             b = load_model(self.config['weights'])
             if self.head['encoder']!=b['sha']:
                 raise ValueError('wrong encoder')
+            b['torch'].set_num_threads(2)
             self.bundle = b
         return probability(design(a,d,attention(self.bundle,a,d)),self.head)
 
