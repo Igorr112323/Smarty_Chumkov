@@ -1,5 +1,8 @@
 # Этап 1 — техническое досье для передачи научруку
 
+**P51 — CI на HEAD `52e5339`:** авто-PR checks отсутствуют из-за `[skip ci]` в сообщении P50 при PR-триггере (дополнительного path filter для `package.yml` нет). Запущен вручную [package CI 50206839578](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50206839578), `workflow_dispatch`, точный HEAD `52e5339`: success — `reproducible-zip`, synthetic rollback на Ubuntu и Windows; остальные jobs skipped. Это не PR check и не полный PR CI: `statusCheckRollup` для PR на том HEAD пуст. Автоматический пустой триггер-коммит не создавался: другие PR workflows допускают обычный checkout и небезопасны при запрете VAL/HELD. [Разведка внешней выборки](blind-external-feasibility.md), замер не выполнялся.
+
+
 ## P50 — состояние PR и релизов
 
 На момент проверки до документального коммита P50 PR #50, HEAD `1a75d16`, GitHub сообщает `CLEAN` по merge state, но **checks не зарегистрированы** (`statusCheckRollup: []`): зелёный CI для этого HEAD не подтверждён. Исторический PR CI [50164248164](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50164248164) относится к прежнему состоянию. GitHub Releases: список пуст, опубликованных или draft releases нет. Существуют исторические git-теги `v1.0-stage1-final` и `v1.0-stage1-lab`; старый тег не является отдельным GitHub Release и не удалялся.
