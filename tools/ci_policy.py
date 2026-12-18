@@ -52,7 +52,7 @@ def load_registry(root=CONTROL_ROOT):
         raise ValueError("unknown ownership registry")
     rows, owners = data["tests"], data["owners"]
     paths = [row["path"] for row in rows]
-    discovered = sorted(str(p.relative_to(root)) for p in (root / "tests").glob("test_*.py"))
+    discovered = sorted(p.relative_to(root).as_posix() for p in (root / "tests").glob("test_*.py"))
     if len(paths) != len(set(paths)) or sorted(paths) != discovered:
         raise ValueError("every discovered test file must have exactly one explicit disposition")
     if sum(row["baseline_202"] is True for row in rows) != 202:
@@ -618,7 +618,7 @@ def main(argv=None):
         data = load_registry()
         for profile in data["profiles"]:
             selected_files(data, profile)
-        print(f"OWNED {len(data['tests'])} whole test files; original202=202; new=2; "
+        print(f"OWNED {len(data['tests'])} whole test files; original202=202; new={len(data['tests'])-202}; "
               "unresolved=0; unregistered=0; orphan=0; numeric sealed-evidence requires its executable guard")
         return 0
     if args.command == "select":
