@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      p58_hash_export_only:
+        description: One-time sanctioned P58 hash export, no model execution
+        type: boolean
+        default: false
       p57_train_overlap_only:
         description: P57 selected train-member overlap audit only
         type: boolean
@@ -76,7 +80,7 @@ concurrency:
 
 jobs:
   reproducible-zip:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -114,7 +118,7 @@ jobs:
           if-no-files-found: error
 
   p36-engineering:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     name: P36 update rollback synthetic smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -152,7 +156,7 @@ jobs:
           retention-days: 90
 
   p36-saved-windows-receipt:
-    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -175,7 +179,7 @@ jobs:
           PY
 
   p36-browser:
-    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -195,7 +199,7 @@ jobs:
         run: PYTHONPATH=. python tools/p36_browser_probe.py
 
   p37-provenance:
-    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 35
     env:
@@ -226,7 +230,7 @@ jobs:
           if-no-files-found: warn
 
   p37-saved-provenance-receipt:
-    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -248,7 +252,7 @@ jobs:
           PY
 
   p37-cpu-storage:
-    if: ${{ inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -291,7 +295,7 @@ jobs:
           if-no-files-found: warn
 
   p37-registry-paths:
-    if: ${{ inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -314,7 +318,7 @@ jobs:
           if-no-files-found: warn
 
   p43-fixture:
-    if: ${{ inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     env:
@@ -358,7 +362,7 @@ jobs:
           if-no-files-found: warn
 
   p44-three-arm-public-fixture:
-    if: ${{ inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     env:
@@ -401,7 +405,7 @@ jobs:
           if-no-files-found: warn
 
   p46-public-value-diff:
-    if: ${{ inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     env:
@@ -447,7 +451,7 @@ jobs:
           if-no-files-found: warn
 
   p47-data-open-fixture:
-    if: ${{ inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     env:
@@ -491,7 +495,7 @@ jobs:
           if-no-files-found: warn
 
   p53-factmap-train-full5:
-    if: ${{ inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -517,7 +521,7 @@ jobs:
           if-no-files-found: warn
 
   p54-factmap-v2-train-full5:
-    if: ${{ inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -543,7 +547,7 @@ jobs:
           if-no-files-found: warn
 
   p56-candidate-overlap:
-    if: ${{ inputs.p56_overlap_only && !inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p57_train_overlap_only }}
+    if: ${{ inputs.p56_overlap_only && !inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -569,7 +573,7 @@ jobs:
           if-no-files-found: warn
 
   p57-train-overlap:
-    if: ${{ inputs.p57_train_overlap_only && !inputs.p56_overlap_only && !inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only }}
+    if: ${{ inputs.p57_train_overlap_only && !inputs.p56_overlap_only && !inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p58_hash_export_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -590,4 +594,29 @@ jobs:
         with:
           name: p57-train-overlap-aggregate
           path: out/p57-train-overlap.json
+          if-no-files-found: warn
+
+  p58-one-time-hash-export:
+    if: ${{ inputs.p58_hash_export_only && github.run_attempt == 1 && !inputs.p57_train_overlap_only && !inputs.p56_overlap_only && !inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools
+            docs/reports/p58-hash-export-intent.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: One sanctioned hash export; never retry after protected open
+        run: PYTHONPATH=. python -B tools/p58_hash_export.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p58-hashes-and-counts-only
+          path: out/p58-*.json
           if-no-files-found: warn
