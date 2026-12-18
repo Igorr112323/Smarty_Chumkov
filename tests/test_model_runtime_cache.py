@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
+from tools.windows_test_support import make_test_link
 from spanver import ensemble, fast_features, model_features, model_runtime, model_score
 
 

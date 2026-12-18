@@ -25,8 +25,9 @@ python -m spanver serve
 def build():
     dest=Path('out/portable')
     dest.mkdir(parents=True,exist_ok=True)
-    pkg=Path('artifacts/spanver-0.2.0.zip')
-    if hashlib.sha256(pkg.read_bytes()).hexdigest()!=Path('package.sha256').read_text('utf8').split()[0]:
+    release=Path(__file__).resolve().parents[1]/'delivery117812'
+    pkg=release/'artifacts/spanver-0.2.0.zip'
+    if hashlib.sha256(pkg.read_bytes()).hexdigest()!=(release/'package.sha256').read_text('utf8').split()[0]:
         raise ValueError('source package SHA mismatch')
     def add(z,name,content):
         info=zipfile.ZipInfo(name,date_time=(2026,1,1,0,0,0))
@@ -39,7 +40,10 @@ def build():
             if name.startswith('spanver/'):
                 add(z,name,src.read(name))
         for file in ['extent_attention.json','extent_predict.py','dev_rank_study.py','dev_contrast.py','check_ranks.py']:
-            add(z,'tools/'+file,(Path('tools')/file).read_text('utf8').encode('utf8'))
+            source=release/'tools'/file
+            if not source.is_file():
+                source=Path(__file__).with_name(file)
+            add(z,'tools/'+file,source.read_text('utf8').encode('utf8'))
         add(z,'tools/__init__.py',b'')
         add(z,'README.txt',README.encode('utf8'))
     with zipfile.ZipFile(dest/'rubert-tiny2.zip','w') as z:

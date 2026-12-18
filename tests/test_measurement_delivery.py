@@ -4,12 +4,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from spanver.api import Handler
-from spanver.cli import value_of
-from spanver.module import validate_input, verify
-from spanver.measurement import hit, match, measure, scores
-from spanver.model_score import verify_model
-from tools.protocol_common import write_json
+from delivery117812.spanver.api import Handler
+from delivery117812.spanver.cli import value_of
+from delivery117812.spanver.module import validate_input, verify
+from delivery117812.spanver.measurement import hit, match, measure, scores
+from delivery117812.spanver.model_score import verify_model
+from delivery117812.tools.protocol_common import write_json
+from tools.prepare_delivery import stage
 
 
 def test_assignment_and_inclusive_threshold():
@@ -59,9 +60,10 @@ def test_lf(tmp_path):
     p = tmp_path / "case.json"
     write_json(p, {"x": "Д"})
     assert b"\r" not in p.read_bytes()
+    assert stage(tmp_path / "release", with_tests=False) == "7800fd25c278c78cc55f793667d09693ac681c90f61438916ccd48a99c80a1b9"
 
 def test_request_cache_cleared():
-    from spanver.module import _request_cache
+    from delivery117812.spanver.module import _request_cache
     verify("Короткий ответ.", "Локальный документ.")
     assert _request_cache.get() is None
     with pytest.raises(ValueError):

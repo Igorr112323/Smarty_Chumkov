@@ -12,11 +12,7 @@ from .module import verify
 
 def value_of(raw):
     candidate = Path(raw)
-    try:
-        is_file = candidate.is_file()
-    except (OSError, ValueError):
-        return raw
-    if is_file:
+    if candidate.exists() and candidate.is_file():
         return candidate.read_text(encoding="utf-8")
     return raw
 
@@ -40,7 +36,7 @@ def main(argv=None):
     verify_parser.add_argument("--head", default=HEAD_FILE)
     serve_parser = subparsers.add_parser("serve")
     serve_parser.add_argument("--port", type=int, default=8765)
-    serve_parser.add_argument("--host", default="127.0.0.1")
+    serve_parser.add_argument("--host", default="0.0.0.0")
     serve_parser.add_argument("--backend", choices=("lexical", "model"), default="lexical")
     serve_parser.add_argument("--weights", default=None)
     serve_parser.add_argument("--head", default=HEAD_FILE)
@@ -53,7 +49,6 @@ def main(argv=None):
     manifest_parser = subparsers.add_parser("update-manifest", help="Print hashes for a trusted directory")
     manifest_parser.add_argument("--directory", required=True)
     evaluate_parser = subparsers.add_parser("evaluate")
-    evaluate_parser.add_argument("--protocol", choices=("v2", "legacy"), default="v2")
     evaluate_parser.add_argument("--data", default="out/data/val.jsonl")
     evaluate_parser.add_argument("--split", default="val")
     report_parser = subparsers.add_parser("report")
@@ -82,23 +77,17 @@ def main(argv=None):
     if args.command == "build":
         return build(args.dataset, args.out)
     if args.command == "verify":
-        from .module import validate_input
-        try:
-            answer, document = value_of(args.answer), value_of(args.document)
-            validate_input(answer, document, args.question)
-        except (ValueError, OSError) as error:
-            parser.error(str(error))
         if args.backend == "model":
             if not args.weights:
                 print("укажите каталог весов: --weights models\\ruSciBERT")
                 return 2
             try:
-                result = verify_model(answer, document, args.weights, args.head)
+                result = verify_model(value_of(args.answer), value_of(args.document), args.weights, args.head)
             except (ModelUnavailable, HeadMissing) as error:
                 print(str(error))
                 return 2
         else:
-            result = verify(answer, document, question=args.question)
+            result = verify(value_of(args.answer), value_of(args.document), question=args.question)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     if args.command == "serve":
@@ -113,11 +102,7 @@ def main(argv=None):
             pairs = load_split(args.data, args.split)
         except ValueError as error:
             parser.error(str(error))
-        from .measurement import report
-        if not pairs:
-            parser.error("empty evaluation split")
-        result = report(pairs) if args.protocol == "v2" else evaluate_pairs(pairs)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(json.dumps(evaluate_pairs(pairs), ensure_ascii=False, indent=2))
         return 0
     if args.command == "compliance":
         from .compliance import main as compliance_main

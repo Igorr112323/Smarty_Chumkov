@@ -312,8 +312,6 @@ def load_head(path=HEAD_FILE):
 def verify_model(answer, document, weights, head_path=HEAD_FILE, threshold=None, max_spans=MAX_SPANS):
     from .model_features import MAX_MODEL_CANDIDATES, load_model, pair_features, weights_files, weights_sha
 
-    from .module import validate_input
-    validate_input(answer, document)
     weights_files(weights)
     from .model_runtime import ensemble_predictor
     predictor = ensemble_predictor(weights, head_path)

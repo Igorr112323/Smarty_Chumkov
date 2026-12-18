@@ -2,6 +2,7 @@
 import json
 
 import pytest
+from tools.windows_test_support import make_test_link
 
 from spanver import model_features as features
 from spanver import model_score as scoring

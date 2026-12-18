@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from tools.windows_test_support import make_test_link
 
 from unit_data_guard import NO_SITE_PREFIX, ROOT, forbidden_path
 

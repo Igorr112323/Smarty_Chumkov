@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 
-from spanver.module import verify, validate_input
+from delivery117812.spanver.module import verify, validate_input
 from spanver.answer_risk import attach
 from spanver.model_features import load_model
 from tools.dev_contrast import features as attention
