@@ -57,29 +57,20 @@ def test_python_child_cannot_disable_guard_or_use_unreviewed_options(flag):
         subprocess.run([sys.executable, flag, "-c", "print('no data access')"], check=True)
 
 
-def _symlink_or_skip(link, target):
-    try:
-        link.symlink_to(target)
-    except OSError as error:
-        if getattr(error, "winerror", None) == 1314:
-            pytest.skip("Windows account cannot create symbolic links (1314)")
-        raise
-
-
-def test_symlink_to_repository_corpus_is_rejected_without_target_open(tmp_path):
+def test_symlink_to_repository_corpus_is_rejected_without_target_open(tmp_path, make_test_link):
     alias = tmp_path / "innocent-name.jsonl"
-    _symlink_or_skip(alias, SENTINELS[1])
+    make_test_link(alias, SENTINELS[1])
     with pytest.raises(PermissionError, match="unit-data-guard"):
         alias.read_bytes()
 
 
-def test_path_classification_blocks_lexical_and_resolved_corpus_locations(tmp_path):
+def test_path_classification_blocks_lexical_and_resolved_corpus_locations(tmp_path, make_test_link):
     corpus = tmp_path / "repo/artifacts"
     corpus.mkdir(parents=True)
     outside = tmp_path / "synthetic.jsonl"
     outside.write_text('{}\n', encoding="utf-8")
     alias = corpus / "alias.jsonl"
-    _symlink_or_skip(alias, outside)
+    make_test_link(alias, outside)
     assert forbidden_path(alias, root=tmp_path / "repo")
     assert not forbidden_path(outside, root=tmp_path / "repo")
 

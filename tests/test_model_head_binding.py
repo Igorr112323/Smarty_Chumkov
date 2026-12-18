@@ -101,14 +101,14 @@ def test_bundle_id_is_directory_independent_and_local_loader_uses_the_same_schem
     assert features.weights_sha(first) != local_model.digest(first / local_model.LOCAL_FILE)
 
 
-def test_symlink_encoder_asset_and_head_are_rejected_before_content_open(assets, tmp_path):
+def test_symlink_encoder_asset_and_head_are_rejected_before_content_open(assets, tmp_path, make_test_link):
     directory, head = assets
     alias = tmp_path / 'head-alias.json'
-    alias.symlink_to(head)
+    make_test_link(alias, head)
     with pytest.raises(scoring.HeadInvalid, match='symlink'):
         scoring.load_head(alias)
     (directory / 'vocab.txt').unlink()
-    (directory / 'vocab.txt').symlink_to(tmp_path / 'not-a-real-vocab.txt')
+    make_test_link(directory / 'vocab.txt', tmp_path / 'not-a-real-vocab.txt')
     # A dangling tokenizer alias must not be silently omitted from bundle identity.
     with pytest.raises(features.ModelUnavailable, match='symlink'):
         features.weights_sha(directory)

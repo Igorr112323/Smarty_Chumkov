@@ -63,7 +63,7 @@ def test_changed_head_is_revalidated_and_cannot_reuse_a_good_previous_head(artif
     assert len(loads) == 1
 
 
-def test_same_path_atomic_replacement_and_symlink_invalidate_warm_cache(artifacts, tmp_path):
+def test_same_path_atomic_replacement_invalidates_warm_cache(artifacts, tmp_path):
     directory, path, head, loads, _ = artifacts
     model_score.verify_model('Учебный ответ.', 'Документ.', directory, path)
     other = tmp_path/'new-head.json'
@@ -71,8 +71,16 @@ def test_same_path_atomic_replacement_and_symlink_invalidate_warm_cache(artifact
     other.replace(path)
     with pytest.raises(model_score.HeadInvalid, match='SHA-256 mismatch'):
         model_score.verify_model('Учебный ответ.', 'Документ.', directory, path)
-    original = tmp_path/'source.json'; original.write_text(json.dumps(head))
-    path.unlink(); path.symlink_to(original)
+    assert len(loads) == 1
+
+
+def test_symlink_invalidates_warm_cache(artifacts, tmp_path, make_test_link):
+    directory, path, head, loads, _ = artifacts
+    model_score.verify_model('Учебный ответ.', 'Документ.', directory, path)
+    original = tmp_path/'source.json'
+    original.write_text(json.dumps(head))
+    path.unlink()
+    make_test_link(path, original)
     with pytest.raises(model_score.HeadInvalid, match='symlink'):
         model_score.verify_model('Учебный ответ.', 'Документ.', directory, path)
     assert len(loads) == 1
