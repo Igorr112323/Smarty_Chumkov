@@ -5,7 +5,7 @@
 - В `spanver/measurement.py` и CLI введён протокол v2 с максимальным паросочетанием, корректным пересечением токена, проверкой текста и границ и null при неопределённых дробях. Для сравнения оставлен `evaluate --protocol legacy`. Остальные исторические скрипты не мигрировали автоматически. Регрессия — эталоны [0,4], [5,9], прогнозы [0,9], [0,4] дают две пары вместо одной. Повторный запуск v2 через CLI на 150 val совпал с [baseline](baseline.json) по всем полям CLI.
 - В `spanver/module.py`, `model_score.py`, `api.py`, `cli.py` проверяются тип строк, UTF-8, граница 2 000 000 включительно для каждого входа, корректная форма JSON, длина тела. По умолчанию 127.0.0.1:8765. Введён ограниченный кэш нормализации и основ слов внутри одного вызова с очисткой при исключении. Публичных учётных записей и токенов API нет.
 - В `tools/protocol_common.py`, `.gitattributes` и сборке закреплены окончания строк. Восстановление канонических train/val прошло all_pass, 167 записей в карантине. Устаревшие исходники не перезаписаны. Неоднозначные границы исторической разметки требуют аннотатора. Прогнозы на защищённых примерах не запускались.
-- В `tests/isolation/unit_data_guard.py` разобран формат аргументов Windows, проверки дочернего Python сохранены. В первом расширенном запуске 95 тестов прошли, три упали, один пропущен. Восстановлены недостающие метаданные data/freeze_evidence.json из Git. Два теста символьных ссылок в `tests/test_unit_data_guard.py` теперь явно пропускаются только при WinError 1314. Итого 96 прошли, три пропущены из-за отсутствия привилегии создания ссылок. Проверки успешного обновления, отката, испорченной копии и несостоявшегося запуска входят в набор. Полная матрица CI этим не заменяется.
+- В `tests/isolation/unit_data_guard.py` разобран формат аргументов Windows, проверки дочернего Python сохранены. В первом расширенном запуске 95 тестов прошли, три упали, один пропущен. Восстановлены недостающие метаданные data/freeze_evidence.json из Git. Два теста символьных ссылок в `tests/test_unit_data_guard.py` теперь явно пропускаются только при WinError 1314. В этом наборе 96 прошли, три пропущены из-за отсутствия привилегии создания ссылок. Проверки успешного обновления, отката, испорченной копии и несостоявшегося запуска входят в набор. Полная матрица CI этим не заменяется.
 
 ```
 python -m pytest -q -rs --tb=short -p no:cacheprovider tests/test_measurement_delivery.py tests/test_api.py tests/test_cli.py tests/test_p36_engineering.py tests/test_model_token_semantics.py tests/test_semantic_acceptance.py tests/test_unit_data_guard.py tests/test_package.py tests/test_contract_share.py tests/test_span_confidence.py tests/test_model_evaluation_guard.py
@@ -13,6 +13,8 @@ python tools/build_package.py --out artifacts --update-pin
 python -m tools.measure_delivery lexical
 python -m tools.measure_delivery model
 ```
+
+После разделения версий соберите продукт через `python -m tools.prepare_delivery --out out/release117812` из корня. Приведённые выше команды относятся к каталогу собранной новой версии. Итоговый расширенный запуск и ограничения CI приведены в [сводке](05-final.md).
 
 ## Комплектация
 
