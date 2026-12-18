@@ -1,17 +1,62 @@
 {
-  "phase": "P47",
-  "verdict": "insufficient_evidence",
+  "phase": "P48",
+  "verdict": "clean_remainder_existence_not_established_blind_measurement_impossible",
   "permitted_blind_measurement": false,
   "reason": "No ID-level mapping from the historical 1200 to the V6 551/150/351 groups was established from allowed metadata, so no independent candidate remainder and no exhaustive no-remainder conclusion are proved. The successful historical structural freeze read the complete v3 source, so any candidate in that source was structurally read; this does not establish human inspection or model use of every row.",
   "method_and_scope": "Source code, committed aggregate manifests, selected report grep, git history and published P40 CI metadata only; no protected dataset, VAL, HELD or AI250 payload opened in P47. This is bounded, not an exhaustive audit of all possible access.",
   "aggregate_evidence": [
-    {"source": "artifacts/gold1200_v2_report.json", "facts": "1200 = 1000 gold + 200 mFAVA; mFAVA 150 train and 50 held; held total 351"},
-    {"source": "artifacts/gold1200_v3_manifest.json and tools/build_gold1200_v3.py", "facts": "v3 1200, held 351; separately gold_v3 699, mfava_train_v3 148; v3 builder filters standalone and embedded mFAVA train copy for held-document overlap; two excluded train IDs are in manifest. The separate 148 are not demonstrated to be unused or a remainder."},
-    {"source": "tools/freeze_data.py prepare_development", "facts": "mfava_train_v3 is a development training source subject to protected/validation fingerprint filtering, deduplication and quarantine; this alone does not establish final ID-level admission."},
-    {"source": "docs/reports/v6-final-campaign.md", "facts": "551 human QC gold is V6 source-safe recipe population; 150 validation is referenced separately. These aggregates alone do not establish a disjoint exhaustive ID partition of historical 1200."},
-    {"source": "docs/reports/p40-final.md and p40-forensic.json; tools/freeze_data.py", "facts": "successful CI 47175887634 structural freeze read full v3 rows; held predictions and target gates skipped; protected HELD artifact 15760491232 was created, enabling potential exposure, not proving subsequent viewing or use."},
-    {"source": "git history tools/build_gold1200_v3.py and tools/freeze_data.py", "facts": "v3 builder history includes ceab5cc 2026-11-26; freeze changes include 3f5c453, 7ab3c32 and 8567c8f 2026-12-03. P40 documents v3 formation after development began."}
+    {
+      "source": "artifacts/gold1200_v2_report.json",
+      "facts": "1200 = 1000 gold + 200 mFAVA; mFAVA 150 train and 50 held; held total 351"
+    },
+    {
+      "source": "artifacts/gold1200_v3_manifest.json and tools/build_gold1200_v3.py",
+      "facts": "v3 1200, held 351; separately gold_v3 699, mfava_train_v3 148; v3 builder filters standalone and embedded mFAVA train copy for held-document overlap; two excluded train IDs are in manifest. The separate 148 are not demonstrated to be unused or a remainder."
+    },
+    {
+      "source": "tools/freeze_data.py prepare_development",
+      "facts": "mfava_train_v3 is a development training source subject to protected/validation fingerprint filtering, deduplication and quarantine; this alone does not establish final ID-level admission."
+    },
+    {
+      "source": "docs/reports/v6-final-campaign.md",
+      "facts": "551 human QC gold is V6 source-safe recipe population; 150 validation is referenced separately. These aggregates alone do not establish a disjoint exhaustive ID partition of historical 1200."
+    },
+    {
+      "source": "docs/reports/p40-final.md and p40-forensic.json; tools/freeze_data.py",
+      "facts": "successful CI 47175887634 structural freeze read full v3 rows; held predictions and target gates skipped; protected HELD artifact 15760491232 was created, enabling potential exposure, not proving subsequent viewing or use."
+    },
+    {
+      "source": "git history tools/build_gold1200_v3.py and tools/freeze_data.py",
+      "facts": "v3 builder history includes ceab5cc 2026-11-26; freeze changes include 3f5c453, 7ab3c32 and 8567c8f 2026-12-03. P40 documents v3 formation after development began."
+    }
   ],
-  "unresolved": ["ID-to-role mapping and actual final admissions, including quarantine", "membership and identity of any putative remainder", "exhaustive access and downstream use history"],
-  "interpretation": "Do not equate 1200 - 551 - 150 - 351 with a clean 148, nor report 'no remainder'. No blind prereg or measurement triggered. Historical HELD is non-independent: structural exposure and split creation during development must both be disclosed."
+  "unresolved": [
+    "ID-to-role mapping and actual final admissions, including quarantine",
+    "membership and identity of any putative remainder",
+    "exhaustive access and downstream use history"
+  ],
+  "interpretation": "Do not equate 1200 - 551 - 150 - 351 with a clean 148, nor report 'no remainder'. No blind prereg or measurement triggered. Historical HELD is non-independent: structural exposure and split creation during development must both be disclosed.",
+  "thread_status": "closed_by_P48",
+  "p48_verdict_ru": "существование чистого остатка не установлено; слепой замер невозможен — p40/p41/p48",
+  "p48_registration_comparison": {
+    "historical_v1_total_pairs": 1200,
+    "historical_v1_held": 501,
+    "historical_v2_total_pairs": 1200,
+    "historical_v2_held": 351,
+    "historical_v3_total_pairs": 1200,
+    "historical_v3_held": 351,
+    "v6_report_train_human_qc": 551,
+    "v6_report_val": 150,
+    "sum_551_150_351": 1052,
+    "arithmetic_difference_only": 148,
+    "caution": "Different versions and populations; ID-level containment, disjointness and completeness not demonstrated. 148 is not an identified remainder. Historical full-v3 structural read defeats an assumption of zero file reads for any member of that file; it does not prove downstream use."
+  },
+  "p48_registration_sources": [
+    "artifacts/gold1200_report.json",
+    "artifacts/gold1200_v2_report.json",
+    "artifacts/gold1200_v3_manifest.json",
+    "docs/reports/v6-final-campaign.md",
+    "docs/data_registry.md",
+    "docs/reports/p40-forensic.json"
+  ]
 }
