@@ -418,7 +418,7 @@ jobs:
         run: |
           python tools/p46_launcher.py /tmp/p46-p43/bin/python -B tools/p46_capture_fixture.py p43 /tmp/p46/p43.json
           python tools/p46_launcher.py /tmp/p46-p44/bin/python -B tools/p46_capture_fixture.py p44 /tmp/p46/p44.json
-          PYTHONPATH=. /tmp/p46-p44/bin/python -B tools/p46_compare_fixture.py /tmp/p46/p43.json /tmp/p46/p44.json
+          PYTHONPATH=. /tmp/p46-p44/bin/python -B tools/p46_values_hash.py /tmp/p46/p43.json /tmp/p46/p44.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
