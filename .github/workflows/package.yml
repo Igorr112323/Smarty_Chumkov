@@ -366,7 +366,7 @@ jobs:
           mkdir -p /tmp/p43-encoder
           cp models/rubert-tiny2/{config.json,special_tokens_map.json,tokenizer.json,tokenizer_config.json,vocab.txt} /tmp/p43-encoder/
           python tools/assemble_weights.py weights/rubert-tiny2 /tmp/p43-encoder
-          python -B tools/p44_three_arm_fixture.py
+          python -B tools/p44_fixture_launch.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
