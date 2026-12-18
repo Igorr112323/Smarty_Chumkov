@@ -914,3 +914,8 @@ See [campaign addendum](campaign-final-2026-12.md#final-engineering-repair-campa
 ### P27 deterministic seed bag / fixed regularization
 
 [FULL5](p27-results.md), CI 50143410344 job 154621519690: three scorer heads (seeds 20261203/17/29, identical A matrices and parameters) had zero probability diversity and reproduced frozen 72/105/141, .369230769/.313318452; no conclusion about independently seeded encoders. Regularized head 59/84/154, .331460674/.284375. Its fold-F1 population SD .090657 vs frozen .102124 is merely descriptive (n=5), with lower F1. Neither arm passes strict .372; no new VAL/held, adaptive TRAIN. Historical P25 TRAIN win and P26 separate exposed VAL retained without conflation.
+
+
+## ФИНАЛЬНЫЙ ВНЕШНИЙ ЗАМЕР — P58
+
+Замер не проведён: доступные hash-overlap сравнения нулевые, но prereg P55 требует доказанных lineage, прав и совместимого gold; полное покрытие AI250 claims тоже не установлено. Открытие только для хеш-экспорта (P58), содержимое не отображалось; VAL/HELD/AI250: 150/351/250. Матриц внешнего замера нет; нельзя заявлять доказанное неиспользование. Исторический HELD потенциально раскрыт, split создан в середине разработки; влияние на обучение не доказано. [Полная квитанция и таблица](p58-final.md). Строка научрука: работы выполнены в полном объёме (задачи 1–5 ТЗ), цель достигнута по двум уровням из трёх, по третьему фактическое значение 0.369.
