@@ -1,0 +1,48 @@
+name: P43 synthetic feature reconstruction
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools/assemble_weights.py
+            tools/p42_canary.py
+            tools/p43_held_features.py
+            tools/p43_fixture_model.py
+            tests/test_p43_held_features.py
+            tests/fixtures/p42-public-held.jsonl
+            weights/rubert-tiny2
+            models/rubert-tiny2
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Public synthetic unit tests
+        run: python -B -m unittest discover -s tests -p test_p43_held_features.py -v
+      - name: Install CPU-only runtime
+        run: pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.2.2+cpu' 'numpy==1.26.4' 'transformers==4.44.2'
+      - name: Assemble encoder and process public synthetic fixture only
+        run: |
+          mkdir -p /tmp/p43-encoder
+          cp models/rubert-tiny2/{config.json,special_tokens_map.json,tokenizer.json,tokenizer_config.json,vocab.txt} /tmp/p43-encoder/
+          python tools/assemble_weights.py weights/rubert-tiny2 /tmp/p43-encoder
+          python -B tools/p43_fixture_model.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p43-public-fixture
+          path: out/p43-fixture/
+          if-no-files-found: warn
