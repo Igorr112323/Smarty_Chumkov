@@ -18,3 +18,20 @@ class FactMapSynthetic(unittest.TestCase):
         self.assertTrue(detect('Поставщик передает товар 01.02.2025.', 'Поставщик передает товар 02.02.2025.'))
 
 if __name__=='__main__':unittest.main()
+
+class AdditionalRulesSynthetic(unittest.TestCase):
+    def test_unit(self):
+        p=detect('Арендатор оплачивает аренду 5 рублей.', 'Арендатор оплачивает аренду 5 дней.')
+        self.assertIn('NUM-UNIT', {r for x in p for r in x['rules']})
+    def test_negation(self):
+        p=detect('Арендатор не оплачивает аренду.', 'Арендатор оплачивает аренду.')
+        self.assertIn('NEGATION', {r for x in p for r in x['rules']})
+    def test_scope(self):
+        p=detect('Арендатор оплачивает все расходы.', 'Арендатор оплачивает некоторые расходы.')
+        self.assertIn('SCOPE-QUANTIFIER', {r for x in p for r in x['rules']})
+    def test_condition(self):
+        p=detect('Арендатор оплачивает расходы если наступило событие.', 'Арендатор оплачивает расходы.')
+        self.assertIn('CONDITION-OMISSION', {r for x in p for r in x['rules']})
+    def test_role(self):
+        p=detect('Арендатор обязан оплатить расходы по договору.', 'Арендодатель обязан оплатить расходы по договору.')
+        self.assertIn('PARTY-ROLE', {r for x in p for r in x['rules']})

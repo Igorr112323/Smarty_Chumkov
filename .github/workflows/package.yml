@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      p53_factmap_only:
+        description: P53 fixed rules TRAIN-only FULL5
+        type: boolean
+        default: false
       p47_fixture_only:
         description: P47 public fixture full process data-open journal
         type: boolean
@@ -60,7 +64,7 @@ concurrency:
 
 jobs:
   reproducible-zip:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -98,7 +102,7 @@ jobs:
           if-no-files-found: error
 
   p36-engineering:
-    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     name: P36 update rollback synthetic smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -136,7 +140,7 @@ jobs:
           retention-days: 90
 
   p36-saved-windows-receipt:
-    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -159,7 +163,7 @@ jobs:
           PY
 
   p36-browser:
-    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -179,7 +183,7 @@ jobs:
         run: PYTHONPATH=. python tools/p36_browser_probe.py
 
   p37-provenance:
-    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 35
     env:
@@ -210,7 +214,7 @@ jobs:
           if-no-files-found: warn
 
   p37-saved-provenance-receipt:
-    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -232,7 +236,7 @@ jobs:
           PY
 
   p37-cpu-storage:
-    if: ${{ inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -275,7 +279,7 @@ jobs:
           if-no-files-found: warn
 
   p37-registry-paths:
-    if: ${{ inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -298,7 +302,7 @@ jobs:
           if-no-files-found: warn
 
   p43-fixture:
-    if: ${{ inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     env:
@@ -342,7 +346,7 @@ jobs:
           if-no-files-found: warn
 
   p44-three-arm-public-fixture:
-    if: ${{ inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p46_diff_only && !inputs.p47_fixture_only }}
+    if: ${{ inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     env:
@@ -385,7 +389,7 @@ jobs:
           if-no-files-found: warn
 
   p46-public-value-diff:
-    if: ${{ inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p47_fixture_only }}
+    if: ${{ inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     env:
@@ -431,7 +435,7 @@ jobs:
           if-no-files-found: warn
 
   p47-data-open-fixture:
-    if: ${{ inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only }}
+    if: ${{ inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p53_factmap_only }}
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     env:
@@ -472,4 +476,30 @@ jobs:
             out/p44-fixture/result.json
             out/p44-fixture/access.jsonl
             out/p47-fixture/data-open-journal.jsonl
+          if-no-files-found: warn
+
+  p53-factmap-train-full5:
+    if: ${{ inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools
+            docs/reports/v7-evidence/p1-span-mechanism-diagnostic.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: One fixed TRAIN-only FULL5 pass
+        run: PYTHONPATH=. python -B tools/p53_factmap_full5.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p53-factmap-aggregate
+          path: out/p53-factmap-full5.json
           if-no-files-found: warn
