@@ -91,6 +91,11 @@ def main():
     weights=Path('/tmp/p43-encoder');expected='0c9bc782f0395f436c3de02adf16e91db3d2ae4240831b1bcf59af3f62862cf0'
     assert model_features.weights_sha(weights)==expected
     bundle=model_features.load_model(weights)
+    # Compare original encoded plans to our memory-only version on authored fixture.
+    native_plan,_=l.Encoded([itemrow],tokenizer,OUT/'fixture-original-plan')(itemrow['pair_id'])
+    memory_plan,_=InMemoryEncoded([itemrow],tokenizer)(itemrow['pair_id'])
+    signature=lambda p: [(tuple(w.input_ids),tuple(w.attention_mask)) for w in p.windows]
+    assert signature(native_plan)==signature(memory_plan) and native_plan.audit()==memory_plan.audit()
     # Warm imports and memory paths with the same public fixture before canary.
     raw,_=ensemble.feature_table(bundle,itemrow['model_output'],itemrow['document_text'])
     synthetic_cache=n.oof.sanitized_cache({itemrow['pair_id']:raw})
@@ -115,7 +120,7 @@ def main():
     result={'scope':'public fixture only, one routing fold, three registered prediction arms; no HELD or VAL',
        'fold':fold,'arms_executed':sorted(arms),'source_sha_p37_verified':True,'mixed_cache_opened':False,
        'guard_active_during_feature_and_all_three_arms':True,'fixture_allowlist_exact':True,
-       'fixture_val_path_test':'ABORT','feature_sha':summary['output_feature_stream_sha256'],
+       'fixture_val_path_test':'ABORT','encoded_plan_exact':True,'feature_sha':summary['output_feature_stream_sha256'],
        'held_only_path_ready':False,'no_real_member_opened':True}
     OUT.mkdir(parents=True,exist_ok=True);(OUT/'result.json').write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
     print('::notice title=P44-Integration-Fixture::'+json.dumps(result,separators=(',',':')))
