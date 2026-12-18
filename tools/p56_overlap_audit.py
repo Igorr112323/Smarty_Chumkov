@@ -41,13 +41,13 @@ def main():
         result={'candidate_rows':len(data)}
         for label,index in [('train_gold_documents',doc),('train_gold_answers',answer)]:
             for field in ('claim','evidence'):
-                result[label+'__'+field]=sum(bool(set().union(*(keys(t) for t in x[field]))&index) for x in data)
-        result['train_gold_pair_id_matches']=sum(bool(set(x['ids']) & ids) for x in data)
+                result[label+'__'+field]=(sum(bool(set().union(*(keys(t) for t in x[field]))&index) for x in data) if any(x[field] for x in data) else None)
+        result['train_gold_pair_id_matches']=(sum(bool(set(x['ids']) & ids) for x in data) if any(x['ids'] for x in data) else None)
         for role in ('historical_held','validation'):
             k=set(fp['roles'][role]['document_keys']);i=set(fp['roles'][role]['pair_ids'])
             for field in ('claim','evidence'):
-                result[role+'_documents__'+field]=sum(bool(set().union(*(keys(t) for t in x[field]))&k) for x in data)
-            result[role+'_pair_id_matches']=sum(bool(set(x['ids']) & i) for x in data)
+                result[role+'_documents__'+field]=(sum(bool(set().union(*(keys(t) for t in x[field]))&k) for x in data) if any(x[field] for x in data) else None)
+            result[role+'_pair_id_matches']=(sum(bool(set(x['ids']) & i) for x in data) if any(x['ids'] for x in data) else None)
             result[role+'_answer_text']='unavailable_in_index'
         result['ai250']='not_accessed_metadata_only';return result
     fact=gh('repos/Teplitsa/factbutcher-benchmark/contents/data/factbutcher_benchmark_v1.jsonl?ref=dataset-v1.0.0')
