@@ -1,0 +1,18 @@
+{
+  "schema": "p42-held-allowlist-v1",
+  "state": "preregistered_candidate_not_activated",
+  "scope": "Only protected data input; runtime/model/code and journal files require a separately documented mechanism. This file is not proof that a production reader exists.",
+  "repository_relative_paths": ["out/p42/held/held351_v4.jsonl"],
+  "source_artifact": {
+    "run_id": 47175887634,
+    "artifact_id": 15760491232,
+    "name": "protected-held-47175887634",
+    "archive_sha256": "43bf6e693ea0953992c458b179584e5c21067d5d03e74fded3fbd397eebd643f",
+    "expected_member_sha256": "27be1f7e2ab2576764b57c5e8f74b733eec30145cc6ce39e61ffcd69658ea981",
+    "member_name": "held351_v4.jsonl",
+    "member_name_status": "candidate from workflow upload configuration; archive not opened to verify"
+  },
+  "val_denylist": ["**/val.jsonl", "**/val-*.json*", "**/val_*.json*", "**/validation/**", "**/VAL/**", "**/features.jsonl mixed split"],
+  "requirements": "deny VAL before checking allowlist; only exact canonical allowlist path; abort+durable journal on denial; unknown archive members not extracted; no source member opens before durable intent; source SHA + provenance and one-use semantics; no readiness until end-to-end fixture success",
+  "measurement_attempt_consumed": false
+}
