@@ -41,6 +41,28 @@ def forbidden_path(value, *, root=ROOT):
 
 
 def _check_python_child(executable, argv, cwd, environment):
+    if os.name == "nt" and isinstance(argv,str):
+        # On Windows subprocess audits the CreateProcess command line. Parse
+        # its quoting rules before checking the interpreter and its flags.
+        import ctypes
+        from ctypes import wintypes
+        parse = ctypes.windll.shell32.CommandLineToArgvW
+        parse.argtypes = [wintypes.LPCWSTR,ctypes.POINTER(ctypes.c_int)]
+        parse.restype = ctypes.POINTER(wintypes.LPWSTR)
+        size = ctypes.c_int()
+        ptr = parse(argv,ctypes.byref(size))
+        if not ptr:
+            raise PermissionError("unit-data-guard: unreadable child command line")
+        try:
+            argv = ptr[:size.value]
+        finally:
+            free = ctypes.windll.kernel32.LocalFree
+            free.argtypes = [wintypes.HLOCAL]
+            free.restype = wintypes.HLOCAL
+            free(ptr)
+        if not argv:
+            raise PermissionError("unit-data-guard: child program required")
+        executable = executable or argv[0]
     name = Path(os.fsdecode(executable)).name.lower()
     if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
         # Native processes are not instrumented by a Python audit hook.

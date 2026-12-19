@@ -47,6 +47,11 @@ def test_contract_estimator_exposes_lexical_proof_and_not_model_curve(tmp_path, 
     assert share_calibration.validation_accepted('model') is False
     assert share_calibration.estimate('', document)[0] == 0.
     predictor = object.__new__(ensemble.Predictor)
+    # This fixture bypasses __init__ and must supply the per-instance cache state.
+    predictor._salt = b'unit-test-fixture'
+    predictor._recent = None
+    predictor.model_predictor = None
+    predictor.paired = None
     predictor.head = {'policy': {'alpha': .1, 'gate': 0.}}
     predictor.bundle = {'sha': 'a'*64}
     from spanver import fast_features

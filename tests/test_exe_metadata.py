@@ -12,6 +12,8 @@ def test_version_command_works_without_subcommand():
 
 
 def test_windows_build_facts_are_measured_not_claimed(monkeypatch):
+    # Populate platform.uname() before the mock replaces its native tuple on Windows.
+    exe_smoke.platform.uname()
     monkeypatch.setattr(exe_smoke.sys,'getwindowsversion',lambda:SimpleNamespace(major=10,build=26100),raising=False)
     result=exe_smoke.platform_facts()
     assert result['windows_10_plus'] and result['windows_build']==26100

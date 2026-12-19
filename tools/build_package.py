@@ -13,12 +13,16 @@ README = """spanver {version}
 
 Установка: распаковать архив рядом с рабочим каталогом, Python 3.10+.
 
-Лексический режим (по умолчанию, только стандартная библиотека, без torch):
+Компактный режим (по умолчанию, только стандартная библиотека):
   python -m spanver verify --answer answer.txt --document doc.txt
-  python -m spanver verify --answer answer.txt --document doc.txt --question "Когда основана Москва?"
-      (fresh D1 ranker использует документ+ответ; вопрос не включает старые v26-веса)
+  python -m spanver verify --answer-file answer.txt --document-file doc.txt
+  from spanver.product import verify  # verify(answer, document)
+  Общедоступная сборка использует встроенный ранжировщик для неоднозначных случаев.
+  Выбор исторического алгоритма доступен через --backend lexical.
   python -m spanver serve --port 8765
-  страница: http://127.0.0.1:8765/
+  страница: http://localhost:8765/
+  start и end задают первый и последний символ с нуля включительно.
+  ai_share оценивает долю некопированных предложений в смеси. Авторство неизвестно.
   answer_risk: максимум risk выданных spans; пустой список = 0.
   Это описательная агрегация, не вероятность и не авторство.
 
@@ -63,6 +67,12 @@ PRODUCTION_MANIFEST = (
     'answer_json.py',
     'answer_risk.py',
     'api.py',
+    'web.py',
+    'product.py',
+    'compact_claims.py',
+    'claim_inference.py',
+    'support_windows.py',
+    'evidence34.py',
     'assertions.py',
     'batched_features.py',
     'boundaries.py',

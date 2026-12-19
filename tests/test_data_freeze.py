@@ -207,7 +207,7 @@ def test_development_builder_reproduces_approved_train_val_without_any_protected
     original = builder.read_jsonl
     opened = []
     def guarded(path):
-        assert str(path).endswith(tuple(builder.DEVELOPMENT_SOURCES))
+        assert path.relative_to(tmp_path).as_posix() in builder.DEVELOPMENT_SOURCES
         opened.append(str(path))
         return original(path)
     monkeypatch.setattr(builder, 'read_jsonl', guarded)

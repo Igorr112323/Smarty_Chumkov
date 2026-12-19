@@ -1,211 +1,115 @@
+"""Loopback-only UI and JSON API with a bounded UTF-8 ingress."""
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
 
 from .model_features import ModelUnavailable
-from .model_score import HEAD_FILE, HeadMissing, verify_model
-from .module import verify
+from .model_score import HEAD_FILE, HeadMissing
+from .product import verify, LIMIT
+from .web import PAGE
 
-PAGE = """<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>spanver — проверка ответа по документу</title>
-<style>
-:root { color-scheme: light dark; }
-body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 960px; padding: 24px 16px 64px; line-height: 1.45; }
-h1 { font-size: 20px; margin: 0 0 4px; }
-p.hint { margin: 0 0 20px; opacity: .7; font-size: 14px; }
-label { display: block; font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
-textarea { width: 100%; min-height: 130px; box-sizing: border-box; padding: 10px; font: 14px/1.4 ui-monospace, monospace; border: 1px solid #8884; border-radius: 8px; resize: vertical; }
-#doc { min-height: 170px; }
-button { margin-top: 16px; padding: 10px 22px; font-size: 15px; border: 0; border-radius: 8px; background: #2f6fed; color: #fff; cursor: pointer; }
-button:disabled { opacity: .55; cursor: progress; }
-#status { margin-left: 12px; font-size: 14px; opacity: .75; }
-#summary { margin: 20px 0 8px; font-size: 15px; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #8883; vertical-align: top; }
-th { font-weight: 600; opacity: .75; }
-.frag { font-family: ui-monospace, monospace; }
-mark { background: #ffd16688; border-radius: 3px; padding: 0 2px; }
-.hidden { display: none; }
-</style>
-</head>
-<body>
-<h1>Проверка ответа по документу</h1>
-<p class="hint">Модуль ищет в ответе фрагменты без опоры в документе: координаты, риск, тип.</p>
-<label for="question">Вопрос (необязательно; backend не переключается)</label>
-<input id="question" placeholder="Например: Когда основана Москва?">
-<label for="answer">Ответ</label>
-<textarea id="answer" placeholder="Вставьте текст ответа модели"></textarea>
-<label for="doc">Документ</label>
-<textarea id="doc" placeholder="Вставьте исходный документ"></textarea>
-<div>
-<button id="run" type="button">Проверить</button>
-<span id="status"></span>
-</div>
-<div id="summary" class="hidden"></div>
-<div id="result" class="hidden">
-<table>
-<thead><tr><th>№</th><th>start–end</th><th>риск</th><th>тип</th><th>confidence</th><th>фрагмент</th></tr></thead>
-<tbody id="rows"></tbody>
-</table>
-</div>
-<script>
-const questionBox = document.getElementById('question');
-const answerBox = document.getElementById('answer');
-const docBox = document.getElementById('doc');
-const runButton = document.getElementById('run');
-const statusLine = document.getElementById('status');
-const summary = document.getElementById('summary');
-const result = document.getElementById('result');
-const rows = document.getElementById('rows');
-
-function cell(text, className) {
-  const td = document.createElement('td');
-  td.textContent = text;
-  if (className) { td.className = className; }
-  return td;
-}
-
-async function run() {
-  const answer = answerBox.value;
-  const document = docBox.value;
-  if (!answer.trim()) {
-    statusLine.textContent = 'нужен текст ответа';
-    return;
-  }
-  runButton.disabled = true;
-  statusLine.textContent = 'идёт проверка…';
-  summary.classList.add('hidden');
-  result.classList.add('hidden');
-  rows.replaceChildren();
-  try {
-    const response = await fetch('/verify', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({answer, document, question: questionBox.value.trim() || null})
-    });
-    if (!response.ok) { throw new Error('HTTP ' + response.status); }
-    const data = await response.json();
-    const spans = data.spans || [];
-    summary.textContent = 'Синтетический source-mixture показатель (не авторство): ' + data.ai_share.toFixed(4) +
-      ' · фрагментов: ' + spans.length +
-      ' · ответ ' + data.meta.answer_len + ' зн., документ ' + data.meta.doc_len +
-      ' зн., ' + data.meta.elapsed_ms + ' мс';
-    summary.classList.remove('hidden');
-    spans.forEach((span, index) => {
-      const tr = document.createElement('tr');
-      tr.appendChild(cell(String(index + 1)));
-      tr.appendChild(cell(span.start + '–' + span.end));
-      tr.appendChild(cell(span.risk.toFixed(4)));
-      tr.appendChild(cell(span.type));
-      tr.appendChild(cell(span.confidence.toFixed(4)));
-      const text = Array.from(answer).slice(span.start, span.end + 1).join('');
-      const td = document.createElement('td');
-      td.className = 'frag';
-      const mark = document.createElement('mark');
-      mark.textContent = text;
-      td.appendChild(mark);
-      tr.appendChild(td);
-      rows.appendChild(tr);
-    });
-    result.classList.remove('hidden');
-    statusLine.textContent = spans.length ? 'готово' : 'готово, подозрительных фрагментов нет';
-  } catch (error) {
-    statusLine.textContent = 'ошибка: ' + error.message;
-  } finally {
-    runButton.disabled = false;
-  }
-}
-
-runButton.addEventListener('click', run);
-
-[answerBox, docBox].forEach((box) => {
-  box.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { run(); }
-  });
-});
-</script>
-</body>
-</html>
-"""
-
+LOCAL = ('127.0.0.1','localhost')
+MAX_BODY = LIMIT * 3 * 12 + 4096  # three strings, escaped UTF-16 surrogate pairs
 
 
 class Handler(BaseHTTPRequestHandler):
-    backend = "lexical"
+    backend = 'compact'
     weights = None
     head = HEAD_FILE
+    timeout = 30
 
-    def payload(self, answer, document, question=None):
-        """Вопрос не включает историческую модель: активный backend сохраняется."""
-        if self.backend == "model":
-            if not self.weights:
-                raise ModelUnavailable("укажите каталог весов: --weights models\\ruSciBERT")
-            return verify_model(answer, document, self.weights, self.head)
-        return verify(answer, document, question=question)
+    def payload(self,answer,document,question=None):
+        return verify(answer,document,backend=self.backend,weights=self.weights,
+                      head=self.head,question=question)
 
-    def send_json(self, code, payload):
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    def reply(self,code,mime,body):
         self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header('Content-Type',mime+'; charset=utf-8')
+        self.send_header('Content-Length',str(len(body)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('Content-Security-Policy',
+                         "default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; "
+                         "style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (ConnectionError,TimeoutError):
+            pass
 
-    def send_html(self, code, text):
-        body = text.encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+    def send_json(self,code,payload):
+        self.reply(code,'application/json',json.dumps(payload,ensure_ascii=False,allow_nan=False).encode())
+
+    def local(self):
+        host = self.headers.get('Host','').lower()
+        origin = self.headers.get('Origin')
+        if host.split(':')[0] not in LOCAL or (origin and origin.lower()!='http://'+host):
+            self.send_json(403,{'error':'Разрешены только локальные запросы с этого адреса.'})
+            return False
+        return True
 
     def do_GET(self):
-        path = urlparse(self.path).path
-        if path == "/":
-            self.send_html(200, PAGE)
-        elif path == "/health":
-            self.send_json(200, {"status": "ok", "service": "spanver"})
+        if not self.local():
+            return
+        route = self.path.partition('?')[0]
+        if route=='/':
+            self.reply(200,'text/html',PAGE.encode())
+        elif route=='/health':
+            self.send_json(200,{'status':'ok','service':'spanver','backend':self.backend})
+        elif route=='/favicon.ico':
+            self.reply(204,'image/x-icon',b'')
         else:
-            self.send_json(404, {"error": "not found"})
+            self.send_json(404,{'error':'Маршрут не найден.'})
 
     def do_POST(self):
-        if urlparse(self.path).path != "/verify":
-            self.send_json(404, {"error": "not found"})
+        if not self.local():
             return
-        length = int(self.headers.get("Content-Length") or 0)
-        raw = self.rfile.read(length) if length else b""
+        if self.path.partition('?')[0]!='/verify':
+            return self.send_json(404,{'error':'Маршрут не найден.'})
+        if self.headers.get_content_type()!='application/json':
+            return self.send_json(415,{'error':'Ожидается application/json.'})
+        lengths = self.headers.get_all('Content-Length',[])
+        if self.headers.get('Transfer-Encoding') or len(lengths)!=1 or not lengths[0].isascii() or not lengths[0].isdecimal():
+            return self.send_json(400,{'error':'Некорректный размер запроса.'})
+        if len(lengths[0])>10 or int(lengths[0])>MAX_BODY:
+            return self.send_json(413,{'error':'Запрос слишком большой.'})
+        length = int(lengths[0])
         try:
-            payload = json.loads(raw.decode("utf-8") or "{}")
-            answer = payload.get("answer") or ""
-            document = payload.get("document") or ""
-            question = payload.get("question") or None
-        except (ValueError, UnicodeDecodeError):
-            self.send_json(400, {"error": "invalid json"})
-            return
+            raw = self.rfile.read(length)
+            if len(raw)!=length:
+                raise ValueError()
+            payload = json.loads(raw.decode('utf-8-sig'))
+            if not isinstance(payload,dict):
+                raise ValueError()
+        except (ValueError,RecursionError,TimeoutError,ConnectionError):
+            return self.send_json(400,{'error':'Передайте объект JSON в кодировке UTF-8.'})
         try:
-            result = self.payload(answer, document, question)
-        except (ModelUnavailable, HeadMissing) as error:
-            self.send_json(503, {"error": str(error)})
-            return
-        self.send_json(200, result)
+            result = self.payload(payload.get('answer'),payload.get('document'),payload.get('question'))
+        except OverflowError as error:
+            return self.send_json(413,{'error':str(error)})
+        except ValueError as error:
+            return self.send_json(400,{'error':str(error)})
+        except (ModelUnavailable,HeadMissing,ImportError,OSError) as error:
+            return self.send_json(503,{'error':str(error)})
+        except Exception:
+            return self.send_json(500,{'error':'Не удалось завершить проверку.'})
+        self.send_json(200,result)
 
-    def log_message(self, format, *args):
-        return
-
-
-def serve(port=8765, host="0.0.0.0", backend="lexical", weights=None, head=HEAD_FILE):
-    Handler.backend = backend
-    Handler.weights = weights
-    Handler.head = head
-    server = ThreadingHTTPServer((host, port), Handler)
-    print(f"listening on http://localhost:{port} (backend {backend})")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
+    def log_message(self,format,*args):
         pass
-    finally:
-        server.server_close()
+
+
+def serve(port=8765,host='127.0.0.1',backend='compact',weights=None,head=HEAD_FILE,open_ui=False):
+    if host not in LOCAL:
+        raise ValueError('Разрешён только localhost или 127.0.0.1.')
+    configured = type('LocalHandler',(Handler,),dict(backend=backend,weights=weights,head=head))
+    with ThreadingHTTPServer(('127.0.0.1',port),configured) as server:
+        url = f'http://localhost:{server.server_port}/'
+        print(f'Spanver  {url}  ({backend})',flush=True)
+        if open_ui:
+            import webbrowser
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

@@ -27,9 +27,9 @@ def main(argv=None):
     parser.add_argument("--compare", required=True, help="Independent first-build exe for byte determinism")
     args = parser.parse_args(argv)
     executable = Path(args.exe).resolve()
-    report = {"provenance": provenance(), "bytes": executable.stat().st_size, "limit_bytes": 9000000, "sha256": sha256(executable), "backend": "lexical", "model_backend_verified": False, "all_pass": False}
+    report = {"provenance": provenance(), "bytes": executable.stat().st_size, "limit_bytes": 9000000, "sha256": sha256(executable), "backend": "compact", "model_backend_verified": False, "all_pass": False}
     report['platform'] = platform_facts()
-    report['model_smoke_deferred_until'] = 'accepted clean model_head (M17/#24); not a lexical-smoke success'
+    report['model_smoke_deferred_until'] = 'Encoder runtime is tested separately with the Python package.'
     report["first_build_sha256"] = sha256(args.compare)
     report["deterministic"] = report["first_build_sha256"] == report["sha256"]
     environment = {key: value for key, value in os.environ.items() if key not in {"PYTHONPATH", "PYTHONHOME"}}
@@ -50,7 +50,8 @@ def main(argv=None):
             payload = json.loads(result.stdout)
             report["all_pass"] = (result.returncode == 0 and version.returncode == 0 and version.stdout.strip() == report['expected_version']
                                   and report['platform']['windows_10_plus'] and report['standalone_cwd_outside_checkout']
-                                  and report["deterministic"] and report["bytes"] <= report["limit_bytes"] and payload["spans"] == [])
+                                  and report["deterministic"] and report["bytes"] <= report["limit_bytes"]
+                                  and payload["meta"]["backend"] == "compact" and payload["spans"] == [])
         except (ValueError, KeyError, TypeError):
             pass
     write_json(args.output, report)

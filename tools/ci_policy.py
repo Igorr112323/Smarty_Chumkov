@@ -236,7 +236,7 @@ class CollectionAudit:
         self.value = {"collected": 0, "deselected": 0, "collection_errors": 0, "collected_files": []}
 
     def pytest_collection_finish(self, session):
-        files = sorted({str(Path(i.path).resolve().relative_to(self.root)) for i in session.items})
+        files = sorted({Path(i.path).resolve().relative_to(self.root).as_posix() for i in session.items})
         self.value.update(collected=len(session.items), collected_files=files)
         print(f"\nCOLLECTED {len(session.items)} cases in {len(files)} selected files; "
               f"DESELECTED {self.value['deselected']}", flush=True)
