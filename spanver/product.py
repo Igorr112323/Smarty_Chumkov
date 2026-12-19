@@ -2,7 +2,7 @@
 import time
 
 from .answer_risk import attach
-from .evidence34 import select, WEIGHTS
+from .evidence34 import select, route
 from .model_features import ModelUnavailable
 from .model_score import HEAD_FILE, verify_model
 from .share_calibration import estimate
@@ -40,7 +40,7 @@ def verify(answer, document, *, backend='compact', weights=None, head=HEAD_FILE,
     elif backend=='compact':
         spans = select(answer,document)
         share,meta = estimate(answer,document)
-        method = 'stream' if len(answer)>3500 or len(document)>24000 else ('forest' if WEIGHTS.is_file() else 'ranker')
+        method = route(answer,document)
         result = attach(dict(spans=spans,ai_share=share,meta=dict(
             answer_len=len(answer),doc_len=len(document),n_spans=len(spans),
             backend='compact',method=method,**meta)))
@@ -48,5 +48,7 @@ def verify(answer, document, *, backend='compact', weights=None, head=HEAD_FILE,
         raise ValueError('Неизвестный режим.')
     result['meta'].update(elapsed_ms=round((time.perf_counter()-start)*1000,3),
                           offsets='unicode-zero-based-inclusive',
-                          reliability=round(1-result['answer_risk'],6))
+                          reliability=round(1-result['answer_risk'],6),
+                          ai_share_definition='noncopy_sentence_fraction',
+                          ai_authorship_verified=False)
     return result

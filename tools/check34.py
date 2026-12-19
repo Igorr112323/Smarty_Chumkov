@@ -141,7 +141,7 @@ def run(exe,folder,port,dev):
             t=time.perf_counter()
             status,value=request(data(source,answer))
             elapsed=time.perf_counter()-t
-            assert status==200 and value['meta']['method'] in ('forest','ranker')
+            assert status==200 and value['meta']['method'] in ('forest','ranker','alignment')
             if turn:
                 engine.append(value['meta']['elapsed_ms']/1000)
                 wall.append(round(elapsed,6))

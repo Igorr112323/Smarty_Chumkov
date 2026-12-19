@@ -45,7 +45,8 @@ def main():
         dst=model/entry['name']
         shutil.copyfile(Path('models/rubert-tiny2')/entry['name'],dst)
         assert hashlib.sha256(dst.read_bytes()).hexdigest()==entry['sha256']
-    archive=Path('out/portable/spanver-0.2.0.zip')
+    base=Path('out/portable')
+    archive=base/json.loads((base/'package.json').read_text('utf-8'))['package']
     with zipfile.ZipFile(archive) as z:
         z.extractall(root)
     # The test process cannot import packages from the active virtual environment.

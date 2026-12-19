@@ -1,0 +1,75 @@
+name: spanver-windows-verification
+on:
+  push:
+    branches: [main]
+    paths: ['spanver/**','tools/registry35.ps1','tools/rollback35.py','tools/build34.ps1','.github/workflows/verify35.yml','package.sha256']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated:
+    timeout-minutes: 16
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+      SOURCE_DATE_EPOCH: '1767225600'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /spanver/
+            /tools/*.py
+            /tools/build34.ps1
+            /tools/registry35.ps1
+            /package.sha256
+            /.gitattributes
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - run: python -m pip install pyinstaller==6.11.1 pyinstaller-hooks-contrib==2025.1
+      - name: Build twice and exercise CLI web HTTP and invalid inputs outside checkout
+        run: ./tools/build34.ps1
+      - name: Check registry operations of the private test copy and service inventory
+        id: etw
+        if: always() && hashFiles('out/shipped/spanver.exe') != ''
+        run: ./tools/registry35.ps1
+      - name: Fetch only the previous production source
+        if: always() && hashFiles('out/shipped/spanver.exe') != ''
+        uses: actions/checkout@v4
+        with:
+          ref: c5f04bb876d0b74b74cdd52be747d5ae413073aa
+          persist-credentials: false
+          path: previous
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /spanver/
+            /tools/build_package.py
+            /tools/exe_entry.py
+            /.gitattributes
+      - name: Build version 0.2.0
+        if: always() && hashFiles('previous/tools/exe_entry.py') != ''
+        working-directory: previous
+        run: |
+          python tools/build_package.py --out out/portable
+          if ($LASTEXITCODE) {throw 'Previous package failed'}
+          python -m PyInstaller --clean --noconfirm --onefile --console --noupx --name spanver --paths . --collect-data spanver --distpath out/old tools/exe_entry.py
+      - name: Update restart rollback restart and reject unlisted files
+        if: always() && hashFiles('previous/out/old/spanver.exe') != ''
+        run: python tools/rollback35.py previous/out/old/spanver.exe out/shipped/spanver.exe previous/out/portable/spanver-0.2.0.zip out/portable/spanver-0.2.1.zip
+      - name: Summarize authored fixtures
+        if: always() && hashFiles('docs/reports/release34/windows.json') != ''
+        run: |
+          $probe=Get-Content -Raw docs/reports/release34/windows.json | ConvertFrom-Json
+          Write-Output ('WINDOWS35 '+($probe|ConvertTo-Json -Depth 8 -Compress))
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-check
+          path: |
+            out/shipped/
+            out/portable/
+            docs/reports/release34/windows.json
+          retention-days: 30

@@ -46,11 +46,20 @@ def smoke(root):
     # Functional synthetic smoke, not a sandbox; execute only trusted candidates.
     code = ("import runpy,sys;sys.path.insert(0,sys.argv.pop(1));"
             "sys.argv[0]='spanver';runpy.run_module('spanver',run_name='__main__')")
-    env = dict(os.environ, HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
+    env = dict(os.environ, HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', PYTHONUTF8='1')
+    # A onefile launcher is not a Python interpreter. The updater must run from
+    # outside the directory being replaced, and only after SHA verification.
+    binary = Path(root)/'spanver.exe'
+    standalone = binary.is_file()
+    if getattr(sys, 'frozen', False) and not standalone:
+        raise UpdateError('use python -m spanver update for Python directory deliveries')
+    command = [str(binary)] if standalone else [sys.executable, '-s', '-B', '-c', code, str(root)]
+    if standalone:
+        env['PYINSTALLER_RESET_ENVIRONMENT']='1'
     def execute(args):
         try:
-            return subprocess.run([sys.executable, '-s', '-B', '-c', code, str(root), *args],
-                                  cwd=root, env=env, capture_output=True, text=True, timeout=30)
+            return subprocess.run([*command, *args], cwd=root, env=env, capture_output=True,
+                                  encoding='utf-8', timeout=45)
         except (OSError, subprocess.TimeoutExpired) as error:
             raise UpdateError('candidate smoke could not complete') from error
     version = execute(['--version'])

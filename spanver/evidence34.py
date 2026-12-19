@@ -348,6 +348,46 @@ def long_spans(answer,document):
     return spans
 
 
+def route(answer,document):
+    if len(answer)>3500 or len(document)>24000:
+        return 'stream'
+    if WEIGHTS.is_file():
+        return 'forest'
+    # Limit the cost of pairwise candidate generation for multi-claim inputs.
+    if len(claims(answer))>=15:
+        return 'alignment'
+    return 'ranker'
+
+
+def aligned_spans(answer,document):
+    """Group evidence in one pass over five lexical channels per token."""
+    n,points=align(answer,document)
+    digits={x.replace(',','.') for x in DIGIT.findall(document)}
+    positions=0
+    out=[]
+    units=claims(answer)
+    for i,j,s in units:
+        initial=positions
+        while positions<len(points) and points[positions][0]<=j:
+            positions+=1
+        if not s or s in document or NOTICE.search(s):
+            continue
+        nums=[m for m in DIGIT.finditer(s) if m[0].replace(',','.') not in digits]
+        if nums:
+            out.extend(span(i+m.start(),i+m.end()-1,.92,'number') for m in nums)
+            continue
+        words=[values for _,values,size,number,_ in points[initial:positions] if size>3 and not number]
+        if not words:
+            continue
+        entropy,attention,proximity,unknown,paired=[sum(v)/len(v)for v in zip(*words)]
+        missing=.46*unknown+.27*(1-proximity)+.13*(1-attention)+.14*(1-paired)
+        # An uncertain alignment alone is insufficient to reject a supported statement.
+        score=missing*(1-.04*min(1.,entropy/max(1.,math.log1p(n))))
+        if len(words)>=3 and score>=.56:
+            out.append(span(i,j,score,'unsupported_addition'))
+    return out
+
+
 def select(answer,document,head=None,semantic=None):
     if len(answer)>3500 or len(document)>24000:
         return long_spans(answer,document)
@@ -355,8 +395,8 @@ def select(answer,document,head=None,semantic=None):
     if special is not None:
         return special
     if head is None and not WEIGHTS.is_file():
-        # Source distribution. Keep the repository's existing local ranker for
-        # ambiguous cases until an optional head has been trained locally.
+        if route(answer,document)=='alignment':
+            return aligned_spans(answer,document)
         from .module import verify
         return verify(answer,document)['spans']
     head = head or load()
