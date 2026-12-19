@@ -1,0 +1,70 @@
+name: exact-compiled-runtime-repair
+on:
+  workflow_call:
+    inputs:
+      selective_run:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  repair:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-paired.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.selective_run }}
+          name: selective-recall-candidate
+          path: out/part3
+      - name: Full mechanical regressions, no blind candidate inference
+        run: |
+          python -m pytest -q -m 'not semantic' --junitxml=out/runtime-repair/unit.xml
+          python tools/summarize_feature_tests.py --junit out/runtime-repair/unit.xml --out out/runtime-repair/feature-semantics.json
+      - name: Prerequisite-locked profile, exact compatible batches, specialized forests and original cold/warm gates
+        env:
+          SELECTIVE_RUN: ${{ inputs.selective_run }}
+        run: >-
+          python tools/ci_command.py --output out/runtime-repair/decoder-runner.json --
+          python tools/repair_compiled_runtime.py --selective-directory out/part3 --selective-run "$SELECTIVE_RUN"
+      - name: Preserve original unmarked-runtime full feature definitions
+        run: python tools/verify_feature_equivalence.py --out out/runtime-repair/feature-equivalence.json
+      - name: Publish all variants, mismatches, failures and both timing methodologies
+        if: always()
+        run: |
+          mkdir -p out/runtime-repair
+          python -m pip freeze > out/runtime-repair/dependencies.txt
+          python tools/annotate_evidence.py --directory out/runtime-repair --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-compiled-runtime-repair
+          path: out/runtime-repair/
+          retention-days: 90
+          if-no-files-found: error

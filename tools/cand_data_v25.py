@@ -9,10 +9,10 @@
   * `easy`  — остальные (лексически похожие, но не тот фрагмент).
 
 Армы (для ablation в `ce_train_v25.json`):
-  * `real`            — 549 реальных train-пар RusHallu;
-  * `v19`             — синтетика ru_clause_gen_v19 без 7 leak-пар (как в v21);
-  * `synth`           — rushallu_synth_v11;
-  * `val`             — 150 val-пар, ВСЕ кандидаты (нужно для честного декадера и OOF).
+  * `real`            — реальные train-пары из approved clean registry;
+  * `v19`             — source ru_clause_gen_v19, уже отфильтрованный registry;
+  * `synth`           — исправленная RusHallu-style синтетика из registry;
+  * `val`             — frozen val, ВСЕ кандидаты.
 
 Экономия: для синтетических армов negatives урезаются до `--max-easy` на пару, для реального арма
 сохраняются ВСЕ кандидаты (они же нужны как held-пул для OOF по документам).
@@ -37,10 +37,6 @@ from cand_model_v25 import load_tokenizer
 from spanver.evaluate import iou
 from spanver.module import candidate_spans
 
-V19_HELDOUT_LEAK = {
-    "ruclv19_000064", "ruclv19_000279", "ruclv19_000315", "ruclv19_000544",
-    "ruclv19_000786", "ruclv19_000810", "ruclv19_001358",
-}
 SENT_SPLIT = ".!?\n"
 
 
@@ -146,9 +142,10 @@ def main(argv=None):
     tokenizer = load_tokenizer()
 
     train_pairs, val_pairs, _ = L.load_all()
-    v19_all = read_jsonl(ROOT / "artifacts/ru_clause_gen_v19.jsonl")
-    v19 = [pair for pair in v19_all if pair.get("pair_id") not in V19_HELDOUT_LEAK]
-    synth = read_jsonl(ROOT / "artifacts/rushallu_synth_v11.jsonl")
+    from tools.training_registry import load_registry
+    training, _ = load_registry()
+    v19 = [pair for pair in training if pair.get("source_dataset") == "ru_clause_gen_v19"]
+    synth = [pair for pair in training if pair.get("source_dataset") == "rushallu_style_v26_regenerated"]
     arms = {"real": (train_pairs, True), "v19": (v19, False), "synth": (synth, False),
             "val": (val_pairs, True)}
 
@@ -198,7 +195,8 @@ def main(argv=None):
     for arm in ("real", "v19", "synth"):
         overlap = len(docs(arm) & val_docs)
         report["doc_overlap"][f"{arm}_vs_val"] = overlap
-    report["doc_overlap"]["v19_leak_excluded"] = len(v19_all) - len(v19)
+    report["data_registry"] = "data/frozen_manifest.json"
+    report["leak_policy"] = "SHA-verified registry exclusion; no hard-coded held pair IDs"
     report["heldout"] = {"read": False,
                          "note": "held-out не открывался: только манифест структуры, тюнинга нет"}
     (ROOT / args.out).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",

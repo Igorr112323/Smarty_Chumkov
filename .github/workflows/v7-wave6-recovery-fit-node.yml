@@ -1,0 +1,811 @@
+# SPDX-License-Identifier: MIT
+# Registered common scientific wave6; no VAL/held.
+name: V7 wave6 recovery unchanged own-A fit stateful sections
+'on':
+  workflow_call:
+    inputs:
+      outer:
+        type: number
+        required: true
+      node:
+        type: string
+        required: true
+      lane:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  GH_TOKEN: ${{ github.token }}
+  HF_HUB_OFFLINE: '0'
+  TRANSFORMERS_OFFLINE: '0'
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+  TORCHINDUCTOR_COMPILE_THREADS: '1'
+jobs:
+  s00:
+    name: Stateful fit section 0, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 0
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-0
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s01:
+    name: Stateful fit section 1, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s00
+    if: needs.s00.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 1
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-1
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s02:
+    name: Stateful fit section 2, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s01
+    if: needs.s01.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 2
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-2
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s03:
+    name: Stateful fit section 3, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s02
+    if: needs.s02.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 3
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-3
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s04:
+    name: Stateful fit section 4, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s03
+    if: needs.s03.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 4
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-4
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s05:
+    name: Stateful fit section 5, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s04
+    if: needs.s04.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 5
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-5
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s06:
+    name: Stateful fit section 6, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s05
+    if: needs.s05.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 6
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-6
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s07:
+    name: Stateful fit section 7, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s06
+    if: needs.s06.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 7
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-7
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s08:
+    name: Stateful fit section 8, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s07
+    if: needs.s07.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 8
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-8
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s09:
+    name: Stateful fit section 9, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s08
+    if: needs.s08.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 9
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-9
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s10:
+    name: Stateful fit section 10, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s09
+    if: needs.s09.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 10
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-10
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s11:
+    name: Stateful fit section 11, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s10
+    if: needs.s10.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 11
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-11
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s12:
+    name: Stateful fit section 12, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s11
+    if: needs.s11.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 12
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-12
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s13:
+    name: Stateful fit section 13, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s12
+    if: needs.s12.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 13
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-13
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s14:
+    name: Stateful fit section 14, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s13
+    if: needs.s13.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 14
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-14
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s15:
+    name: Stateful fit section 15, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s14
+    if: needs.s14.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 15
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-15
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s16:
+    name: Stateful fit section 16, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s15
+    if: needs.s15.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 16
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-16
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s17:
+    name: Stateful fit section 17, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s16
+    if: needs.s16.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 17
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-17
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  s18:
+    name: Stateful fit section 18, at most128 NEW updates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      complete: ${{ steps.fit.outputs.complete }}
+    needs:
+    - s17
+    if: needs.s17.outputs.complete == 'false'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Continue original model AdamW LR RNG cursor, never refit a completed prefix
+      id: fit
+      run: python tools/v7_wave6_recovery.py --stage fit --outer ${{ inputs.outer }} --node ${{ inputs.node }} --lane ${{ inputs.lane }} --section 18
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.fit.outputs.artifact != ''
+      with:
+        name: ${{ steps.fit.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.fit.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-common-fit-failure-${{ inputs.outer }}-${{ inputs.node }}-${{ inputs.lane }}-18
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/fit-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn

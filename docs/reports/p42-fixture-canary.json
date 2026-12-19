@@ -1,0 +1,50 @@
+{
+  "scope": "public synthetic fixture only; no protected content and no inference",
+  "canary_denied_attempts": [
+    {
+      "event": "ABORT-denylist",
+      "path": "<repo>/tests/fixtures/p42-VAL-denied.jsonl"
+    },
+    {
+      "event": "ABORT-denylist",
+      "path": "<repo>/tests/fixtures/p42-VAL-denied.jsonl"
+    },
+    {
+      "event": "ABORT-outside-allowlist",
+      "path": "<repo>/tests/fixtures/p42-VAL-denied.jsonl.other"
+    }
+  ],
+  "journal": [
+    {
+      "event": "ABORT-denylist",
+      "path": "<repo>/tests/fixtures/p42-VAL-denied.jsonl"
+    },
+    {
+      "event": "ABORT-denylist",
+      "path": "<repo>/tests/fixtures/p42-VAL-denied.jsonl"
+    },
+    {
+      "event": "ABORT-outside-allowlist",
+      "path": "<repo>/tests/fixtures/p42-VAL-denied.jsonl.other"
+    },
+    {
+      "event": "open-allowed",
+      "path": "<repo>/tests/fixtures/p42-public-held.jsonl"
+    },
+    {
+      "event": "dry-run-allowlist-exact",
+      "path": "<repo>/tests/fixtures/p42-public-held.jsonl"
+    }
+  ],
+  "allowlist": [
+    "<repo>/tests/fixtures/p42-public-held.jsonl"
+  ],
+  "observed_opened": [
+    "<repo>/tests/fixtures/p42-public-held.jsonl"
+  ],
+  "fixture_opened_set_equals_allowlist": true,
+  "implementation_limits": "guards builtins.open, io.open/Path.open and os.open while active; not native/OS sandbox; fixture only, not integrated into held pipeline",
+  "held_only_path_ready": "not established",
+  "real_held_val_opened": false,
+  "measurement_attempt_consumed": false
+}

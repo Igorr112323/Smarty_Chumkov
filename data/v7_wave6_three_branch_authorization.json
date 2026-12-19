@@ -1,0 +1,55 @@
+{
+  "schema": "v7-wave6-three-branch-user-authorization-v1",
+  "branch": "arena/a09b0669-smarty-chumkov",
+  "no_renewed_source_or_successor_consent_required": true,
+  "start_immediately_after_actual_wave5_FULL5_table_and_verdict": true,
+  "same_wave_branches": ["legal", "self_training", "annotation_consistency_diagnostic"],
+  "legal": {
+    "source": "irlcode/RusLawOD",
+    "source_revision": "bb7469fad96be0ccbef44d2f22f03f0745948ee0",
+    "existing_limited_source_resolution_and_six_named_exclusions_preserved": true,
+    "distorted_pairs": 8000,
+    "paired_clean_pairs": 8000,
+    "edit_types": 8,
+    "own_A_histogram_TV_at_most": 0.05,
+    "truth_scope": "verbatim_source_quotation_fidelity_NOT_legal_entailment",
+    "human_review_performed": false
+  },
+  "self_training": {
+    "large_unlabeled_document_answer_pool": true,
+    "confidence_and_ensemble_agreement_admission": true,
+    "weighted_pseudo_targets_and_drift_controls": true,
+    "teachers_and_style_fit_must_exclude_own_C_T_and_inner_targets": true,
+    "no_gold_relabeling": true,
+    "no_T_based_confidence_or_quota_tuning": true
+  },
+  "annotation_consistency_diagnostic": {
+    "independent_rule_model_paraphrase_checks": true,
+    "all_original_gold_rows_and_spans_retained": true,
+    "diagnostic_not_a_relabeling_or_training_gate": true,
+    "automated_agreement_is_NOT_human_human_agreement": true,
+    "automated_agreement_is_NOT_a_proven_annotation_ceiling": true,
+    "human_blind_double_annotation_required_for_a_human_agreement_estimate": true
+  },
+  "genuinely_remaining_predeclared_combinations": {
+    "retain_within_common_wave": true,
+    "new_encoder_fits": 0,
+    "reuse_completed_heads_folds_and_emissions": true
+  },
+  "controls": ["frozen_TV0_e6_stronger", "historical_GBM_reference_not_paired", "lexical_only"],
+  "FULL5_required": true,
+  "outer_folds": [0, 1, 2, 3, 4],
+  "primary_C_budget": 0.4,
+  "actual_tokenFPR_ceiling": 0.4,
+  "sensitivity_budgets_not_T_selected_fallback": [0.35, 0.38],
+  "unrestricted_results_separate": true,
+  "post_wave6": {
+    "best_strictly_above_0_372_at_actual_FPR_at_most_0_40": "assemble_then_VAL_ONLY_ON_NEW_USER_COMMAND",
+    "otherwise": "wave7_hypothesis_from_diagnostic_findings_NOT_a_claimed_human_ceiling"
+  },
+  "VAL_authorized": false,
+  "held_authorized": false,
+  "verification_frozen": true,
+  "crash_recovery_journal_disclosure_required": true,
+  "scientific_payload_transport": "native_CI_artifacts_only"
+}

@@ -1,0 +1,66 @@
+name: v6-QC-existing-plaintext-authored-JUnit-only
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-qc-plaintext-junit.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  saved-JUnit-only-no-reexecution:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Bind the saved authored FAIL, never access TRAIN packets
+        run: |
+          python - <<'PY'
+          from tools import auto_v6_evidence as t
+          r=t.gh('actions/runs/47635608231')
+          assert r['status']=='completed' and r['conclusion']=='failure' and r['run_attempt']==1 and r['event']=='push'
+          assert r['head_sha']=='4d7e8e36d4f915864310d5ad2fa080f2a6c181ab' and r['path']=='.github/workflows/v6-qc-plaintext.yml'
+          a=t.gh('actions/artifacts/15980844147')
+          assert not a['expired'] and a['workflow_run']['id']==47635608231 and a['workflow_run']['head_sha']==r['head_sha']
+          assert a['name']=='v6-QC-plaintext-authored-fixtures' and a['digest']=='sha256:9b4e26926a778ab8d734a0f4ec346292e09c70f518a812c06b6d546601380250'
+          jobs=t.gh('actions/runs/47635608231/jobs?per_page=100')['jobs']
+          assert next(j for j in jobs if j['name']=='exact-four-TRAIN-payloads')['conclusion']=='skipped'
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47635608231'
+          artifact-ids: '15980844147'
+          merge-multiple: true
+          path: out/saved-plain-JUnit
+      - name: Publish saved authored traceback, without rerunning tests or corpus work
+        run: |
+          python - <<'PY'
+          import json,os,subprocess,zlib
+          from tools.authored_failure_v6 import summarize
+          from tools import auto_v6_evidence as t
+          from tools.protocol_common import sha256,write_json
+          d=summarize('out/saved-plain-JUnit/unit.xml',47635608231)
+          d.update(source_head_sha='4d7e8e36d4f915864310d5ad2fa080f2a6c181ab',source_artifact_id=15980844147,
+              original_junit_sha256=sha256('out/saved-plain-JUnit/unit.xml'),tests_reexecuted=False,
+              corpus_or_prediction_files_opened=False,model_operations_performed=False,VAL_or_held_opened=False)
+          t.no_plaintext(d);write_json('out/saved-plain-diagnostic/diagnostic.json',d);raw=t.canonical(d)
+          f={'run_id':os.environ['GITHUB_RUN_ID'],'head_sha':os.environ['SPANVER_SOURCE_SHA'],
+              'bytes':len(raw),'sha256':t.sha(raw),'data':t.b64(zlib.compress(raw,9))}
+          body='<!--v6-QC-plaintext-authored-saved-JUnit-->\n```json\n'+json.dumps(f,separators=(',',':'))+'\n```'
+          subprocess.run(['gh','api','--method','POST','repos/'+t.REPO+'/issues/28/comments','--input','-'],
+              input=json.dumps({'body':body}),text=True,stdout=subprocess.PIPE,check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-plaintext-saved-JUnit-diagnostic
+          path: out/saved-plain-diagnostic/
+          retention-days: 90
+          if-no-files-found: error

@@ -1,0 +1,502 @@
+{
+  "CI_limits": "conditional on trained fits/calibration choices; not a full retraining/model-selection bootstrap",
+  "OOF_evaluated_pairs": 551,
+  "OOF_evaluated_spans": 213,
+  "PASS_means": "honest completed fold results archived, including weak metrics; NOT product or speed acceptance",
+  "VAL_or_held_opened": false,
+  "all_pass": true,
+  "arms": {
+    "small_ce_fixed_lexical_half": {
+      "CI95_source_component_conditional": {
+        "SpanF1": [
+          0.01979496710278005,
+          0.04058546515469574
+        ],
+        "tokenFPR": [
+          0.30160181173261325,
+          0.4061904343196171
+        ]
+      },
+      "SpanF1": 0.029411764705882353,
+      "contract_quality_met_on_this_OOF": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.40730337078651685,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 5754,
+          "denominators": {
+            "f1": 448,
+            "fpr": 5352,
+            "precision": 46,
+            "recall": 402
+          },
+          "f1": 0.08035714285714286,
+          "fn": 384,
+          "fp": 28,
+          "fpr": 0.00523168908819133,
+          "out_of_universe_predictions": 2257,
+          "precision": 0.391304347826087,
+          "recall": 0.04477611940298507,
+          "tn": 5324,
+          "tp": 18,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 374,
+            "fpr": 356,
+            "precision": 179,
+            "recall": 195
+          },
+          "f1": 0.18181818181818182,
+          "fn": 161,
+          "fp": 145,
+          "fpr": 0.40730337078651685,
+          "precision": 0.18994413407821228,
+          "recall": 0.17435897435897435,
+          "tn": 211,
+          "tp": 34
+        },
+        "n_neg_pairs": 356,
+        "n_pairs": 551,
+        "n_pairs_with_spans": 195,
+        "pair_existence": {
+          "denominators": {
+            "f1": 479,
+            "fpr": 356,
+            "precision": 284,
+            "recall": 195
+          },
+          "f1": 0.5803757828810021,
+          "fn": 56,
+          "fp": 145,
+          "fpr": 0.40730337078651685,
+          "precision": 0.4894366197183099,
+          "recall": 0.7128205128205128,
+          "tn": 211,
+          "tp": 139
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 374,
+            "fpr": 356,
+            "precision": 179,
+            "recall": 195
+          },
+          "f1": 0.18181818181818182,
+          "fn": 161,
+          "fp": 145,
+          "fpr": 0.40730337078651685,
+          "precision": 0.18994413407821228,
+          "recall": 0.17435897435897435,
+          "tn": 211,
+          "tp": 34
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 2516,
+            "fpr": null,
+            "precision": 2303,
+            "recall": 213
+          },
+          "f1": 0.029411764705882353,
+          "fn": 176,
+          "fp": 2266,
+          "fpr": null,
+          "precision": 0.01606600086843248,
+          "recall": 0.17370892018779344,
+          "tn": null,
+          "tp": 37
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 16053,
+            "fpr": 13440,
+            "precision": 8657,
+            "recall": 7396
+          },
+          "f1": 0.4846446147137607,
+          "fn": 3506,
+          "fp": 4767,
+          "fpr": 0.3546875,
+          "precision": 0.4493473489661546,
+          "recall": 0.5259599783666847,
+          "tn": 8673,
+          "tp": 3890
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.40540540540540543,
+        "type_correct": 15
+      },
+      "pairFPR_distinct_metric": 0.40730337078651685,
+      "tokenFPR": 0.3546875
+    },
+    "small_ce_tokens": {
+      "CI95_source_component_conditional": {
+        "SpanF1": [
+          0.0,
+          0.006305170239596469
+        ],
+        "tokenFPR": [
+          0.055960152163540305,
+          0.08240094336850179
+        ]
+      },
+      "SpanF1": 0.002434570906877663,
+      "contract_quality_met_on_this_OOF": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.3848314606741573,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 5754,
+          "denominators": {
+            "f1": 404,
+            "fpr": 5352,
+            "precision": 2,
+            "recall": 402
+          },
+          "f1": 0.0,
+          "fn": 402,
+          "fp": 2,
+          "fpr": 0.0003736920777279522,
+          "out_of_universe_predictions": 1428,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 5350,
+          "tp": 0,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 334,
+            "fpr": 356,
+            "precision": 139,
+            "recall": 195
+          },
+          "f1": 0.011976047904191617,
+          "fn": 193,
+          "fp": 137,
+          "fpr": 0.3848314606741573,
+          "precision": 0.014388489208633094,
+          "recall": 0.010256410256410256,
+          "tn": 219,
+          "tp": 2
+        },
+        "n_neg_pairs": 356,
+        "n_pairs": 551,
+        "n_pairs_with_spans": 195,
+        "pair_existence": {
+          "denominators": {
+            "f1": 408,
+            "fpr": 356,
+            "precision": 213,
+            "recall": 195
+          },
+          "f1": 0.37254901960784315,
+          "fn": 119,
+          "fp": 137,
+          "fpr": 0.3848314606741573,
+          "precision": 0.3568075117370892,
+          "recall": 0.38974358974358975,
+          "tn": 219,
+          "tp": 76
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 334,
+            "fpr": 356,
+            "precision": 139,
+            "recall": 195
+          },
+          "f1": 0.011976047904191617,
+          "fn": 193,
+          "fp": 137,
+          "fpr": 0.3848314606741573,
+          "precision": 0.014388489208633094,
+          "recall": 0.010256410256410256,
+          "tn": 219,
+          "tp": 2
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 1643,
+            "fpr": null,
+            "precision": 1430,
+            "recall": 213
+          },
+          "f1": 0.002434570906877663,
+          "fn": 211,
+          "fp": 1428,
+          "fpr": null,
+          "precision": 0.0013986013986013986,
+          "recall": 0.009389671361502348,
+          "tn": null,
+          "tp": 2
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 8874,
+            "fpr": 13440,
+            "precision": 1478,
+            "recall": 7396
+          },
+          "f1": 0.12463376155059724,
+          "fn": 6843,
+          "fp": 925,
+          "fpr": 0.06882440476190477,
+          "precision": 0.37415426251691475,
+          "recall": 0.07477014602487832,
+          "tn": 12515,
+          "tp": 553
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5,
+        "type_correct": 1
+      },
+      "pairFPR_distinct_metric": 0.3848314606741573,
+      "tokenFPR": 0.06882440476190477
+    }
+  },
+  "comparison_is_development_not_new_independent_test": true,
+  "complete_five_fold_OOF": true,
+  "completed_outer_folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cycle_unique_synthetic_pairs_including_gold_replay": 275,
+  "fit_actual_counts": [
+    {
+      "DL_gold_presentations": 46,
+      "DL_synthetic_presentations": 18,
+      "DL_unique_gold_fit_pairs": 46,
+      "complete_schedule": false,
+      "optimizer_updates": 8,
+      "outer_fold": 0,
+      "roles": {
+        "A": 330,
+        "C": 110,
+        "T": 111
+      }
+    },
+    {
+      "DL_gold_presentations": 48,
+      "DL_synthetic_presentations": 16,
+      "DL_unique_gold_fit_pairs": 48,
+      "complete_schedule": false,
+      "optimizer_updates": 8,
+      "outer_fold": 1,
+      "roles": {
+        "A": 331,
+        "C": 110,
+        "T": 110
+      }
+    },
+    {
+      "DL_gold_presentations": 48,
+      "DL_synthetic_presentations": 16,
+      "DL_unique_gold_fit_pairs": 48,
+      "complete_schedule": false,
+      "optimizer_updates": 8,
+      "outer_fold": 2,
+      "roles": {
+        "A": 331,
+        "C": 110,
+        "T": 110
+      }
+    },
+    {
+      "DL_gold_presentations": 45,
+      "DL_synthetic_presentations": 19,
+      "DL_unique_gold_fit_pairs": 45,
+      "complete_schedule": false,
+      "optimizer_updates": 8,
+      "outer_fold": 3,
+      "roles": {
+        "A": 331,
+        "C": 110,
+        "T": 110
+      }
+    },
+    {
+      "DL_gold_presentations": 46,
+      "DL_synthetic_presentations": 18,
+      "DL_unique_gold_fit_pairs": 46,
+      "complete_schedule": false,
+      "optimizer_updates": 8,
+      "outer_fold": 4,
+      "roles": {
+        "A": 330,
+        "C": 111,
+        "T": 110
+      }
+    }
+  ],
+  "generated_train_pairs": 10008,
+  "gold_reference_pool_pairs": 551,
+  "gold_source": {
+    "QC": {
+      "errors": {},
+      "evaluation_membership_preserved": true,
+      "normalized_input_repeats": 0,
+      "ok": true,
+      "pairs": 551,
+      "spans": 213
+    },
+    "contract": {
+      "bytes": 3215123,
+      "pairs": 551,
+      "reference_sha256": "3f4a86cea1f8c32cd8cb3a1d528a56707abfdb099e45d12d0e85e812117736b8",
+      "sha256": "346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9",
+      "spans": 213
+    },
+    "isolation": {
+      "opaque_role_count": 2,
+      "protected_pair_or_document_or_ancestor_hits": 0,
+      "protected_texts_or_labels_opened": false
+    },
+    "source": {
+      "artifact_digest": "sha256:0185a4f21734680204df2f8773677ca3788fe06a85970c6ea92015883835e640",
+      "artifact_id": 15981936605,
+      "artifact_name": "v6-QC-original-canonical-TRAIN-plaintext",
+      "head_sha": "9f9bf647c0a74290b06246b9034d86f071cab37d",
+      "run_id": 47636261727
+    }
+  },
+  "iteration": "small-ce-prefix-001",
+  "learned_meta_model_fitted": false,
+  "pretrain_presentations": 256,
+  "pretrain_unique_synthetic_pairs": 256,
+  "proposed_inner_DAG_executed": false,
+  "provenance": {
+    "actor": "Igorr112323",
+    "created_utc": "2026-12-06T20:48:29.991349+00:00",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+    "run_attempt": "1",
+    "run_id": "47698467058",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47698467058",
+    "runner_sha": "441d5096f08431a78e700746aa7747fd9080bee9",
+    "sha": "441d5096f08431a78e700746aa7747fd9080bee9"
+  },
+  "recipe": {
+    "CPU": {
+      "cpu_cores": 2,
+      "interop_threads": 1,
+      "seed": 20261203,
+      "torch_threads": 2
+    },
+    "budget_note": "label-blind wall-time stop only after a committed batch; actual prefix is reported, not called a complete epoch",
+    "calibration_tokenFPR_budget": 0.35,
+    "checkpoint_resume_in_same_runner": true,
+    "effective_batch_size": 8,
+    "encoder_lr": 2e-05,
+    "gamma": 0.0,
+    "gold_max_updates": 8,
+    "gold_replay_epochs": 3,
+    "gold_roles": "A=three folds; C=next fold; T=outer fold",
+    "gold_training_seconds": 1800,
+    "gold_weight": 8.0,
+    "learned_meta_head": false,
+    "lexical_blend": 0.5,
+    "lexical_parameters": {
+      "l2_regularization": 1.0,
+      "learning_rate": 0.05,
+      "max_iter": 120,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 10
+    },
+    "loss": "answer_only_pair_normalized_CE",
+    "max_grad_norm": 1.0,
+    "model": "small",
+    "outer_contract_tokenFPR_limit": 0.4,
+    "outer_folds": 5,
+    "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+    "pretrain_max_updates": 32,
+    "pretrain_training_seconds": 7200,
+    "replay_worlds": 10,
+    "resamples": 20000,
+    "seed": 20261203,
+    "synthetic_epochs": 1,
+    "synthetic_replay_weight": 1.0,
+    "target_SpanF1": 0.5,
+    "token_head_lr": 0.001,
+    "weight_decay": 0.01,
+    "window": {
+      "answer_capacity": 253,
+      "answer_overlap": 32,
+      "context_capacity": 768,
+      "context_overlap": 128,
+      "max_length": 1024
+    }
+  },
+  "resamples": 20000,
+  "runtime_promoted": false,
+  "schema": "v7-learning-OOF-v1",
+  "semantic_review_completed": false,
+  "source_sha256": {
+    ".github/workflows/v7-pilot-log-diagnostic.yml": "3c76cbc3222f98339d6dc8c395c3919193c6655e2d1c63380df9e4c29acff556",
+    "LICENSE-V7": "5a701ac09b69872ed1f53d3f1c4a1a6e3df51562e8369bf550d86e8755073055",
+    "data/protected_fingerprints.json": "ba030d7d1e7284101de69d32352e5484cd6dfa656f020f7aafb48e759e02e75d",
+    "data/v7_engineering_pilot_002_plan.json": "6f431fb8a56b3331185b3751c46ad6ef2c5a526631ba94b3a85d08201b4356f0",
+    "data/v7_learning_generation_receipt.json": "1d744fb618a222323ff1128d84a36153456c6f2f8870983b7247fa5eab634706",
+    "docs/reports/v7-evidence/learning-generation-10k.json": "dc66cbd8e68fa239bcffa264c3039783961bf65811d587ba097985ef203932e4",
+    "requirements-ci.txt": "f24ebe76a695f781bda3af50a2392c195a81467e94c3d4bacd14599030b06dcf",
+    "requirements-stage1-modern.txt": "145acb1f9e142d6ccebfa1e580e3966668a4cac429ae31347d8e1159f2c3e90b",
+    "requirements-train-lexical.txt": "af84a747329a3f82dc50ff42cf2ed7db75e13470511d407f30f55542087d49b9",
+    "spanver/claim_evidence.py": "b4032b24afbb540cfc5b37e61bf231f0ce8694d63c48b4057534f111fdb3da95",
+    "spanver/claims.py": "475590ae26b3fc2d68ffef52204e3449db9327300a9cc92ae08d1401f05a92dd",
+    "spanver/evaluate.py": "08912fef0f40206f0d2a62b250d8bde55e6b4f9ef5bd6eb8f7fd41987c0f2a55",
+    "spanver/exact_forests.py": "1175c70de285f93eea9721e81afe604d4eb4d0b14e8262ef8c47d90f430e07b9",
+    "spanver/fresh_ranker.py": "10c6e770f44f1452982d5e2d979a83a5cd8b1c0ab3c293778cb27fdc2b80bb57",
+    "spanver/lexical_v6.py": "cc8f4413b10bdc66ac0a9d0a6f95e58c53a4cba8144f1400a321dcdf71fa7dd1",
+    "spanver/local_ranker.py": "29305a45ea9077255da044abb221b97a239867164341c604804a2653d2755062",
+    "spanver/module.py": "d3d50233903e14871163f0aad519334b45a6b9e39651ef5fabe558e343d02e56",
+    "spanver/precision.py": "4045d7c28d0ecb2ca811acd14372b040222f85a298ed178f6021e793d4ea2189",
+    "spanver/ranker.py": "2d3daceb62750c5a76ff1d57aee6e773f605dadb17ab418603ef2f70deb2ed84",
+    "spanver/v7_fit_engine.py": "55d6f6543fe56f1b4d1abe2298ec95678aa8bf4284464d637817da8d60589d67",
+    "spanver/v7_inputs.py": "4d866f43e8486b65fa76ea27ad58dd0441391f9c181d6b0e1e232780e714f71a",
+    "spanver/v7_streaming_mil.py": "32c2a59332b3c587ae5334593d2782bd1380e95b910056a659eb30ff4b3314c6",
+    "spanver/v7_synthetic.py": "6d124be2ec5b9e6d6a16280c156e6aaf667016a371a83e7348ff26886e12da2e",
+    "spanver/v7_token_labels.py": "5fb333dd71d598021f2efdbc492e0b425e5bd914b2c7b1718e0812b00e874ed2",
+    "spanver/v7_token_model.py": "02c19f2c543d9b05b72962be571f22c6c16e09cbe2a4386224b49813b9f676b4",
+    "spanver/v7_windows.py": "28f64e92f0e4a107311e5ede57e56781c9689baa234d4d93249fac854fdc38a3",
+    "tools/auto_v6_evidence.py": "37a9be94b9964011b3eb6e9d0bb6f4cc76c42c42325ee2e7a41fd845c4cf89e0",
+    "tools/bootstrap_v6.py": "b93973b2462aff90df38a366dc40547d4729aa2d7486ef4b54c70f5ea611c786",
+    "tools/levers_learning_v6.py": "4c2ae0c06347401d127681632fd4808a84d84fc53a4e007a1698bedffbbe8e67",
+    "tools/protocol_common.py": "fb2602caef09bfe72e4826c34d8463a5d613c940f4864ec94d73df78be4a0628",
+    "tools/stage1_evidence.py": "9c0c83202df5b7332881a2f9fa2b04018c2706abbd6208cb03494f5c473ef142",
+    "tools/train_detector_ranker.py": "e6dcf9f0f0d874773f0c63457b7cd6c9e140a1ac3c828e75b8d8c751ca265967",
+    "tools/v7_checkpoint.py": "b77593853ea19b54e36f45c211c472375201e1a01a380a4c8d1f9851817e7747",
+    "tools/v7_engineering_pilot.py": "0d4e65ad94346485c1b0f55bf87aa4c45eea139b764a7e4ccdf11e3ee8c0b3f9",
+    "tools/v7_learning.py": "b53e60dec458b7ad007bffd82ab24b786d68546068a43aae14cf5562d23503bc",
+    "tools/v7_train.py": "1ca22fa7b1b73c4a9d7569555e6c561411be3f551bd7db6e009cca07d17c1c93",
+    "tools/v7_train_inputs.py": "1aafbb0072c1f4ee329d12455a5e527d3d3c915d5b076b27d28b9384d09c7526"
+  }
+}

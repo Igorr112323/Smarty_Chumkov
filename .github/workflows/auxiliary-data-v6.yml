@@ -1,0 +1,209 @@
+name: v6-auxiliary-data
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        default: census
+      source_run:
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  census:
+    if: inputs.stage == 'census'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Mechanical census/coordinate tests on authored fixtures only
+        run: |
+          python -m pip install -r requirements-ci.txt pyarrow==18.1.0
+          python -m pytest -q tests/test_span_coordinates.py tests/test_auxiliary_census_v6.py --junitxml=out/v6-auxiliary-census/unit.xml
+      - name: Rebuild unchanged approved TRAIN/VAL, protected filenames not opened
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Census only; no annotation import, admission, inference or fit
+        run: python tools/auxiliary_census_v6.py
+      - name: Copy aggregate historical translation status, not corpus texts
+        if: always()
+        run: |
+          mkdir -p out/v6-auxiliary-census/provenance
+          gh api 'repos/Igorr112323/Smarty_Chumkov/actions/workflows/433985148/runs?per_page=100' > out/v6-auxiliary-census/provenance/translation-runs.json
+          gh api 'repos/Igorr112323/Smarty_Chumkov/actions/runs/46279155125/jobs?per_page=100' > out/v6-auxiliary-census/provenance/translation-last-jobs.json
+          gh api 'repos/Igorr112323/Smarty_Chumkov/actions/runs/46279155125/artifacts?per_page=100' > out/v6-auxiliary-census/provenance/translation-last-artifacts.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-auxiliary-census
+          path: out/v6-auxiliary-census/
+          retention-days: 90
+          if-no-files-found: error
+
+  public-evidence:
+    if: inputs.stage == 'publish-census'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: ${{ inputs.source_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Existing completed census only; no corpus read or rerun
+        run: |
+          test "$SOURCE_RUN" = 47501895534
+          gh api "repos/Igorr112323/Smarty_Chumkov/actions/runs/$SOURCE_RUN" > out-census-source.json
+          python - <<'PY'
+          import json
+          r=json.load(open('out-census-source.json'))
+          assert r['head_sha']=='7a04b173b751436d10834ba471d0e437537a1d1c'
+          assert r['conclusion']=='success' and r['run_attempt']==1
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+          name: v6-auxiliary-census
+          path: out/recovered-census
+      - name: Bridge public aggregate/opaque metadata through GitHub API
+        run: |
+          mkdir -p out/census-public
+          cp out/recovered-census/census.json out/census-public/auxiliary-census.json
+          cp out/recovered-census/source-mapping.json out/census-public/auxiliary-mapping.json
+          python tools/annotate_evidence.py --directory out/census-public --source-run out-census-source.json --publish-issue 28
+
+  coordinate-isolation-qc:
+    if: inputs.stage == 'qc'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Authored adapter/coordinate/quarantine/merge regressions, no corpora
+        run: |
+          python -m pip install -r requirements-ci.txt pyarrow==18.1.0
+          python -m pytest -q tests/test_span_coordinates.py tests/test_auxiliary_census_v6.py tests/test_auxiliary_adapters_v6.py tests/test_auxiliary_qc_v6.py tests/test_translation_bundle_v6.py --junitxml=out/v6-auxiliary-qc/unit.xml
+      - name: Rebuild the exact unchanged approved parent TRAIN/VAL
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47501895534'
+          name: v6-auxiliary-census
+          path: out/census-source
+      - name: Validate coordinates and quarantine every protected overlap before annotation parsing
+        run: python tools/auxiliary_qc_v6.py --census out/census-source/census.json
+      - name: Record original completed translation identity; no translation dispatched
+        run: |
+          mkdir -p out/translation-source
+          gh api repos/Igorr112323/Smarty_Chumkov/actions/runs/46279155125 > out/translation-source/run.json
+          gh api 'repos/Igorr112323/Smarty_Chumkov/actions/runs/46279155125/jobs?per_page=100' > out/translation-source/jobs.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46279155125'
+          name: ragtruth-ru
+          path: out/translation-source/artifact
+      - name: Audit existing bundle completeness, six shard receipts, deterministic mechanical sample and primary mFAVA identity
+        run: python tools/audit_translation_v6.py --recovered out/translation-source/artifact --source-run out/translation-source/run.json --source-jobs out/translation-source/jobs.json
+      - name: Publish aggregate and opaque-ID receipts only; no text JSONL publication
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/v6-auxiliary-qc --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-auxiliary-qc
+          path: out/v6-auxiliary-qc/
+          retention-days: 90
+          if-no-files-found: error
+
+  frozen-probe-and-silver:
+    if: inputs.stage == 'experiment'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 110
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-paired.txt}
+      - name: Refuse repeats of the completed fixed study before any corpus read or model assembly
+        run: python -c "from tools.auxiliary_experiment_plan_v6 import check_plan; check_plan()"
+      - run: python -m pip install -r requirements-paired.txt
+      - name: Full mechanical suite, no blind semantic candidate inference or corpus reads
+        run: |
+          python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/v6-auxiliary-experiment/unit.xml
+          python tools/summarize_feature_tests.py --junit out/v6-auxiliary-experiment/unit.xml --out out/v6-auxiliary-experiment/feature-semantics.json
+      - name: Assemble exact offline encoder; unchanged original approved TRAIN/VAL
+        run: |
+          python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Require separately committed successful-QC research approval
+        run: |
+          gh api repos/Igorr112323/Smarty_Chumkov/actions/runs/47502932121 > out/auxiliary-source-run.json
+          python - <<'PY'
+          import json
+          a=json.load(open('data/auxiliary_registry_v6_approval.json'))
+          r=json.load(open('out/auxiliary-source-run.json'))
+          assert r['id']==a['run_id']==47502932121
+          assert r['head_sha']==a['head_sha']=='2ff5ed46cbf53374118c49f65cedc9786efcad14'
+          assert r['conclusion']==a['conclusion']=='success' and r['run_attempt']==1
+          assert a['final_campaign_training_authorized'] is False
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47502932121'
+          name: v6-auxiliary-qc
+          path: out/auxiliary-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/feature-source
+      - name: Diagnostic exact off-by-one signatures only, no automatic repair
+        run: python tools/audit_coordinate_signatures_v6.py --qc-report out/auxiliary-source/auxiliary-qc.json
+      - name: Once-only frozen original-human probe, exposure-qualified and no held overlaps
+        run: python tools/probe_mfava_v6.py --auxiliary-registry out/auxiliary-source/registry
+      - name: Authorized isolated research fit, not final V6 retrain; fixed silver .20 and exact independent repeats
+        run: python tools/experiment_silver_v6.py --auxiliary-registry out/auxiliary-source/registry --feature-cache out/feature-source
+      - name: Full environment and aggregate receipts, no dataset JSONL public bridge
+        if: always()
+        run: |
+          mkdir -p out/v6-auxiliary-experiment
+          python -m pip freeze > out/v6-auxiliary-experiment/dependencies.txt
+          python tools/annotate_evidence.py --directory out/v6-auxiliary-experiment --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-auxiliary-experiment
+          path: out/v6-auxiliary-experiment/
+          retention-days: 90
+          if-no-files-found: error

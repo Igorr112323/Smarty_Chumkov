@@ -1,0 +1,400 @@
+{
+  "split": "TRAIN",
+  "pairs": 551,
+  "gold_spans": 213,
+  "seed": 20261203,
+  "cut": 0.25,
+  "order": "span TP FP FN, token TP FP FN TN, answer TP FP FN TN",
+  "match": "ordered greedy, IoU >= 0.5, inclusive; P11 token endpoints",
+  "folds": [
+    {
+      "fold": 0,
+      "A": 330,
+      "derived_from_A": 6672,
+      "C_reserved": 110,
+      "T": 111,
+      "counts": {
+        "D1": [
+          20,
+          41,
+          18,
+          893,
+          1361,
+          487,
+          1172,
+          26,
+          34,
+          10,
+          41
+        ],
+        "D1_extent": [
+          16,
+          23,
+          22,
+          845,
+          1086,
+          535,
+          1447,
+          22,
+          16,
+          14,
+          59
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "A": 331,
+      "derived_from_A": 6707,
+      "C_reserved": 110,
+      "T": 110,
+      "counts": {
+        "D1": [
+          14,
+          56,
+          21,
+          727,
+          2144,
+          118,
+          631,
+          25,
+          45,
+          7,
+          33
+        ],
+        "D1_extent": [
+          11,
+          32,
+          24,
+          626,
+          1545,
+          219,
+          1230,
+          18,
+          25,
+          14,
+          53
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "A": 331,
+      "derived_from_A": 6753,
+      "C_reserved": 110,
+      "T": 110,
+      "counts": {
+        "D1": [
+          25,
+          47,
+          26,
+          1623,
+          1714,
+          402,
+          868,
+          40,
+          30,
+          7,
+          33
+        ],
+        "D1_extent": [
+          19,
+          35,
+          32,
+          1455,
+          1382,
+          570,
+          1200,
+          33,
+          19,
+          14,
+          44
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "A": 331,
+      "derived_from_A": 6754,
+      "C_reserved": 110,
+      "T": 110,
+      "counts": {
+        "D1": [
+          22,
+          51,
+          19,
+          1088,
+          2180,
+          181,
+          1080,
+          31,
+          42,
+          4,
+          33
+        ],
+        "D1_extent": [
+          17,
+          37,
+          24,
+          932,
+          1695,
+          337,
+          1565,
+          25,
+          29,
+          10,
+          46
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "A": 330,
+      "derived_from_A": 6686,
+      "C_reserved": 111,
+      "T": 110,
+      "counts": {
+        "D1": [
+          26,
+          40,
+          22,
+          1655,
+          1251,
+          324,
+          937,
+          37,
+          29,
+          8,
+          36
+        ],
+        "D1_extent": [
+          24,
+          26,
+          24,
+          1598,
+          980,
+          381,
+          1208,
+          33,
+          17,
+          12,
+          48
+        ]
+      }
+    }
+  ],
+  "micro": {
+    "D1": {
+      "span": {
+        "TP": 107,
+        "FP": 235,
+        "FN": 106,
+        "TN": null,
+        "F1": 0.3855855855855856,
+        "FPR": null
+      },
+      "token": {
+        "TP": 5986,
+        "FP": 8650,
+        "FN": 1512,
+        "TN": 4688,
+        "F1": 0.5408873226710039,
+        "FPR": 0.6485230169440696
+      },
+      "answer": {
+        "TP": 159,
+        "FP": 180,
+        "FN": 36,
+        "TN": 176,
+        "F1": 0.5955056179775281,
+        "FPR": 0.5056179775280899
+      }
+    },
+    "D1_extent": {
+      "span": {
+        "TP": 87,
+        "FP": 153,
+        "FN": 126,
+        "TN": null,
+        "F1": 0.3841059602649007,
+        "FPR": null
+      },
+      "token": {
+        "TP": 5456,
+        "FP": 6688,
+        "FN": 2042,
+        "TN": 6650,
+        "F1": 0.555544241930557,
+        "FPR": 0.5014245014245015
+      },
+      "answer": {
+        "TP": 131,
+        "FP": 106,
+        "FN": 64,
+        "TN": 250,
+        "F1": 0.6064814814814815,
+        "FPR": 0.29775280898876405
+      }
+    }
+  },
+  "protocol": {
+    "command": "python -m tools.extent_full5",
+    "input": "out/data/train.jsonl, gold_v3 + mfava_train_v3; first 551 independent feature rows of out/extent-design.npy in tools/export_extent.py order",
+    "fit": "Refit D1 (A + microclaims derived only from A) and extent (A). Fixed decoder policy and cut. C reserved. Each T scored once, same D1 predictions in both arms.",
+    "formula": "F1=2TP/(2TP+FP+FN), FPR=FP/(FP+TN). No defined span TN.",
+    "historical_source": "docs/reports/p11-teacher-full5.json, frozen-TV0-e6, registry/gold-qc.json",
+    "historical": {
+      "counts": [
+        72,
+        105,
+        141,
+        4431,
+        4211,
+        2965,
+        9229
+      ],
+      "pair_counts": [
+        96,
+        81,
+        99,
+        275
+      ],
+      "span_f1": 0.36923076923076925,
+      "token_fpr": 0.3133184523809524
+    },
+    "token_positive_delta_by_fold": [
+      0,
+      18,
+      84,
+      0,
+      0
+    ]
+  },
+  "prior_delivery_lexical_mixtures": {
+    "rows": [
+      {
+        "target": 0,
+        "shift": 0,
+        "pred": 0,
+        "raw": 0
+      },
+      {
+        "target": 0,
+        "shift": 1,
+        "pred": 0,
+        "raw": 0
+      },
+      {
+        "target": 0,
+        "shift": 2,
+        "pred": 0,
+        "raw": 0
+      },
+      {
+        "target": 0,
+        "shift": 3,
+        "pred": 0,
+        "raw": 0
+      },
+      {
+        "target": 0.25,
+        "shift": 0,
+        "pred": 0.25,
+        "raw": 0.25
+      },
+      {
+        "target": 0.25,
+        "shift": 1,
+        "pred": 0.25,
+        "raw": 0.25
+      },
+      {
+        "target": 0.25,
+        "shift": 2,
+        "pred": 0.25,
+        "raw": 0.25
+      },
+      {
+        "target": 0.25,
+        "shift": 3,
+        "pred": 0.25,
+        "raw": 0.25
+      },
+      {
+        "target": 0.5,
+        "shift": 0,
+        "pred": 0.5,
+        "raw": 0.5
+      },
+      {
+        "target": 0.5,
+        "shift": 1,
+        "pred": 0.5,
+        "raw": 0.5
+      },
+      {
+        "target": 0.5,
+        "shift": 2,
+        "pred": 0.5,
+        "raw": 0.5
+      },
+      {
+        "target": 0.5,
+        "shift": 3,
+        "pred": 0.5,
+        "raw": 0.5
+      },
+      {
+        "target": 0.75,
+        "shift": 0,
+        "pred": 0.75,
+        "raw": 0.75
+      },
+      {
+        "target": 0.75,
+        "shift": 1,
+        "pred": 0.75,
+        "raw": 0.75
+      },
+      {
+        "target": 0.75,
+        "shift": 2,
+        "pred": 0.75,
+        "raw": 0.75
+      },
+      {
+        "target": 0.75,
+        "shift": 3,
+        "pred": 0.75,
+        "raw": 0.75
+      },
+      {
+        "target": 1,
+        "shift": 0,
+        "pred": 1,
+        "raw": 1
+      },
+      {
+        "target": 1,
+        "shift": 1,
+        "pred": 1,
+        "raw": 1
+      },
+      {
+        "target": 1,
+        "shift": 2,
+        "pred": 1,
+        "raw": 1
+      },
+      {
+        "target": 1,
+        "shift": 3,
+        "pred": 1,
+        "raw": 1
+      }
+    ],
+    "mae": 0,
+    "paraphrase_signal": 1,
+    "scope": "copy versus new sentences, not authorship"
+  }
+}

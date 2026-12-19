@@ -1,0 +1,38 @@
+name: v6-QC-completion-readonly-existing-error-ciphertext
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-qc-completion-failure-trace.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+jobs:
+  existing-error-ciphertext-only-no-corpus:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python tools/export_qc_completion_failure_trace_v6.py --guard
+      - run: python -m pip install pytest==8.3.5
+      - run: python -m pytest -q tests/test_qc_completion_failure_trace_v6.py --junitxml=out/QC-completion-trace-public/unit.xml
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47568258964'
+          artifact-ids: '15953472511'
+          merge-multiple: true
+          path: out/QC-completion-existing-failure
+      - run: python tools/export_qc_completion_failure_trace_v6.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: QC-completion-readonly-existing-error-ciphertext
+          path: out/QC-completion-trace-public/
+          retention-days: 90

@@ -1,0 +1,361 @@
+{
+  "schema": "v7-learning-wave2-plan-v1",
+  "wave": "wave2-domain-001",
+  "authority": "Latest user V7 wave2 after all six full5-folds and mandatory synthetic-dev/FP/blend diagnosis. Direct CI, no timer or automatic duplicate dispatch.",
+  "branch": "arena/a09b0669-smarty-chumkov",
+  "workflow": ".github/workflows/v7-pilot-log-diagnostic.yml",
+  "reusable_workflow": ".github/workflows/v7-wave2.yml",
+  "dispatch_inputs": {
+    "stage": "wave2",
+    "cycle": "wave2-domain-001"
+  },
+  "mandatory_prerequisites": {
+    "diagnostic_receipt_path": "data/v7_learning_diagnostic_001_receipt.json",
+    "diagnostic_receipt_sha256": "215cdc2bb59240751a6aac251b10ff85b0028a612670e17101d1b65bd7fbc445",
+    "full_wave1_receipt_path": "data/v7_learning_wave1_001_receipt.json",
+    "full_wave1_receipt_sha256": "4e7715c3777cd9fa42eaf1faeaeb312328f4833ae25c3a0db9ce81886902bae8",
+    "completed_profiles": 6,
+    "completed_outer_folds": 30,
+    "synthetic_dev_pairs": 1008,
+    "gold_OOF_pairs": 551,
+    "gold_OOF_spans": 213
+  },
+  "measured_branch": "high_synthetic_dev_domain_or_target_style_gap_consistent_not_unique_causal_proof",
+  "fixed_CE737_synthetic_dev_SpanF1": 0.978494623655914,
+  "shared_cycle": "wave2-shared-20k-ce2",
+  "shared_sections": 4,
+  "shared_section_updates": 1251,
+  "shared_pretrain": {
+    "initialization": "exact previously audited immutable upstream small model, not legacy task weights",
+    "synthetic_train_pairs": 20016,
+    "synthetic_epochs": 2,
+    "effective_batch_size": 8,
+    "total_optimizer_updates": 5004,
+    "total_presentations": 40032,
+    "loss": "CE",
+    "gold_style_fit_in_common_pretrain": false,
+    "same_global_optimizer_scheduler_RNG_cursor_across_sections": true,
+    "optimizer_restart_allowed": false,
+    "heterogeneous_CPU_bitwise_uninterrupted_equivalence_claimed": false,
+    "consumer_new_synthetic_pretrain_updates": 0,
+    "fit_count": 1
+  },
+  "profiles": {
+    "wave2-ce-w2-e5-minimal": {
+      "gold_weight": 2.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": false
+    },
+    "wave2-ce-w2-e5-goldstyle": {
+      "gold_weight": 2.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": true
+    },
+    "wave2-ce-w4-e5-minimal": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": false
+    },
+    "wave2-ce-w4-e5-goldstyle": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": true
+    },
+    "wave2-ce-w4-e6-minimal": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 6,
+      "goldstyle": false
+    },
+    "wave2-ce-w4-e6-goldstyle": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 6,
+      "goldstyle": true
+    },
+    "wave2-ce-w2-e6-goldstyle": {
+      "gold_weight": 2.0,
+      "gold_replay_epochs": 6,
+      "goldstyle": true
+    },
+    "wave2-focal-w4-e5-goldstyle": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": true,
+      "gamma": 2.0,
+      "loss": "answer_only_pair_normalized_focal"
+    }
+  },
+  "max_parallel_outer_jobs": 8,
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "gold_roles": "A330-331/C110-111/T110-111; inner bases fit only inner-A; no C in training",
+  "goldstyle": "own-A-only boundary/length/type-conditioned donors; explicit source lineage; false assertion blocks; no gold text copying; not exact type-frequency matching",
+  "semantic_review_completed": false,
+  "stacking": {
+    "mandatory": true,
+    "token_meta": "fixed pair-normalized two-logit logistic on real A-inner-OOF",
+    "native_meta": "fixed GBM lexical risk/geometry + DL evidence on real A-inner-OOF",
+    "native_no_DL_meta_ablation": true,
+    "native_lexical_only_control": true,
+    "token_projection_lexical_only_control": true,
+    "pooled_outer_substitute_allowed": false,
+    "in_sample_A_substitute_allowed": false
+  },
+  "lexical_weights": [
+    0.0,
+    0.5,
+    0.8,
+    0.9,
+    0.95,
+    1.0
+  ],
+  "arms": {
+    "DL__fpr_budget": {
+      "source": "DL",
+      "geometry": "token",
+      "lexical_weight": 0.0,
+      "objective": "fpr_budget",
+      "category": "DL-diagnostic",
+      "eligible_for_final_ensemble": false
+    },
+    "DL__max_span_f1": {
+      "source": "DL",
+      "geometry": "token",
+      "lexical_weight": 0.0,
+      "objective": "max_span_f1",
+      "category": "DL-diagnostic",
+      "eligible_for_final_ensemble": false
+    },
+    "blend_lexical50_DL50__fpr_budget": {
+      "source": "blend_lexical50_DL50",
+      "geometry": "token",
+      "lexical_weight": 0.5,
+      "objective": "fpr_budget",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": true
+    },
+    "blend_lexical50_DL50__max_span_f1": {
+      "source": "blend_lexical50_DL50",
+      "geometry": "token",
+      "lexical_weight": 0.5,
+      "objective": "max_span_f1",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": false
+    },
+    "blend_lexical80_DL20__fpr_budget": {
+      "source": "blend_lexical80_DL20",
+      "geometry": "token",
+      "lexical_weight": 0.8,
+      "objective": "fpr_budget",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": true
+    },
+    "blend_lexical80_DL20__max_span_f1": {
+      "source": "blend_lexical80_DL20",
+      "geometry": "token",
+      "lexical_weight": 0.8,
+      "objective": "max_span_f1",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": false
+    },
+    "blend_lexical90_DL10__fpr_budget": {
+      "source": "blend_lexical90_DL10",
+      "geometry": "token",
+      "lexical_weight": 0.9,
+      "objective": "fpr_budget",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": true
+    },
+    "blend_lexical90_DL10__max_span_f1": {
+      "source": "blend_lexical90_DL10",
+      "geometry": "token",
+      "lexical_weight": 0.9,
+      "objective": "max_span_f1",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": false
+    },
+    "blend_lexical95_DL05__fpr_budget": {
+      "source": "blend_lexical95_DL05",
+      "geometry": "token",
+      "lexical_weight": 0.95,
+      "objective": "fpr_budget",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": true
+    },
+    "blend_lexical95_DL05__max_span_f1": {
+      "source": "blend_lexical95_DL05",
+      "geometry": "token",
+      "lexical_weight": 0.95,
+      "objective": "max_span_f1",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": false
+    },
+    "lexical_projection_only__fpr_budget": {
+      "source": "lexical_projection_only",
+      "geometry": "token",
+      "lexical_weight": 1.0,
+      "objective": "fpr_budget",
+      "category": "lexical-only",
+      "eligible_for_final_ensemble": true
+    },
+    "lexical_projection_only__max_span_f1": {
+      "source": "lexical_projection_only",
+      "geometry": "token",
+      "lexical_weight": 1.0,
+      "objective": "max_span_f1",
+      "category": "lexical-only",
+      "eligible_for_final_ensemble": false
+    },
+    "stack_token_inner_OOF__fpr_budget": {
+      "source": "stack_token_inner_OOF",
+      "geometry": "token",
+      "objective": "fpr_budget",
+      "category": "stacking",
+      "eligible_for_final_ensemble": true
+    },
+    "stack_token_inner_OOF__max_span_f1": {
+      "source": "stack_token_inner_OOF",
+      "geometry": "token",
+      "objective": "max_span_f1",
+      "category": "stacking",
+      "eligible_for_final_ensemble": false
+    },
+    "stack_native_inner_OOF_GBM__fpr_budget": {
+      "source": "stack_native_inner_OOF_GBM",
+      "geometry": "native",
+      "objective": "fpr_budget",
+      "category": "stacking",
+      "eligible_for_final_ensemble": true
+    },
+    "stack_native_inner_OOF_GBM__max_span_f1": {
+      "source": "stack_native_inner_OOF_GBM",
+      "geometry": "native",
+      "objective": "max_span_f1",
+      "category": "stacking",
+      "eligible_for_final_ensemble": false
+    },
+    "stack_native_lexical_geometry_no_DL__fpr_budget": {
+      "source": "stack_native_lexical_geometry_no_DL",
+      "geometry": "native",
+      "objective": "fpr_budget",
+      "category": "lexical-only-meta-ablation",
+      "eligible_for_final_ensemble": true
+    },
+    "stack_native_lexical_geometry_no_DL__max_span_f1": {
+      "source": "stack_native_lexical_geometry_no_DL",
+      "geometry": "native",
+      "objective": "max_span_f1",
+      "category": "lexical-only-meta-ablation",
+      "eligible_for_final_ensemble": false
+    },
+    "lexical_native_only__fpr_budget": {
+      "source": "lexical_native_only",
+      "geometry": "native",
+      "objective": "fpr_budget",
+      "category": "lexical-only",
+      "eligible_for_final_ensemble": true
+    },
+    "lexical_native_only__max_span_f1": {
+      "source": "lexical_native_only",
+      "geometry": "native",
+      "objective": "max_span_f1",
+      "category": "lexical-only",
+      "eligible_for_final_ensemble": false
+    }
+  },
+  "C_budget": 0.35,
+  "unrestricted_max_SpanF1_is_separate_diagnostic": true,
+  "historical_GBM_anchor": {
+    "SpanF1": 0.37155963302752293,
+    "tokenFPR": 0.3763392857142857,
+    "report_path": "docs/reports/stage1-evidence/tradeoff.json",
+    "same_fold_procedure_as_V7": false,
+    "paired_superiority_claim": false
+  },
+  "DL_added_value_F1_floor": 0.372,
+  "contract": {
+    "SpanF1_min": 0.5,
+    "tokenFPR_max": 0.4
+  },
+  "partial_must_be_explicit": true,
+  "all_weak_arms_retained": true,
+  "raw_matrices_journals_memberships_CI_only": true,
+  "VAL_or_held_authorized": false,
+  "runtime_promotion_authorized": false,
+  "release_authorized": false,
+  "local_campaign_model_corpus_or_fit_authorized": false,
+  "favorable_retry_authorized": false,
+  "code_sha256": {
+    ".github/workflows/v7-pilot-log-diagnostic.yml": "850723cc609bfe05fdf7f72fff6368c1c86c574792390e9d9feb207eda87d809",
+    ".github/workflows/v7-wave2.yml": "eedcd70d59cbdba7e5004d75cdc606c022571d43ed18516cc420a9570a9223ad",
+    "LICENSE-V7": "f1246a631980b58c58bc61dc109d444ccdbbea9337550cca0f745121529f0638",
+    "data/protected_fingerprints.json": "ba030d7d1e7284101de69d32352e5484cd6dfa656f020f7aafb48e759e02e75d",
+    "data/stage1_tradeoff_receipt.json": "de23664f818b9c6facf5959bd6afff3ca26be58fdfd04093d2734eda2dfade99",
+    "data/v7_engineering_pilot_002_plan.json": "6f431fb8a56b3331185b3751c46ad6ef2c5a526631ba94b3a85d08201b4356f0",
+    "data/v7_learning_diagnostic_001_receipt.json": "215cdc2bb59240751a6aac251b10ff85b0028a612670e17101d1b65bd7fbc445",
+    "data/v7_learning_extension_receipt.json": "b9f6d2ae69942b398e3047881e6125c0eb04604b9fe46f818605868cb77651ed",
+    "data/v7_learning_generation_receipt.json": "1d744fb618a222323ff1128d84a36153456c6f2f8870983b7247fa5eab634706",
+    "data/v7_learning_shared_pretrain_001.json": "138647d9583895beea62f0b8577a44e5ac6d5d683ad3fabda9b3eeafdbed8ecd",
+    "data/v7_learning_wave1_001_receipt.json": "4e7715c3777cd9fa42eaf1faeaeb312328f4833ae25c3a0db9ce81886902bae8",
+    "docs/reports/stage1-evidence/tradeoff.json": "b05ea6a53e1e247b9dac520a4da4c56d93ecdd1048b85a2867a738dae8e406d5",
+    "docs/reports/v7-evidence/learning-diagnostic-001/gold-OOF.json": "69e0148a9bb1144303e081a9a9b3d2ce6ba10eb58205982f8b5343cdcc2fd1af",
+    "docs/reports/v7-evidence/learning-diagnostic-001/synthetic-dev.json": "d9cda890adedf4b042c863b1f0382e3c238e0960fa2fd74e46dd479426bb28c2",
+    "docs/reports/v7-evidence/learning-generation-10k.json": "dc66cbd8e68fa239bcffa264c3039783961bf65811d587ba097985ef203932e4",
+    "docs/reports/v7-evidence/learning-generation-20k.json": "4bd8380ec66eb1f36b820f802cb36990e1503d86e311be9de04ff5719e98801a",
+    "docs/reports/v7-evidence/learning-small-ce-001/pretrain.json": "02ac2623d41149b7e9daf93bd06b5b695c3d6c9cfb3f5218651e247f9e062af5",
+    "requirements-ci.txt": "f24ebe76a695f781bda3af50a2392c195a81467e94c3d4bacd14599030b06dcf",
+    "requirements-stage1-modern.txt": "145acb1f9e142d6ccebfa1e580e3966668a4cac429ae31347d8e1159f2c3e90b",
+    "requirements-train-lexical.txt": "af84a747329a3f82dc50ff42cf2ed7db75e13470511d407f30f55542087d49b9",
+    "spanver/claim_evidence.py": "b4032b24afbb540cfc5b37e61bf231f0ce8694d63c48b4057534f111fdb3da95",
+    "spanver/claims.py": "475590ae26b3fc2d68ffef52204e3449db9327300a9cc92ae08d1401f05a92dd",
+    "spanver/evaluate.py": "08912fef0f40206f0d2a62b250d8bde55e6b4f9ef5bd6eb8f7fd41987c0f2a55",
+    "spanver/exact_forests.py": "1175c70de285f93eea9721e81afe604d4eb4d0b14e8262ef8c47d90f430e07b9",
+    "spanver/fresh_ranker.py": "10c6e770f44f1452982d5e2d979a83a5cd8b1c0ab3c293778cb27fdc2b80bb57",
+    "spanver/lexical_v6.py": "cc8f4413b10bdc66ac0a9d0a6f95e58c53a4cba8144f1400a321dcdf71fa7dd1",
+    "spanver/local_ranker.py": "29305a45ea9077255da044abb221b97a239867164341c604804a2653d2755062",
+    "spanver/module.py": "d3d50233903e14871163f0aad519334b45a6b9e39651ef5fabe558e343d02e56",
+    "spanver/precision.py": "4045d7c28d0ecb2ca811acd14372b040222f85a298ed178f6021e793d4ea2189",
+    "spanver/ranker.py": "2d3daceb62750c5a76ff1d57aee6e773f605dadb17ab418603ef2f70deb2ed84",
+    "spanver/v7_candidate_stacking.py": "ecf037730e93e3a7aefcd81725ff198c00a49c92b144b2da743cad1bd8230a05",
+    "spanver/v7_decoding.py": "6e4168326800e37ff1c36342e4ebf08e21f1bbc917b8ee17e144f1ee4742ec26",
+    "spanver/v7_fit_engine.py": "55d6f6543fe56f1b4d1abe2298ec95678aa8bf4284464d637817da8d60589d67",
+    "spanver/v7_goldstyle.py": "8f02d4982097bad21b48b651847410b8f184b681657cea69e44560fe31dd133b",
+    "spanver/v7_inputs.py": "4d866f43e8486b65fa76ea27ad58dd0441391f9c181d6b0e1e232780e714f71a",
+    "spanver/v7_stacking.py": "4ce844cac97349775ac88fda3753b322ce673c9e9d9ef87d77c82f23cc62d9d5",
+    "spanver/v7_streaming_mil.py": "32c2a59332b3c587ae5334593d2782bd1380e95b910056a659eb30ff4b3314c6",
+    "spanver/v7_synthetic.py": "6d124be2ec5b9e6d6a16280c156e6aaf667016a371a83e7348ff26886e12da2e",
+    "spanver/v7_token_labels.py": "5fb333dd71d598021f2efdbc492e0b425e5bd914b2c7b1718e0812b00e874ed2",
+    "spanver/v7_token_model.py": "02c19f2c543d9b05b72962be571f22c6c16e09cbe2a4386224b49813b9f676b4",
+    "spanver/v7_windows.py": "28f64e92f0e4a107311e5ede57e56781c9689baa234d4d93249fac854fdc38a3",
+    "tests/conftest.py": "cc3172ce2f588126d87cb4343e3e7441299613df726d4f9bc1b5c8321ea0bfd7",
+    "tests/isolation/sitecustomize.py": "1f6a70926181692aae1c2ac72bf045cb06e003c792e106151934b59b42d1bca9",
+    "tests/isolation/unit_data_guard.py": "228a33f9488ca44f6e6eea50dfa364eeb9a0c73a604afa5b315455cb21e39c93",
+    "tests/test_v7_checkpoint.py": "bd1fa9168a97fcf7bbee96f03226cf310297d5ac730ff503e7efad365a5e5121",
+    "tests/test_v7_decoding.py": "d57373e57e22aca590d3af6ede5cd9f01817441939136ccaaa99bd298b8acbdc",
+    "tests/test_v7_diagnostics.py": "e2a0f7f67d3c505501e13b10778df19389de04ed75e946e9ebd18417fbec129f",
+    "tests/test_v7_fit_engine.py": "2cd61bc82026616963abc31e0a25d95a202bfa64697142ef545aab7dd35aecb8",
+    "tests/test_v7_learning.py": "dab052b2218f501f77cfdb3c9beb9c10b7e10587187b21cd33388087c5e668ae",
+    "tests/test_v7_learning_recipes.py": "d324c5f6d1cfa5a6cbe6cdb22ddfb6f86557883d83db3a2bb4b60505ad41027c",
+    "tests/test_v7_runtime_continuation.py": "ac452dbb90806318c3838951b7b8508fe52c9d3976b1f8a2538773b61db23ec5",
+    "tests/test_v7_stacking.py": "857b44432608c566937e18848bd36b015aef2441e2b51c4ed4de7402e6bc7751",
+    "tests/test_v7_wave2.py": "bead88fbc631351a85d882555df68a43f0a7f9960aeed90a9b941970d7049308",
+    "tests/v7_authored_training.py": "9a9e371501f5982313a9982794bfa50c36a527d369333421587cc7d0d5a7d23d",
+    "tools/auto_v6_evidence.py": "37a9be94b9964011b3eb6e9d0bb6f4cc76c42c42325ee2e7a41fd845c4cf89e0",
+    "tools/bootstrap_v6.py": "b93973b2462aff90df38a366dc40547d4729aa2d7486ef4b54c70f5ea611c786",
+    "tools/data_quality.py": "6f96c3638f2ff38091cd6ea9e7af95788f6aba29b995811582b3504013007d45",
+    "tools/levers_learning_v6.py": "4c2ae0c06347401d127681632fd4808a84d84fc53a4e007a1698bedffbbe8e67",
+    "tools/protocol_common.py": "fb2602caef09bfe72e4826c34d8463a5d613c940f4864ec94d73df78be4a0628",
+    "tools/stage1_evidence.py": "9c0c83202df5b7332881a2f9fa2b04018c2706abbd6208cb03494f5c473ef142",
+    "tools/train_detector_ranker.py": "e6dcf9f0f0d874773f0c63457b7cd6c9e140a1ac3c828e75b8d8c751ca265967",
+    "tools/v7_checkpoint.py": "c84445344675d234f8ece55dd22033a4d33532683fd67598ecf2dad5f566a7e1",
+    "tools/v7_diagnostics.py": "8103f15749e57223a4797289a10923baeba2d4dc916eb8bcee75e16d73014340",
+    "tools/v7_engineering_pilot.py": "0d4e65ad94346485c1b0f55bf87aa4c45eea139b764a7e4ccdf11e3ee8c0b3f9",
+    "tools/v7_learning.py": "cb60052f19f960f2e1ec8afd7de88d0f812f0a9783e57c3eea410b505868a7b4",
+    "tools/v7_learning_recipes.py": "7a0b64bd2619a625707a94b50d04d11de42d8de08c2fa0551f9ab3eb89e37d94",
+    "tools/v7_prepare_synthetic.py": "005b78dc903ce167404270be155fbf0b0a63b9d8e9d6589bc876c3b3e1f7869e",
+    "tools/v7_runtime_continuation.py": "deba930daf6959bf5344ca065107002152c4700506297bb49e66aaab592f40e7",
+    "tools/v7_train.py": "1ca22fa7b1b73c4a9d7569555e6c561411be3f551bd7db6e009cca07d17c1c93",
+    "tools/v7_train_inputs.py": "1aafbb0072c1f4ee329d12455a5e527d3d3c915d5b076b27d28b9384d09c7526",
+    "tools/v7_wave2.py": "5d07ddb075e3cf1325ea8d2078775e8f42cc6814807cbe0732f9d89564d52269",
+    "tools/v7_wave2_recipes.py": "2d498e6baf437674bede07cbaf98c10f2e1aa3fab93f45ccdc1f5b6e18697aed"
+  }
+}

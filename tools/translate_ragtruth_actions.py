@@ -25,8 +25,10 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
 import time
 import unicodedata
 from difflib import SequenceMatcher
@@ -645,11 +647,25 @@ def load_progress():
     return {f"{item['kind']}:{item['key']}" for item in payload.get("items", [])}
 
 
-def bundle_shards():
-    """Дополнить сборку переводов шардами текущего прогона.
+def _bundle_row(row):
+    """Reject incomplete translations before a current bundle can be touched."""
+    if not isinstance(row, dict) or row.get("kind") not in {"doc", "response", "span"}:
+        raise ValueError("invalid translation bundle row kind")
+    if not isinstance(row.get("key"), str) or not row["key"]:
+        raise ValueError("translation bundle requires nonempty string keys")
+    if not isinstance(row.get("ru"), str) or not row["ru"].strip():
+        raise ValueError("empty translation cannot replace or enter a bundle")
+    if type(row.get("en_chars")) is not int or row["en_chars"] <= 0:
+        raise ValueError("translation bundle requires positive source length")
+    return row["kind"], row["key"]
 
-    Сборка не перезаписывается: прогон, который перевёл 5 элементов (остальное уже в прогрессе),
-    не должен затирать 20 000 переводов прошлых прогонов — именно так был потерян полный набор.
+
+def bundle_shards():
+    """Lossless, atomic union of the previous bundle and completed shard rows.
+
+    Empty/duplicate-only shards are a byte-preserving no-op. Malformed,
+    empty-translation or conflicting rows fail before writing. A partial run
+    can append new keys, never remove old ones or silently replace a translation.
     """
     rows = {}
     if BUNDLE_PATH.is_file():
@@ -657,16 +673,39 @@ def bundle_shards():
             for line in handle:
                 if line.strip():
                     row = json.loads(line)
-                    rows[(row["kind"], row["key"])] = row
+                    key = _bundle_row(row)
+                    if key in rows and rows[key] != row:
+                        raise ValueError("conflicting translation keys in existing bundle")
+                    rows[key] = row
     before = len(rows)
     for path in sorted(SHARD_DIR.glob("shard_*.jsonl")):
         for row in read_jsonl(path):
-            rows[(row["kind"], row["key"])] = row
-    BUNDLE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(BUNDLE_PATH, "wt", encoding="utf-8") as out:
-        for key in sorted(rows):
-            out.write(json.dumps(rows[key], ensure_ascii=False) + "\n")
+            key = _bundle_row(row)
+            if key in rows and rows[key] != row:
+                raise ValueError("conflicting translation cannot overwrite existing bundle key")
+            rows[key] = row
+    if not rows:
+        raise ValueError("no completed translations; refuse an empty bundle")
+    changed = len(rows) != before or not BUNDLE_PATH.is_file()
+    if changed:
+        BUNDLE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="wb", dir=BUNDLE_PATH.parent,
+                                             prefix=".translations-", suffix=".tmp", delete=False) as handle:
+                temporary = Path(handle.name)
+                # Fixed gzip metadata makes a completed union reproducible.
+                with gzip.GzipFile(filename="", fileobj=handle, mode="wb", mtime=0) as compressed:
+                    for key in sorted(rows):
+                        compressed.write((json.dumps(rows[key], ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8"))
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, BUNDLE_PATH)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
     return {"file": str(BUNDLE_PATH.relative_to(ROOT)), "rows": len(rows), "rows_before": before,
+            "rows_added": len(rows) - before, "byte_preserving_noop": not changed,
             "bytes": BUNDLE_PATH.stat().st_size, "sha256": sha256_file(BUNDLE_PATH)}
 
 

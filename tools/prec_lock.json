@@ -1,0 +1,1399 @@
+{
+ "baseline": {
+  "span": {
+   "TP": 81,
+   "FP": 121,
+   "FN": 164,
+   "TN": null,
+   "F1": 0.3624161073825503,
+   "FPR": null
+  },
+  "token": {
+   "TP": 4668,
+   "FP": 4036,
+   "FN": 2927,
+   "TN": 13189,
+   "F1": 0.5727958770476717,
+   "FPR": 0.23431059506531204
+  },
+  "answer": {
+   "TP": 127,
+   "FP": 63,
+   "FN": 103,
+   "TN": 457,
+   "F1": 0.6047619047619047,
+   "FPR": 0.12115384615384615
+  },
+  "candidate": {
+   "TP": 81,
+   "FP": 121,
+   "FN": 344,
+   "TN": 6324,
+   "FPR": 0.018774243599689683,
+   "outside": 0
+  },
+  "density": {
+   "pred": 202,
+   "gold": 245,
+   "needed_tp": 112,
+   "short": 31,
+   "extra_if_perfect": 41,
+   "multi": 12
+  }
+ },
+ "plans": {
+  "original": {
+   "head": "original",
+   "rule": {
+    "method": "source",
+    "t": 0.53
+   }
+  },
+  "rag": {
+   "head": "rag",
+   "rule": {
+    "method": "source",
+    "t": 0.53
+   }
+  },
+  "rbr": {
+   "head": "rbr",
+   "rule": {
+    "method": "source",
+    "t": 0.53
+   }
+  },
+  "tydi": {
+   "head": "tydi",
+   "rule": {
+    "method": "source",
+    "t": 0.53
+   }
+  },
+  "own": {
+   "head": "own",
+   "rule": {
+    "method": "source",
+    "t": 0.53
+   }
+  },
+  "all": {
+   "head": "all",
+   "rule": {
+    "method": "source",
+    "t": 0.53
+   }
+  },
+  "anah": {
+   "head": "anah",
+   "rule": {
+    "method": "source",
+    "t": 0.53
+   }
+  },
+  "complete": {
+   "head": "complete",
+   "rule": {
+    "method": "source",
+    "t": 0.53
+   }
+  },
+  "bound": {
+   "head": "complete",
+   "rule": {
+    "method": "bound",
+    "t": 0.09,
+    "anchor": 0.0
+   }
+  },
+  "snap": {
+   "head": "tydi",
+   "rule": {
+    "method": "snap",
+    "t": 0.035,
+    "anchor": 0.0
+   }
+  },
+  "extend": {
+   "head": "tydi",
+   "rule": {
+    "method": "extend",
+    "t": 0.09,
+    "anchor": 0.08
+   }
+  },
+  "narrow": {
+   "head": "complete",
+   "rule": {
+    "method": "narrow",
+    "t": 0.035,
+    "anchor": 0.0
+   }
+  },
+  "weak": {
+   "head": "tydi",
+   "rule": {
+    "method": "weak",
+    "t": 0.62,
+    "quorum": 2
+   }
+  },
+  "gate": {
+   "head": "complete",
+   "rule": {
+    "method": "gate",
+    "t": 0.42,
+    "quorum": 2
+   }
+  },
+  "quorum": {
+   "head": "tydi",
+   "rule": {
+    "method": "quorum",
+    "t": 0.62,
+    "quorum": 2
+   }
+  },
+  "strict": {
+   "head": "complete",
+   "rule": {
+    "method": "strict",
+    "t": 0.3,
+    "quorum": 2
+   }
+  },
+  "dual": {
+   "head": "complete",
+   "rule": {
+    "method": "dual",
+    "t": 0.5,
+    "quorum": 2
+   }
+  },
+  "propose": {
+   "head": "tydi",
+   "rule": {
+    "method": "propose",
+    "t": 0.62,
+    "quorum": 2
+   }
+  },
+  "rerank": {
+   "head": "complete",
+   "rule": {
+    "method": "rerank",
+    "t": 0.38,
+    "mix": 0.5
+   }
+  },
+  "precision": {
+   "head": "tydi",
+   "rule": {
+    "method": "precision",
+    "t": 0.32,
+    "mix": 0.0
+   }
+  },
+  "width": {
+   "head": "tydi",
+   "rule": {
+    "method": "width",
+    "t": 0.47,
+    "mix": 0.0
+   }
+  }
+ },
+ "validation": {
+  "original": {
+   "name": "original",
+   "config": {
+    "method": "source",
+    "t": 0.53
+   },
+   "micro": {
+    "span": {
+     "TP": 91,
+     "FP": 131,
+     "FN": 154,
+     "TN": null,
+     "F1": 0.3897216274089936,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5208,
+     "FP": 4283,
+     "FN": 2387,
+     "TN": 12942,
+     "F1": 0.6096219126770456,
+     "FPR": 0.24865021770682147
+    },
+    "answer": {
+     "TP": 141,
+     "FP": 69,
+     "FN": 89,
+     "TN": 451,
+     "F1": 0.6409090909090909,
+     "FPR": 0.1326923076923077
+    },
+    "candidate": {
+     "TP": 91,
+     "FP": 131,
+     "FN": 334,
+     "TN": 6314,
+     "FPR": 0.020325833979829323,
+     "outside": 0
+    },
+    "density": {
+     "pred": 222,
+     "gold": 245,
+     "needed_tp": 117,
+     "short": 26,
+     "extra_if_perfect": 35,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 11,
+    "lost": 1,
+    "FP_delta": 10,
+    "token_FP_delta": 247
+   }
+  },
+  "rag": {
+   "name": "rag",
+   "config": {
+    "method": "source",
+    "t": 0.53
+   },
+   "micro": {
+    "span": {
+     "TP": 89,
+     "FP": 126,
+     "FN": 156,
+     "TN": null,
+     "F1": 0.3869565217391304,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5012,
+     "FP": 4042,
+     "FN": 2583,
+     "TN": 13183,
+     "F1": 0.6020782028950687,
+     "FPR": 0.2346589259796807
+    },
+    "answer": {
+     "TP": 135,
+     "FP": 68,
+     "FN": 95,
+     "TN": 452,
+     "F1": 0.6235565819861432,
+     "FPR": 0.13076923076923078
+    },
+    "candidate": {
+     "TP": 89,
+     "FP": 126,
+     "FN": 336,
+     "TN": 6319,
+     "FPR": 0.019550038789759503,
+     "outside": 0
+    },
+    "density": {
+     "pred": 215,
+     "gold": 245,
+     "needed_tp": 115,
+     "short": 26,
+     "extra_if_perfect": 35,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 9,
+    "lost": 1,
+    "FP_delta": 5,
+    "token_FP_delta": 6
+   }
+  },
+  "rbr": {
+   "name": "rbr",
+   "config": {
+    "method": "source",
+    "t": 0.53
+   },
+   "micro": {
+    "span": {
+     "TP": 87,
+     "FP": 129,
+     "FN": 158,
+     "TN": null,
+     "F1": 0.3774403470715835,
+     "FPR": null
+    },
+    "token": {
+     "TP": 4995,
+     "FP": 4184,
+     "FN": 2600,
+     "TN": 13041,
+     "F1": 0.59556456420651,
+     "FPR": 0.24290275761973876
+    },
+    "answer": {
+     "TP": 138,
+     "FP": 66,
+     "FN": 92,
+     "TN": 454,
+     "F1": 0.6359447004608295,
+     "FPR": 0.12692307692307692
+    },
+    "candidate": {
+     "TP": 87,
+     "FP": 129,
+     "FN": 338,
+     "TN": 6316,
+     "FPR": 0.020015515903801396,
+     "outside": 0
+    },
+    "density": {
+     "pred": 216,
+     "gold": 245,
+     "needed_tp": 116,
+     "short": 29,
+     "extra_if_perfect": 38,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 7,
+    "lost": 1,
+    "FP_delta": 8,
+    "token_FP_delta": 148
+   }
+  },
+  "tydi": {
+   "name": "tydi",
+   "config": {
+    "method": "source",
+    "t": 0.53
+   },
+   "micro": {
+    "span": {
+     "TP": 92,
+     "FP": 130,
+     "FN": 153,
+     "TN": null,
+     "F1": 0.39400428265524623,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5212,
+     "FP": 4185,
+     "FN": 2383,
+     "TN": 13040,
+     "F1": 0.6134651600753296,
+     "FPR": 0.24296081277213352
+    },
+    "answer": {
+     "TP": 140,
+     "FP": 70,
+     "FN": 90,
+     "TN": 450,
+     "F1": 0.6363636363636364,
+     "FPR": 0.1346153846153846
+    },
+    "candidate": {
+     "TP": 92,
+     "FP": 130,
+     "FN": 333,
+     "TN": 6315,
+     "FPR": 0.02017067494181536,
+     "outside": 0
+    },
+    "density": {
+     "pred": 222,
+     "gold": 245,
+     "needed_tp": 117,
+     "short": 25,
+     "extra_if_perfect": 33,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 12,
+    "lost": 1,
+    "FP_delta": 9,
+    "token_FP_delta": 149
+   }
+  },
+  "own": {
+   "name": "own",
+   "config": {
+    "method": "source",
+    "t": 0.53
+   },
+   "micro": {
+    "span": {
+     "TP": 89,
+     "FP": 131,
+     "FN": 156,
+     "TN": null,
+     "F1": 0.3827956989247312,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5047,
+     "FP": 4351,
+     "FN": 2548,
+     "TN": 12874,
+     "F1": 0.5940092979462132,
+     "FPR": 0.25259796806966617
+    },
+    "answer": {
+     "TP": 138,
+     "FP": 70,
+     "FN": 92,
+     "TN": 450,
+     "F1": 0.6301369863013698,
+     "FPR": 0.1346153846153846
+    },
+    "candidate": {
+     "TP": 89,
+     "FP": 131,
+     "FN": 336,
+     "TN": 6314,
+     "FPR": 0.020325833979829323,
+     "outside": 0
+    },
+    "density": {
+     "pred": 220,
+     "gold": 245,
+     "needed_tp": 117,
+     "short": 28,
+     "extra_if_perfect": 37,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 9,
+    "lost": 1,
+    "FP_delta": 10,
+    "token_FP_delta": 315
+   }
+  },
+  "all": {
+   "name": "all",
+   "config": {
+    "method": "source",
+    "t": 0.53
+   },
+   "micro": {
+    "span": {
+     "TP": 89,
+     "FP": 128,
+     "FN": 156,
+     "TN": null,
+     "F1": 0.3852813852813853,
+     "FPR": null
+    },
+    "token": {
+     "TP": 4959,
+     "FP": 3917,
+     "FN": 2636,
+     "TN": 13308,
+     "F1": 0.6021492319834861,
+     "FPR": 0.22740203193033381
+    },
+    "answer": {
+     "TP": 136,
+     "FP": 69,
+     "FN": 94,
+     "TN": 451,
+     "F1": 0.6252873563218391,
+     "FPR": 0.1326923076923077
+    },
+    "candidate": {
+     "TP": 89,
+     "FP": 128,
+     "FN": 336,
+     "TN": 6317,
+     "FPR": 0.01986035686578743,
+     "outside": 0
+    },
+    "density": {
+     "pred": 217,
+     "gold": 245,
+     "needed_tp": 116,
+     "short": 27,
+     "extra_if_perfect": 36,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 9,
+    "lost": 1,
+    "FP_delta": 7,
+    "token_FP_delta": -119
+   }
+  },
+  "anah": {
+   "name": "anah",
+   "config": {
+    "method": "source",
+    "t": 0.53
+   },
+   "micro": {
+    "span": {
+     "TP": 88,
+     "FP": 130,
+     "FN": 157,
+     "TN": null,
+     "F1": 0.3801295896328294,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5068,
+     "FP": 4314,
+     "FN": 2527,
+     "TN": 12911,
+     "F1": 0.5970430582552866,
+     "FPR": 0.2504499274310595
+    },
+    "answer": {
+     "TP": 138,
+     "FP": 68,
+     "FN": 92,
+     "TN": 452,
+     "F1": 0.6330275229357798,
+     "FPR": 0.13076923076923078
+    },
+    "candidate": {
+     "TP": 88,
+     "FP": 130,
+     "FN": 337,
+     "TN": 6315,
+     "FPR": 0.02017067494181536,
+     "outside": 0
+    },
+    "density": {
+     "pred": 218,
+     "gold": 245,
+     "needed_tp": 116,
+     "short": 28,
+     "extra_if_perfect": 37,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 8,
+    "lost": 1,
+    "FP_delta": 9,
+    "token_FP_delta": 278
+   }
+  },
+  "complete": {
+   "name": "complete",
+   "config": {
+    "method": "source",
+    "t": 0.53
+   },
+   "micro": {
+    "span": {
+     "TP": 88,
+     "FP": 128,
+     "FN": 157,
+     "TN": null,
+     "F1": 0.38177874186550975,
+     "FPR": null
+    },
+    "token": {
+     "TP": 4944,
+     "FP": 3945,
+     "FN": 2651,
+     "TN": 13280,
+     "F1": 0.599854404270808,
+     "FPR": 0.2290275761973875
+    },
+    "answer": {
+     "TP": 135,
+     "FP": 69,
+     "FN": 95,
+     "TN": 451,
+     "F1": 0.6221198156682027,
+     "FPR": 0.1326923076923077
+    },
+    "candidate": {
+     "TP": 88,
+     "FP": 128,
+     "FN": 337,
+     "TN": 6317,
+     "FPR": 0.01986035686578743,
+     "outside": 0
+    },
+    "density": {
+     "pred": 216,
+     "gold": 245,
+     "needed_tp": 116,
+     "short": 28,
+     "extra_if_perfect": 37,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 8,
+    "lost": 1,
+    "FP_delta": 7,
+    "token_FP_delta": -91
+   }
+  },
+  "bound": {
+   "name": "complete",
+   "config": {
+    "method": "bound",
+    "t": 0.09,
+    "anchor": 0.0
+   },
+   "micro": {
+    "span": {
+     "TP": 83,
+     "FP": 119,
+     "FN": 162,
+     "TN": null,
+     "F1": 0.3713646532438479,
+     "FPR": null
+    },
+    "token": {
+     "TP": 4719,
+     "FP": 3667,
+     "FN": 2876,
+     "TN": 13558,
+     "F1": 0.5905763093673737,
+     "FPR": 0.21288824383164007
+    },
+    "answer": {
+     "TP": 127,
+     "FP": 63,
+     "FN": 103,
+     "TN": 457,
+     "F1": 0.6047619047619047,
+     "FPR": 0.12115384615384615
+    },
+    "candidate": {
+     "TP": 83,
+     "FP": 119,
+     "FN": 342,
+     "TN": 6326,
+     "FPR": 0.018463925523661752,
+     "outside": 0
+    },
+    "density": {
+     "pred": 202,
+     "gold": 245,
+     "needed_tp": 112,
+     "short": 29,
+     "extra_if_perfect": 39,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 3,
+    "lost": 1,
+    "FP_delta": -2,
+    "token_FP_delta": -369
+   }
+  },
+  "snap": {
+   "name": "tydi",
+   "config": {
+    "method": "snap",
+    "t": 0.035,
+    "anchor": 0.0
+   },
+   "micro": {
+    "span": {
+     "TP": 84,
+     "FP": 118,
+     "FN": 161,
+     "TN": null,
+     "F1": 0.37583892617449666,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5066,
+     "FP": 4007,
+     "FN": 2529,
+     "TN": 13218,
+     "F1": 0.6078713702903767,
+     "FPR": 0.23262699564586356
+    },
+    "answer": {
+     "TP": 127,
+     "FP": 63,
+     "FN": 103,
+     "TN": 457,
+     "F1": 0.6047619047619047,
+     "FPR": 0.12115384615384615
+    },
+    "candidate": {
+     "TP": 84,
+     "FP": 118,
+     "FN": 341,
+     "TN": 6327,
+     "FPR": 0.01830876648564779,
+     "outside": 0
+    },
+    "density": {
+     "pred": 202,
+     "gold": 245,
+     "needed_tp": 112,
+     "short": 28,
+     "extra_if_perfect": 37,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 5,
+    "lost": 2,
+    "FP_delta": -3,
+    "token_FP_delta": -29
+   }
+  },
+  "extend": {
+   "name": "tydi",
+   "config": {
+    "method": "extend",
+    "t": 0.09,
+    "anchor": 0.08
+   },
+   "micro": {
+    "span": {
+     "TP": 82,
+     "FP": 120,
+     "FN": 163,
+     "TN": null,
+     "F1": 0.3668903803131991,
+     "FPR": null
+    },
+    "token": {
+     "TP": 4800,
+     "FP": 4202,
+     "FN": 2795,
+     "TN": 13023,
+     "F1": 0.5784177863469302,
+     "FPR": 0.2439477503628447
+    },
+    "answer": {
+     "TP": 127,
+     "FP": 63,
+     "FN": 103,
+     "TN": 457,
+     "F1": 0.6047619047619047,
+     "FPR": 0.12115384615384615
+    },
+    "candidate": {
+     "TP": 82,
+     "FP": 120,
+     "FN": 343,
+     "TN": 6325,
+     "FPR": 0.018619084561675717,
+     "outside": 0
+    },
+    "density": {
+     "pred": 202,
+     "gold": 245,
+     "needed_tp": 112,
+     "short": 30,
+     "extra_if_perfect": 40,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 2,
+    "lost": 1,
+    "FP_delta": -1,
+    "token_FP_delta": 166
+   }
+  },
+  "narrow": {
+   "name": "complete",
+   "config": {
+    "method": "narrow",
+    "t": 0.035,
+    "anchor": 0.0
+   },
+   "micro": {
+    "span": {
+     "TP": 84,
+     "FP": 118,
+     "FN": 161,
+     "TN": null,
+     "F1": 0.37583892617449666,
+     "FPR": null
+    },
+    "token": {
+     "TP": 4658,
+     "FP": 3299,
+     "FN": 2937,
+     "TN": 13926,
+     "F1": 0.599022633744856,
+     "FPR": 0.19152394775036286
+    },
+    "answer": {
+     "TP": 127,
+     "FP": 63,
+     "FN": 103,
+     "TN": 457,
+     "F1": 0.6047619047619047,
+     "FPR": 0.12115384615384615
+    },
+    "candidate": {
+     "TP": 84,
+     "FP": 118,
+     "FN": 341,
+     "TN": 6327,
+     "FPR": 0.01830876648564779,
+     "outside": 0
+    },
+    "density": {
+     "pred": 202,
+     "gold": 245,
+     "needed_tp": 112,
+     "short": 28,
+     "extra_if_perfect": 37,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 3,
+    "lost": 0,
+    "FP_delta": -3,
+    "token_FP_delta": -737
+   }
+  },
+  "weak": {
+   "name": "tydi",
+   "config": {
+    "method": "weak",
+    "t": 0.62,
+    "quorum": 2
+   },
+   "micro": {
+    "span": {
+     "TP": 82,
+     "FP": 121,
+     "FN": 163,
+     "TN": null,
+     "F1": 0.36607142857142855,
+     "FPR": null
+    },
+    "token": {
+     "TP": 4735,
+     "FP": 4036,
+     "FN": 2860,
+     "TN": 13189,
+     "F1": 0.5786386410851766,
+     "FPR": 0.23431059506531204
+    },
+    "answer": {
+     "TP": 128,
+     "FP": 63,
+     "FN": 102,
+     "TN": 457,
+     "F1": 0.6080760095011877,
+     "FPR": 0.12115384615384615
+    },
+    "candidate": {
+     "TP": 82,
+     "FP": 121,
+     "FN": 343,
+     "TN": 6324,
+     "FPR": 0.018774243599689683,
+     "outside": 0
+    },
+    "density": {
+     "pred": 203,
+     "gold": 245,
+     "needed_tp": 112,
+     "short": 30,
+     "extra_if_perfect": 40,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 1,
+    "lost": 0,
+    "FP_delta": 0,
+    "token_FP_delta": 0
+   }
+  },
+  "gate": {
+   "name": "complete",
+   "config": {
+    "method": "gate",
+    "t": 0.42,
+    "quorum": 2
+   },
+   "micro": {
+    "span": {
+     "TP": 100,
+     "FP": 176,
+     "FN": 145,
+     "TN": null,
+     "F1": 0.3838771593090211,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5352,
+     "FP": 5290,
+     "FN": 2243,
+     "TN": 11935,
+     "F1": 0.5869386412238855,
+     "FPR": 0.30711175616835995
+    },
+    "answer": {
+     "TP": 170,
+     "FP": 94,
+     "FN": 60,
+     "TN": 426,
+     "F1": 0.6882591093117408,
+     "FPR": 0.18076923076923077
+    },
+    "candidate": {
+     "TP": 100,
+     "FP": 176,
+     "FN": 325,
+     "TN": 6269,
+     "FPR": 0.02730799069045772,
+     "outside": 0
+    },
+    "density": {
+     "pred": 276,
+     "gold": 245,
+     "needed_tp": 131,
+     "short": 31,
+     "extra_if_perfect": 41,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 19,
+    "lost": 0,
+    "FP_delta": 55,
+    "token_FP_delta": 1254
+   }
+  },
+  "quorum": {
+   "name": "tydi",
+   "config": {
+    "method": "quorum",
+    "t": 0.62,
+    "quorum": 2
+   },
+   "micro": {
+    "span": {
+     "TP": 88,
+     "FP": 131,
+     "FN": 157,
+     "TN": null,
+     "F1": 0.3793103448275862,
+     "FPR": null
+    },
+    "token": {
+     "TP": 4949,
+     "FP": 4259,
+     "FN": 2646,
+     "TN": 12966,
+     "F1": 0.5890614771171815,
+     "FPR": 0.2472568940493469
+    },
+    "answer": {
+     "TP": 139,
+     "FP": 68,
+     "FN": 91,
+     "TN": 452,
+     "F1": 0.6361556064073226,
+     "FPR": 0.13076923076923078
+    },
+    "candidate": {
+     "TP": 88,
+     "FP": 131,
+     "FN": 337,
+     "TN": 6314,
+     "FPR": 0.020325833979829323,
+     "outside": 0
+    },
+    "density": {
+     "pred": 219,
+     "gold": 245,
+     "needed_tp": 116,
+     "short": 28,
+     "extra_if_perfect": 38,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 7,
+    "lost": 0,
+    "FP_delta": 10,
+    "token_FP_delta": 223
+   }
+  },
+  "strict": {
+   "name": "complete",
+   "config": {
+    "method": "strict",
+    "t": 0.3,
+    "quorum": 2
+   },
+   "micro": {
+    "span": {
+     "TP": 95,
+     "FP": 178,
+     "FN": 150,
+     "TN": null,
+     "F1": 0.3667953667953668,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5028,
+     "FP": 4309,
+     "FN": 2567,
+     "TN": 12916,
+     "F1": 0.593905031892275,
+     "FPR": 0.25015965166908566
+    },
+    "answer": {
+     "TP": 162,
+     "FP": 99,
+     "FN": 68,
+     "TN": 421,
+     "F1": 0.659877800407332,
+     "FPR": 0.19038461538461537
+    },
+    "candidate": {
+     "TP": 95,
+     "FP": 178,
+     "FN": 330,
+     "TN": 6267,
+     "FPR": 0.027618308766485647,
+     "outside": 0
+    },
+    "density": {
+     "pred": 273,
+     "gold": 245,
+     "needed_tp": 130,
+     "short": 35,
+     "extra_if_perfect": 46,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 22,
+    "lost": 8,
+    "FP_delta": 57,
+    "token_FP_delta": 273
+   }
+  },
+  "dual": {
+   "name": "complete",
+   "config": {
+    "method": "dual",
+    "t": 0.5,
+    "quorum": 2
+   },
+   "micro": {
+    "span": {
+     "TP": 94,
+     "FP": 158,
+     "FN": 151,
+     "TN": null,
+     "F1": 0.3782696177062374,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5282,
+     "FP": 4756,
+     "FN": 2313,
+     "TN": 12469,
+     "F1": 0.5991039528157432,
+     "FPR": 0.27611030478955007
+    },
+    "answer": {
+     "TP": 162,
+     "FP": 78,
+     "FN": 68,
+     "TN": 442,
+     "F1": 0.6893617021276596,
+     "FPR": 0.15
+    },
+    "candidate": {
+     "TP": 94,
+     "FP": 158,
+     "FN": 331,
+     "TN": 6287,
+     "FPR": 0.024515128006206362,
+     "outside": 0
+    },
+    "density": {
+     "pred": 252,
+     "gold": 245,
+     "needed_tp": 125,
+     "short": 31,
+     "extra_if_perfect": 41,
+     "multi": 12
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 13,
+    "lost": 0,
+    "FP_delta": 37,
+    "token_FP_delta": 720
+   }
+  },
+  "propose": {
+   "name": "tydi",
+   "config": {
+    "method": "propose",
+    "t": 0.62,
+    "quorum": 2
+   },
+   "micro": {
+    "span": {
+     "TP": 88,
+     "FP": 133,
+     "FN": 157,
+     "TN": null,
+     "F1": 0.3776824034334764,
+     "FPR": null
+    },
+    "token": {
+     "TP": 4949,
+     "FP": 4279,
+     "FN": 2646,
+     "TN": 12946,
+     "F1": 0.5883611722047197,
+     "FPR": 0.24841799709724238
+    },
+    "answer": {
+     "TP": 139,
+     "FP": 68,
+     "FN": 91,
+     "TN": 452,
+     "F1": 0.6361556064073226,
+     "FPR": 0.13076923076923078
+    },
+    "candidate": {
+     "TP": 88,
+     "FP": 133,
+     "FN": 337,
+     "TN": 6312,
+     "FPR": 0.020636152055857254,
+     "outside": 0
+    },
+    "density": {
+     "pred": 221,
+     "gold": 245,
+     "needed_tp": 117,
+     "short": 29,
+     "extra_if_perfect": 38,
+     "multi": 14
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 7,
+    "lost": 0,
+    "FP_delta": 12,
+    "token_FP_delta": 243
+   }
+  },
+  "rerank": {
+   "name": "complete",
+   "config": {
+    "method": "rerank",
+    "t": 0.38,
+    "mix": 0.5
+   },
+   "micro": {
+    "span": {
+     "TP": 112,
+     "FP": 202,
+     "FN": 133,
+     "TN": null,
+     "F1": 0.4007155635062612,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5747,
+     "FP": 5902,
+     "FN": 1848,
+     "TN": 11323,
+     "F1": 0.597277073373519,
+     "FPR": 0.34264150943396227
+    },
+    "answer": {
+     "TP": 194,
+     "FP": 120,
+     "FN": 36,
+     "TN": 400,
+     "F1": 0.7132352941176471,
+     "FPR": 0.23076923076923078
+    },
+    "candidate": {
+     "TP": 112,
+     "FP": 202,
+     "FN": 313,
+     "TN": 6243,
+     "FPR": 0.03134212567882079,
+     "outside": 0
+    },
+    "density": {
+     "pred": 314,
+     "gold": 245,
+     "needed_tp": 140,
+     "short": 28,
+     "extra_if_perfect": 37,
+     "multi": 0
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 34,
+    "lost": 3,
+    "FP_delta": 81,
+    "token_FP_delta": 1866
+   }
+  },
+  "precision": {
+   "name": "tydi",
+   "config": {
+    "method": "precision",
+    "t": 0.32,
+    "mix": 0.0
+   },
+   "micro": {
+    "span": {
+     "TP": 105,
+     "FP": 190,
+     "FN": 140,
+     "TN": null,
+     "F1": 0.3888888888888889,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5729,
+     "FP": 5725,
+     "FN": 1866,
+     "TN": 11500,
+     "F1": 0.6015013911491417,
+     "FPR": 0.33236574746008707
+    },
+    "answer": {
+     "TP": 187,
+     "FP": 108,
+     "FN": 43,
+     "TN": 412,
+     "F1": 0.7123809523809523,
+     "FPR": 0.2076923076923077
+    },
+    "candidate": {
+     "TP": 105,
+     "FP": 190,
+     "FN": 320,
+     "TN": 6255,
+     "FPR": 0.02948021722265322,
+     "outside": 0
+    },
+    "density": {
+     "pred": 295,
+     "gold": 245,
+     "needed_tp": 135,
+     "short": 30,
+     "extra_if_perfect": 40,
+     "multi": 0
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 28,
+    "lost": 4,
+    "FP_delta": 69,
+    "token_FP_delta": 1689
+   }
+  },
+  "width": {
+   "name": "tydi",
+   "config": {
+    "method": "width",
+    "t": 0.47,
+    "mix": 0.0
+   },
+   "micro": {
+    "span": {
+     "TP": 100,
+     "FP": 170,
+     "FN": 145,
+     "TN": null,
+     "F1": 0.3883495145631068,
+     "FPR": null
+    },
+    "token": {
+     "TP": 5732,
+     "FP": 5936,
+     "FN": 1863,
+     "TN": 11289,
+     "F1": 0.5951305611794632,
+     "FPR": 0.3446153846153846
+    },
+    "answer": {
+     "TP": 178,
+     "FP": 92,
+     "FN": 52,
+     "TN": 428,
+     "F1": 0.712,
+     "FPR": 0.17692307692307693
+    },
+    "candidate": {
+     "TP": 100,
+     "FP": 170,
+     "FN": 325,
+     "TN": 6275,
+     "FPR": 0.026377036462373934,
+     "outside": 0
+    },
+    "density": {
+     "pred": 270,
+     "gold": 245,
+     "needed_tp": 129,
+     "short": 29,
+     "extra_if_perfect": 39,
+     "multi": 0
+    }
+   },
+   "eligible": true,
+   "change": {
+    "recovered": 24,
+    "lost": 5,
+    "FP_delta": 49,
+    "token_FP_delta": 1900
+   }
+  }
+ },
+ "chosen": "rerank",
+ "primary_head": "tydi"
+}

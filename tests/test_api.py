@@ -23,7 +23,7 @@ def test_verify_endpoint():
         )
         with urllib.request.urlopen(request, timeout=20) as response:
             payload = json.loads(response.read().decode("utf-8"))
-        assert set(payload) == {"spans", "ai_share", "meta"}
+        assert set(payload) == {"spans", "ai_share", "meta", "answer_risk"}
         assert isinstance(payload["spans"], list)
         assert 0.0 <= payload["ai_share"] <= 1.0
     finally:
@@ -70,6 +70,8 @@ def test_root_serves_local_ui():
         assert 'fetch(\'/verify\'' in page
         assert "http://" not in page and "https://" not in page
         assert "<link" not in page
+        # Python offsets count Unicode code points; JS UTF-16 slice would split emoji.
+        assert "Array.from(answer).slice(span.start, span.end + 1).join('')" in page
     finally:
         server.shutdown()
         server.server_close()

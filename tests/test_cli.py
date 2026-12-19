@@ -16,7 +16,7 @@ def test_verify_cli_prints_json():
     )
     assert result.returncode == 0
     payload = json.loads(result.stdout)
-    assert set(payload) == {"spans", "ai_share", "meta"}
+    assert set(payload) == {"spans", "ai_share", "meta", "answer_risk"}
 
 
 def test_verify_cli_reads_files(tmp_path):

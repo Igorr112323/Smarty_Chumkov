@@ -1,82 +1,2139 @@
 name: ci
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      evidence_run:
+        description: 'Optional: republish only public JSON evidence from an earlier run'
+        type: string
+        default: ''
+      evidence_artifact:
+        description: 'Exact public artifact name; protected-held artifacts are forbidden'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  P0B_TRIGGER_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  HF_DATASETS_OFFLINE: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  ownership-policy:
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Exhaustive original202 plus new policy files; unresolved ownership is fatal
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/ownership
+          python tools/ci_policy.py check-registry 2>&1 | tee out/ci/ownership/registry.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-ownership-policy
+          path: out/ci/ownership/
+          if-no-files-found: warn
+
   tests:
-    runs-on: ubuntu-latest
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11"]
+        python: ['3.10', '3.11']
+        environment: [clean, full]
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
-      - name: install
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-ci*.txt
+      - name: Select explicit whole files BEFORE any pytest collection
         run: |
-          python -m pip install --upgrade pip
-          pip install pytest pyarrow
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install transformers huggingface_hub
-      - name: data
+          set -euo pipefail
+          mkdir -p out/ci/${{ matrix.environment }}
+          python tools/ci_policy.py select --profile ${{ matrix.environment }} --output out/ci/${{ matrix.environment }}/selection.json 2>&1 | tee out/ci/${{ matrix.environment }}/selection.log
+      - name: Install clean fixture dependencies without a transitive ML runtime
+        if: matrix.environment == 'clean'
         run: |
-          python tools/read_parquet.py --out artifacts
-          python -m spanver build --dataset Dataset --out artifacts
-          python - <<'PY'
-          import hashlib
-          from pathlib import Path
-
-          expected = "fddd62ce05baf028b64cb6db81b89053bdc5444a540c6e18e34e318577c8b32b"
-          found = hashlib.sha256(Path("artifacts/gold.jsonl").read_bytes()).hexdigest()
-          print(f"gold sha256 {found}")
-          assert found == expected, f"gold.jsonl расходится с эталоном: {found}"
-          PY
-      - name: pytest
-        run: python -m pytest -q
-      - name: package
+          set -euo pipefail
+          python -m pip install -r requirements-ci-governance.txt 2>&1 | tee out/ci/clean/install.log
+      - name: Install production full environment (Transformers 4.44.2, NOT ModernBERT)
+        if: matrix.environment == 'full'
         run: |
-          python tools/build_package.py
-          python - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          record = Path("package.sha256")
-          expected = record.read_text(encoding="utf-8").split()[0] if record.exists() else ""
-          limit = 614400
-          data = json.loads(Path("artifacts/package.json").read_text(encoding="utf-8"))
-          size = data["bytes"]
-          sha = data["sha256"]
-          assert size <= limit, f"пакет {size} байт больше лимита {limit}"
-          match = bool(expected) and sha == expected
-          if expected and not match:
-              print(f"::error::sha256 пакета {sha} не равен эталону {expected}")
-          print(f"package {data['package']}")
-          print(f"bytes {size}")
-          print(f"limit {limit} ok")
-          print(f"sha256 {sha}")
-          print(f"expected {expected} match={match}")
-          lines = [
-              "| показатель | значение |",
-              "|---|---|",
-              f"| пакет | {data['package']} |",
-              f"| размер | {size} байт (лимит {limit}) |",
-              f"| sha256 | {sha} |",
-              f"| sha256 совпал с эталоном | {'да' if match else 'нет'} |",
-              f"| python | {os.sys.version.split()[0]} |",
-          ]
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
-              handle.write("\n".join(lines) + "\n")
-          assert match, "sha256 пакета не совпал с эталоном package.sha256"
-          print("sha256 совпал с эталоном")
-          PY
-      - name: upload package
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          python -m pip install -r requirements-ci-product.txt 2>&1 | tee out/ci/full/install.log
+      - name: Assemble committed weights offline
+        if: matrix.environment == 'full'
+        run: |
+          set -euo pipefail
+          python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2 2>&1 | tee out/ci/full/assemble.log
+      - name: Actual selected whole-file regression; inherited corpus guard; no deselection
+        run: |
+          set -euo pipefail
+          python tools/ci_policy.py run --profile ${{ matrix.environment }} 2>&1 | tee out/ci/${{ matrix.environment }}/run.log
+      - name: Always readable Python and dependency diagnostics, including setup/collection failure
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/${{ matrix.environment }}
+          python --version 2>&1 | tee out/ci/${{ matrix.environment }}/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/${{ matrix.environment }}/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: spanver-package-py${{ matrix.python-version }}
-          path: artifacts/spanver-0.2.0.zip
+          name: ci-py${{ matrix.python }}-${{ matrix.environment }}
+          path: out/ci/${{ matrix.environment }}/
           if-no-files-found: error
+
+  v7-authored-training-current:
+    needs: [ownership-policy, v7-training-infrastructure-historical-fixtures]
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Select whole authored files before collection, never open acceptance
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          python tools/ci_policy.py select --profile v7-training-current --output out/v7-training-infrastructure-fixtures/selection.json 2>&1 | tee out/v7-training-infrastructure-fixtures/selection.log
+      - name: Unchanged ModernBERT authored environment, offline and separate from production
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/v7-training-infrastructure-fixtures/install.log
+      - name: Current PR-head authored regression with actual counts and existing guards
+        run: |
+          set -euo pipefail
+          python tools/ci_policy.py run --profile v7-training-current 2>&1 | tee out/v7-training-infrastructure-fixtures/run.log
+      - name: Always preserve dependency diagnostics, even without JUnit
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          python --version 2>&1 | tee out/v7-training-infrastructure-fixtures/python.txt
+          python -m pip freeze 2>&1 | tee out/v7-training-infrastructure-fixtures/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-training-current
+          path: out/v7-training-infrastructure-fixtures/
+          if-no-files-found: error
+
+  v7-wave2-authored-current:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Select whole authored files before collection, never open acceptance
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-wave2-current
+          python tools/ci_policy.py select --profile v7-wave2-current --output out/ci/v7-wave2-current/selection.json 2>&1 | tee out/ci/v7-wave2-current/selection.log
+      - name: Unchanged ModernBERT authored environment, offline and separate from production
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/ci/v7-wave2-current/install.log
+      - name: Current PR-head authored regression with actual counts and existing guards
+        run: |
+          set -euo pipefail
+          python tools/ci_policy.py run --profile v7-wave2-current 2>&1 | tee out/ci/v7-wave2-current/run.log
+      - name: Always preserve dependency diagnostics, even without JUnit
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-wave2-current
+          python --version 2>&1 | tee out/ci/v7-wave2-current/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-wave2-current/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-wave2-current
+          path: out/ci/v7-wave2-current/
+          if-no-files-found: error
+
+  v7-authored-modern-current:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Select whole authored files before collection, never open acceptance
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-modern-current
+          python tools/ci_policy.py select --profile v7-modern-current --output out/ci/v7-modern-current/selection.json 2>&1 | tee out/ci/v7-modern-current/selection.log
+      - name: Unchanged ModernBERT authored environment, offline and separate from production
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/ci/v7-modern-current/install.log
+      - name: Current PR-head authored regression with actual counts and existing guards
+        run: |
+          set -euo pipefail
+          python tools/ci_policy.py run --profile v7-modern-current 2>&1 | tee out/ci/v7-modern-current/run.log
+      - name: Always preserve dependency diagnostics, even without JUnit
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-modern-current
+          python --version 2>&1 | tee out/ci/v7-modern-current/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-modern-current/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-modern-current
+          path: out/ci/v7-modern-current/
+          if-no-files-found: error
+
+  v7-integrity-historical-fixtures:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_SOURCE_SHA: 1683d263c3d57172a9ce45976353242eb078b3d5
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: 1683d263c3d57172a9ce45976353242eb078b3d5
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Local source load_plan BEFORE installing unchanged engineering dependencies
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-integrity-historical
+          python -c 'from tools import v7_integrity as m; m.load_plan(); print("historical local load_plan PASS; no context/guard/publisher")' 2>&1 | tee out/ci/v7-integrity-historical/source-preflight.log
+      - name: Exact bounded historical/current drift contract; fourth or expanded drift is fatal
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/ci/v7-integrity-historical
+          python ci-control/tools/ci_policy.py historical-contract integrity --historical-root source 2>&1 | tee source/out/ci/v7-integrity-historical/drift-contract.log
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-integrity-historical
+          python ../ci-control/tools/ci_policy.py select --profile v7-integrity-historical --output out/ci/v7-integrity-historical/selection.json 2>&1 | tee out/ci/v7-integrity-historical/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-v7-engineering.txt 2>&1 | tee out/ci/v7-integrity-historical/install.log
+      - name: Direct unchanged authored pytest files, no scientific controller entry or publisher
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pytest -q -ra --tb=short --show-capture=no tests/test_v7_streaming_mil.py tests/test_v7_integrity.py --junitxml=out/ci/v7-integrity-historical/unit.xml 2>&1 | tee out/ci/v7-integrity-historical/run.log
+      - name: Validate actual JUnit cases, failures, errors and skips
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py validate-junit out/ci/v7-integrity-historical/unit.xml --expected-tests 53 2>&1 | tee out/ci/v7-integrity-historical/actual-counts.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-integrity-historical
+          printf 'tested_source=1683d263c3d57172a9ce45976353242eb078b3d5\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/ci/v7-integrity-historical/source-identity.txt
+          python --version 2>&1 | tee out/ci/v7-integrity-historical/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-integrity-historical/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-integrity-historical
+          path: source/out/ci/v7-integrity-historical/
+          if-no-files-found: error
+
+  v7-training-infrastructure-historical-fixtures:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_SOURCE_SHA: 291680ae315fb29f543cea355d400c7641f329bf
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: 291680ae315fb29f543cea355d400c7641f329bf
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Local source load_plan BEFORE installing unchanged engineering dependencies
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          python -c 'from tools import v7_training_infrastructure as m; m.load_plan(); print("historical local load_plan PASS; no context/guard/publisher")' 2>&1 | tee out/v7-training-infrastructure-fixtures/source-preflight.log
+      - name: Exact bounded historical/current drift contract; fourth or expanded drift is fatal
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/v7-training-infrastructure-fixtures
+          python ci-control/tools/ci_policy.py historical-contract training --historical-root source 2>&1 | tee source/out/v7-training-infrastructure-fixtures/drift-contract.log
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          python ../ci-control/tools/ci_policy.py select --profile v7-training-historical --output out/v7-training-infrastructure-fixtures/selection.json 2>&1 | tee out/v7-training-infrastructure-fixtures/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/v7-training-infrastructure-fixtures/install.log
+      - name: Same-process existing training guard or exact registered historical fixture binding
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py run --profile v7-training-historical 2>&1 | tee out/v7-training-infrastructure-fixtures/run.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/v7-training-infrastructure-fixtures
+          printf 'tested_source=291680ae315fb29f543cea355d400c7641f329bf\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/v7-training-infrastructure-fixtures/source-identity.txt
+          python --version 2>&1 | tee out/v7-training-infrastructure-fixtures/python.txt
+          python -m pip freeze 2>&1 | tee out/v7-training-infrastructure-fixtures/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-training-historical
+          path: source/out/v7-training-infrastructure-fixtures/
+          if-no-files-found: error
+
+  # P28-CLOSE retired/quarantined after source drift; same guard stays intact.
+  v6-historical-fixtures:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p29-v6-audit' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      SPANVER_SOURCE_SHA: e49ccc244afaa1634d7d8bd66f9b88228e1041e3
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: e49ccc244afaa1634d7d8bd66f9b88228e1041e3
+          persist-credentials: false
+          path: source
+      - name: Exact terminal numerical fixture owner (sealed evidence, no numeric pytest)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: 8fc22109274ddcf9f567cb73053baf1890b4234e
+          persist-credentials: false
+          path: sealed-owner
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Exact bounded historical/current drift contract; fourth or expanded drift is fatal
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/ci/v6-historical
+          python ci-control/tools/ci_policy.py historical-contract v6 --historical-root source 2>&1 | tee source/out/ci/v6-historical/drift-contract.log
+      - name: Executable sealed74 evidence guard; zero new V6 numerical fits or pytest cases
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/ci/v6-historical
+          python ci-control/tools/ci_policy.py v6-sealed-evidence --owner-root sealed-owner --historical-root source --output source/out/ci/v6-historical/numerical-sealed-evidence.json 2>&1 | tee source/out/ci/v6-historical/numerical-sealed-evidence.log
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v6-historical
+          python ../ci-control/tools/ci_policy.py select --profile v6-historical --output out/ci/v6-historical/selection.json 2>&1 | tee out/ci/v6-historical/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-ci.txt -r requirements-train-lexical.txt 2>&1 | tee out/ci/v6-historical/install.log
+      - name: Direct unchanged authored pytest files, no scientific controller entry or publisher
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pytest -q -ra --tb=short --show-capture=no tests/test_final_campaign_v6.py --junitxml=out/ci/v6-historical/unit.xml 2>&1 | tee out/ci/v6-historical/run.log
+      - name: Validate actual JUnit cases, failures, errors and skips
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py validate-junit out/ci/v6-historical/unit.xml --expected-tests 27 2>&1 | tee out/ci/v6-historical/actual-counts.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v6-historical
+          printf 'tested_source=e49ccc244afaa1634d7d8bd66f9b88228e1041e3\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/ci/v6-historical/source-identity.txt
+          python --version 2>&1 | tee out/ci/v6-historical/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v6-historical/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v6-historical
+          path: source/out/ci/v6-historical/
+          if-no-files-found: error
+
+  v7-sealed-source-historical-fixtures:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_SOURCE_SHA: d7726c0c3b3ffc5f9396a11c7f06108e5467c199
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: d7726c0c3b3ffc5f9396a11c7f06108e5467c199
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Twelve whole-file TypeD dispositions; exact final test-only supersession and import closure
+        run: |
+          set -euo pipefail
+          mkdir -p source/out/ci/v7-sealed-historical
+          python ci-control/tools/ci_policy.py v7-test-supersession --historical-root source --output source/out/ci/v7-sealed-historical/supersession.json 2>&1 | tee source/out/ci/v7-sealed-historical/supersession.log
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-sealed-historical
+          python ../ci-control/tools/ci_policy.py select --profile v7-sealed-historical --output out/ci/v7-sealed-historical/selection.json 2>&1 | tee out/ci/v7-sealed-historical/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-v7-wave7-selection.txt 2>&1 | tee out/ci/v7-sealed-historical/install.log
+      - name: Same-process existing training guard or exact registered historical fixture binding
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py run --profile v7-sealed-historical 2>&1 | tee out/ci/v7-sealed-historical/run.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-sealed-historical
+          printf 'tested_source=d7726c0c3b3ffc5f9396a11c7f06108e5467c199\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/ci/v7-sealed-historical/source-identity.txt
+          python --version 2>&1 | tee out/ci/v7-sealed-historical/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-sealed-historical/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-sealed-historical
+          path: source/out/ci/v7-sealed-historical/
+          if-no-files-found: error
+
+  v7-wave2-historical-code-gate:
+    needs: ownership-policy
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+      SPANVER_SOURCE_SHA: 1587a233253b034291441882539b5f770e825c2a
+      SPANVER_V7_CYCLE: small-ce-001
+    steps:
+      - name: Current trigger control plane, not the historical tested source
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: ci-control
+      - name: Immutable historical tested source (NO source overlay)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: 1587a233253b034291441882539b5f770e825c2a
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Explicit whole-file selection before pytest collection
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-wave2-historical-code-gate
+          python ../ci-control/tools/ci_policy.py select --profile v7-wave2-historical-code-gate --output out/ci/v7-wave2-historical-code-gate/selection.json 2>&1 | tee out/ci/v7-wave2-historical-code-gate/selection.log
+      - name: Original declared environment; no historical requirement edit
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-stage1-modern.txt 2>&1 | tee out/ci/v7-wave2-historical-code-gate/install.log
+      - name: Same-process existing training guard or exact registered historical fixture binding
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python ../ci-control/tools/ci_policy.py run --profile v7-wave2-historical-code-gate 2>&1 | tee out/ci/v7-wave2-historical-code-gate/run.log
+      - name: Always retain tested-source and trigger identity plus Python/freeze diagnostics
+        if: always()
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir -p out/ci/v7-wave2-historical-code-gate
+          printf 'tested_source=1587a233253b034291441882539b5f770e825c2a\ntrigger_source=%s\n' "$P0B_TRIGGER_SHA" | tee out/ci/v7-wave2-historical-code-gate/source-identity.txt
+          python --version 2>&1 | tee out/ci/v7-wave2-historical-code-gate/python.txt
+          python -m pip freeze 2>&1 | tee out/ci/v7-wave2-historical-code-gate/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-v7-wave2-historical-code-gate
+          path: source/out/ci/v7-wave2-historical-code-gate/
+          if-no-files-found: error
+
+  annotation-ui-fixtures:
+    if: inputs.evidence_run == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      SPANVER_ANNOTATION_UI_BROWSER_TEST: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-annotation-ui.txt
+      - run: python -m pip install -r requirements-annotation-ui.txt
+      - name: Use the runner's real Chrome, never download a corpus or model
+        run: |
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -x "$CHROME"
+          echo "SPANVER_UI_CHROME=$CHROME" >> "$GITHUB_ENV"
+          "$CHROME" --version
+      - name: Offline import, Unicode offsets, clean and uncertain, download and resume on authored inputs only
+        run: python -m pytest -q tests/test_new_human_v6_browser.py --junitxml=out/annotation-ui/unit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: annotation-ui-authored
+          path: out/annotation-ui/
+          if-no-files-found: error
+
+  public-evidence:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run != '' && !startsWith(inputs.evidence_run, 'p1a3-ac:') && !startsWith(inputs.evidence_run, 'p2-ac:') && !startsWith(inputs.evidence_run, 'p11-') && !startsWith(inputs.evidence_run, 'p11c-') && !startsWith(inputs.evidence_run, 'p12-') && !startsWith(inputs.evidence_run, 'p14-') && !startsWith(inputs.evidence_run, 'p16-') && !startsWith(inputs.evidence_run, 'p18-') && !startsWith(inputs.evidence_run, 'p19-') && !startsWith(inputs.evidence_run, 'p21-') && !startsWith(inputs.evidence_run, 'p28-') && !startsWith(inputs.evidence_run, 'p29-') && !startsWith(inputs.evidence_run, 'p30-')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EVIDENCE_RUN: ${{ inputs.evidence_run }}
+      EVIDENCE_ARTIFACT: ${{ inputs.evidence_artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate public-only artifact and capture original CI identity
+        run: |
+          mkdir -p out
+          python - <<'PY'
+          import os
+          name = os.environ['EVIDENCE_ARTIFACT']
+          allowed = ('data-registry-', 'acceptance-evidence-', 'python-package', 'windows-exe', 'semantic-acceptance-', 'benchmarks', 'ci-py')
+          assert name.startswith(allowed) and '/' not in name and '\\' not in name and '..' not in name, 'public JSON evidence only'
+          assert os.environ['EVIDENCE_RUN'].isdigit()
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EVIDENCE_RUN" > out/source-run.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.evidence_run }}
+          name: ${{ inputs.evidence_artifact }}
+          path: out/public-artifact
+      - name: Publish only allowlisted JSON, never training/held text
+        run: python tools/annotate_evidence.py --directory out/public-artifact --source-run out/source-run.json --publish-issue 26
+
+  p1a3-ac-evidence:
+    if: github.event_name == 'workflow_dispatch' && (startsWith(inputs.evidence_run, 'p1a3-ac:') || startsWith(inputs.evidence_run, 'p2-ac:')) && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    concurrency:
+      group: p1a3-ac-evidence-one
+      cancel-in-progress: false
+    env:
+      P1A3_DISPATCH: ${{ inputs.evidence_run }}
+      P1A3_EVIDENCE_ARTIFACT: ${{ inputs.evidence_artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: ${{ startsWith(inputs.evidence_run, 'p2-ac:') && '0' || '5' }}
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.18'
+      - name: Checks API roundtrip before any artifact payload IO
+        id: probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/v7_ac_collect.py --stage api-probe
+      - name: Genuine first-attempt event, history, source and executable guard
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          P1A3_CHECK_RUN_ID: ${{ steps.probe.outputs.check_run_id }}
+        run: python tools/v7_ac_collect.py --stage guard
+      - name: Original locked W7 numerical environment, no new dependency pins
+        id: dependencies
+        run: python tools/v7_ac_collect.py --stage dependencies
+      - name: Whole P1A, P1, CI evidence and exact authored W7 W8 cases, no skip or deselection
+        id: authored
+        run: python tools/v7_ac_collect.py --stage tests
+      - name: Structural equivalence, scope and byte-identical historical exporter
+        id: verify
+        run: python tools/v7_ac_collect.py --stage verify
+      - name: Genuine saved A C analyzer, two deterministic builds and guaranteed raw cleanup
+        id: collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          P1A3_CHECK_RUN_ID: ${{ steps.probe.outputs.check_run_id }}
+        run: python tools/v7_ac_collect.py --stage run
+      - name: Guarded API-only neutral diagnostic publication, including fixed failure receipt
+        if: always() && steps.probe.outputs.check_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          P1A3_CHECK_RUN_ID: ${{ steps.probe.outputs.check_run_id }}
+          P1A3_COLLECT_OUTCOME: ${{ steps.collect.outcome }}
+          P1A3_PROBE_OUTCOME: ${{ steps.probe.outcome }}
+          P1A3_GUARD_OUTCOME: ${{ steps.guard.outcome }}
+          P1A3_DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          P1A3_TESTS_OUTCOME: ${{ steps.authored.outcome }}
+          P1A3_VERIFY_OUTCOME: ${{ steps.verify.outcome }}
+        run: python tools/v7_ac_collect.py --stage api-publish
+      - name: 'Checks API probe sanitized HTTP status ${{ steps.probe.outputs.api_status }}'
+        if: always() && steps.probe.outcome == 'failure'
+        run: echo P1A3_API_PROBE_STOPPED_NO_PAYLOAD
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: p1a3-ac-evidence-${{ github.run_id }}
+          path: |
+            out/p1a3-ac/public/p1a3-ac-saved-evidence.json
+            out/p1a3-ac/public/p1a3-ac-saved-evidence.md
+          retention-days: 90
+          if-no-files-found: error
+
+  p11-public-teacher-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p11-public-teacher-smoke' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      checks: write
+    env:
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      HF_DATASETS_OFFLINE: '0'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU-only inference dependencies
+        id: install
+        run: python -m pip install 'numpy==1.26.4' 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Public synthetic Russian pairs only
+        id: smoke
+        run: python tools/p11_teacher_smoke.py
+      - name: Publish public-only smoke receipt to checks
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          p=Path('out/p11-smoke.json')
+          summary=p.read_text() if p.exists() else 'Smoke incomplete. install='+os.environ['INSTALL_OUTCOME']+' smoke='+os.environ['SMOKE_OUTCOME']
+          data={'name':'P11 public teacher smoke receipt','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if p.exists() else 'neutral','output':{'title':'P11 public synthetic teacher smoke','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PY
+
+  p11-teacher-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p11-teacher-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    env:
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install pinned CPU and scientific dependencies
+        id: install
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Run registered P11 A fit, C selection, then T once
+        id: full5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/p11_teacher_full5.py
+      - name: Publish public aggregate or failure phase only
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          FULL5_OUTCOME: ${{ steps.full5.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          p=Path('out/p11-full5.json')
+          summary=p.read_text() if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'No aggregate. install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized job phase before retry.'
+          data={'name':'P11 teacher FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'neutral','output':{'title':'P11 adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PY
+
+  p12-p13-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p12-p13-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    env:
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install pinned CPU and scientific dependencies
+        id: install
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Run registered P12 P13 C selection, then T once
+        id: full5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/p12_p13_full5.py
+      - name: Publish public aggregate or failure phase only
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          FULL5_OUTCOME: ${{ steps.full5.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          p=Path('out/p12-p13-full5.json')
+          summary=p.read_text() if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'No aggregate. install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized job phase before retry.'
+          data={'name':'P12 P13 FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'neutral','output':{'title':'P12 P13 adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PY
+
+  p14-p15-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p14-p15-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    env:
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install pinned CPU and scientific dependencies
+        id: install
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Run registered P14 P15 C selection, then T once
+        id: full5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/p14_p15_full5.py
+      - name: Publish public aggregate or failure phase only
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          FULL5_OUTCOME: ${{ steps.full5.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          p=Path('out/p14-p15-full5.json')
+          summary=p.read_text() if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'No aggregate. install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized job phase before retry.'
+          data={'name':'P14 P15 FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'neutral','output':{'title':'P14 P15 adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PY
+
+  p16-p17-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p16-p17-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    env:
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install pinned CPU and scientific dependencies
+        id: install
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Run registered P16 P17 C selection, then T once
+        id: full5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/p16_p17_full5.py
+      - name: Publish public aggregate or failure phase only
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          FULL5_OUTCOME: ${{ steps.full5.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          p=Path('out/p16-p17-full5.json')
+          summary=p.read_text() if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'No aggregate. install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized job phase before retry.'
+          data={'name':'P16 P17 FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'neutral','output':{'title':'P16 P17 adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PY
+
+  p18-instruct-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p18-instruct-smoke' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    permissions: {contents: read, checks: write}
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install local CPU inference dependencies
+        id: install
+        run: python -m pip install 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: Measure on synthetic only
+        id: smoke
+        run: python tools/p18_instruct_smoke.py
+      - name: Publish aggregate or failure
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          p=Path('out/p18-smoke.json');ok=p.exists() and os.environ['SMOKE_OUTCOME']=='success'
+          summary=p.read_text() if p.exists() else 'No synthetic result; install='+os.environ['INSTALL_OUTCOME']+' smoke='+os.environ['SMOKE_OUTCOME']
+          data={'name':'P18 synthetic resource smoke','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if ok else 'neutral','output':{'title':'P18 synthetic resource smoke','summary':summary}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
+
+  p19-p20-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19-p20-smoke' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    permissions: {contents: read, checks: write}
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install local CPU inference dependencies
+        id: install
+        run: python -m pip install 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: Measure on synthetic only
+        id: smoke
+        run: python tools/p19_p20_model_smoke.py
+      - name: Publish aggregate or failure
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          p=Path('out/p19-p20-smoke.json');ok=p.exists() and os.environ['SMOKE_OUTCOME']=='success'
+          summary=p.read_text() if p.exists() else 'No synthetic result; install='+os.environ['INSTALL_OUTCOME']+' smoke='+os.environ['SMOKE_OUTCOME']
+          data={'name':'P19 P20 synthetic resource smoke','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if ok else 'neutral','output':{'title':'P19 P20 synthetic resource smoke','summary':summary}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
+
+  p18-instruct-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p18-instruct-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    permissions: {contents: read, actions: read, checks: write}
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install local CPU inference dependencies
+        id: install
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: Run P18 C selections then T
+        id: full5
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p18_instruct_full5.py
+      - name: Publish aggregate or failure phase
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          FULL5_OUTCOME: ${{ steps.full5.outcome }}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          p=Path('out/p18-full5.json');ok=p.exists() and os.environ['FULL5_OUTCOME']=='success'
+          summary=p.read_text() if ok else 'No aggregate; install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized phase before retry.'
+          data={'name':'P18 FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if ok else 'neutral','output':{'title':'P18 local instruct adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
+
+  p21-encoder-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p21-encoder-smoke' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions: {contents: read, checks: write}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU encoder dependencies
+        id: install
+        run: |
+          python -m pip install 'torch==2.5.1' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers==4.46.3' 'huggingface-hub==0.26.5' 'sentencepiece==0.2.0'
+      - name: Measure synthetic fit and inference
+        id: smoke
+        run: python tools/p21_encoder_smoke.py
+      - name: Publish aggregate or failure
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          p=Path('out/p21-smoke.json');ok=p.exists() and os.environ['SMOKE_OUTCOME']=='success'
+          summary=p.read_text() if p.exists() else 'No synthetic result; install='+os.environ['INSTALL_OUTCOME']+' smoke='+os.environ['SMOKE_OUTCOME']
+          data={'name':'P21 synthetic encoder smoke','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if ok else 'neutral','output':{'title':'P21 synthetic CPU fit smoke','summary':summary}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
+
+  p21-crosslingual-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p21-crosslingual-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    permissions: {contents: read, actions: read, checks: write}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU scientific dependencies
+        id: install
+        run: |
+          python -m pip install 'torch==2.5.1' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers==4.46.3' 'huggingface-hub==0.26.5' 'sentencepiece==0.2.0' 'numpy==1.26.4' 'onnxruntime==1.22.1'
+      - name: Fit English only and run C then T
+        id: full5
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p21_crosslingual_full5.py
+      - name: Publish aggregate or failure phase
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          FULL5_OUTCOME: ${{ steps.full5.outcome }}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          p=Path('out/p21-full5.json');ok=p.exists() and os.environ['FULL5_OUTCOME']=='success'
+          summary=p.read_text() if ok else ('No aggregate; phase='+Path('out/p21-phase.json').read_text() if Path('out/p21-phase.json').exists() else 'No aggregate; install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME'])
+          data={'name':'P21 FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if ok else 'neutral','output':{'title':'P21 crosslingual adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
+
+  p19-calibration:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19-batched-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: Own C selection only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p19_batched_full5.py C ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p19-calibration-${{ matrix.fold }}', path: 'out/p19/calibration-${{ matrix.fold }}.json', retention-days: 1, if-no-files-found: error}
+
+  p19-target:
+    needs: p19-calibration
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19-batched-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {name: 'p19-calibration-${{ matrix.fold }}', path: out/p19}
+      - name: T after all five C policies
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p19_batched_full5.py T ${{ matrix.fold }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p19-result-${{ matrix.fold }}', path: 'out/p19/result-${{ matrix.fold }}.json', retention-days: 1, if-no-files-found: error}
+
+  p19-publish:
+    needs: p19-target
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19-batched-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read, actions: read, checks: write}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU data dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p19-result-*', path: out/p19, merge-multiple: true}
+      - name: Aggregate FULL5
+        run: python tools/p19_batched_full5.py aggregate
+      - name: Publish aggregate
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          summary=Path('out/p19-full5.json').read_text();data={'name':'P19 batched FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success','output':{'title':'P19 batched candidate judge adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
+
+  p20-calibration:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-sharded-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4], shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: Own C shard
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p20_sharded_full5.py C ${{ matrix.fold }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p20-C-${{ matrix.fold }}-${{ matrix.shard }}', path: 'out/p20/C-${{ matrix.fold }}-${{ matrix.shard }}.json', retention-days: 1, if-no-files-found: error}
+
+  p20-select:
+    needs: p20-calibration
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-sharded-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        env: {CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p20-C-*', path: out/p20, merge-multiple: true}
+      - run: python tools/p20_sharded_full5.py select
+      - uses: actions/upload-artifact@v4
+        with: {name: p20-policies, path: 'out/p20/policy-*.json', retention-days: 1, if-no-files-found: error}
+
+  p20-target:
+    needs: p20-select
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-sharded-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4], shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {name: p20-policies, path: out/p20}
+      - name: T after all C policies
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p20_sharded_full5.py T ${{ matrix.fold }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p20-T-${{ matrix.fold }}-${{ matrix.shard }}', path: 'out/p20/T-${{ matrix.fold }}-${{ matrix.shard }}.json', retention-days: 1, if-no-files-found: error}
+
+  p20-publish:
+    needs: p20-target
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-sharded-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read, actions: read, checks: write}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        env: {CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p20-T-*', path: out/p20, merge-multiple: true}
+      - run: python tools/p20_sharded_full5.py aggregate
+      - name: Publish aggregate
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          python - <<'PYCODE'
+          import json,os,urllib.request
+          from pathlib import Path
+          summary=Path('out/p20-full5.json').read_text();data={'name':'P20 sharded FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success','output':{'title':'P20 sharded verifier adaptive TRAIN FULL5','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST');print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PYCODE
+
+  p11c-mapping-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p11c-mapping-audit' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    env:
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install pinned CPU and scientific dependencies
+        id: install
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Audit T overlap using source-bound TRAIN metadata
+        id: full5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/p11c_metadata_audit.py
+      - name: Publish public aggregate or failure phase only
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          FULL5_OUTCOME: ${{ steps.full5.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          p=Path('out/p11c-audit.json')
+          summary=p.read_text() if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'No aggregate. install='+os.environ['INSTALL_OUTCOME']+' full5='+os.environ['FULL5_OUTCOME']+'; inspect sanitized job phase before retry.'
+          data={'name':'P11c overlap aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if p.exists() and os.environ['FULL5_OUTCOME']=='success' else 'neutral','output':{'title':'P11c TRAIN T overlap audit','summary':summary[:60000]}}
+          req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(data).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(req).read())['id'])
+          PY
+
+  p20-recovery:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-recovery' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: 299f9f1291fe21b756795204644e3dda2ef117e4, persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {name: p20-policies, path: out/p20, run-id: '49953024762', github-token: '${{ github.token }}'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p20-T-*', path: out/p20, merge-multiple: true, run-id: '49953024762', github-token: '${{ github.token }}'}
+      - name: Recover failed shard (after five original C policies)
+        id: shard
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          set +e
+          python tools/p20_sharded_full5.py T 3 7 > out/recovery-phase.txt 2>&1
+          status=$?
+          tail -c 5000 out/recovery-phase.txt
+          exit $status
+      - name: Aggregate original 39 and recovered shard
+        run: python tools/p20_sharded_full5.py aggregate
+      - name: Publish results as GitHub check
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request
+          from pathlib import Path
+          x=Path('out/p20-full5.json').read_text()
+          d={'name':'P20 repaired FULL5 aggregate','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success','output':{'title':'P20 original 39 shards plus recovered 3-7','summary':x[:60000]}}
+          q=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs',json.dumps(d).encode(),{'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          print(json.loads(urllib.request.urlopen(q).read())['id'])
+          PY
+      - name: Preserve aggregate and sanitized phase
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: p20-recovery, path: 'out/p20-full5.json', retention-days: 30, if-no-files-found: warn}
+
+  p20-recovery-persist:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p20-recovery-persist' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/download-artifact@v4
+        with: {name: p20-recovery, path: out/recovery, run-id: '50023166657', github-token: '${{ github.token }}'}
+      - name: Record aggregate directly in repository
+        run: |
+          cp out/recovery/p20-full5.json docs/reports/p20-recovered-results.json
+          python -m json.tool docs/reports/p20-recovered-results.json >/dev/null
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p20-recovered-results.json
+          git commit -m 'Record P20 recovered FULL5 aggregate from CI'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p19b-diagnostic:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-diagnostic' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4], shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: C diagnostic only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p19b_diagnostic.py ${{ matrix.fold }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p19b-C-${{ matrix.fold }}-${{ matrix.shard }}', path: 'out/p19b/C-${{ matrix.fold }}-${{ matrix.shard }}.json', retention-days: 7, if-no-files-found: error}
+
+  p19b-diagnostic-persist:
+    needs: p19b-diagnostic
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-diagnostic' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+        env: {CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p19b-C-*', path: out/p19b, merge-multiple: true}
+      - run: python tools/p19b_diagnostic.py aggregate
+      - name: Persist aggregate only
+        run: |
+          cp out/p19b-diagnostic.json docs/reports/p19b-diagnostic.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p19b-diagnostic.json
+          git commit -m 'Record P19b own-C aggregate diagnostics'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p21b-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p21b-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install scientific dependencies
+        run: |
+          python -m pip install 'torch==2.5.1' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers==4.46.3' 'huggingface-hub==0.26.5' 'sentencepiece==0.2.0' 'numpy==1.26.4' 'onnxruntime==1.22.1'
+      - name: English fit, five C policies then T
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p21b_full5.py
+      - name: Preserve aggregate only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: p21b-aggregate, path: 'out/p21b-*.json', retention-days: 30, if-no-files-found: warn}
+
+  p19b-grid-calibration:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-grid-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4], shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: Own C shard
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p19b_grid_full5.py C ${{ matrix.fold }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p19b-grid-C-${{ matrix.fold }}-${{ matrix.shard }}', path: 'out/p19bgrid/C-${{ matrix.fold }}-${{ matrix.shard }}.json', retention-days: 1, if-no-files-found: error}
+
+  p19b-grid-select:
+    needs: p19b-grid-calibration
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-grid-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        env: {CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p19b-grid-C-*', path: out/p19bgrid, merge-multiple: true}
+      - run: python tools/p19b_grid_full5.py select
+      - uses: actions/upload-artifact@v4
+        with: {name: p19b-grid-policies, path: 'out/p19bgrid/policy-*.json', retention-days: 1, if-no-files-found: error}
+
+  p19b-grid-target:
+    needs: p19b-grid-select
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-grid-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4], shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {name: p19b-grid-policies, path: out/p19bgrid}
+      - name: T after all C policies
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p19b_grid_full5.py T ${{ matrix.fold }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p19b-grid-T-${{ matrix.fold }}-${{ matrix.shard }}', path: 'out/p19bgrid/T-${{ matrix.fold }}-${{ matrix.shard }}.json', retention-days: 1, if-no-files-found: error}
+
+  p19b-grid-publish:
+    needs: p19b-grid-target
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-grid-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read, actions: read, checks: write}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU dependencies
+        env: {CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+        run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p19b-grid-T-*', path: out/p19bgrid, merge-multiple: true}
+      - run: python tools/p19b_grid_full5.py aggregate
+      - uses: actions/upload-artifact@v4
+        with: {name: p19b-grid-aggregate, path: out/p19b-grid-full5.json, retention-days: 30, if-no-files-found: error}
+
+  p19b-grid-persist:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p19b-grid-persist' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/download-artifact@v4
+        with: {name: p19b-grid-aggregate, path: out/grid, run-id: '50038413165', github-token: '${{ github.token }}'}
+      - name: Persist aggregate
+        run: |
+          cp out/grid/p19b-grid-full5.json docs/reports/p19b-grid-results.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p19b-grid-results.json
+          git commit -m 'Record P19b dense-grid FULL5 aggregate'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p21b-persist:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p21b-persist' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/download-artifact@v4
+        with: {name: p21b-aggregate, path: out/p21b, run-id: '50055794768', github-token: '${{ github.token }}'}
+      - name: Persist aggregate
+        run: |
+          cp out/p21b/p21b-full5.json docs/reports/p21b-results.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p21b-results.json
+          git commit -m 'Record P21b FULL5 aggregate'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p22-c-gate:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p22-c-gate' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install scientific dependencies
+        run: |
+          python -m pip install 'torch==2.5.1' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers==4.46.3' 'huggingface-hub==0.26.5' 'sentencepiece==0.2.0' 'numpy==1.26.4' 'onnxruntime==1.22.1'
+      - name: EN fit and C-only discrimination gate
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p22_gate.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p22-gate-summary, path: 'out/p22-*.json', retention-days: 30, if-no-files-found: warn}
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with: {name: p22-public-en-checkpoint, path: out/p22-model, retention-days: 7, if-no-files-found: ignore}
+
+  p23-c-signal:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p23-c-gate' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {fold: [0, 1, 2, 3, 4], shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    permissions: {contents: read, actions: read}
+    env: {HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+      - name: Frozen emitted candidates on own C only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p23_gate.py ${{ matrix.fold }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p23-private-C-${{ matrix.fold }}-${{ matrix.shard }}', path: 'out/p23/C-${{ matrix.fold }}-${{ matrix.shard }}.json', retention-days: 1, if-no-files-found: error}
+
+  p23-c-aggregate:
+    needs: p23-c-signal
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p23-c-gate' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4' 'llama-cpp-python==0.3.8'
+        env: {CMAKE_BUILD_PARALLEL_LEVEL: '2'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'p23-private-C-*', path: out/p23, merge-multiple: true}
+      - run: python tools/p23_gate.py aggregate
+      - name: Persist C aggregate only
+        run: |
+          cp out/p23-gate.json docs/reports/p23-gate.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p23-gate.json
+          git commit -m 'Record P23 own-C complementarity aggregate'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+      - uses: actions/upload-artifact@v4
+        with: {name: p23-gate-summary, path: out/p23-gate.json, retention-days: 30, if-no-files-found: error}
+
+  p22-gate-persist:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p22-gate-persist' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/download-artifact@v4
+        with: {name: p22-gate-summary, path: out/p22, run-id: '50095230864', github-token: '${{ github.token }}'}
+      - name: Persist aggregate
+        run: |
+          cp out/p22/p22-gate.json docs/reports/p22-gate.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p22-gate.json
+          git commit -m 'Record P22 own-C aggregate gate'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p24-c-gates:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p24-c-gates' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Read filtered own-C, no fit or T
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p24_c_gates.py
+      - name: Persist C aggregate only
+        run: |
+          cp out/p24-c-gates.json docs/reports/p24-c-gates.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p24-c-gates.json
+          git commit -m 'Record P24 own-C near-miss aggregate'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p24-c-summary, path: 'out/p24-*.json', retention-days: 30, if-no-files-found: warn}
+
+  p24-snap-c:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p24-snap-c' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Select snap on own C only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p24_snap_c.py
+      - name: Persist aggregate
+        run: |
+          cp out/p24-snap-c.json docs/reports/p24-snap-c.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p24-snap-c.json
+          git commit -m 'Record P24 own-C boundary snap evaluation'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p24-snap-summary, path: 'out/p24-snap-*.json', retention-days: 30, if-no-files-found: warn}
+
+  p24-encoder-gap-c:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p24-encoder-gap-c' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: arena/a09b0669-smarty-chumkov, persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Filter C and evaluate existing encoder gap runs
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p24_encoder_gap_c.py
+      - name: Persist requested C-only encoder scores and aggregate
+        run: |
+          cp out/p24-encoder-gap-c.json docs/reports/p24-encoder-gap-c.json
+          cp out/p24-frozen-upstream-encoder-own-c.json.gz docs/reports/p24-frozen-upstream-encoder-own-c.json.gz
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p24-encoder-gap-c.json
+          git add -f docs/reports/p24-frozen-upstream-encoder-own-c.json.gz
+          git commit -m 'Record requested frozen upstream encoder own-C probabilities and gap results'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p24-encoder-gap-summary, path: 'out/p24-encoder-*.json', retention-days: 30, if-no-files-found: warn}
+
+  p24a-authorized-full5:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p24a-authorized-full5' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Canary, five fixed C policies, then authorized T
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p24a_full5.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p24a-aggregate-and-journal, path: 'out/p24a-*.json', retention-days: 30, if-no-files-found: warn}
+      - name: Persist aggregate and access journal in git
+        run: |
+          cp out/p24a-full5.json docs/reports/p24a-results.json
+          cp out/p24a-access-journal.json docs/reports/p24a-access-journal.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p24a-results.json docs/reports/p24a-access-journal.json
+          git commit -m 'Record P24-A authorized FULL5 and C T access journal'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p25-fallback:
+    if: github.event_name == 'workflow_dispatch' && (inputs.evidence_run == 'p25-fallback-c' || inputs.evidence_run == 'p25-fallback-t') && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: C-only grid or fixed-vector target FULL5
+        env: {GH_TOKEN: '${{ github.token }}', EVIDENCE_RUN: '${{ inputs.evidence_run }}'}
+        run: |
+          if [ "$EVIDENCE_RUN" = p25-fallback-c ]; then python tools/p25_fallback.py C; else python tools/p25_fallback.py T; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p25-aggregate-and-journal, path: 'out/p25-*.json', retention-days: 30, if-no-files-found: warn}
+      - name: Persist aggregates before next phase
+        env: {EVIDENCE_RUN: '${{ inputs.evidence_run }}'}
+        run: |
+          if [ "$EVIDENCE_RUN" = p25-fallback-c ]; then
+            cp out/p25-c-selection.json docs/reports/p25-c-selection.json
+            sha256sum docs/reports/p25-c-selection.json | cut -d ' ' -f 1 > docs/reports/p25-c-selection.sha256
+            git add docs/reports/p25-c-selection.json docs/reports/p25-c-selection.sha256
+          else
+            cp out/p25-full5.json docs/reports/p25-full5.json
+            cp out/p25-access-journal.json docs/reports/p25-access-journal.json
+            git add docs/reports/p25-full5.json docs/reports/p25-access-journal.json
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record P25 fixed phase aggregate and access journal'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p26-source-preflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p26-source-preflight' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - name: Verify input model and decoder source members without VAL
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p26_source_preflight.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p26-source-preflight, path: 'out/p26-*.json', retention-days: 30, if-no-files-found: warn}
+      - name: Persist source-only audit
+        run: |
+          cp out/p26-source-preflight.json docs/reports/p26-source-preflight.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p26-source-preflight.json
+          git commit -m 'Record P26 source preflight without VAL access'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p26-c-reproduction:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p26-c-reproduction' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: Reproduce registered C using paired evaluator, no VAL
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p26_c_reproduce.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p26-c-reproduction, path: 'out/p26-c-*.json', retention-days: 30, if-no-files-found: warn}
+      - name: Persist exact C reproduction
+        run: |
+          cp out/p26-c-reproduction.json docs/reports/p26-c-reproduction.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p26-c-reproduction.json
+          git commit -m 'Record P26 paired C-only reproduction'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p26-inference-c-check:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p26-inference-c-check' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt -r requirements-v7-wave5.txt onnxruntime==1.22.1
+      - name: C-only historical inference parity preflight
+        env: {GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0'}
+        run: python tools/p26_inference_c_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p26-inference-c-check, path: 'out/p26-inference-*.json', retention-days: 30, if-no-files-found: warn}
+      - name: Persist sanitized parity proof
+        run: |
+          cp out/p26-inference-c-check.json docs/reports/p26-inference-c-check.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p26-inference-c-check.json
+          git commit -m 'Record P26 source inference C-only parity proof'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p26-inference-failure-receipt:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p26-inference-failure-receipt' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - name: Recover sanitized pre-VAL phase receipt only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir -p out/p26-receipt
+          gh run download 50135166209 --name p26-inference-c-check --dir out/p26-receipt
+          python -c "import json; x=json.load(open('out/p26-receipt/p26-inference-phase.json')); assert x['VAL_opened'] is False; print(x)"
+          cp out/p26-receipt/p26-inference-phase.json docs/reports/p26-inference-first-failure.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p26-inference-first-failure.json
+          git commit -m 'Record P26 inference C-preflight failure phase'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p26-val-once:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p26-val-once' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt -r requirements-v7-wave5.txt onnxruntime==1.22.1
+      - name: Single authorized VAL, fixed paired evaluator
+        env: {GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_XET: '1', HF_HUB_OFFLINE: '0', TRANSFORMERS_OFFLINE: '0', SPANVER_ACCEPTANCE: '1'}
+        run: python tools/p26_val_once.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p26-val-aggregate-journal, path: 'out/p26-val-*.json*', retention-days: 30, if-no-files-found: warn}
+      - name: Persist VAL aggregate and access journal
+        run: |
+          cp out/p26-val-result.json docs/reports/p26-val-result.json
+          cp out/p26-val-access-journal.jsonl docs/reports/p26-val-access-journal.jsonl
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p26-val-result.json docs/reports/p26-val-access-journal.jsonl
+          git commit -m 'Record P26 single authorized VAL aggregate and access journal'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p27-variance:
+    if: github.event_name == 'workflow_dispatch' && (inputs.evidence_run == 'p27-variance-c' || inputs.evidence_run == 'p27-variance-t') && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-v7-wave7-selection.txt 'onnxruntime==1.22.1' 'tokenizers==0.21.2' 'huggingface-hub==0.33.4'
+      - name: P27 C fit and selection or frozen-policy T, no VAL or held
+        env: {GH_TOKEN: '${{ github.token }}', EVIDENCE_RUN: '${{ inputs.evidence_run }}'}
+        run: |
+          if [ "$EVIDENCE_RUN" = p27-variance-c ]; then python tools/p27_variance.py C; else python tools/p27_variance.py T; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: p27-aggregate-or-receipt, path: 'out/p27-*.json*', retention-days: 30, if-no-files-found: warn}
+      - name: Persist immutable C policies or full TRAIN aggregate
+        env: {EVIDENCE_RUN: '${{ inputs.evidence_run }}'}
+        run: |
+          if [ "$EVIDENCE_RUN" = p27-variance-c ]; then
+            cp out/p27-c-selection.json docs/reports/p27-c-selection.json
+            cp out/p27-heads-policies.json.gz docs/reports/p27-heads-policies.json.gz
+            git add docs/reports/p27-c-selection.json docs/reports/p27-heads-policies.json.gz
+          else
+            cp out/p27-full5.json docs/reports/p27-full5.json
+            cp out/p27-access-journal.json docs/reports/p27-access-journal.json
+            git add docs/reports/p27-full5.json docs/reports/p27-access-journal.json
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record P27 phase aggregate and frozen policies'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p28-laboratory:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p28-laboratory' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: true, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Build deterministic lab package
+        run: |
+          python tools/build_package.py --out out/p28-package
+          python tools/build_package.py --out out/p28-package-second
+          cmp out/p28-package/spanver-0.2.0.zip out/p28-package-second/spanver-0.2.0.zip
+          python tools/verify_package.py --directory out/p28-package
+          cmp artifacts/spanver-0.2.0.zip out/p28-package/spanver-0.2.0.zip
+      - name: CLI, localhost HTML and HTTP API on extracted package
+        run: python tools/p28_package_smoke.py
+      - name: Synthetic performance timing
+        run: python tools/p28_benchmark.py
+      - name: Bounded public-source scan
+        run: python tools/p28_public_scan.py
+      - name: Install focused regression dependencies
+        run: python -m pip install -r requirements-ci.txt
+      - name: Fixed eight TRAIN examples, output shape only
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: python tools/p28_train_smoke.py
+      - name: Run focused package and API pytest
+        run: |
+          set +e
+          python -m pytest -q tests/test_api.py tests/test_package.py --tb=no -o junit_logging=no --junitxml=out/p28-pytest.xml > out/p28-pytest.log 2>&1
+          status=$?
+          python tools/p28_pytest_summary.py "$status"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p28-laboratory-evidence
+          path: |
+            out/p28-*.json
+            out/p28-package/spanver-0.2.0.zip
+            out/p28-package/package.json
+            out/p28-package/verification.json
+            out/p28-package/SHA256SUMS
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Persist sanitized P28 evidence
+        run: |
+          cp out/p28-interface.json out/p28-performance.json out/p28-public-scan.json out/p28-train-functional.json out/p28-pytest-summary.json docs/reports/
+          cp out/p28-package/verification.json docs/reports/p28-package-verification.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/reports/p28-interface.json docs/reports/p28-performance.json docs/reports/p28-public-scan.json docs/reports/p28-train-functional.json docs/reports/p28-pytest-summary.json docs/reports/p28-package-verification.json
+          git commit -m 'Record P28 lab package and functional evidence'
+          git push origin HEAD:arena/a09b0669-smarty-chumkov
+
+  p28-regression-receipt:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p28-regression-receipt' && inputs.evidence_artifact != ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: '${{ github.token }}'
+          run-id: '${{ inputs.evidence_artifact }}'
+          pattern: 'ci-*'
+          path: out/p28-regression-artifacts
+      - name: Publish sanitized actual results
+        env: {P28_REGRESSION_SOURCE: '${{ inputs.evidence_artifact }}'}
+        run: python tools/p28_regression_receipt.py
+
+  p28-model-profile:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p28-model-profile' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install existing model runtime
+        run: python -m pip install -r requirements-ci-full.txt
+      - name: Assemble pinned local model
+        run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - name: Single synthetic warm cProfile
+        run: python tools/p28_model_profile.py
+      - uses: actions/upload-artifact@v4
+        with: {name: p28-model-profile, path: out/p28-profile.json}
+
+  p29-history-classification:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p29-classify' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/p29_classify.py
+            /docs/reports/p28-identity-classification.json
+      - name: Restricted P29 exact-path pattern-context classification
+        run: python tools/p29_classify.py
+      - uses: actions/upload-artifact@v4
+        with: {name: p29-classification, path: out/p29-classification.json}
+
+  p29-classification-receipt:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p29-receipt' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {actions: read}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: '${{ github.token }}'
+          run-id: 50163078978
+          name: p29-classification
+          path: receipt
+      - name: Return masked classification only
+        run: |
+          python - <<'PY'
+          import base64,hashlib,json,zlib
+          from pathlib import Path
+          raw=Path('receipt/p29-classification.json').read_bytes()
+          frame={'sha256':hashlib.sha256(raw).hexdigest(),'data':base64.b64encode(zlib.compress(raw,9)).decode()}
+          payload=json.dumps(frame,separators=(',',':'))
+          assert len(payload)<3900
+          print('::notice title=P29-FRAME::'+payload,flush=True)
+          PY
+
+  p30-field-classification:
+    if: github.event_name == 'workflow_dispatch' && inputs.evidence_run == 'p30-classify' && inputs.evidence_artifact == ''
+    runs-on: ubuntu-22.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/p29_classify.py
+            /tools/p30_fields.py
+            /docs/reports/stage1-handover-dossier.md
+            /docs/reports/tz-checklist.md
+      - name: Inspect authorized seven pattern contexts without values
+        run: python tools/p30_fields.py

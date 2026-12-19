@@ -1,0 +1,54 @@
+name: v6-contract40-existing-audit-JUnit-diagnostic-only
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-contract40-audit-fixture-diagnostic.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  read-existing-authored-JUnit-only:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Bind authored-only failed prerequisite; artifact/model audit was skipped
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          def api(p): return json.loads(subprocess.check_output(['gh','api','repos/Igorr112323/Smarty_Chumkov/'+p]))
+          r=api('actions/runs/47555846351')
+          assert r['status']=='completed' and r['conclusion']=='failure' and r['run_attempt']==1
+          assert r['head_sha']=='9464776a9bd63147b3e13acfcea747fcf5a463c1'
+          a=api('actions/artifacts/15948195694')
+          assert not a['expired'] and a['workflow_run']['id']==47555846351
+          assert a['name']=='v6-contract40-existing-selection-audit'
+          assert a['digest']=='sha256:49987b5d67efe39501fa7ec077957130f2f79152b217911766926dc5dc250eba'
+          j=next(j for j in api('actions/runs/47555846351/jobs')['jobs'] if j['id']==145785760867)
+          assert all(s['conclusion']=='skipped' for s in j['steps'] if s['name'] in ('Run actions/download-artifact@v4','Read-only existing fit/refit/file hashes and abandoned projected-head shapes'))
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47555846351'
+          artifact-ids: '15948195694'
+          merge-multiple: true
+          path: out/existing-audit-authored
+      - name: Parse original authored JUnit, never rerun tests, model artifact or fits
+        run: python tools/authored_failure_v6.py --junit out/existing-audit-authored/unit.xml --source-run 47555846351 --out out/audit-authored-diagnostic/v6-contract40-fixtures.json
+      - name: Publish original authored failure traces only
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/audit-authored-diagnostic --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-contract40-audit-authored-existing-JUnit
+          path: out/audit-authored-diagnostic/
+          if-no-files-found: error

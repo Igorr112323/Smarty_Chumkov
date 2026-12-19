@@ -1,2 +1,21 @@
 Dataset/7_ruscibench/ru_sci_bench_ru.parquet filter=lfs diff=lfs merge=lfs -text
 Dataset/2_rushallu_rag_pairs/ruscibench-train-rag.parquet filter=lfs diff=lfs merge=lfs -text
+
+# Runtime JSON is byte-pinned by CI. Windows checkout must not rewrite it.
+# Keep packaged Python sources identical across build hosts as well.
+spanver/**/*.json text eol=lf
+spanver/**/*.py text eol=lf
+
+# Exact approved RusLawOD metadata regression bytes (CRLF is part of the SHA).
+tests/fixtures/v7-wave6/ruslawod-*.txt -text
+
+# Frozen protocol inputs, byte-identical on Windows
+data/*.json text eol=lf
+data/*.md text eol=lf
+artifacts/*.jsonl -text
+package.sha256 text eol=lf
+
+# Byte-identical release overrides for the Windows ZIP and support files.
+delivery117812/**/*.py text eol=lf
+delivery117812/**/*.json text eol=lf
+delivery117812/package.sha256 text eol=lf

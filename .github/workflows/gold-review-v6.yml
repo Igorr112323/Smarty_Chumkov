@@ -1,0 +1,67 @@
+name: v6-blind-gold-review
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: preflight
+      bundle_manifest:
+        type: string
+        default: data/reviews/v6/manifest.json
+permissions:
+  contents: read
+  actions: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  review:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REVIEW_MODE: ${{ inputs.mode }}
+      REVIEW_BUNDLE: ${{ inputs.bundle_manifest }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-paired.txt
+      - name: Existing mechanical regressions plus authored review integrity tests, no candidate blind inference
+        run: |
+          python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/v6-gold-review/unit.xml
+          python tools/summarize_feature_tests.py --junit out/v6-gold-review/unit.xml --out out/v6-gold-review/feature-semantics.json
+      - name: Preflight is public metadata ONLY, not completed gold review
+        if: inputs.mode == 'preflight'
+        run: python tools/review_gold_v6.py --mode preflight
+      - name: Rebuild only original approved TRAIN/VAL, never held, for an existing supplied review bundle
+        if: inputs.mode != 'preflight'
+        run: |
+          test "$REVIEW_MODE" = compare -o "$REVIEW_MODE" = propose
+          test -f "$REVIEW_BUNDLE"
+          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Validate original locks and two sealed passes, agreement and optional complete arbitration
+        if: inputs.mode != 'preflight'
+        run: python tools/review_gold_v6.py --mode "$REVIEW_MODE" --bundle-manifest "$REVIEW_BUNDLE"
+      - name: Publish aggregate status only; no proposal/dataset auto-approval
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/v6-gold-review --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-gold-review
+          path: out/v6-gold-review/
+          retention-days: 90
+          if-no-files-found: error

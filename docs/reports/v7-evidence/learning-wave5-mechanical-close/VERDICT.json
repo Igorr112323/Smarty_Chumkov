@@ -1,0 +1,323 @@
+{
+  "VAL_authorized": false,
+  "above_0_45": false,
+  "best_bounded_arm": {
+    "SpanF1": 0.36649214659685864,
+    "arm": "gbm-small__fpr_budget",
+    "conditional_CI95": {
+      "SpanF1": [
+        0.30123382418563144,
+        0.4297082228116711
+      ],
+      "tokenFPR": [
+        0.24666006497701992,
+        0.36816686780334446
+      ]
+    },
+    "contract_point_met": false,
+    "eligible_at_actual_FPR_le_0_40": true,
+    "lane": "gbm-small",
+    "metrics": {
+      "formulas": {
+        "f1": "2*TP/(2*TP+FP+FN)",
+        "fpr": "FP/(FP+TN)",
+        "precision": "TP/(TP+FP)",
+        "recall": "TP/(TP+FN)",
+        "zero_denominator": 0
+      },
+      "fpr": 0.199438202247191,
+      "fragment_candidate_level": {
+        "candidate_universe_size": 5754,
+        "denominators": {
+          "f1": 566,
+          "fpr": 5352,
+          "precision": 164,
+          "recall": 402
+        },
+        "f1": 0.2332155477031802,
+        "fn": 336,
+        "fp": 98,
+        "fpr": 0.018310911808669655,
+        "out_of_universe_predictions": 5,
+        "precision": 0.4024390243902439,
+        "recall": 0.16417910447761194,
+        "tn": 5254,
+        "tp": 66,
+        "universe_version": "audit-candidates-v1"
+      },
+      "iou_threshold": 0.5,
+      "legacy_pair_level": {
+        "denominators": {
+          "f1": 336,
+          "fpr": 356,
+          "precision": 141,
+          "recall": 195
+        },
+        "f1": 0.4166666666666667,
+        "fn": 125,
+        "fp": 71,
+        "fpr": 0.199438202247191,
+        "precision": 0.49645390070921985,
+        "recall": 0.358974358974359,
+        "tn": 285,
+        "tp": 70
+      },
+      "n_neg_pairs": 356,
+      "n_pairs": 551,
+      "n_pairs_with_spans": 195,
+      "pair_existence": {
+        "denominators": {
+          "f1": 364,
+          "fpr": 356,
+          "precision": 169,
+          "recall": 195
+        },
+        "f1": 0.5384615384615384,
+        "fn": 97,
+        "fp": 71,
+        "fpr": 0.199438202247191,
+        "precision": 0.5798816568047337,
+        "recall": 0.5025641025641026,
+        "tn": 285,
+        "tp": 98
+      },
+      "pair_level": {
+        "denominators": {
+          "f1": 336,
+          "fpr": 356,
+          "precision": 141,
+          "recall": 195
+        },
+        "f1": 0.4166666666666667,
+        "fn": 125,
+        "fp": 71,
+        "fpr": 0.199438202247191,
+        "precision": 0.49645390070921985,
+        "recall": 0.358974358974359,
+        "tn": 285,
+        "tp": 70
+      },
+      "protocol_version": "1.0.0",
+      "span_level": {
+        "denominators": {
+          "f1": 382,
+          "fpr": null,
+          "precision": 169,
+          "recall": 213
+        },
+        "f1": 0.36649214659685864,
+        "fn": 143,
+        "fp": 99,
+        "fpr": null,
+        "precision": 0.41420118343195267,
+        "recall": 0.3286384976525822,
+        "tn": null,
+        "tp": 70
+      },
+      "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+      "token_level": {
+        "denominators": {
+          "f1": 15743,
+          "fpr": 13440,
+          "precision": 8347,
+          "recall": 7396
+        },
+        "f1": 0.5349679222511593,
+        "fn": 3185,
+        "fp": 4136,
+        "fpr": 0.30773809523809526,
+        "precision": 0.5044926320833832,
+        "recall": 0.5693618171984857,
+        "tn": 9304,
+        "tp": 4211
+      },
+      "tokenization": {
+        "coverage": "either token endpoint inside inclusive span",
+        "pattern": "\\S+"
+      },
+      "type_accuracy": 0.4,
+      "type_correct": 28
+    },
+    "specification": {
+      "base_arm": "gbm-small__fpr_budget",
+      "calibration_budget": 0.4,
+      "category": "new-wave5-lever",
+      "decoder_family": "no_unit_merge",
+      "eligible_for_final_ensemble": true,
+      "geometry": "native",
+      "human_review_pending": false,
+      "objective": "fpr_budget",
+      "selection_role": "primary",
+      "source": "gbm-small"
+    },
+    "tokenFPR": 0.30773809523809526
+  },
+  "collector_sha256": "d778e33a665f4fd3bed8ab16cd9b0ec388bde7f8708901d8bccd3c675aa14c52",
+  "complete_wave5": true,
+  "data_signal_bottleneck_is_explanatory_hypothesis_pending_wave6_diagnostics": true,
+  "frozen_TV0_control": {
+    "SpanF1": 0.36923076923076925,
+    "arm": "stack_native_stronger_inner_OOF__no_unit_merge__fpr_budget",
+    "conditional_CI95": {
+      "SpanF1": [
+        0.3036649214659686,
+        0.43271767810026385
+      ],
+      "tokenFPR": [
+        0.2535175221060522,
+        0.3732990094055419
+      ]
+    },
+    "contract_point_met": false,
+    "eligible_at_actual_FPR_le_0_40": true,
+    "lane": "gold-e6-tv0",
+    "metrics": {
+      "formulas": {
+        "f1": "2*TP/(2*TP+FP+FN)",
+        "fpr": "FP/(FP+TN)",
+        "precision": "TP/(TP+FP)",
+        "recall": "TP/(TP+FN)",
+        "zero_denominator": 0
+      },
+      "fpr": 0.22752808988764045,
+      "fragment_candidate_level": {
+        "candidate_universe_size": 5754,
+        "denominators": {
+          "f1": 576,
+          "fpr": 5352,
+          "precision": 174,
+          "recall": 402
+        },
+        "f1": 0.24305555555555555,
+        "fn": 332,
+        "fp": 104,
+        "fpr": 0.01943198804185351,
+        "out_of_universe_predictions": 3,
+        "precision": 0.40229885057471265,
+        "recall": 0.17412935323383086,
+        "tn": 5248,
+        "tp": 70,
+        "universe_version": "audit-candidates-v1"
+      },
+      "iou_threshold": 0.5,
+      "legacy_pair_level": {
+        "denominators": {
+          "f1": 348,
+          "fpr": 356,
+          "precision": 153,
+          "recall": 195
+        },
+        "f1": 0.41379310344827586,
+        "fn": 123,
+        "fp": 81,
+        "fpr": 0.22752808988764045,
+        "precision": 0.47058823529411764,
+        "recall": 0.36923076923076925,
+        "tn": 275,
+        "tp": 72
+      },
+      "n_neg_pairs": 356,
+      "n_pairs": 551,
+      "n_pairs_with_spans": 195,
+      "pair_existence": {
+        "denominators": {
+          "f1": 372,
+          "fpr": 356,
+          "precision": 177,
+          "recall": 195
+        },
+        "f1": 0.5161290322580645,
+        "fn": 99,
+        "fp": 81,
+        "fpr": 0.22752808988764045,
+        "precision": 0.5423728813559322,
+        "recall": 0.49230769230769234,
+        "tn": 275,
+        "tp": 96
+      },
+      "pair_level": {
+        "denominators": {
+          "f1": 348,
+          "fpr": 356,
+          "precision": 153,
+          "recall": 195
+        },
+        "f1": 0.41379310344827586,
+        "fn": 123,
+        "fp": 81,
+        "fpr": 0.22752808988764045,
+        "precision": 0.47058823529411764,
+        "recall": 0.36923076923076925,
+        "tn": 275,
+        "tp": 72
+      },
+      "protocol_version": "1.0.0",
+      "span_level": {
+        "denominators": {
+          "f1": 390,
+          "fpr": null,
+          "precision": 177,
+          "recall": 213
+        },
+        "f1": 0.36923076923076925,
+        "fn": 141,
+        "fp": 105,
+        "fpr": null,
+        "precision": 0.4067796610169492,
+        "recall": 0.3380281690140845,
+        "tn": null,
+        "tp": 72
+      },
+      "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+      "token_level": {
+        "denominators": {
+          "f1": 16038,
+          "fpr": 13440,
+          "precision": 8642,
+          "recall": 7396
+        },
+        "f1": 0.5525626636737748,
+        "fn": 2965,
+        "fp": 4211,
+        "fpr": 0.3133184523809524,
+        "precision": 0.5127285350613284,
+        "recall": 0.5991076257436452,
+        "tn": 9229,
+        "tp": 4431
+      },
+      "tokenization": {
+        "coverage": "either token endpoint inside inclusive span",
+        "pattern": "\\S+"
+      },
+      "type_accuracy": 0.375,
+      "type_correct": 27
+    },
+    "specification": {
+      "base_arm": "stack_native_stronger_inner_OOF__no_unit_merge__fpr_budget",
+      "calibration_budget": 0.4,
+      "category": "stacking",
+      "decoder_family": "no_unit_merge",
+      "eligible_for_final_ensemble": true,
+      "geometry": "native",
+      "objective": "fpr_budget",
+      "selection_role": "primary",
+      "source": "stack_native_stronger_inner_OOF"
+    },
+    "tokenFPR": 0.3133184523809524
+  },
+  "held_authorized": false,
+  "negative_ensemble_results_are_observed_NOT_proof_of_identical_errors": true,
+  "provenance": {
+    "actor": "Igorr112323",
+    "created_utc": "2026-12-13T20:38:27.351319+00:00",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+    "run_attempt": "1",
+    "run_id": "49159935438",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49159935438",
+    "runner_sha": "49f4ed128e9a0feae24ae6610bea781a2acdc64b",
+    "sha": "49f4ed128e9a0feae24ae6610bea781a2acdc64b"
+  },
+  "schema": "v7-wave5-actual-FULL5-verdict-v1",
+  "strictly_above_0_372": false
+}

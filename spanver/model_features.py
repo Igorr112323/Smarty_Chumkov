@@ -1,14 +1,15 @@
 import hashlib
 import json
 import math
+import pickle
 from pathlib import Path
 
 from . import local_model
+from .claims import candidate_spans
 
 from .module import (
     LONG_ANSWER,
     SENTENCE_RE,
-    candidate_spans,
     document_context,
     feature_vector,
     score,
@@ -16,7 +17,11 @@ from .module import (
     tokens,
 )
 
-MODEL_NAME = "ai-forever/ruSciBERT"
+# Bind an encoder to all weights/config/tokenizer bytes, never to a claimed
+# pretrained brand or a directory name. Changing feature semantics requires a
+# new schema; the existing aggregate features are still NOT M9-accepted.
+ENCODER_ID_VERSION = "encoder-bundle-v1"
+FEATURE_SCHEMA_VERSION = "token-five-v2"
 MAX_MODEL_CANDIDATES = 50
 TOP_SEGMENTS = 2
 SEGMENT_TOKENS = 256
@@ -68,24 +73,38 @@ def weights_files(directory):
     path = Path(directory)
     if not path.is_dir():
         raise ModelUnavailable(f"веса не найдены: {path}")
+    if path.is_symlink() or any(parent.is_symlink() for parent in path.parents):
+        raise ModelUnavailable("encoder bundle directory/parents must not be symlinks")
     local = path / local_model.LOCAL_FILE
-    if local.is_file():
-        return [local]
-    files = sorted(item for item in path.iterdir() if item.is_file() and item.suffix in WEIGHT_SUFFIXES)
-    config = path / "config.json"
-    if not config.is_file() or not files:
-        raise ModelUnavailable(f"веса не найдены: {path}")
-    return [config] + files
+    if local.exists():
+        files = [local]  # config/vocabulary are inside this checkpoint
+    else:
+        weights = [item for item in path.iterdir() if item.suffix in WEIGHT_SUFFIXES]
+        config = path / "config.json"
+        if not config.is_file() or not weights:
+            raise ModelUnavailable(f"веса не найдены: {path}")
+        # Include every supported tokenizer input and shard index, not just
+        # tensors. A changed vocabulary/config is a different encoder bundle.
+        tokenizer_names = ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json",
+                           "vocab.txt", "vocab.json", "merges.txt", "tokenizer.model", "spiece.model", "sentencepiece.bpe.model")
+        indexes = ("pytorch_model.bin.index.json", "model.safetensors.index.json")
+        files = [config, *weights, *(path / name for name in (*tokenizer_names, *indexes)
+                                     if (path / name).exists() or (path / name).is_symlink())]
+    if any(item.is_symlink() or not item.is_file() for item in files):
+        raise ModelUnavailable("encoder bundle requires regular non-symlink files")
+    return sorted(set(files), key=lambda item: item.name)
 
 
 def weights_sha(directory):
-    digest = hashlib.sha256()
+    manifest = {}
     for path in weights_files(directory):
-        digest.update(path.name.encode("utf-8"))
+        digest = hashlib.sha256()
         with open(path, "rb") as handle:
             for block in iter(lambda: handle.read(1024 * 1024), b""):
                 digest.update(block)
-    return digest.hexdigest()
+        manifest[path.name] = digest.hexdigest()
+    raw = json.dumps({"schema": ENCODER_ID_VERSION, "files_sha256": manifest}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def load_local(directory):
@@ -93,8 +112,8 @@ def load_local(directory):
         torch, model, tokenizer, config, sha = local_model.load(directory)
     except FileNotFoundError as error:
         raise ModelUnavailable(str(error)) from error
-    except RuntimeError as error:
-        raise ModelUnavailable(str(error)) from error
+    except (RuntimeError, ValueError, KeyError, TypeError, EOFError, pickle.UnpicklingError) as error:
+        raise ModelUnavailable("local encoder checkpoint is invalid or unsafe") from error
 
     def encode(segment_text, fragment_text, segment_limit, fragment_limit):
         return local_model.encode(tokenizer, segment_text, fragment_text, segment_limit, fragment_limit)
@@ -110,7 +129,9 @@ def load_local(directory):
         "model": model,
         "tokenizer": tokenizer,
         "config": config,
-        "sha": sha,
+        "sha": weights_sha(directory),
+        "checkpoint_sha256": sha,
+        "encoder_id_version": ENCODER_ID_VERSION,
         "name": f"{local_model.MODEL_NAME}:{config['dim']}x{config['layers']}",
         "kind": "local",
         "encode": encode,
@@ -126,8 +147,11 @@ def load_hf(directory):
     except ImportError as error:
         raise ModelUnavailable("transformers не установлен") from error
     weights_files(directory)
-    tokenizer = AutoTokenizer.from_pretrained(str(directory), local_files_only=True)
-    model = AutoModel.from_pretrained(str(directory), local_files_only=True, attn_implementation="eager")
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(str(directory), local_files_only=True)
+        model = AutoModel.from_pretrained(str(directory), local_files_only=True, attn_implementation="eager")
+    except (OSError, ValueError, RuntimeError) as error:
+        raise ModelUnavailable("HF encoder/tokenizer cannot be loaded from the local bundle") from error
     model.eval()
     for parameter in model.parameters():
         parameter.requires_grad_(False)
@@ -161,7 +185,8 @@ def load_hf(directory):
         "model": model,
         "tokenizer": tokenizer,
         "sha": weights_sha(directory),
-        "name": MODEL_NAME,
+        "encoder_id_version": ENCODER_ID_VERSION,
+        "name": f"hf-architecture:{model.config.model_type}",
         "kind": "hf",
         "encode": encode,
         "forward": forward,
@@ -334,25 +359,31 @@ def pair_features(bundle, answer, document, limit=MAX_MODEL_CANDIDATES):
     doc = document or ""
     pieces, stems = index_chunks(doc)
     document_tokens, document_stems, document_ngrams = document_context(doc)
+    token_rows = answer_token_features(bundle, text, doc)
     rows = []
     for start, end, fragment in select_candidates(text, doc, limit):
         values, support = feature_vector(
             fragment, len(text), document_tokens, False, document_stems, document_ngrams, start, len(doc)
         )
-        attention = fragment_attention(bundle, fragment, pieces, stems)
+        selected = [row for row in token_rows if row['start'] <= end and row['end'] >= start]
+        attention = {'share': [row['values'][0] for row in selected],
+                     'entropy': [row['values'][1] for row in selected],
+                     'cos': [row['values'][2] for row in selected]} if selected else None
+        overlap = sum(row['values'][3] for row in selected) / max(1, len(selected))
+        uncertainty = sum(row['values'][4] for row in selected) / max(1, len(selected))
         rows.append(
             {
                 "start": start,
                 "end": end,
                 "support": round(support, 6),
-                "values": [round(value, 6) for value in head_vector(attention, values[4], values[2], score(values))],
+                "values": [round(value, 6) for value in head_vector(attention, overlap, uncertainty, score(values))],
             }
         )
     return rows
 
 
 def cache_key(pair_id, sha):
-    return f"{pair_id}|{sha[:16]}"
+    return f"{pair_id}|{FEATURE_SCHEMA_VERSION}|{sha}"
 
 
 def read_cache(path=CACHE_FILE):
@@ -376,3 +407,86 @@ def write_cache(rows, path=CACHE_FILE):
         for key in sorted(rows):
             handle.write(json.dumps(rows[key], ensure_ascii=False) + "\n")
     return target
+
+
+# Offsets below refer to original answer characters, end inclusive. These are
+# encoder subword tokens, not the frozen evaluator's whitespace tokens. Three
+# channels are transformer-derived; overlap and epistemic cues are explicitly
+# lexical. They are not probabilities of hallucination or AI authorship.
+def lexical_token_channels(answer, document, offsets):
+    from .module import TOKEN_RE, UNCERTAINTY_WORDS, normalize
+    import re
+    document_words = set(tokens(document))
+    words = [(m.start(), m.end(), float(normalize(m.group()) in document_words))
+             for m in TOKEN_RE.finditer(answer)]
+    expression = re.compile(r'(?<!\w)(?:' + '|'.join(re.escape(cue) for cue in UNCERTAINTY_WORDS) + r')(?!\w)', re.I)
+    cues = [(m.start(), m.end()) for m in expression.finditer(answer)]
+    # Whole-word support, not subword/vocabulary coincidences and not the
+    # number_missing or stem_support aggregate vector indices.
+    result = []
+    for start, stop in offsets:
+        overlap = max((value for left, right, value in words if left < stop and start < right), default=0.0)
+        uncertain = float(any(left < stop and start < right for left, right in cues))
+        result.append((overlap, uncertain))
+    return result
+
+
+def answer_token_features(bundle, answer, document):
+    """Exactly five channels for EVERY answer encoder-token; no answer truncation.
+
+    Fixed non-overlapping answer windows; retrieve up to two document segments
+    for each window and choose max mean cosine. Document chunks and their
+    truncation, and answer windows, are part of the versioned feature schema.
+    Empty documents produce zero document attention/cosine/overlap, not NaN.
+    No global user-text feature cache and no legacy fitted cache is used.
+    """
+    tokenizer = bundle['tokenizer']
+    if bundle['kind'] == 'local':
+        encoded_chars = [(tokenizer.index.get(char, tokenizer.unk_id), (i, i+1))
+                         for i, original in enumerate(answer) for char in original.lower()]
+        ids = [item[0] for item in encoded_chars]
+        offsets = [item[1] for item in encoded_chars]
+        cls_id, sep_id = tokenizer.cls_id, tokenizer.sep_id
+    else:
+        encoded = tokenizer(answer, add_special_tokens=False, return_offsets_mapping=True, truncation=False)
+        ids, offsets = encoded['input_ids'], encoded['offset_mapping']
+        cls_id, sep_id = tokenizer.cls_token_id, tokenizer.sep_token_id
+    if not ids:
+        return []
+    pieces, stems = index_chunks(document)
+    lexical = lexical_token_channels(answer, document, offsets)
+    torch = bundle['torch']
+    rows = []
+    for begin in range(0, len(ids), FRAGMENT_TOKENS):
+        end = min(len(ids), begin + FRAGMENT_TOKENS)
+        fragment = answer[offsets[begin][0]:offsets[end-1][1]]
+        best = None
+        for index in retrieve(fragment, pieces, stems):
+            doc_ids = (tokenizer.ids(pieces[index], SEGMENT_TOKENS) if bundle['kind'] == 'local' else
+                       tokenizer(pieces[index], add_special_tokens=False, truncation=True, max_length=SEGMENT_TOKENS)['input_ids'])
+            if not doc_ids:
+                continue
+            sequence = [cls_id] + doc_ids + [sep_id] + ids[begin:end] + [sep_id]
+            doc_start, doc_stop = 1, 1 + len(doc_ids)
+            answer_start, answer_stop = doc_stop + 1, doc_stop + 1 + end - begin
+            attentions, hidden = bundle['forward'](sequence)
+            matrix = torch.stack([layer[0].mean(dim=0) for layer in attentions[-ATTENTION_LAYERS:]]).mean(dim=0)
+            doc_matrix = matrix[answer_start:answer_stop, doc_start:doc_stop]
+            share = doc_matrix.sum(dim=1).clamp(0.0, 1.0)
+            distribution = doc_matrix / doc_matrix.sum(dim=1, keepdim=True).clamp_min(1e-12)
+            entropy = -(distribution * distribution.clamp_min(1e-12).log()).sum(dim=1)
+            entropy = (entropy / math.log(len(doc_ids))).clamp(0.0, 1.0) if len(doc_ids) > 1 else torch.zeros_like(share)
+            cosine = torch.nn.functional.cosine_similarity(hidden[answer_start:answer_stop], hidden[doc_start:doc_stop].mean(dim=0).unsqueeze(0), dim=1).clamp(-1.0, 1.0)
+            values = list(zip(share.tolist(), entropy.tolist(), cosine.tolist()))
+            quality = sum(row[2] for row in values) / len(values)
+            if best is None or quality > best[0]:
+                best = quality, values
+        neural = best[1] if best else [(0.0, 0.0, 0.0)] * (end - begin)
+        for index, channels in zip(range(begin, end), neural):
+            start, stop = offsets[index]
+            if stop <= start:
+                raise ModelUnavailable('answer tokenizer returned a zero-width token')
+            rows.append({'start': start, 'end': stop-1, 'values': [round(float(v), 6) for v in (*channels, *lexical[index])]})
+    if len(rows) != len(ids):
+        raise ModelUnavailable('not all answer tokens received five channels')
+    return rows

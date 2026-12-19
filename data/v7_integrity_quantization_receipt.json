@@ -1,0 +1,319 @@
+{
+  "schema": "v7-integrity-quantization-terminal-receipt-v1",
+  "registration": "v7-integrity-001",
+  "run_id": 47686089126,
+  "head_sha": "1683d263c3d57172a9ce45976353242eb078b3d5",
+  "run_attempt": 1,
+  "workflow_path": ".github/workflows/v7-pilot-log-diagnostic.yml",
+  "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47686089126",
+  "conclusion": "success",
+  "plan_sha256": "2f1b8e7f393cecaaea5ce6d25fe6ecfe800858dfe3f05e48612e2cfddc084207",
+  "aggregate_authenticated": true,
+  "reports": {
+    "small": {
+      "path": "docs/reports/v7-evidence/integrity-001-quantization-small.json",
+      "sha256": "ed8530eb84cfaceca23710324dd80bb68b1d8a65f5335b1ea184c449f624f128",
+      "execution_complete": true,
+      "all_pass": true,
+      "relevant_instruction_flags": [
+        "avx",
+        "avx2",
+        "sse4_1"
+      ],
+      "cases_by_variant": {
+        "QInt8_reduce_range": [
+          {
+            "batch": 1,
+            "length": 64,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 0.21258777379989624,
+              "max_abs_probability_delta": 0.03691019117832184,
+              "mean_abs_probability_delta": 0.014867720194160938,
+              "positions": 30
+            },
+            "all_position_max_probability_delta": 0.04013778269290924
+          },
+          {
+            "batch": 2,
+            "length": 128,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 0.3608165681362152,
+              "max_abs_probability_delta": 0.0789431631565094,
+              "mean_abs_probability_delta": 0.02489066869020462,
+              "positions": 122
+            },
+            "all_position_max_probability_delta": 0.08059811592102051
+          },
+          {
+            "batch": 1,
+            "length": 256,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 0.3539953827857971,
+              "max_abs_probability_delta": 0.07534903287887573,
+              "mean_abs_probability_delta": 0.027987593784928322,
+              "positions": 126
+            },
+            "all_position_max_probability_delta": 0.1218993067741394
+          }
+        ],
+        "QUInt8_full_range": [
+          {
+            "batch": 1,
+            "length": 64,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 0.21499678492546082,
+              "max_abs_probability_delta": 0.03867204487323761,
+              "mean_abs_probability_delta": 0.01629037782549858,
+              "positions": 30
+            },
+            "all_position_max_probability_delta": 0.045007526874542236
+          },
+          {
+            "batch": 2,
+            "length": 128,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 0.9166474342346191,
+              "max_abs_probability_delta": 0.12321259081363678,
+              "mean_abs_probability_delta": 0.027459997683763504,
+              "positions": 122
+            },
+            "all_position_max_probability_delta": 0.12321259081363678
+          },
+          {
+            "batch": 1,
+            "length": 256,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 0.4036710858345032,
+              "max_abs_probability_delta": 0.065670907497406,
+              "mean_abs_probability_delta": 0.028251977637410164,
+              "positions": 126
+            },
+            "all_position_max_probability_delta": 0.12383009493350983
+          }
+        ],
+        "stored_parent_QInt8": [
+          {
+            "batch": 1,
+            "length": 64,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 1.5075340270996094,
+              "max_abs_probability_delta": 0.20492815971374512,
+              "mean_abs_probability_delta": 0.10722736269235611,
+              "positions": 30
+            },
+            "all_position_max_probability_delta": 0.2652324438095093
+          },
+          {
+            "batch": 2,
+            "length": 128,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 1.8160878419876099,
+              "max_abs_probability_delta": 0.3244924545288086,
+              "mean_abs_probability_delta": 0.13329139351844788,
+              "positions": 122
+            },
+            "all_position_max_probability_delta": 0.3244924545288086
+          },
+          {
+            "batch": 1,
+            "length": 256,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 1.5761343240737915,
+              "max_abs_probability_delta": 0.17338120937347412,
+              "mean_abs_probability_delta": 0.11773380637168884,
+              "positions": 126
+            },
+            "all_position_max_probability_delta": 0.2681439220905304
+          }
+        ]
+      }
+    },
+    "base": {
+      "path": "docs/reports/v7-evidence/integrity-001-quantization-base.json",
+      "sha256": "598e1c2903de8fa8d7f68bd60f0512079f457c642b7d2c548499f8dfce3738eb",
+      "execution_complete": true,
+      "all_pass": true,
+      "relevant_instruction_flags": [
+        "avx",
+        "avx2",
+        "avx512_vnni",
+        "avx512bw",
+        "avx512f",
+        "sse4_1"
+      ],
+      "cases_by_variant": {
+        "QInt8_reduce_range": [
+          {
+            "batch": 1,
+            "length": 64,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 1.16694974899292,
+              "max_abs_probability_delta": 0.16339467465877533,
+              "mean_abs_probability_delta": 0.059942763298749924,
+              "positions": 30
+            },
+            "all_position_max_probability_delta": 0.19456931948661804
+          },
+          {
+            "batch": 2,
+            "length": 128,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 1,
+              "max_abs_logit_delta": 0.9060541391372681,
+              "max_abs_probability_delta": 0.16142064332962036,
+              "mean_abs_probability_delta": 0.04064713418483734,
+              "positions": 122
+            },
+            "all_position_max_probability_delta": 0.2525545358657837
+          },
+          {
+            "batch": 1,
+            "length": 256,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 2,
+              "max_abs_logit_delta": 2.5598042011260986,
+              "max_abs_probability_delta": 0.44216597080230713,
+              "mean_abs_probability_delta": 0.05465840920805931,
+              "positions": 126
+            },
+            "all_position_max_probability_delta": 0.44216597080230713
+          }
+        ],
+        "QUInt8_full_range": [
+          {
+            "batch": 1,
+            "length": 64,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 0.9882224798202515,
+              "max_abs_probability_delta": 0.15472504496574402,
+              "mean_abs_probability_delta": 0.051460910588502884,
+              "positions": 30
+            },
+            "all_position_max_probability_delta": 0.17283311486244202
+          },
+          {
+            "batch": 2,
+            "length": 128,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 3,
+              "max_abs_logit_delta": 1.2029500007629395,
+              "max_abs_probability_delta": 0.2697141170501709,
+              "mean_abs_probability_delta": 0.04613187536597252,
+              "positions": 122
+            },
+            "all_position_max_probability_delta": 0.2697141170501709
+          },
+          {
+            "batch": 1,
+            "length": 256,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 1,
+              "max_abs_logit_delta": 2.6091771125793457,
+              "max_abs_probability_delta": 0.3928343653678894,
+              "mean_abs_probability_delta": 0.04961365833878517,
+              "positions": 126
+            },
+            "all_position_max_probability_delta": 0.3928343653678894
+          }
+        ],
+        "stored_parent_QInt8": [
+          {
+            "batch": 1,
+            "length": 64,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 0,
+              "max_abs_logit_delta": 1.100077748298645,
+              "max_abs_probability_delta": 0.19844907522201538,
+              "mean_abs_probability_delta": 0.05587609484791756,
+              "positions": 30
+            },
+            "all_position_max_probability_delta": 0.19844907522201538
+          },
+          {
+            "batch": 2,
+            "length": 128,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 2,
+              "max_abs_logit_delta": 1.0064884424209595,
+              "max_abs_probability_delta": 0.2018214911222458,
+              "mean_abs_probability_delta": 0.04514290392398834,
+              "positions": 122
+            },
+            "all_position_max_probability_delta": 0.3358481228351593
+          },
+          {
+            "batch": 1,
+            "length": 256,
+            "active_answer": {
+              "binary_argmax_disagreements_NOT_accuracy": 4,
+              "max_abs_logit_delta": 2.911384344100952,
+              "max_abs_probability_delta": 0.5057544708251953,
+              "mean_abs_probability_delta": 0.05322277173399925,
+              "positions": 126
+            },
+            "all_position_max_probability_delta": 0.5057544708251953
+          }
+        ]
+      }
+    }
+  },
+  "parent_run_id": 47683498608,
+  "parent_optimizer_and_fp32_export_workload_repeated": false,
+  "jobs": [
+    {
+      "id": 146197813907,
+      "name": "fixtures",
+      "conclusion": "success"
+    },
+    {
+      "id": 146198240067,
+      "name": "quantization (small)",
+      "conclusion": "success"
+    },
+    {
+      "id": 146198240087,
+      "name": "quantization (base)",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16003083356,
+      "name": "v7-integrity-001-base-fixed-quantization-diagnostic",
+      "digest": "sha256:9d5b2d03320a94bdaf9f36aee0a8167105de85ad5848bf0695a5d92e325b9b34",
+      "size_in_bytes": 477936841
+    },
+    {
+      "id": 16002654538,
+      "name": "v7-integrity-001-authored-fixtures",
+      "digest": "sha256:73a7337fefc12ba56a3d254732155efd63583507084c9e2913ad55646fc6c65c",
+      "size_in_bytes": 2230
+    },
+    {
+      "id": 16002609671,
+      "name": "v7-integrity-001-small-fixed-quantization-diagnostic",
+      "digest": "sha256:7c8762e46aad9a6e8ba2adf2de14616f576e8d548cc9bc35973cd90fc1ef9bae",
+      "size_in_bytes": 169964776
+    }
+  ],
+  "new_backward_or_training_performed": false,
+  "corpus_opened": false,
+  "task_quality_acceptance": false,
+  "speed_or_ensemble_weight_acceptance": false,
+  "pilot_weights_for_task_initialization_authorized": false,
+  "runtime_candidate_selected": false,
+  "favorable_retry_authorized": false,
+  "base_probability_delta_resolved": false,
+  "saturation_as_sole_root_cause_proven": false
+}

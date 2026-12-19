@@ -1,0 +1,19 @@
+{
+  "schema": "v6-contract40-audit-authored-incident-v1",
+  "source_run": 47555846351,
+  "head_sha": "9464776a9bd63147b3e13acfcea747fcf5a463c1",
+  "tests": 17,
+  "failures": 1,
+  "skipped": 0,
+  "private_artifact_downloaded": false,
+  "model_operations_performed": false,
+  "diagnostic_run": 47555986312,
+  "diagnostic_report": "docs/reports/v6-contract40-evidence/audit-first-authored-failure.json",
+  "diagnostic_report_sha256": "2ce9d2724ba3fd04f67cbde698e5d80ef7b1090728a8c5419e3791488308bc70",
+  "test": "test_shapes_are_not_estimator_invocation_or_model_quality_counts",
+  "before": "assert absence of substring f1 in serialized object, including arbitrary hexadecimal SHA values",
+  "after": "assert absence of model-quality schema keys and exact rows/features/sha256 matrix-shape schema",
+  "reason": "hexadecimal SHA may contain f1 without being a metric; pure authored false-positive assertion, no audit algorithm/source numerical change",
+  "original_SELECT_repeated": false,
+  "original493pins_changed": false
+}

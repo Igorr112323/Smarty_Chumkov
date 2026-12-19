@@ -1,0 +1,72 @@
+Genuine bounded excerpts, transcribed from the complete externally fetched job log.
+Source: https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49411037555/job/152086415149
+Authenticated read-only API: /repos/Igorr112323/Smarty_Chumkov/actions/jobs/152086415149/logs
+Transport: HTTP 302 Location only/no-follow; direct external fetch, all chunks 0-7 read.
+Only the sections below are retained; setup/install/progress/cleanup omissions are not errors.
+No signed URL, token or credential is retained. Timestamps are literal source-log timestamps, not a statement of the local clock.
+Complete, unabridged ACTUAL record is in pre-fix-py310-clean-actual.txt.
+
+[Runner/platform and job identity: selected original lines]
+2026-12-14T22:40:17.5432899Z Current runner version: '2.338.2'
+2026-12-14T22:40:17.5466277Z ##[group]Operating System
+2026-12-14T22:40:17.5466898Z Ubuntu
+2026-12-14T22:40:17.5467498Z 22.04.5
+2026-12-14T22:40:17.5468012Z LTS
+2026-12-14T22:40:17.5469749Z Image: ubuntu-22.04
+2026-12-14T22:40:17.5470354Z Version: 20261207.385.1
+2026-12-14T22:40:18.6619378Z Complete job name: tests (3.10, clean)
+2026-12-14T22:40:19.0195901Z   ref: 8156061eb1edcc6ed3b7b94e24d2804a5d45a5f0
+2026-12-14T22:40:36.5146985Z Successfully set up CPython (3.10.22)
+2026-12-14T22:40:37.3910671Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-14T22:40:38.0182097Z SELECTED 125 whole files for clean; no global collection or deselection
+2026-12-14T22:40:49.0080236Z COLLECTED 1854 cases in 125 selected files; DESELECTED 0
+
+[Complete chronological traceback section, no failure omitted]
+2026-12-14T22:41:37.6240856Z =================================== FAILURES ===================================
+2026-12-14T22:41:37.6241655Z ______ test_only_committed_public_aggregates_and_static_sources_are_read _______
+2026-12-14T22:41:37.6242447Z tests/test_v7_span_mechanism_diagnostic.py:55: in test_only_committed_public_aggregates_and_static_sources_are_read
+2026-12-14T22:41:37.6243137Z     report = diagnostic.build()
+2026-12-14T22:41:37.6243555Z tools/v7_span_mechanism_diagnostic.py:143: in build
+2026-12-14T22:41:37.6243996Z     facts = source_facts(root)
+2026-12-14T22:41:37.6244426Z tools/v7_span_mechanism_diagnostic.py:106: in source_facts
+2026-12-14T22:41:37.6245227Z     assert 'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}' in fn('spanver/v7_inputs.py', 'nested_graph')
+2026-12-14T22:41:37.6246131Z E   AssertionError
+2026-12-14T22:41:37.6246595Z ____________ test_saved_aggregate_tampering_fails_before_a_decision ____________
+2026-12-14T22:41:37.6247406Z tests/test_v7_span_mechanism_diagnostic.py:81: in test_saved_aggregate_tampering_fails_before_a_decision
+2026-12-14T22:41:37.6248091Z     diagnostic.build()
+2026-12-14T22:41:37.6248491Z tools/v7_span_mechanism_diagnostic.py:143: in build
+2026-12-14T22:41:37.6248918Z     facts = source_facts(root)
+2026-12-14T22:41:37.6249331Z tools/v7_span_mechanism_diagnostic.py:106: in source_facts
+2026-12-14T22:41:37.6250055Z     assert 'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}' in fn('spanver/v7_inputs.py', 'nested_graph')
+2026-12-14T22:41:37.6250699Z E   AssertionError
+2026-12-14T22:41:37.6251211Z _____ test_missing_measurements_stay_null_and_anchors_are_not_pair_counts ______
+2026-12-14T22:41:37.6252176Z tests/test_v7_span_mechanism_diagnostic.py:85: in test_missing_measurements_stay_null_and_anchors_are_not_pair_counts
+2026-12-14T22:41:37.6253118Z     report = diagnostic.build(); folds = report['published_A_C_fold_metadata']
+2026-12-14T22:41:37.6253775Z tools/v7_span_mechanism_diagnostic.py:143: in build
+2026-12-14T22:41:37.6254252Z     facts = source_facts(root)
+2026-12-14T22:41:37.6254741Z tools/v7_span_mechanism_diagnostic.py:106: in source_facts
+2026-12-14T22:41:37.6255772Z     assert 'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}' in fn('spanver/v7_inputs.py', 'nested_graph')
+2026-12-14T22:41:37.6256460Z E   AssertionError
+2026-12-14T22:41:37.6256894Z ____________ test_bounded_aggregate_is_reproducible_without_scoring ____________
+2026-12-14T22:41:37.6257728Z tests/test_v7_span_mechanism_diagnostic.py:106: in test_bounded_aggregate_is_reproducible_without_scoring
+2026-12-14T22:41:37.6258507Z     raw = diagnostic.encode(diagnostic.build())
+2026-12-14T22:41:37.6258859Z tools/v7_span_mechanism_diagnostic.py:143: in build
+2026-12-14T22:41:37.6259179Z     facts = source_facts(root)
+2026-12-14T22:41:37.6259509Z tools/v7_span_mechanism_diagnostic.py:106: in source_facts
+2026-12-14T22:41:37.6260848Z     assert 'calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}' in fn('spanver/v7_inputs.py', 'nested_graph')
+2026-12-14T22:41:37.6261341Z E   AssertionError
+2026-12-14T22:41:37.6261747Z - generated xml file: /home/runner/work/Smarty_Chumkov/Smarty_Chumkov/out/ci/clean/unit.xml -
+2026-12-14T22:41:37.6262300Z =========================== short test summary info ============================
+2026-12-14T22:41:37.6262957Z FAILED tests/test_v7_span_mechanism_diagnostic.py::test_only_committed_public_aggregates_and_static_sources_are_read - AssertionError
+2026-12-14T22:41:37.6263765Z FAILED tests/test_v7_span_mechanism_diagnostic.py::test_saved_aggregate_tampering_fails_before_a_decision - AssertionError
+2026-12-14T22:41:37.6264678Z FAILED tests/test_v7_span_mechanism_diagnostic.py::test_missing_measurements_stay_null_and_anchors_are_not_pair_counts - AssertionError
+2026-12-14T22:41:37.6265802Z FAILED tests/test_v7_span_mechanism_diagnostic.py::test_bounded_aggregate_is_reproducible_without_scoring - AssertionError
+2026-12-14T22:41:37.6266440Z 4 failed, 1850 passed in 53.59s
+
+[The complete ACTUAL record follows in the separate referenced file; then these original exit/environment/artifact lines]
+2026-12-14T22:41:37.7904389Z ##[error]Process completed with exit code 1.
+2026-12-14T22:41:37.8326394Z Python 3.10.22
+2026-12-14T22:41:38.8996853Z SHA256 digest of uploaded artifact zip is 6d6bcea1146bf1a757c03665872b97dbed06f2915b6b03a0b00d101873cc18da
+2026-12-14T22:41:39.2362692Z Artifact ci-py3.10-clean has been successfully uploaded! Final size is 53657 bytes. Artifact ID is 16817112916
+
+Interpretation (not source-log text): ACTUAL reports collection_errors=0, deselected=0, junit_present=true, pytest_exit_code=1, actual_counts=1854 tests/1850 passed/4 failures/0 errors/0 skipped, all_pass=false. No ERROR or INTERNALERROR node exists in the complete log. Raw unit.xml/ZIP were not downloaded; the ZIP hash above is a source-reported ARTIFACT hash, not a locally verified log or ZIP hash.

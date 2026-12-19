@@ -1,0 +1,385 @@
+# SPDX-License-Identifier: MIT
+# Same wave6, missing-only mechanical recovery. No old scientific snapshot rewritten.
+name: V7 wave6 missing-only BSD metadata repair and shard6 retry
+run-name: ${{ github.event_name == 'push' && 'V7 wave6 recovery registration only / no scientific IO' || 'V7 wave6 missing-only recovery / BSD-MD5
+  and shard6 only' }}
+'on':
+  push:
+    branches:
+    - arena/a09b0669-smarty-chumkov
+    paths:
+    - .github/workflows/v7-wave6-recovery.yml
+  workflow_dispatch: null
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  GH_TOKEN: ${{ github.token }}
+  HF_HUB_OFFLINE: '0'
+  TRANSFORMERS_OFFLINE: '0'
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+  TORCHINDUCTOR_COMPILE_THREADS: '1'
+concurrency:
+  group: v7-wave6-missing-only-recovery-001
+  cancel-in-progress: false
+jobs:
+  registration_only:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    steps:
+    - run: echo 'Register recovery workflow only. No data, model, diagnostic, retry or scientific IO.'
+  admit:
+    name: Authenticate original202/146+7, actual failure diagnosis and adopt10 mixed heads
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Authored bootstrap, pseudo-label/drift, diagnostics, raw collector and real tiny gradients only
+      run: python -m pytest -q tests/test_v7_wave6_common.py tests/test_v7_wave6_self_training.py tests/test_v7_wave6_diagnostics.py tests/test_v7_common_collect.py
+        tests/test_v7_common_fit.py tests/test_v7_common_schedule.py tests/test_v7_common_artifacts.py tests/test_v7_legal_distortions.py tests/test_v7_legal_prepare.py
+        tests/test_v7_legal_source_policy.py tests/test_v7_legal_transport.py --junitxml=out/v7-next-common-wave/authored-tests.xml tests/test_v7_wave6_legal_metadata.py
+        tests/test_v7_wave6_recovery.py tests/test_v7_wave6_readonly_trace.py
+    - id: prepare
+      name: 'No replay: verify saved matrices/heads, exact old closure and new mechanical authority'
+      run: python tools/v7_wave6_recovery.py --stage admit
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave6-recovery-admission
+        path: 'out/v7-next-common-wave/public-prepare/
+
+          out/v7-next-common-wave/authored-tests.xml
+
+          out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/recovery-public/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    if: github.event_name == 'workflow_dispatch'
+  legal_source:
+    name: Approved original RusLawOD intake; both notices and six exclusions
+    needs:
+    - admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Release unused hosted toolchains, not repository/source data
+      run: 'sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+
+        df -h .'
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Approved original RusLawOD intake; both notices and six exclusions
+      run: python tools/v7_wave6_recovery.py --stage legal-source
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-legal-catalog
+        path: out/v7-next-common-wave/uploads/v7-common-legal-catalog
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_packets:
+    name: Own-A legal8k+8k, eight types, strict TV and quota; no padding
+    needs:
+    - legal_source
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Own-A legal8k+8k, eight types, strict TV and quota; no padding
+      run: python tools/v7_wave6_recovery.py --stage legal-packet --outer ${{ matrix.outer }} --node ${{ matrix.node }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-legal-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: out/v7-next-common-wave/uploads/v7-common-legal-packet-${{ matrix.outer }}-${{ matrix.node }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_fits:
+    name: Legal treatment and two matched controls, stateful own-A fit
+    needs:
+    - legal_packets
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+        lane:
+        - legal
+        - gold_repeat_control
+        - legal_clean_control
+    uses: ./.github/workflows/v7-wave6-recovery-fit-node.yml
+    with:
+      outer: ${{ matrix.outer }}
+      node: ${{ matrix.node }}
+      lane: ${{ matrix.lane }}
+  legal_meta:
+    name: Only own-A inner OOF meta; C-only frozen policies; unchanged T
+    needs:
+    - legal_fits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        lane:
+        - legal
+        - gold_repeat_control
+        - legal_clean_control
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Only own-A inner OOF meta; C-only frozen policies; unchanged T
+      run: python tools/v7_wave6_recovery.py --stage meta --outer ${{ matrix.outer }} --lane ${{ matrix.lane }}
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.science.outputs.artifact != ''
+      with:
+        name: ${{ steps.science.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.science.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_label6:
+    name: 'One authorized retry: ONLY failed shard6; same2605 pool and frozen strict Unicode offsets'
+    needs:
+    - admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Same original saved teachers and shard6 only; no input normalization or row dropping
+      run: python tools/v7_wave6_recovery.py --stage self-label --shard 6
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-self-labels-6
+        path: out/v7-next-common-wave/uploads/v7-common-self-labels-6
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave6-recovery-shard6-trace-and-partials
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/self-labels/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  adopted_audit:
+    name: 'Raw-only audit: adopt complete10 combinations and FULL5 consistency; zero model replay'
+    needs:
+    - admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - run: python tools/v7_wave6_recovery.py --stage adopted-audit
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-wave6-adopted-only-OOF
+        path: out/v7-next-common-wave/uploads/v7-common-wave6-adopted-only-OOF
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave6-recovery-adopted-audit-public
+        path: out/v7-next-common-wave/recovery-public/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave6-recovery-adopted-audit-failure
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  collect:
+    name: Actual combined raw collector; incomplete is FAIL, never a negative FULL5 verdict
+    needs:
+    - admit
+    - legal_meta
+    - self_label6
+    - adopted_audit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Actual raw-bound common FULL5, TP/FP/FN, table and verdict; VAL closed
+      run: python tools/v7_wave6_recovery.py --stage collect
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-wave6-OOF
+        path: out/v7-next-common-wave/uploads/v7-common-wave6-OOF
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-wave6-recovery-table-with-separate-consistency-line
+        path: out/v7-next-common-wave/recovery-public/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    if: always() && needs.admit.result == 'success'

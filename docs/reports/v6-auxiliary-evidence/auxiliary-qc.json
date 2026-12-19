@@ -1,0 +1,2842 @@
+{
+  "schema": "auxiliary-QC-isolation-v6-v1",
+  "version": "v6-auxiliary-research-1",
+  "provenance": {
+    "created_utc": "2026-12-05T09:12:20.542469+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47502932121",
+    "run_id": "47502932121",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "2ff5ed46cbf53374118c49f65cedc9786efcad14",
+    "runner_sha": "2ff5ed46cbf53374118c49f65cedc9786efcad14",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "parent": {
+    "data_version": "data-v4.1.0",
+    "approved_data_manifest_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+    "data_freeze_run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47175887634",
+    "training_data_sha256": {
+      "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+      "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+    },
+    "registry_manifest_sha256": "1dc4eed0b1db40bd2e1d8f6ce6048fbb6ed068445ec190d76fc0a3f0a62f7924",
+    "training_split": "train",
+    "selection_split": "val",
+    "protected_data_used_for_selection": false
+  },
+  "sources_manifest_sha256": "a23b2c728b26648d01253831c53d0db1e88d3a74765124dd0f56cda7a80063a7",
+  "sources": [
+    {
+      "path": "Dataset/1_rushallu_rag_gold/ruscibench-rag.csv",
+      "source_coordinate_convention": "span_substring_no_offsets",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human span strings in CSV answer field; named annotators not shipped",
+      "rights": "Apache-2.0 badge upstream; LICENSE file absent in upstream tree; underlying datasets retain rights",
+      "previous_use": "Human source spans; local gold and C1 clause expansion are distinct. All documents already used in historical gold.",
+      "sha256": "f44f10e574ce547f832f2215189e40e158d06be3dbeec712926f1c59df60375e",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 345,
+        "scoped_records": 345,
+        "unprotected_records": 221,
+        "repeated_documents_among_passed_rows": 0,
+        "protected_annotations_not_parsed": 124
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 221,
+        "spans": 155,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 155,
+          "min": 13,
+          "median": 235,
+          "p90": 762,
+          "max": 1363,
+          "mean": 338.49032258064517
+        },
+        "spans_per_pair": {
+          "count": 221,
+          "min": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 0.7013574660633484
+        },
+        "original_annotation_text_present": 155,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 23,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 155,
+      "span_source_types": {
+        "Partial": 46,
+        "Excess": 16,
+        "Missing": 17,
+        "Oversight": 12,
+        "Unconfirmed": 46,
+        "Contradiction": 18
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 94,
+          "pair_id_matches": 94,
+          "document_matches": 94,
+          "documents": 94
+        },
+        "validation": {
+          "pairs": 30,
+          "pair_id_matches": 30,
+          "document_matches": 30,
+          "documents": 30
+        },
+        "approved_train": {
+          "pairs": 221,
+          "pair_id_matches": 221,
+          "document_matches": 221,
+          "documents": 221
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/1_rushallu_rag_gold/sberquad-rag.csv",
+      "source_coordinate_convention": "span_substring_no_offsets",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human span strings in CSV answer field; named annotators not shipped",
+      "rights": "Apache-2.0 badge upstream; LICENSE file absent in upstream tree; underlying datasets retain rights",
+      "previous_use": "Human source spans; local gold and C1 clause expansion are distinct. All documents already used in historical gold.",
+      "sha256": "f1e9043bb092eeef2c765e52652d40839aeab84268ed3badb0d417fb987d8f6f",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 655,
+        "scoped_records": 655,
+        "protected_annotations_not_parsed": 327,
+        "unprotected_records": 328,
+        "repeated_documents_among_passed_rows": 10
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 328,
+        "spans": 90,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 90,
+          "min": 5,
+          "median": 102.0,
+          "p90": 293,
+          "max": 535,
+          "mean": 137.25555555555556
+        },
+        "spans_per_pair": {
+          "count": 328,
+          "min": 0,
+          "median": 0.0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.27439024390243905
+        },
+        "original_annotation_text_present": 90,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 8,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 90,
+      "span_source_types": {
+        "Unconfirmed": 18,
+        "Missing": 20,
+        "Partial": 26,
+        "Contradiction": 19,
+        "Excess": 2,
+        "Oversight": 5
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 207,
+          "pair_id_matches": 207,
+          "document_matches": 207,
+          "documents": 191
+        },
+        "validation": {
+          "pairs": 120,
+          "pair_id_matches": 120,
+          "document_matches": 120,
+          "documents": 105
+        },
+        "approved_train": {
+          "pairs": 328,
+          "pair_id_matches": 328,
+          "document_matches": 328,
+          "documents": 318
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/2_rushallu_rag_pairs/ruscibench-train-rag.parquet",
+      "source_coordinate_convention": "none_pair_or_retrieval",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "generated responses/retrieval pool, not human span gold",
+      "rights": "Apache-2.0 badge only; underlying rights apply",
+      "previous_use": "Historical unlabeled and training candidate pool; LFS pointers are unavailable data, never zero-row datasets.",
+      "sha256": "3381d000b6045ad8a66e6545e69b4c1300a66bdc15d65b847ee1f9926fccc54c",
+      "status": "LFS_pointer_not_data",
+      "lfs": {
+        "oid": "sha256:8acc11ff6de0d81172d3abf1b943ff651d314413ac5e9dcf18d03ca09b46c8c8",
+        "target_bytes": 53301312,
+        "available_content": false
+      }
+    },
+    {
+      "path": "Dataset/2_rushallu_rag_pairs/sberquad-train-rag.parquet",
+      "source_coordinate_convention": "none_pair_or_retrieval",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "generated responses/retrieval pool, not human span gold",
+      "rights": "Apache-2.0 badge only; underlying rights apply",
+      "previous_use": "Historical unlabeled and training candidate pool; LFS pointers are unavailable data, never zero-row datasets.",
+      "sha256": "51720031fc6b048b0ce197c82b71701baddbfa3c3cfe4ed836b35a8d57ce31bb",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 1626,
+        "scoped_records": 1626,
+        "unprotected_records": 1493,
+        "repeated_documents_among_passed_rows": 250,
+        "protected_annotations_not_parsed": 133
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 1493,
+        "spans": 0,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "spans_per_pair": {
+          "count": 1493,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "original_annotation_text_present": 0,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 64,
+          "pair_id_matches": 0,
+          "document_matches": 64,
+          "documents": 61
+        },
+        "validation": {
+          "pairs": 69,
+          "pair_id_matches": 0,
+          "document_matches": 69,
+          "documents": 59
+        },
+        "approved_train": {
+          "pairs": 72,
+          "pair_id_matches": 0,
+          "document_matches": 72,
+          "documents": 59
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/3_rufacts/rufacts_train.json",
+      "source_coordinate_convention": "none_pair_classification",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "pair-level labels; annotator identity/QA details not shipped",
+      "rights": "Competition organizers retain rights; unrestricted use/redistribution NOT established",
+      "previous_use": "Same competition family as RuFacts spans; weak TRAIN classification only, not target boundaries.",
+      "sha256": "8d5b69761f953dc701e23bdc7d4e018faa7e2af32e2daf207f3c556ddcfe4f77",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 4677,
+        "scoped_records": 4677,
+        "unprotected_records": 4677,
+        "repeated_documents_among_passed_rows": 418
+      },
+      "rejection_reasons": {
+        "duplicate_source_pair_id_or_normalized_input": 9
+      },
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 4668,
+        "spans": 0,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "spans_per_pair": {
+          "count": 4668,
+          "min": 0,
+          "median": 0.0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "original_annotation_text_present": 0,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 386,
+          "pair_id_matches": 0,
+          "document_matches": 386,
+          "documents": 377
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/3_rufacts/rufacts_val.json",
+      "source_coordinate_convention": "none_pair_classification",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "pair-level labels; annotator identity/QA details not shipped",
+      "rights": "Competition organizers retain rights; unrestricted use/redistribution NOT established",
+      "previous_use": "Same competition family as RuFacts spans; weak TRAIN classification only, not target boundaries.",
+      "sha256": "706ec211c972a2eab25dc2488a4133e96ef70b717c70e5478c518a1d8a074f79",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 1559,
+        "scoped_records": 1559,
+        "unprotected_records": 1559,
+        "repeated_documents_among_passed_rows": 48
+      },
+      "rejection_reasons": {
+        "duplicate_source_pair_id_or_normalized_input": 1
+      },
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 1558,
+        "spans": 0,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "spans_per_pair": {
+          "count": 1558,
+          "min": 0,
+          "median": 0.0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "original_annotation_text_present": 0,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 125,
+          "pair_id_matches": 0,
+          "document_matches": 125,
+          "documents": 123
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/5_ruscifact/ruscifact_train.parquet",
+      "source_coordinate_convention": "none_pair_classification",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "claim/evidence relation labels; individual annotators not recorded",
+      "rights": "Unknown in local checkout; do not infer open rights",
+      "previous_use": "Document/evidence or weak classification pool; v19 clean/donor source. No new admission without rights.",
+      "sha256": "41e234c7c54f510ca380d7244c694520a7e3c3e2ee4e12546cd7640de38e0c8a",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 564,
+        "scoped_records": 564,
+        "unprotected_records": 562,
+        "repeated_documents_among_passed_rows": 1,
+        "protected_annotations_not_parsed": 2
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 562,
+        "spans": 0,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "spans_per_pair": {
+          "count": 562,
+          "min": 0,
+          "median": 0.0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "original_annotation_text_present": 0,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 1,
+          "pair_id_matches": 0,
+          "document_matches": 1,
+          "documents": 1
+        },
+        "validation": {
+          "pairs": 1,
+          "pair_id_matches": 0,
+          "document_matches": 1,
+          "documents": 1
+        },
+        "approved_train": {
+          "pairs": 316,
+          "pair_id_matches": 0,
+          "document_matches": 316,
+          "documents": 315
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/5_ruscifact/ruscifact_val.parquet",
+      "source_coordinate_convention": "none_pair_classification",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "claim/evidence relation labels; individual annotators not recorded",
+      "rights": "Unknown in local checkout; do not infer open rights",
+      "previous_use": "Document/evidence or weak classification pool; v19 clean/donor source. No new admission without rights.",
+      "sha256": "6e5bd20690a7f58c87cd5f159504f02ec183154609891510566a6d5e4674ebdb",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 564,
+        "scoped_records": 564,
+        "unprotected_records": 564,
+        "repeated_documents_among_passed_rows": 1
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 564,
+        "spans": 0,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "spans_per_pair": {
+          "count": 564,
+          "min": 0,
+          "median": 0.0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "original_annotation_text_present": 0,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 335,
+          "pair_id_matches": 0,
+          "document_matches": 335,
+          "documents": 335
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/6_sberquad/sberquad_train.parquet",
+      "source_coordinate_convention": "none_extractive_QA",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "extractive QA answers, not hallucination annotations",
+      "rights": "Underlying SberQuAD terms not shipped/verified",
+      "previous_use": "Historical v16/v19 context/flip/donor source. QA offsets are not hallucination spans.",
+      "sha256": "9c0ec202bab5e3a0ebfeb9d09943b88777fa2ddce4feb8f43b4c2e766f3dd095",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 45328,
+        "scoped_records": 45328,
+        "unprotected_records": 45319,
+        "document_or_extractive_QA_only_NOT_hallucination_gold": 45319,
+        "protected_annotations_not_parsed": 9
+      },
+      "rejection_reasons": {
+        "extractive_QA_coordinate_or_text_error": 10235
+      },
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 0,
+        "spans": 0,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "spans_per_pair": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "original_annotation_text_present": 0,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 35084,
+        "min": 1,
+        "median": 19.0,
+        "p90": 50,
+        "max": 229,
+        "mean": 25.146306008436895
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 5,
+          "pair_id_matches": 0,
+          "document_matches": 5,
+          "documents": 1
+        },
+        "validation": {
+          "pairs": 4,
+          "pair_id_matches": 0,
+          "document_matches": 4,
+          "documents": 1
+        },
+        "approved_train": {
+          "documents": 0
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/7_ruscibench/ru_sci_bench_ru.parquet",
+      "source_coordinate_convention": "none_retrieval",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "retrieval benchmark, not hallucination gold",
+      "rights": "Unknown; LFS content not available",
+      "previous_use": "Unavailable LFS target; no corpus count or QC inferred from pointer size.",
+      "sha256": "ab4a7f50b72871586ddb86481bd42cfce5649add381353e73d648b2d388a2be9",
+      "status": "LFS_pointer_not_data",
+      "lfs": {
+        "oid": "sha256:22ef8ab2514c45bcc75d912887c6419e5102743d7db53a57026aa93cb7cc4559",
+        "target_bytes": 149013239,
+        "available_content": false
+      }
+    },
+    {
+      "path": "Dataset/RuFacts/train_with_spans.json",
+      "source_coordinate_convention": "unicode_character_end_exclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "fact-unit ranges and pair labels; human identity/procedure not provided",
+      "rights": "Competition organizers retain rights; unrestricted license NOT established",
+      "previous_use": "Weak candidate/classification TRAIN only. Short fact units must never become target fragment-boundary gold.",
+      "sha256": "608085e42e0dd751e2671b8f01132c182e38fa4106c768b17ea3d46299ffc4db",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 4677,
+        "scoped_records": 4677,
+        "unprotected_records": 4677,
+        "repeated_documents_among_passed_rows": 391
+      },
+      "rejection_reasons": {
+        "RuFacts fact field is non-JSON string": 732,
+        "duplicate_source_pair_id_or_normalized_input": 3
+      },
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 3942,
+        "spans": 539,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 539,
+          "min": 1,
+          "median": 2,
+          "p90": 8,
+          "max": 15,
+          "mean": 3.595547309833024
+        },
+        "spans_per_pair": {
+          "count": 3942,
+          "min": 0,
+          "median": 0.0,
+          "p90": 1,
+          "max": 1,
+          "mean": 0.1367326230339929
+        },
+        "original_annotation_text_present": 539,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 539,
+        "min": 1,
+        "median": 2,
+        "p90": 8,
+        "max": 15,
+        "mean": 3.595547309833024
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 174,
+        "min": 1,
+        "median": 2.0,
+        "p90": 3,
+        "max": 4,
+        "mean": 2.074712643678161
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 386,
+          "pair_id_matches": 0,
+          "document_matches": 386,
+          "documents": 377
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/RuFacts/val_with_spans.json",
+      "source_coordinate_convention": "unicode_character_end_exclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "fact-unit ranges and pair labels; human identity/procedure not provided",
+      "rights": "Competition organizers retain rights; unrestricted license NOT established",
+      "previous_use": "Weak candidate/classification TRAIN only. Short fact units must never become target fragment-boundary gold.",
+      "sha256": "353484abde07918453c8de1113d74a1fdf813690c178186a17b5612965e23dc1",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 1559,
+        "scoped_records": 1559,
+        "unprotected_records": 1559,
+        "repeated_documents_among_passed_rows": 45
+      },
+      "rejection_reasons": {
+        "RuFacts fact field is non-JSON string": 237,
+        "RuFacts invalid fact coordinate/text: empty, inverted or out-of-bounds range": 1,
+        "duplicate_source_pair_id_or_normalized_input": 1
+      },
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 1320,
+        "spans": 167,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 167,
+          "min": 1,
+          "median": 2,
+          "p90": 8,
+          "max": 13,
+          "mean": 3.802395209580838
+        },
+        "spans_per_pair": {
+          "count": 1320,
+          "min": 0,
+          "median": 0.0,
+          "p90": 1,
+          "max": 1,
+          "mean": 0.12651515151515152
+        },
+        "original_annotation_text_present": 167,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 167,
+        "min": 1,
+        "median": 2,
+        "p90": 8,
+        "max": 13,
+        "mean": 3.802395209580838
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 46,
+        "min": 1,
+        "median": 2.0,
+        "p90": 2,
+        "max": 4,
+        "mean": 2.0652173913043477
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 125,
+          "pair_id_matches": 0,
+          "document_matches": 125,
+          "documents": 123
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/mFAVA_ru/test.json",
+      "source_coordinate_convention": "xml_tagged_unicode_characters",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "Primary README describes human gold for five languages; Russian source under gold-languages has separate gold_annotations vs silver_annotations. Only gold_annotations used; exact source blob identity checked in CI.",
+      "rights": "CC-BY4 reported by ARBML/masader catalog; no LICENSE in primary GitHub tree. Primary HF license card not reachable here; exact source identity checked in CI. Individual annotator identities/guide absent. No new source-text redistribution or unrestricted-rights claim.",
+      "previous_use": "Historical first-occurrence conversion drops entity/relation/subjective and short annotations. v1/v2/v3, v19 donor use; independent probe requires exposure audit.",
+      "sha256": "21464872b18b803959525063753fb8e92937b1dee0099a6e1bbdd7832c411b21",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 1411,
+        "other_language_not_in_scope": 1144,
+        "scoped_records": 267,
+        "protected_annotations_not_parsed": 248,
+        "unprotected_records": 19,
+        "repeated_documents_among_passed_rows": 0
+      },
+      "rejection_reasons": {
+        "mFAVA unclosed source tag": 1,
+        "mFAVA untagged annotation differs from raw generated_text": 14
+      },
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 4,
+        "spans": 12,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 12,
+          "min": 1,
+          "median": 54.0,
+          "p90": 128,
+          "max": 145,
+          "mean": 62.666666666666664
+        },
+        "spans_per_pair": {
+          "count": 4,
+          "min": 2,
+          "median": 3.0,
+          "p90": 4,
+          "max": 4,
+          "mean": 3.0
+        },
+        "original_annotation_text_present": 12,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 12,
+      "span_source_types": {
+        "relation": 2,
+        "unverifiable": 3,
+        "invented": 1,
+        "contradictory": 1,
+        "subjective": 2,
+        "entity": 3
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 248,
+          "pair_id_matches": 200,
+          "document_matches": 248,
+          "documents": 181
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 9,
+          "pair_id_matches": 2,
+          "document_matches": 9,
+          "documents": 6
+        },
+        "mfava_train_extra": {
+          "pairs": 94,
+          "pair_id_matches": 48,
+          "document_matches": 94,
+          "documents": 47
+        },
+        "mfava_train_v2": {
+          "pairs": 155,
+          "pair_id_matches": 150,
+          "document_matches": 155,
+          "documents": 89
+        },
+        "mfava_train_v3": {
+          "pairs": 151,
+          "pair_id_matches": 148,
+          "document_matches": 151,
+          "documents": 87
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/RAGTruth_en/response.jsonl",
+      "source_coordinate_convention": "unicode_character_end_exclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "original human annotations; upstream RAGTruth word-level labels",
+      "rights": "MIT upstream LICENSE blob 71ba6fcf69d6c0d3c246115c237d63ab98a5baad; underlying news/QA rights remain",
+      "previous_use": "English-domain pretraining/initialization only if admitted; human EN does not imply human RU.",
+      "sha256": "e4c2e4ac24fff676d8984cc61c35d791612fadc58015335d97dd632375e18073",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 17790,
+        "scoped_records": 17790,
+        "unprotected_records": 17790,
+        "repeated_documents_among_passed_rows": 14704
+      },
+      "rejection_reasons": {
+        "converted pair failed coordinate/text/duplicate-span QC": 54,
+        "duplicate_source_pair_id_or_normalized_input": 68
+      },
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 17668,
+        "spans": 14091,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 14091,
+          "min": 1,
+          "median": 32,
+          "p90": 111,
+          "max": 1441,
+          "mean": 53.154211908310266
+        },
+        "spans_per_pair": {
+          "count": 17668,
+          "min": 0,
+          "median": 0.0,
+          "p90": 2,
+          "max": 14,
+          "mean": 0.7975435816164818
+        },
+        "original_annotation_text_present": 14091,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 63,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 14091,
+      "span_source_types": {
+        "Evident Conflict": 5296,
+        "Evident Baseless Info": 6206,
+        "Subtle Baseless Info": 2389,
+        "Subtle Conflict": 200
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "documents": 0
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/RAGTruth_en/source_info.jsonl",
+      "source_coordinate_convention": "unicode_character_end_exclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "original human annotations; upstream RAGTruth word-level labels",
+      "rights": "MIT upstream LICENSE blob 71ba6fcf69d6c0d3c246115c237d63ab98a5baad; underlying news/QA rights remain",
+      "previous_use": "English-domain pretraining/initialization only if admitted; human EN does not imply human RU.",
+      "sha256": "0dffc26ea9f3c1c3d7c7e8336b56ef1646e3cec876edffcca3c9c624d12d578b",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 2965,
+        "scoped_records": 2965,
+        "unprotected_records": 2965,
+        "document_or_extractive_QA_only_NOT_hallucination_gold": 2965
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 0,
+        "spans": 0,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "spans_per_pair": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "original_annotation_text_present": 0,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "documents": 0
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/RAGTruth_ru/ragtruth_ru.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "Google Translate en→ru chunk-wise reconstructed transferred labels; NOT human Russian annotation",
+      "rights": "MIT source; translation endpoint/underlying source restrictions documented, not an unrestricted-data warranty",
+      "previous_use": "Weak TRAIN only, never evaluation gold. Earlier experimental training v9/v10 and v19 donors; excluded from current parent registry.",
+      "sha256": "4acb2988a0c5dc980517fdc5172b1e9ca0a6a6546030f6434fca2504038800ef",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 6000,
+        "scoped_records": 6000,
+        "unprotected_records": 6000,
+        "repeated_documents_among_passed_rows": 3366
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 7830,
+      "passed_rows_qc": {
+        "pairs": 6000,
+        "spans": 7830,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 7830,
+          "min": 1,
+          "median": 41.0,
+          "p90": 130,
+          "max": 1575,
+          "mean": 65.51736909323117
+        },
+        "spans_per_pair": {
+          "count": 6000,
+          "min": 1,
+          "median": 1.0,
+          "p90": 2,
+          "max": 2,
+          "mean": 1.305
+        },
+        "original_annotation_text_present": 7830,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 7830,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {
+        "Evident Conflict": 2834,
+        "Evident Baseless Info": 3595,
+        "Subtle Baseless Info": 1265,
+        "Subtle Conflict": 136
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 554,
+          "pair_id_matches": 0,
+          "document_matches": 554,
+          "documents": 328
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "Dataset/RAGTruth_ru/ragtruth_ru_negative.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "Google Translate en→ru chunk-wise reconstructed transferred labels; NOT human Russian annotation",
+      "rights": "MIT source; translation endpoint/underlying source restrictions documented, not an unrestricted-data warranty",
+      "previous_use": "Weak TRAIN only, never evaluation gold. Earlier experimental training v9/v10 and v19 donors; excluded from current parent registry.",
+      "sha256": "3037ea3f18da4cd1376f61a99099d5ff0fd65a9aabf4ad0bfbfa810d152c4ee3",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 1500,
+        "scoped_records": 1500,
+        "unprotected_records": 1500,
+        "repeated_documents_among_passed_rows": 307
+      },
+      "rejection_reasons": {
+        "duplicate_source_pair_id_or_normalized_input": 2
+      },
+      "source_spans_on_unprotected_rows": 0,
+      "passed_rows_qc": {
+        "pairs": 1498,
+        "spans": 0,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "spans_per_pair": {
+          "count": 1498,
+          "min": 0,
+          "median": 0.0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0.0
+        },
+        "original_annotation_text_present": 0,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 474,
+          "pair_id_matches": 0,
+          "document_matches": 474,
+          "documents": 358
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "artifacts/gold.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human-source conversion",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "status": "existing_public_metadata_only_no_open_no_fresh_QC"
+    },
+    {
+      "path": "artifacts/gold1200.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human-source conversion",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "status": "existing_public_metadata_only_no_open_no_fresh_QC"
+    },
+    {
+      "path": "artifacts/gold1200_v2.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human-source conversion",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "status": "existing_public_metadata_only_no_open_no_fresh_QC"
+    },
+    {
+      "path": "artifacts/gold1200_v3.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human-source conversion",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "status": "existing_public_metadata_only_no_open_no_fresh_QC"
+    },
+    {
+      "path": "artifacts/gold_v3.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human-source conversion",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 699,
+        "scoped_records": 699,
+        "unprotected_records": 549,
+        "repeated_documents_among_passed_rows": 8,
+        "protected_annotations_not_parsed": 150
+      },
+      "rejection_reasons": {
+        "annotated text differs from exact source slice": 56
+      },
+      "source_spans_on_unprotected_rows": 235,
+      "passed_rows_qc": {
+        "pairs": 493,
+        "spans": 161,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 161,
+          "min": 22,
+          "median": 201,
+          "p90": 743,
+          "max": 1217,
+          "mean": 308.8944099378882
+        },
+        "spans_per_pair": {
+          "count": 493,
+          "min": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 4,
+          "mean": 0.3265720081135903
+        },
+        "original_annotation_text_present": 161,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 15,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 161,
+      "span_source_types": {
+        "unsupported_addition": 60,
+        "number": 51,
+        "contradiction": 13,
+        "temporal": 6,
+        "omission": 8,
+        "entity": 15,
+        "scope": 8
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "pairs": 150,
+          "pair_id_matches": 150,
+          "document_matches": 150,
+          "documents": 135
+        },
+        "approved_train": {
+          "pairs": 549,
+          "pair_id_matches": 549,
+          "document_matches": 549,
+          "documents": 539
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "artifacts/mfava_train_extra.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human-source conversion",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "sha256": "46b6e342d667f6de482a6005763d7dc6bb9a05db35bf56ee5ca0cf365262ee09",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 48,
+        "scoped_records": 48,
+        "protected_annotations_not_parsed": 46,
+        "unprotected_records": 2,
+        "repeated_documents_among_passed_rows": 0
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 5,
+      "passed_rows_qc": {
+        "pairs": 2,
+        "spans": 5,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 5,
+          "min": 26,
+          "median": 87,
+          "p90": 108,
+          "max": 128,
+          "mean": 86.2
+        },
+        "spans_per_pair": {
+          "count": 2,
+          "min": 1,
+          "median": 2.5,
+          "p90": 1,
+          "max": 4,
+          "mean": 2.5
+        },
+        "original_annotation_text_present": 5,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 5,
+      "span_source_types": {
+        "unsupported_addition": 5
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 46,
+          "pair_id_matches": 0,
+          "document_matches": 46,
+          "documents": 45
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 2,
+          "pair_id_matches": 2,
+          "document_matches": 2,
+          "documents": 2
+        },
+        "mfava_train_extra": {
+          "pairs": 48,
+          "pair_id_matches": 48,
+          "document_matches": 48,
+          "documents": 47
+        },
+        "mfava_train_v2": {
+          "pairs": 48,
+          "pair_id_matches": 48,
+          "document_matches": 48,
+          "documents": 47
+        },
+        "mfava_train_v3": {
+          "pairs": 46,
+          "pair_id_matches": 46,
+          "document_matches": 46,
+          "documents": 45
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "artifacts/mfava_train_v2.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human-source conversion",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "sha256": "965b8245b7899ce0d23f46bb4b41a126d5d2f7d59ab524f32698e5e775aabb66",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 150,
+        "scoped_records": 150,
+        "protected_annotations_not_parsed": 148,
+        "unprotected_records": 2,
+        "repeated_documents_among_passed_rows": 0
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 5,
+      "passed_rows_qc": {
+        "pairs": 2,
+        "spans": 5,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 5,
+          "min": 26,
+          "median": 87,
+          "p90": 108,
+          "max": 128,
+          "mean": 86.2
+        },
+        "spans_per_pair": {
+          "count": 2,
+          "min": 1,
+          "median": 2.5,
+          "p90": 1,
+          "max": 4,
+          "mean": 2.5
+        },
+        "original_annotation_text_present": 5,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 5,
+      "span_source_types": {
+        "unsupported_addition": 5
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 148,
+          "pair_id_matches": 102,
+          "document_matches": 148,
+          "documents": 87
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 2,
+          "pair_id_matches": 2,
+          "document_matches": 2,
+          "documents": 2
+        },
+        "mfava_train_extra": {
+          "pairs": 91,
+          "pair_id_matches": 48,
+          "document_matches": 91,
+          "documents": 47
+        },
+        "mfava_train_v2": {
+          "pairs": 150,
+          "pair_id_matches": 150,
+          "document_matches": 150,
+          "documents": 89
+        },
+        "mfava_train_v3": {
+          "pairs": 148,
+          "pair_id_matches": 148,
+          "document_matches": 148,
+          "documents": 87
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "artifacts/mfava_train_v3.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "human-source conversion",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "sha256": "228e2466eeaea38a8ae413c72b420863edc5ce5aca47f24eccb1d01f9118964e",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 148,
+        "scoped_records": 148,
+        "protected_annotations_not_parsed": 146,
+        "unprotected_records": 2,
+        "repeated_documents_among_passed_rows": 0
+      },
+      "rejection_reasons": {
+        "annotated text differs from exact source slice": 1
+      },
+      "source_spans_on_unprotected_rows": 5,
+      "passed_rows_qc": {
+        "pairs": 1,
+        "spans": 4,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 4,
+          "min": 82,
+          "median": 97.5,
+          "p90": 108,
+          "max": 128,
+          "mean": 101.25
+        },
+        "spans_per_pair": {
+          "count": 1,
+          "min": 4,
+          "median": 4,
+          "p90": 4,
+          "max": 4,
+          "mean": 4.0
+        },
+        "original_annotation_text_present": 4,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 4,
+      "span_source_types": {
+        "unsupported_addition": 4
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 146,
+          "pair_id_matches": 102,
+          "document_matches": 146,
+          "documents": 85
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 2,
+          "pair_id_matches": 2,
+          "document_matches": 2,
+          "documents": 2
+        },
+        "mfava_train_extra": {
+          "pairs": 89,
+          "pair_id_matches": 46,
+          "document_matches": 89,
+          "documents": 45
+        },
+        "mfava_train_v2": {
+          "pairs": 148,
+          "pair_id_matches": 148,
+          "document_matches": 148,
+          "documents": 87
+        },
+        "mfava_train_v3": {
+          "pairs": 148,
+          "pair_id_matches": 148,
+          "document_matches": 148,
+          "documents": 87
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "artifacts/rushallu_style_v26.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "programmatic synthetic; not human gold",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "sha256": "0bed8f450bc6e272f8082e3ed52f9181d566fc2927fe279d883028edd75c71e7",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 512,
+        "scoped_records": 512,
+        "unprotected_records": 512
+      },
+      "rejection_reasons": {
+        "annotated text differs from exact source slice": 89,
+        "empty, inverted or out-of-bounds range": 423
+      },
+      "source_spans_on_unprotected_rows": 512,
+      "passed_rows_qc": {
+        "pairs": 0,
+        "spans": 0,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "spans_per_pair": {
+          "count": 0,
+          "min": null,
+          "median": null,
+          "p90": null,
+          "max": null,
+          "mean": null
+        },
+        "original_annotation_text_present": 0,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 0,
+      "span_source_types": {},
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 512,
+          "pair_id_matches": 395,
+          "document_matches": 512,
+          "documents": 503
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "artifacts/ru_clause_gen_v19.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "programmatic synthetic; not human gold",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "sha256": "f3144bd1999210bfc4b6c9c4d2e2485a4574717d0c65d78e8fad3be359d9ac1c",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 1659,
+        "scoped_records": 1659,
+        "unprotected_records": 1638,
+        "repeated_documents_among_passed_rows": 0,
+        "protected_annotations_not_parsed": 21
+      },
+      "rejection_reasons": {},
+      "source_spans_on_unprotected_rows": 1332,
+      "passed_rows_qc": {
+        "pairs": 1638,
+        "spans": 1332,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 1332,
+          "min": 20,
+          "median": 155.0,
+          "p90": 261,
+          "max": 435,
+          "mean": 160.75075075075074
+        },
+        "spans_per_pair": {
+          "count": 1638,
+          "min": 0,
+          "median": 1.0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.8131868131868132
+        },
+        "original_annotation_text_present": 1332,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 1332,
+      "span_source_types": {
+        "unsupported_addition": 624,
+        "number": 449,
+        "scope": 71,
+        "entity": 130,
+        "temporal": 58
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "pairs": 21,
+          "pair_id_matches": 0,
+          "document_matches": 21,
+          "documents": 21
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "pairs": 1638,
+          "pair_id_matches": 1638,
+          "document_matches": 1638,
+          "documents": 1638
+        },
+        "mfava_train_extra": {
+          "pairs": 8,
+          "pair_id_matches": 0,
+          "document_matches": 8,
+          "documents": 8
+        },
+        "mfava_train_v2": {
+          "pairs": 9,
+          "pair_id_matches": 0,
+          "document_matches": 9,
+          "documents": 9
+        },
+        "mfava_train_v3": {
+          "pairs": 8,
+          "pair_id_matches": 0,
+          "document_matches": 8,
+          "documents": 8
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "artifacts/ragtruth_ru/data_ru.jsonl",
+      "source_coordinate_convention": "unicode_character_end_inclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "machine-transferred silver",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "sha256": "cec226a4572700a349d818683904218774ac1e17bebe77fc1ba7e864f96afb64",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 7664,
+        "scoped_records": 7664,
+        "unprotected_records": 7664,
+        "repeated_documents_among_passed_rows": 3222
+      },
+      "rejection_reasons": {
+        "converted pair failed coordinate/text/duplicate-span QC": 49,
+        "unverified transferred span: entire pair quarantined, never made clean": 1808
+      },
+      "source_spans_on_unprotected_rows": 14289,
+      "passed_rows_qc": {
+        "pairs": 5807,
+        "spans": 9284,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 9284,
+          "min": 1,
+          "median": 38.0,
+          "p90": 119,
+          "max": 951,
+          "mean": 54.42115467470918
+        },
+        "spans_per_pair": {
+          "count": 5807,
+          "min": 1,
+          "median": 1,
+          "p90": 3,
+          "max": 14,
+          "mean": 1.5987601171000516
+        },
+        "original_annotation_text_present": 9284,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 99,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 9284,
+      "span_source_types": {
+        "Evident Conflict": 3249,
+        "Evident Baseless Info": 4238,
+        "Subtle Baseless Info": 1639,
+        "Subtle Conflict": 158
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "documents": 0
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    },
+    {
+      "path": "artifacts/ragtruth_ru/original_en.jsonl",
+      "source_coordinate_convention": "unicode_character_end_exclusive",
+      "output_coordinate_convention": "unicode_character_end_inclusive",
+      "source_annotation": "machine-transferred silver",
+      "rights": "inherits source restrictions; generation/conversion does not grant new rights",
+      "previous_use": "historical training/evaluation or synthetic donor pipeline; not automatically an approved active input",
+      "sha256": "43dd425efb5b1a680cf98736ed83269732703d49d292b4efb83d7de6c7ed0eb3",
+      "status": "scanned_QC_failed_rows_quarantined_NOT_automatic_admission",
+      "counts": {
+        "raw_records": 7664,
+        "scoped_records": 7664,
+        "unprotected_records": 7664,
+        "repeated_documents_among_passed_rows": 4919
+      },
+      "rejection_reasons": {
+        "converted pair failed coordinate/text/duplicate-span QC": 54
+      },
+      "source_spans_on_unprotected_rows": 14289,
+      "passed_rows_qc": {
+        "pairs": 7610,
+        "spans": 14091,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 14091,
+          "min": 1,
+          "median": 32,
+          "p90": 111,
+          "max": 1441,
+          "mean": 53.154211908310266
+        },
+        "spans_per_pair": {
+          "count": 7610,
+          "min": 1,
+          "median": 1.0,
+          "p90": 4,
+          "max": 14,
+          "mean": 1.8516425755584758
+        },
+        "original_annotation_text_present": 14091,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 63,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "original_independent_span_text_missing": 0,
+      "original_independent_span_text_present": 14091,
+      "span_source_types": {
+        "Evident Conflict": 5296,
+        "Evident Baseless Info": 6206,
+        "Subtle Baseless Info": 2389,
+        "Subtle Conflict": 200
+      },
+      "extractive_QA_span_lengths_NOT_hallucination": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_claim_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "weak_evidence_fact_unit_lengths_NOT_boundary_gold": {
+        "count": 0,
+        "min": null,
+        "median": null,
+        "p90": null,
+        "max": null,
+        "mean": null
+      },
+      "overlap": {
+        "historical_held": {
+          "documents": 0
+        },
+        "validation": {
+          "documents": 0
+        },
+        "approved_train": {
+          "documents": 0
+        },
+        "mfava_train_extra": {
+          "documents": 0
+        },
+        "mfava_train_v2": {
+          "documents": 0
+        },
+        "mfava_train_v3": {
+          "documents": 0
+        }
+      },
+      "annotations_on_protected_overlaps_skipped": true
+    }
+  ],
+  "outputs": {
+    "silver_train.jsonl": {
+      "sha256": "f538319ab3cd1cd0d7958cd0196bbbcae49f9b86d7b856ccd1b7f4fc11cfbd9a",
+      "bytes": 4991088,
+      "pairs": 750,
+      "spans": 785,
+      "role": "train",
+      "coordinate_convention": "unicode_character_end_inclusive"
+    },
+    "mfava_human_train_ready.jsonl": {
+      "sha256": "d9c5ce84a3a5c01b28f2ea9c35fd92b13793abc53f9cb53f8c37980543b470ac",
+      "bytes": 75630,
+      "pairs": 4,
+      "spans": 12,
+      "role": "diagnostic_or_future_human_augmentation_not_this_experiment",
+      "coordinate_convention": "unicode_character_end_inclusive"
+    },
+    "mfava_probe.jsonl": {
+      "sha256": "1bd382d7f9900eacb831e2657c8867a58cce75470e2a9fe170ef1caa091c8e3f",
+      "bytes": 37733,
+      "pairs": 2,
+      "spans": 6,
+      "role": "diagnostic_or_future_human_augmentation_not_this_experiment",
+      "coordinate_convention": "unicode_character_end_inclusive"
+    },
+    "mfava_paired_human.jsonl": {
+      "sha256": "8c553e16e80a781475a78fe8488c68243627ce941ba26af345376548c776ae97",
+      "bytes": 37897,
+      "pairs": 2,
+      "spans": 6,
+      "role": "diagnostic_or_future_human_augmentation_not_this_experiment",
+      "coordinate_convention": "unicode_character_end_inclusive"
+    },
+    "mfava_paired_our_gold.jsonl": {
+      "sha256": "a03352020a53b23a889212e786c61d101a564ba834ab76c2472c642c97385fa6",
+      "bytes": 37858,
+      "pairs": 2,
+      "spans": 5,
+      "role": "diagnostic_or_future_human_augmentation_not_this_experiment",
+      "coordinate_convention": "unicode_character_end_inclusive"
+    }
+  },
+  "output_checks": {
+    "silver_train.jsonl": {
+      "qc": {
+        "pairs": 750,
+        "spans": 785,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 785,
+          "min": 1,
+          "median": 41,
+          "p90": 131,
+          "max": 1349,
+          "mean": 67.2140127388535
+        },
+        "spans_per_pair": {
+          "count": 750,
+          "min": 0,
+          "median": 1.0,
+          "p90": 2,
+          "max": 2,
+          "mean": 1.0466666666666666
+        },
+        "original_annotation_text_present": 785,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "prohibited_overlap_pairs": 0
+    },
+    "mfava_human_train_ready.jsonl": {
+      "qc": {
+        "pairs": 4,
+        "spans": 12,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 12,
+          "min": 1,
+          "median": 54.0,
+          "p90": 128,
+          "max": 145,
+          "mean": 62.666666666666664
+        },
+        "spans_per_pair": {
+          "count": 4,
+          "min": 2,
+          "median": 3.0,
+          "p90": 4,
+          "max": 4,
+          "mean": 3.0
+        },
+        "original_annotation_text_present": 12,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "prohibited_overlap_pairs": 0
+    },
+    "mfava_probe.jsonl": {
+      "qc": {
+        "pairs": 2,
+        "spans": 6,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 6,
+          "min": 1,
+          "median": 13.5,
+          "p90": 137,
+          "max": 145,
+          "mean": 52.0
+        },
+        "spans_per_pair": {
+          "count": 2,
+          "min": 2,
+          "median": 3.0,
+          "p90": 2,
+          "max": 4,
+          "mean": 3.0
+        },
+        "original_annotation_text_present": 6,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "prohibited_overlap_pairs": 0
+    },
+    "mfava_paired_human.jsonl": {
+      "qc": {
+        "pairs": 2,
+        "spans": 6,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 6,
+          "min": 9,
+          "median": 84.5,
+          "p90": 108,
+          "max": 128,
+          "mean": 73.33333333333333
+        },
+        "spans_per_pair": {
+          "count": 2,
+          "min": 2,
+          "median": 3.0,
+          "p90": 2,
+          "max": 4,
+          "mean": 3.0
+        },
+        "original_annotation_text_present": 6,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "prohibited_overlap_pairs": 0
+    },
+    "mfava_paired_our_gold.jsonl": {
+      "qc": {
+        "pairs": 2,
+        "spans": 5,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 5,
+          "min": 55,
+          "median": 87,
+          "p90": 108,
+          "max": 128,
+          "mean": 92.0
+        },
+        "spans_per_pair": {
+          "count": 2,
+          "min": 1,
+          "median": 2.5,
+          "p90": 1,
+          "max": 4,
+          "mean": 2.5
+        },
+        "original_annotation_text_present": 5,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "prohibited_overlap_pairs": 0
+    }
+  },
+  "quarantine_records": 11705,
+  "quarantine_by_reason": {
+    "auxiliary_document_or_pair_in_validation": 374,
+    "auxiliary_document_or_pair_in_historical_held": 980,
+    "duplicate_source_pair_id_or_normalized_input": 84,
+    "RuFacts fact field is non-JSON string": 969,
+    "RuFacts invalid fact coordinate/text: empty, inverted or out-of-bounds range": 1,
+    "mFAVA untagged annotation differs from raw generated_text": 14,
+    "mFAVA unclosed source tag": 1,
+    "converted pair failed coordinate/text/duplicate-span QC": 157,
+    "annotated text differs from exact source slice": 146,
+    "empty, inverted or out-of-bounds range": 423,
+    "unverified transferred span: entire pair quarantined, never made clean": 1808,
+    "duplicate_selected_silver_document": 1588,
+    "fixed_preregistered_source_limit": 5160
+  },
+  "historical_regressions": {
+    "held_v1_pair_ids_in_mfava_v2_train": 102,
+    "expected_historical_held_v1_pair_ids": 102,
+    "held_v1_102_regression_passed": true,
+    "v19_documents_in_historical_held_union": 21,
+    "current_held_v19_document_count": null,
+    "reported_current_held_3_regression_status": "version-specific public fingerprints unavailable; exact 3 cannot be independently verified without prohibited held reads. Every union overlap is quarantined, a strict superset of current held.",
+    "current_held_covered_by_historical_union": true
+  },
+  "silver_selection_counts": {
+    "positive": 600,
+    "negative": 150
+  },
+  "mfava_total_Russian_mapped": 267,
+  "mfava_human_QC_unprotected_ready_pairs": 4,
+  "mfava_outside_all_gold1200_probe_pairs": 2,
+  "mfava_historical_paired_reference_pairs": 2,
+  "protected_files_opened": [],
+  "auxiliary_protected_overlaps_fingerprinted_but_not_annotated_or_inferred": true,
+  "source_QC_scope": "available unprotected records; mixed protected/archive files are not reopened. Missing/LFS/no-boundary-label data are explicitly not admitted.",
+  "normalization_scope": "existing full/component raw/NFC-casefold-whitespace hashes and supplied document/pair IDs; no semantic paraphrase detection",
+  "source_priority_after_review": [
+    "reviewed_gold",
+    "mFAVA_human",
+    "silver",
+    "synthetic"
+  ],
+  "final_campaign_retrain_authorized": false,
+  "human_review_completed": false,
+  "proposal_only_until_separate_pinned_CI_approval": true,
+  "all_proposed_outputs_QC_isolated": true,
+  "all_pass": true
+}

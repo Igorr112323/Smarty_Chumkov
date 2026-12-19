@@ -1,0 +1,855 @@
+{
+  "PASS_means": "bounded track has terminal measured/infeasible outcomes, not model acceptance",
+  "VAL_or_held_payload_opened": false,
+  "all_candidates_terminal": true,
+  "all_pass": true,
+  "candidates": {
+    "base": {
+      "VAL_or_held_payload_opened": false,
+      "all_actual_int8_weight_budgets_met": true,
+      "all_pass": true,
+      "all_refits_exact": true,
+      "all_trained_int8_offline_reloads_exact": true,
+      "base_fits_performed": false,
+      "control": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.33707865168539325,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 5754,
+          "denominators": {
+            "f1": 654,
+            "fpr": 5352,
+            "precision": 252,
+            "recall": 402
+          },
+          "f1": 0.27217125382262997,
+          "fn": 313,
+          "fp": 163,
+          "fpr": 0.0304559043348281,
+          "out_of_universe_predictions": 0,
+          "precision": 0.3531746031746032,
+          "recall": 0.22139303482587064,
+          "tn": 5189,
+          "tp": 89,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 404,
+            "fpr": 356,
+            "precision": 209,
+            "recall": 195
+          },
+          "f1": 0.4405940594059406,
+          "fn": 106,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.4258373205741627,
+          "recall": 0.4564102564102564,
+          "tn": 236,
+          "tp": 89
+        },
+        "n_neg_pairs": 356,
+        "n_pairs": 551,
+        "n_pairs_with_spans": 195,
+        "pair_existence": {
+          "denominators": {
+            "f1": 446,
+            "fpr": 356,
+            "precision": 251,
+            "recall": 195
+          },
+          "f1": 0.5874439461883408,
+          "fn": 64,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.5219123505976095,
+          "recall": 0.6717948717948717,
+          "tn": 236,
+          "tp": 131
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 404,
+            "fpr": 356,
+            "precision": 209,
+            "recall": 195
+          },
+          "f1": 0.4405940594059406,
+          "fn": 106,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.4258373205741627,
+          "recall": 0.4564102564102564,
+          "tn": 236,
+          "tp": 89
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 465,
+            "fpr": null,
+            "precision": 252,
+            "recall": 213
+          },
+          "f1": 0.3827956989247312,
+          "fn": 124,
+          "fp": 163,
+          "fpr": null,
+          "precision": 0.3531746031746032,
+          "recall": 0.41784037558685444,
+          "tn": null,
+          "tp": 89
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 17808,
+            "fpr": 13440,
+            "precision": 10412,
+            "recall": 7396
+          },
+          "f1": 0.512915543575921,
+          "fn": 2829,
+          "fp": 5845,
+          "fpr": 0.4348958333333333,
+          "precision": 0.4386285055704956,
+          "recall": 0.6174959437533802,
+          "tn": 7595,
+          "tp": 4567
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5617977528089888,
+        "type_correct": 50
+      },
+      "fit_invocations_completed": 12,
+      "fit_invocations_started": 12,
+      "fold_policies": [
+        {
+          "outer_fold": 0,
+          "policy_sha256": "40f58349fc9640ebff2146f1bf282a32974ee5c91f754bdc65bb0e3c13254524",
+          "whole_chain_calibration_excludes_outer": true
+        },
+        {
+          "outer_fold": 1,
+          "policy_sha256": "e6db149545b128646b6e57dfe81d5f9be72147ed2e39014a91513b3d11a43398",
+          "whole_chain_calibration_excludes_outer": true
+        },
+        {
+          "outer_fold": 2,
+          "policy_sha256": "bd5b2ad308ae90b0192329ee75ba656e952d224bdc425a21e53c88b68851ca37",
+          "whole_chain_calibration_excludes_outer": true
+        }
+      ],
+      "fresh_fit_bundles": 6,
+      "held_out_scoring_chains_completed": 6,
+      "independent_process_refits": 6,
+      "maximum_actual_combined_weight_bytes": 392988121,
+      "model_id": "deepvk/RuModernBERT-base",
+      "per_pair_counts_in_raw_artifact_only": true,
+      "plan_sha256": "4c752efa8b0c5c29c34937fb704da08b4310ee40c410d34b19db91c0dd34cca0",
+      "preflight_CE_int8_state_bytes": 265293694,
+      "preflight_run_id": 47670742618,
+      "preflight_status": "eligible",
+      "pretrained_license": "apache-2.0",
+      "pretrained_model": {
+        "attention": "native eager CPU; reference_compile=False",
+        "hidden_size": 768,
+        "layers": 22,
+        "loading_info": {
+          "error_msgs": [],
+          "mismatched_keys": [],
+          "missing_keys": [],
+          "unexpected_keys": [
+            "decoder.bias",
+            "head.dense.weight",
+            "head.norm.weight"
+          ]
+        },
+        "model_type": "modernbert",
+        "parameters": 149014272
+      },
+      "pretrained_model_card_sha256": "ae1bfc0e6cb83d6b4aacb0546d224ef6b003d86b1bed93a93a2a33c8141724d9",
+      "provenance": {
+        "actor": "Igorr112323",
+        "created_utc": "2026-12-06T16:10:26.792561+00:00",
+        "event": "workflow_dispatch",
+        "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+        "run_attempt": "1",
+        "run_id": "47671179178",
+        "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178",
+        "runner_sha": "3f5bba46fa42d81ba65abc6c8d2b508138921f6b",
+        "sha": "3f5bba46fa42d81ba65abc6c8d2b508138921f6b"
+      },
+      "quality": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.3342696629213483,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 5754,
+          "denominators": {
+            "f1": 648,
+            "fpr": 5352,
+            "precision": 246,
+            "recall": 402
+          },
+          "f1": 0.26851851851851855,
+          "fn": 315,
+          "fp": 159,
+          "fpr": 0.029708520179372196,
+          "out_of_universe_predictions": 1,
+          "precision": 0.35365853658536583,
+          "recall": 0.21641791044776118,
+          "tn": 5193,
+          "tp": 87,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 402,
+            "fpr": 356,
+            "precision": 207,
+            "recall": 195
+          },
+          "f1": 0.43781094527363185,
+          "fn": 107,
+          "fp": 119,
+          "fpr": 0.3342696629213483,
+          "precision": 0.4251207729468599,
+          "recall": 0.4512820512820513,
+          "tn": 237,
+          "tp": 88
+        },
+        "n_neg_pairs": 356,
+        "n_pairs": 551,
+        "n_pairs_with_spans": 195,
+        "pair_existence": {
+          "denominators": {
+            "f1": 439,
+            "fpr": 356,
+            "precision": 244,
+            "recall": 195
+          },
+          "f1": 0.5694760820045558,
+          "fn": 70,
+          "fp": 119,
+          "fpr": 0.3342696629213483,
+          "precision": 0.5122950819672131,
+          "recall": 0.6410256410256411,
+          "tn": 237,
+          "tp": 125
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 402,
+            "fpr": 356,
+            "precision": 207,
+            "recall": 195
+          },
+          "f1": 0.43781094527363185,
+          "fn": 107,
+          "fp": 119,
+          "fpr": 0.3342696629213483,
+          "precision": 0.4251207729468599,
+          "recall": 0.4512820512820513,
+          "tn": 237,
+          "tp": 88
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 460,
+            "fpr": null,
+            "precision": 247,
+            "recall": 213
+          },
+          "f1": 0.3826086956521739,
+          "fn": 125,
+          "fp": 159,
+          "fpr": null,
+          "precision": 0.3562753036437247,
+          "recall": 0.4131455399061033,
+          "tn": null,
+          "tp": 88
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 17882,
+            "fpr": 13440,
+            "precision": 10486,
+            "recall": 7396
+          },
+          "f1": 0.5103455989262946,
+          "fn": 2833,
+          "fp": 5923,
+          "fpr": 0.4406994047619048,
+          "precision": 0.43515163074575625,
+          "recall": 0.616955110870741,
+          "tn": 7517,
+          "tp": 4563
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.6022727272727273,
+        "type_correct": 53
+      },
+      "raw_manifest_sha256": "cc0923aee950a5e84e94c7ee3a7d5b44df11aae652fbf9f56e07b745d938affb",
+      "research_inclusion": false,
+      "runtime_promoted": false,
+      "same_base_features_candidates_and_fixed_beta": true,
+      "schema": "stage1-modern-encoder-candidate-v1",
+      "slot": "base",
+      "status": "measured",
+      "task_fits_performed": 6,
+      "task_training_scope": "last ModernBERT block + new CLS,1024window cap,2epochs; not full-model fine-tuning",
+      "terminal": true,
+      "uncertainty": {
+        "document_source_components": {
+          "SpanF1": {
+            "CI95_percentile": [
+              0.3210412147505423,
+              0.4434782608695652
+            ],
+            "Holm_p_family2": 1.0,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "approx_MDE_alpha05_power80": 0.04366699780936427,
+            "bootstrap_zero_denominator_draws": 0,
+            "centered_bootstrap_p_two_sided": 0.991850407479626,
+            "delta_vs_control": -0.00018700327255727345,
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.03536175781681056,
+              0.03470607603727765
+            ],
+            "paired_delta_CI95_percentile": [
+              -0.030485893551791265,
+              0.030407280891644056
+            ],
+            "paired_delta_bootstrap_SE": 0.015586532055868194,
+            "point": 0.3826086956521739
+          },
+          "tokenFPR": {
+            "CI95_percentile": [
+              0.380300219458639,
+              0.4987881411363332
+            ],
+            "Holm_p_family2": 1.0,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "approx_MDE_alpha05_power80": 0.059423115568172064,
+            "bootstrap_zero_denominator_draws": 0,
+            "centered_bootstrap_p_two_sided": 0.7865606719664017,
+            "delta_vs_control": 0.0058035714285714635,
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.040724009230157066,
+              0.05574379563747086
+            ],
+            "paired_delta_CI95_percentile": [
+              -0.034806445455379156,
+              0.049079054126461484
+            ],
+            "paired_delta_bootstrap_SE": 0.021210532945414744,
+            "point": 0.4406994047619048
+          }
+        },
+        "whole_pair_sensitivity": {
+          "SpanF1": {
+            "CI95_percentile": [
+              0.32297912145476315,
+              0.44166794478527593
+            ],
+            "Holm_p_family2": 1.0,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "approx_MDE_alpha05_power80": 0.04397797217380296,
+            "bootstrap_zero_denominator_draws": 0,
+            "centered_bootstrap_p_two_sided": 0.9928003599820009,
+            "delta_vs_control": -0.00018700327255727345,
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.03511969899599759,
+              0.035109953447241854
+            ],
+            "paired_delta_CI95_percentile": [
+              -0.031011634145262257,
+              0.030697967642065345
+            ],
+            "paired_delta_bootstrap_SE": 0.015697531486629095,
+            "point": 0.3826086956521739
+          },
+          "tokenFPR": {
+            "CI95_percentile": [
+              0.3791669501290542,
+              0.49963181412418584
+            ],
+            "Holm_p_family2": 1.0,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "approx_MDE_alpha05_power80": 0.05930548555162316,
+            "bootstrap_zero_denominator_draws": 0,
+            "centered_bootstrap_p_two_sided": 0.784110794460277,
+            "delta_vs_control": 0.0058035714285714635,
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.04084710585529979,
+              0.054370267780880534
+            ],
+            "paired_delta_CI95_percentile": [
+              -0.03520572346644688,
+              0.04790872595891831
+            ],
+            "paired_delta_bootstrap_SE": 0.021168545996101764,
+            "point": 0.4406994047619048
+          }
+        }
+      },
+      "upstream_commit_sha": "8aee6f818db9070b635a549580dc64dcfa03e39a"
+    },
+    "small": {
+      "VAL_or_held_payload_opened": false,
+      "all_actual_int8_weight_budgets_met": true,
+      "all_pass": true,
+      "all_refits_exact": true,
+      "all_trained_int8_offline_reloads_exact": true,
+      "base_fits_performed": false,
+      "control": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.33707865168539325,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 5754,
+          "denominators": {
+            "f1": 654,
+            "fpr": 5352,
+            "precision": 252,
+            "recall": 402
+          },
+          "f1": 0.27217125382262997,
+          "fn": 313,
+          "fp": 163,
+          "fpr": 0.0304559043348281,
+          "out_of_universe_predictions": 0,
+          "precision": 0.3531746031746032,
+          "recall": 0.22139303482587064,
+          "tn": 5189,
+          "tp": 89,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 404,
+            "fpr": 356,
+            "precision": 209,
+            "recall": 195
+          },
+          "f1": 0.4405940594059406,
+          "fn": 106,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.4258373205741627,
+          "recall": 0.4564102564102564,
+          "tn": 236,
+          "tp": 89
+        },
+        "n_neg_pairs": 356,
+        "n_pairs": 551,
+        "n_pairs_with_spans": 195,
+        "pair_existence": {
+          "denominators": {
+            "f1": 446,
+            "fpr": 356,
+            "precision": 251,
+            "recall": 195
+          },
+          "f1": 0.5874439461883408,
+          "fn": 64,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.5219123505976095,
+          "recall": 0.6717948717948717,
+          "tn": 236,
+          "tp": 131
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 404,
+            "fpr": 356,
+            "precision": 209,
+            "recall": 195
+          },
+          "f1": 0.4405940594059406,
+          "fn": 106,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.4258373205741627,
+          "recall": 0.4564102564102564,
+          "tn": 236,
+          "tp": 89
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 465,
+            "fpr": null,
+            "precision": 252,
+            "recall": 213
+          },
+          "f1": 0.3827956989247312,
+          "fn": 124,
+          "fp": 163,
+          "fpr": null,
+          "precision": 0.3531746031746032,
+          "recall": 0.41784037558685444,
+          "tn": null,
+          "tp": 89
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 17808,
+            "fpr": 13440,
+            "precision": 10412,
+            "recall": 7396
+          },
+          "f1": 0.512915543575921,
+          "fn": 2829,
+          "fp": 5845,
+          "fpr": 0.4348958333333333,
+          "precision": 0.4386285055704956,
+          "recall": 0.6174959437533802,
+          "tn": 7595,
+          "tp": 4567
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5617977528089888,
+        "type_correct": 50
+      },
+      "fit_invocations_completed": 12,
+      "fit_invocations_started": 12,
+      "fold_policies": [
+        {
+          "outer_fold": 0,
+          "policy_sha256": "a1b4fd9cc22f233ab60ac2a9471a4787325d81725dc7ec1f64a7c2e1eff4f16c",
+          "whole_chain_calibration_excludes_outer": true
+        },
+        {
+          "outer_fold": 1,
+          "policy_sha256": "2470a193a62c076086a2684c93889ccc8e53033010dbd6658374837a183c76b2",
+          "whole_chain_calibration_excludes_outer": true
+        },
+        {
+          "outer_fold": 2,
+          "policy_sha256": "d745b83771a4b5e88ad342a789df2a55ea8c6aa63acd3105325a13caae6fa09d",
+          "whole_chain_calibration_excludes_outer": true
+        }
+      ],
+      "fresh_fit_bundles": 6,
+      "held_out_scoring_chains_completed": 6,
+      "independent_process_refits": 6,
+      "maximum_actual_combined_weight_bytes": 220209137,
+      "model_id": "deepvk/RuModernBERT-small",
+      "per_pair_counts_in_raw_artifact_only": true,
+      "plan_sha256": "4c752efa8b0c5c29c34937fb704da08b4310ee40c410d34b19db91c0dd34cca0",
+      "preflight_CE_int8_state_bytes": 92514710,
+      "preflight_run_id": 47670742618,
+      "preflight_status": "eligible",
+      "pretrained_license": "apache-2.0",
+      "pretrained_model": {
+        "attention": "native eager CPU; reference_compile=False",
+        "hidden_size": 384,
+        "layers": 12,
+        "loading_info": {
+          "error_msgs": [],
+          "mismatched_keys": [],
+          "missing_keys": [],
+          "unexpected_keys": [
+            "decoder.bias",
+            "head.dense.weight",
+            "head.norm.weight"
+          ]
+        },
+        "model_type": "modernbert",
+        "parameters": 34391424
+      },
+      "pretrained_model_card_sha256": "7f224f1a1327e9e1fa717a042f62c1ad937024b777a338398c541386ecdb8b20",
+      "provenance": {
+        "actor": "Igorr112323",
+        "created_utc": "2026-12-06T16:10:33.730864+00:00",
+        "event": "workflow_dispatch",
+        "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+        "run_attempt": "1",
+        "run_id": "47671179178",
+        "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178",
+        "runner_sha": "3f5bba46fa42d81ba65abc6c8d2b508138921f6b",
+        "sha": "3f5bba46fa42d81ba65abc6c8d2b508138921f6b"
+      },
+      "quality": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.33707865168539325,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 5754,
+          "denominators": {
+            "f1": 652,
+            "fpr": 5352,
+            "precision": 250,
+            "recall": 402
+          },
+          "f1": 0.26993865030674846,
+          "fn": 314,
+          "fp": 162,
+          "fpr": 0.030269058295964126,
+          "out_of_universe_predictions": 1,
+          "precision": 0.352,
+          "recall": 0.21890547263681592,
+          "tn": 5190,
+          "tp": 88,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 404,
+            "fpr": 356,
+            "precision": 209,
+            "recall": 195
+          },
+          "f1": 0.4405940594059406,
+          "fn": 106,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.4258373205741627,
+          "recall": 0.4564102564102564,
+          "tn": 236,
+          "tp": 89
+        },
+        "n_neg_pairs": 356,
+        "n_pairs": 551,
+        "n_pairs_with_spans": 195,
+        "pair_existence": {
+          "denominators": {
+            "f1": 443,
+            "fpr": 356,
+            "precision": 248,
+            "recall": 195
+          },
+          "f1": 0.5778781038374717,
+          "fn": 67,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.5161290322580645,
+          "recall": 0.6564102564102564,
+          "tn": 236,
+          "tp": 128
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 404,
+            "fpr": 356,
+            "precision": 209,
+            "recall": 195
+          },
+          "f1": 0.4405940594059406,
+          "fn": 106,
+          "fp": 120,
+          "fpr": 0.33707865168539325,
+          "precision": 0.4258373205741627,
+          "recall": 0.4564102564102564,
+          "tn": 236,
+          "tp": 89
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 464,
+            "fpr": null,
+            "precision": 251,
+            "recall": 213
+          },
+          "f1": 0.38362068965517243,
+          "fn": 124,
+          "fp": 162,
+          "fpr": null,
+          "precision": 0.3545816733067729,
+          "recall": 0.41784037558685444,
+          "tn": null,
+          "tp": 89
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 17974,
+            "fpr": 13440,
+            "precision": 10578,
+            "recall": 7396
+          },
+          "f1": 0.5119617224880383,
+          "fn": 2795,
+          "fp": 5977,
+          "fpr": 0.4447172619047619,
+          "precision": 0.4349593495934959,
+          "recall": 0.622093023255814,
+          "tn": 7463,
+          "tp": 4601
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.6067415730337079,
+        "type_correct": 54
+      },
+      "raw_manifest_sha256": "acb20585e21840b4e6ec0e5d687b8cfde87d17394e8ee629a08bc8304d3f4b3c",
+      "research_inclusion": false,
+      "runtime_promoted": false,
+      "same_base_features_candidates_and_fixed_beta": true,
+      "schema": "stage1-modern-encoder-candidate-v1",
+      "slot": "small",
+      "status": "measured",
+      "task_fits_performed": 6,
+      "task_training_scope": "last ModernBERT block + new CLS,1024window cap,2epochs; not full-model fine-tuning",
+      "terminal": true,
+      "uncertainty": {
+        "document_source_components": {
+          "SpanF1": {
+            "CI95_percentile": [
+              0.32231404958677684,
+              0.44487446503906547
+            ],
+            "Holm_p_family2": 1.0,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "approx_MDE_alpha05_power80": 0.04291102694459237,
+            "bootstrap_zero_denominator_draws": 0,
+            "centered_bootstrap_p_two_sided": 0.9587520623968802,
+            "delta_vs_control": 0.0008249907304412329,
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.03380783200679714,
+              0.03508980097006787
+            ],
+            "paired_delta_CI95_percentile": [
+              -0.02937243372478452,
+              0.030701784047203046
+            ],
+            "paired_delta_bootstrap_SE": 0.01531669522924434,
+            "point": 0.38362068965517243
+          },
+          "tokenFPR": {
+            "CI95_percentile": [
+              0.38479586948299627,
+              0.502922340842186
+            ],
+            "Holm_p_family2": 1.0,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "approx_MDE_alpha05_power80": 0.057482647520352675,
+            "bootstrap_zero_denominator_draws": 0,
+            "centered_bootstrap_p_two_sided": 0.6282185890705465,
+            "delta_vs_control": 0.009821428571428592,
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.034588063954631564,
+              0.05819106763233795
+            ],
+            "paired_delta_CI95_percentile": [
+              -0.02920049275671387,
+              0.05156382559526857
+            ],
+            "paired_delta_bootstrap_SE": 0.020517900775858106,
+            "point": 0.4447172619047619
+          }
+        },
+        "whole_pair_sensitivity": {
+          "SpanF1": {
+            "CI95_percentile": [
+              0.32432432432432434,
+              0.4421906693711968
+            ],
+            "Holm_p_family2": 1.0,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "approx_MDE_alpha05_power80": 0.04311947190948233,
+            "bootstrap_zero_denominator_draws": 0,
+            "centered_bootstrap_p_two_sided": 0.960201989900505,
+            "delta_vs_control": 0.0008249907304412329,
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.03384329806203498,
+              0.03550566658628729
+            ],
+            "paired_delta_CI95_percentile": [
+              -0.029244953355327702,
+              0.031217281274439217
+            ],
+            "paired_delta_bootstrap_SE": 0.015391097736632768,
+            "point": 0.38362068965517243
+          },
+          "tokenFPR": {
+            "CI95_percentile": [
+              0.3829733131048965,
+              0.5034183963573484
+            ],
+            "Holm_p_family2": 1.0,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "approx_MDE_alpha05_power80": 0.057561889973023875,
+            "bootstrap_zero_denominator_draws": 0,
+            "centered_bootstrap_p_two_sided": 0.6340182990850457,
+            "delta_vs_control": 0.009821428571428592,
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.03559436712572647,
+              0.056674510955932
+            ],
+            "paired_delta_CI95_percentile": [
+              -0.030131904386789636,
+              0.05057917248006581
+            ],
+            "paired_delta_bootstrap_SE": 0.020546185638356265,
+            "point": 0.4447172619047619
+          }
+        }
+      },
+      "upstream_commit_sha": "cdfe49388e1f5261c69e4b1c8c41fa9e60b9ebef"
+    }
+  },
+  "fixed_candidates": 2,
+  "full_TRAIN_retrain_performed": false,
+  "held_opened": false,
+  "limits": "Conditional component/pair bootstrap; not model/annotation/adaptive-selection uncertainty, not independent held. Technical infeasibility is not negative F1.",
+  "plan_sha256": "4c752efa8b0c5c29c34937fb704da08b4310ee40c410d34b19db91c0dd34cca0",
+  "provenance": {
+    "actor": "Igorr112323",
+    "created_utc": "2026-12-06T18:49:27.646128+00:00",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+    "run_attempt": "1",
+    "run_id": "47671179178",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47671179178",
+    "runner_sha": "3f5bba46fa42d81ba65abc6c8d2b508138921f6b",
+    "sha": "3f5bba46fa42d81ba65abc6c8d2b508138921f6b"
+  },
+  "runtime_promoted": false,
+  "schema": "stage1-modern-encoder-result-v1",
+  "selected_research_candidate": null
+}

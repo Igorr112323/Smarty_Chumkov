@@ -1,0 +1,2072 @@
+{
+  "C_grid_files": {
+    "frozen-plus-clean-gate": {
+      "answer_gate_thresholds": [
+        null,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9
+      ],
+      "base_grid_hashes": {
+        "C-counts.npz": "d92dc834d2f59109c7d2d03584c46bea47b3794865178e576bbf393967aff5a6",
+        "C-grid.json": "b3bd8f05694d98077cfc066f5527d3de78f82248fde5af908b6ef0af093ad76e",
+        "C-row-order.json": "c2bcb9bfe49a0129559cb81c53ad8355492ad84cb08a1d2fedde95f4d00d1149"
+      },
+      "base_source": "frozen",
+      "expanded_grid_sha256": "72774e3d76d5fa09b6f6468c60c2378057d5c9d367b1687cfd487d750277cc21",
+      "expanded_totals_file_sha256": "c6e661e9435c6e1ba7f6c7f9308c6044815682e36d3b38fd51206e0134718c7e",
+      "factorization": "base counts or whole-answer empty counts according to the retained gate masks",
+      "grid_size": 12130
+    },
+    "pairwise-localization": {
+      "answer_gate_thresholds": [
+        null
+      ],
+      "base_grid_hashes": {
+        "C-counts.npz": "7f819845881f07da0de29a3775ef76532cf4a82a77d2db8a64e9a72231837a1c",
+        "C-grid.json": "b3bd8f05694d98077cfc066f5527d3de78f82248fde5af908b6ef0af093ad76e",
+        "C-row-order.json": "c2bcb9bfe49a0129559cb81c53ad8355492ad84cb08a1d2fedde95f4d00d1149"
+      },
+      "base_source": "ranker",
+      "expanded_grid_sha256": "b401a5b2fcd1617f2f38ce0a325f04c7582487bc32f43354302843567109ba65",
+      "expanded_totals_file_sha256": "93aef84022ae1e9204c848754fe72ae8d52fe64ab5c4de43fe4fb35444a16d10",
+      "factorization": "base counts or whole-answer empty counts according to the retained gate masks",
+      "grid_size": 1213
+    },
+    "pairwise-plus-clean-gate": {
+      "answer_gate_thresholds": [
+        null,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9
+      ],
+      "base_grid_hashes": {
+        "C-counts.npz": "7f819845881f07da0de29a3775ef76532cf4a82a77d2db8a64e9a72231837a1c",
+        "C-grid.json": "b3bd8f05694d98077cfc066f5527d3de78f82248fde5af908b6ef0af093ad76e",
+        "C-row-order.json": "c2bcb9bfe49a0129559cb81c53ad8355492ad84cb08a1d2fedde95f4d00d1149"
+      },
+      "base_source": "ranker",
+      "expanded_grid_sha256": "72774e3d76d5fa09b6f6468c60c2378057d5c9d367b1687cfd487d750277cc21",
+      "expanded_totals_file_sha256": "16cdbee383d1823fbc9c25d16ceb9cffc95c7f1da3f873a44d2565678999f126",
+      "factorization": "base counts or whole-answer empty counts according to the retained gate masks",
+      "grid_size": 12130
+    }
+  },
+  "VAL_opened": false,
+  "actual_new_head_fits": {
+    "gate": {
+      "actual_updates": 400,
+      "all_supplied_own_A_rows_retained": 330,
+      "complete_schedule": true,
+      "configuration_sha256": "bd7de66a6edeaa7345cb58714d20483b083b8755ced30b7b55e3989b594bf113",
+      "exact_anchors": null,
+      "final_tensor_sha256": "95f94243f7fd92ba0fde7781cff3f835b9b919753a6890a54a76f85fa1be1ea5",
+      "head_file_sha256": "238d73515427bbc7e051bc01914b21d7f33fc907451443cc67ea82bab2090d32",
+      "initial_tensor_sha256": "f2ad531fbe71b20b3bc68e039ee3f2ff1ee83c14a96e1debfc9c22b25707b8c0",
+      "kind": "gate",
+      "last_event_sha256": "e9ee890848144662ddd431a35a3432d494bdd9f2a2fdbd9cbac1cf132168902d",
+      "portable_score_parity_max_abs": 2.220446049250313e-16,
+      "positive_anchors": null
+    },
+    "ranker": {
+      "actual_updates": 400,
+      "all_supplied_own_A_rows_retained": 330,
+      "complete_schedule": true,
+      "configuration_sha256": "bd7de66a6edeaa7345cb58714d20483b083b8755ced30b7b55e3989b594bf113",
+      "exact_anchors": 116,
+      "final_tensor_sha256": "e69987682b67ff7863917110ce97e8006e145c842aed5e70dcbfb0bc3303f0e3",
+      "head_file_sha256": "e7f4f25cc13b0122bd304e502058378ff7b8bcb4c0da85f8614287aaa2ef923b",
+      "initial_tensor_sha256": "eefc2e693ae88989c3d674f2fbb63f1430809dd6d076ba369d0f584a1d5bd3f8",
+      "kind": "ranker",
+      "last_event_sha256": "c7af0044af04db22e8f57f49d60959bf2003c188bca71859aed0bf873be52cef",
+      "portable_score_parity_max_abs": 5.551115123125783e-16,
+      "positive_anchors": 124
+    }
+  },
+  "all_pass": true,
+  "arms": {
+    "frozen-TV0-e6": {
+      "SpanF1": 0.46808510638297873,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.27692307692307694,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 137,
+            "fpr": 1093,
+            "precision": 44,
+            "recall": 93
+          },
+          "f1": 0.30656934306569344,
+          "fn": 72,
+          "fp": 23,
+          "fpr": 0.021043000914913082,
+          "out_of_universe_predictions": 2,
+          "precision": 0.4772727272727273,
+          "recall": 0.22580645161290322,
+          "tn": 1070,
+          "tp": 21,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 85,
+            "fpr": 65,
+            "precision": 40,
+            "recall": 45
+          },
+          "f1": 0.5176470588235295,
+          "fn": 23,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.55,
+          "recall": 0.4888888888888889,
+          "tn": 47,
+          "tp": 22
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 91,
+            "fpr": 65,
+            "precision": 46,
+            "recall": 45
+          },
+          "f1": 0.6153846153846154,
+          "fn": 17,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.6086956521739131,
+          "recall": 0.6222222222222222,
+          "tn": 47,
+          "tp": 28
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 85,
+            "fpr": 65,
+            "precision": 40,
+            "recall": 45
+          },
+          "f1": 0.5176470588235295,
+          "fn": 23,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.55,
+          "recall": 0.4888888888888889,
+          "tn": 47,
+          "tp": 22
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 94,
+            "fpr": null,
+            "precision": 46,
+            "recall": 48
+          },
+          "f1": 0.46808510638297873,
+          "fn": 26,
+          "fp": 24,
+          "fpr": null,
+          "precision": 0.4782608695652174,
+          "recall": 0.4583333333333333,
+          "tn": null,
+          "tp": 22
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 4069,
+            "fpr": 2188,
+            "precision": 2090,
+            "recall": 1979
+          },
+          "f1": 0.6797739002211846,
+          "fn": 596,
+          "fp": 707,
+          "fpr": 0.32312614259597805,
+          "precision": 0.6617224880382775,
+          "recall": 0.6988377968671046,
+          "tn": 1481,
+          "tp": 1383
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5454545454545454,
+        "type_correct": 12
+      },
+      "specification": {
+        "calibration_budget": 0.4,
+        "category": "adopted-frozen-control",
+        "eligible_for_final_ensemble": false,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "control_only",
+        "source": "frozen-TV0-e6"
+      },
+      "tokenFPR": 0.32312614259597805
+    },
+    "frozen-plus-clean-gate__fpr_budget": {
+      "SpanF1": 0.46808510638297873,
+      "eligible_at_actual_FPR_le_0_40": true,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.27692307692307694,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 137,
+            "fpr": 1093,
+            "precision": 44,
+            "recall": 93
+          },
+          "f1": 0.30656934306569344,
+          "fn": 72,
+          "fp": 23,
+          "fpr": 0.021043000914913082,
+          "out_of_universe_predictions": 2,
+          "precision": 0.4772727272727273,
+          "recall": 0.22580645161290322,
+          "tn": 1070,
+          "tp": 21,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 85,
+            "fpr": 65,
+            "precision": 40,
+            "recall": 45
+          },
+          "f1": 0.5176470588235295,
+          "fn": 23,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.55,
+          "recall": 0.4888888888888889,
+          "tn": 47,
+          "tp": 22
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 91,
+            "fpr": 65,
+            "precision": 46,
+            "recall": 45
+          },
+          "f1": 0.6153846153846154,
+          "fn": 17,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.6086956521739131,
+          "recall": 0.6222222222222222,
+          "tn": 47,
+          "tp": 28
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 85,
+            "fpr": 65,
+            "precision": 40,
+            "recall": 45
+          },
+          "f1": 0.5176470588235295,
+          "fn": 23,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.55,
+          "recall": 0.4888888888888889,
+          "tn": 47,
+          "tp": 22
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 94,
+            "fpr": null,
+            "precision": 46,
+            "recall": 48
+          },
+          "f1": 0.46808510638297873,
+          "fn": 26,
+          "fp": 24,
+          "fpr": null,
+          "precision": 0.4782608695652174,
+          "recall": 0.4583333333333333,
+          "tn": null,
+          "tp": 22
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 4069,
+            "fpr": 2188,
+            "precision": 2090,
+            "recall": 1979
+          },
+          "f1": 0.6797739002211846,
+          "fn": 596,
+          "fp": 707,
+          "fpr": 0.32312614259597805,
+          "precision": 0.6617224880382775,
+          "recall": 0.6988377968671046,
+          "tn": 1481,
+          "tp": 1383
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5454545454545454,
+        "type_correct": 12
+      },
+      "specification": {
+        "base_arm": "frozen-plus-clean-gate__fpr_budget",
+        "calibration_budget": 0.4,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": true,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "primary",
+        "source": "frozen-plus-clean-gate"
+      },
+      "tokenFPR": 0.32312614259597805
+    },
+    "frozen-plus-clean-gate__fpr_budget__C0_35": {
+      "SpanF1": 0.425,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.16923076923076924,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 124,
+            "fpr": 1093,
+            "precision": 31,
+            "recall": 93
+          },
+          "f1": 0.25806451612903225,
+          "fn": 77,
+          "fp": 15,
+          "fpr": 0.013723696248856358,
+          "out_of_universe_predictions": 1,
+          "precision": 0.5161290322580645,
+          "recall": 0.17204301075268819,
+          "tn": 1078,
+          "tp": 16,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 73,
+            "fpr": 65,
+            "precision": 28,
+            "recall": 45
+          },
+          "f1": 0.4657534246575342,
+          "fn": 28,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6071428571428571,
+          "recall": 0.37777777777777777,
+          "tn": 54,
+          "tp": 17
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 77,
+            "fpr": 65,
+            "precision": 32,
+            "recall": 45
+          },
+          "f1": 0.5454545454545454,
+          "fn": 24,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.65625,
+          "recall": 0.4666666666666667,
+          "tn": 54,
+          "tp": 21
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 73,
+            "fpr": 65,
+            "precision": 28,
+            "recall": 45
+          },
+          "f1": 0.4657534246575342,
+          "fn": 28,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6071428571428571,
+          "recall": 0.37777777777777777,
+          "tn": 54,
+          "tp": 17
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 80,
+            "fpr": null,
+            "precision": 32,
+            "recall": 48
+          },
+          "f1": 0.425,
+          "fn": 31,
+          "fp": 15,
+          "fpr": null,
+          "precision": 0.53125,
+          "recall": 0.3541666666666667,
+          "tn": null,
+          "tp": 17
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 3568,
+            "fpr": 2188,
+            "precision": 1589,
+            "recall": 1979
+          },
+          "f1": 0.6614349775784754,
+          "fn": 799,
+          "fp": 409,
+          "fpr": 0.18692870201096892,
+          "precision": 0.7426054122089364,
+          "recall": 0.5962607377463366,
+          "tn": 1779,
+          "tp": 1180
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5294117647058824,
+        "type_correct": 9
+      },
+      "specification": {
+        "base_arm": "frozen-plus-clean-gate__fpr_budget",
+        "calibration_budget": 0.35,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": true,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "budget_sensitivity_only",
+        "source": "frozen-plus-clean-gate"
+      },
+      "tokenFPR": 0.18692870201096892
+    },
+    "frozen-plus-clean-gate__fpr_budget__C0_38": {
+      "SpanF1": 0.46808510638297873,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.27692307692307694,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 137,
+            "fpr": 1093,
+            "precision": 44,
+            "recall": 93
+          },
+          "f1": 0.30656934306569344,
+          "fn": 72,
+          "fp": 23,
+          "fpr": 0.021043000914913082,
+          "out_of_universe_predictions": 2,
+          "precision": 0.4772727272727273,
+          "recall": 0.22580645161290322,
+          "tn": 1070,
+          "tp": 21,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 85,
+            "fpr": 65,
+            "precision": 40,
+            "recall": 45
+          },
+          "f1": 0.5176470588235295,
+          "fn": 23,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.55,
+          "recall": 0.4888888888888889,
+          "tn": 47,
+          "tp": 22
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 91,
+            "fpr": 65,
+            "precision": 46,
+            "recall": 45
+          },
+          "f1": 0.6153846153846154,
+          "fn": 17,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.6086956521739131,
+          "recall": 0.6222222222222222,
+          "tn": 47,
+          "tp": 28
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 85,
+            "fpr": 65,
+            "precision": 40,
+            "recall": 45
+          },
+          "f1": 0.5176470588235295,
+          "fn": 23,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.55,
+          "recall": 0.4888888888888889,
+          "tn": 47,
+          "tp": 22
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 94,
+            "fpr": null,
+            "precision": 46,
+            "recall": 48
+          },
+          "f1": 0.46808510638297873,
+          "fn": 26,
+          "fp": 24,
+          "fpr": null,
+          "precision": 0.4782608695652174,
+          "recall": 0.4583333333333333,
+          "tn": null,
+          "tp": 22
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 4069,
+            "fpr": 2188,
+            "precision": 2090,
+            "recall": 1979
+          },
+          "f1": 0.6797739002211846,
+          "fn": 596,
+          "fp": 707,
+          "fpr": 0.32312614259597805,
+          "precision": 0.6617224880382775,
+          "recall": 0.6988377968671046,
+          "tn": 1481,
+          "tp": 1383
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5454545454545454,
+        "type_correct": 12
+      },
+      "specification": {
+        "base_arm": "frozen-plus-clean-gate__fpr_budget",
+        "calibration_budget": 0.38,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": true,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "budget_sensitivity_only",
+        "source": "frozen-plus-clean-gate"
+      },
+      "tokenFPR": 0.32312614259597805
+    },
+    "frozen-plus-clean-gate__max_span_f1": {
+      "SpanF1": 0.46808510638297873,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.27692307692307694,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 137,
+            "fpr": 1093,
+            "precision": 44,
+            "recall": 93
+          },
+          "f1": 0.30656934306569344,
+          "fn": 72,
+          "fp": 23,
+          "fpr": 0.021043000914913082,
+          "out_of_universe_predictions": 2,
+          "precision": 0.4772727272727273,
+          "recall": 0.22580645161290322,
+          "tn": 1070,
+          "tp": 21,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 85,
+            "fpr": 65,
+            "precision": 40,
+            "recall": 45
+          },
+          "f1": 0.5176470588235295,
+          "fn": 23,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.55,
+          "recall": 0.4888888888888889,
+          "tn": 47,
+          "tp": 22
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 91,
+            "fpr": 65,
+            "precision": 46,
+            "recall": 45
+          },
+          "f1": 0.6153846153846154,
+          "fn": 17,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.6086956521739131,
+          "recall": 0.6222222222222222,
+          "tn": 47,
+          "tp": 28
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 85,
+            "fpr": 65,
+            "precision": 40,
+            "recall": 45
+          },
+          "f1": 0.5176470588235295,
+          "fn": 23,
+          "fp": 18,
+          "fpr": 0.27692307692307694,
+          "precision": 0.55,
+          "recall": 0.4888888888888889,
+          "tn": 47,
+          "tp": 22
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 94,
+            "fpr": null,
+            "precision": 46,
+            "recall": 48
+          },
+          "f1": 0.46808510638297873,
+          "fn": 26,
+          "fp": 24,
+          "fpr": null,
+          "precision": 0.4782608695652174,
+          "recall": 0.4583333333333333,
+          "tn": null,
+          "tp": 22
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 4069,
+            "fpr": 2188,
+            "precision": 2090,
+            "recall": 1979
+          },
+          "f1": 0.6797739002211846,
+          "fn": 596,
+          "fp": 707,
+          "fpr": 0.32312614259597805,
+          "precision": 0.6617224880382775,
+          "recall": 0.6988377968671046,
+          "tn": 1481,
+          "tp": 1383
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5454545454545454,
+        "type_correct": 12
+      },
+      "specification": {
+        "base_arm": "frozen-plus-clean-gate__max_span_f1",
+        "calibration_budget": null,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": false,
+        "geometry": "native",
+        "objective": "max_span_f1",
+        "selection_role": "unrestricted_diagnostic",
+        "source": "frozen-plus-clean-gate"
+      },
+      "tokenFPR": 0.32312614259597805
+    },
+    "lexical-native-frozen": {
+      "SpanF1": 0.4175824175824176,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.2,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 135,
+            "fpr": 1093,
+            "precision": 42,
+            "recall": 93
+          },
+          "f1": 0.2814814814814815,
+          "fn": 74,
+          "fp": 23,
+          "fpr": 0.021043000914913082,
+          "out_of_universe_predictions": 1,
+          "precision": 0.4523809523809524,
+          "recall": 0.20430107526881722,
+          "tn": 1070,
+          "tp": 19,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 77,
+            "fpr": 65,
+            "precision": 32,
+            "recall": 45
+          },
+          "f1": 0.4935064935064935,
+          "fn": 26,
+          "fp": 13,
+          "fpr": 0.2,
+          "precision": 0.59375,
+          "recall": 0.4222222222222222,
+          "tn": 52,
+          "tp": 19
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 86,
+            "fpr": 65,
+            "precision": 41,
+            "recall": 45
+          },
+          "f1": 0.6511627906976745,
+          "fn": 17,
+          "fp": 13,
+          "fpr": 0.2,
+          "precision": 0.6829268292682927,
+          "recall": 0.6222222222222222,
+          "tn": 52,
+          "tp": 28
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 77,
+            "fpr": 65,
+            "precision": 32,
+            "recall": 45
+          },
+          "f1": 0.4935064935064935,
+          "fn": 26,
+          "fp": 13,
+          "fpr": 0.2,
+          "precision": 0.59375,
+          "recall": 0.4222222222222222,
+          "tn": 52,
+          "tp": 19
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 91,
+            "fpr": null,
+            "precision": 43,
+            "recall": 48
+          },
+          "f1": 0.4175824175824176,
+          "fn": 29,
+          "fp": 24,
+          "fpr": null,
+          "precision": 0.4418604651162791,
+          "recall": 0.3958333333333333,
+          "tn": null,
+          "tp": 19
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 4149,
+            "fpr": 2188,
+            "precision": 2170,
+            "recall": 1979
+          },
+          "f1": 0.6483489997589781,
+          "fn": 634,
+          "fp": 825,
+          "fpr": 0.37705667276051186,
+          "precision": 0.619815668202765,
+          "recall": 0.6796361798888327,
+          "tn": 1363,
+          "tp": 1345
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5263157894736842,
+        "type_correct": 10
+      },
+      "specification": {
+        "calibration_budget": 0.4,
+        "category": "adopted-frozen-control",
+        "eligible_for_final_ensemble": false,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "control_only",
+        "source": "lexical-native-frozen"
+      },
+      "tokenFPR": 0.37705667276051186
+    },
+    "pairwise-localization__fpr_budget": {
+      "SpanF1": 0.3953488372093023,
+      "eligible_at_actual_FPR_le_0_40": true,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.24615384615384617,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 131,
+            "fpr": 1093,
+            "precision": 38,
+            "recall": 93
+          },
+          "f1": 0.2595419847328244,
+          "fn": 76,
+          "fp": 21,
+          "fpr": 0.0192131747483989,
+          "out_of_universe_predictions": 0,
+          "precision": 0.4473684210526316,
+          "recall": 0.1827956989247312,
+          "tn": 1072,
+          "tp": 17,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 78,
+            "fpr": 65,
+            "precision": 33,
+            "recall": 45
+          },
+          "f1": 0.4358974358974359,
+          "fn": 28,
+          "fp": 16,
+          "fpr": 0.24615384615384617,
+          "precision": 0.5151515151515151,
+          "recall": 0.37777777777777777,
+          "tn": 49,
+          "tp": 17
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 83,
+            "fpr": 65,
+            "precision": 38,
+            "recall": 45
+          },
+          "f1": 0.5301204819277109,
+          "fn": 23,
+          "fp": 16,
+          "fpr": 0.24615384615384617,
+          "precision": 0.5789473684210527,
+          "recall": 0.4888888888888889,
+          "tn": 49,
+          "tp": 22
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 78,
+            "fpr": 65,
+            "precision": 33,
+            "recall": 45
+          },
+          "f1": 0.4358974358974359,
+          "fn": 28,
+          "fp": 16,
+          "fpr": 0.24615384615384617,
+          "precision": 0.5151515151515151,
+          "recall": 0.37777777777777777,
+          "tn": 49,
+          "tp": 17
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 86,
+            "fpr": null,
+            "precision": 38,
+            "recall": 48
+          },
+          "f1": 0.3953488372093023,
+          "fn": 31,
+          "fp": 21,
+          "fpr": null,
+          "precision": 0.4473684210526316,
+          "recall": 0.3541666666666667,
+          "tn": null,
+          "tp": 17
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 3776,
+            "fpr": 2188,
+            "precision": 1797,
+            "recall": 1979
+          },
+          "f1": 0.666843220338983,
+          "fn": 720,
+          "fp": 538,
+          "fpr": 0.24588665447897623,
+          "precision": 0.7006121313299944,
+          "recall": 0.6361798888327438,
+          "tn": 1650,
+          "tp": 1259
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5294117647058824,
+        "type_correct": 9
+      },
+      "specification": {
+        "base_arm": "pairwise-localization__fpr_budget",
+        "calibration_budget": 0.4,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": true,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "primary",
+        "source": "pairwise-localization"
+      },
+      "tokenFPR": 0.24588665447897623
+    },
+    "pairwise-localization__fpr_budget__C0_35": {
+      "SpanF1": 0.4,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.23076923076923078,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 130,
+            "fpr": 1093,
+            "precision": 37,
+            "recall": 93
+          },
+          "f1": 0.26153846153846155,
+          "fn": 76,
+          "fp": 20,
+          "fpr": 0.018298261665141813,
+          "out_of_universe_predictions": 0,
+          "precision": 0.4594594594594595,
+          "recall": 0.1827956989247312,
+          "tn": 1073,
+          "tp": 17,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 77,
+            "fpr": 65,
+            "precision": 32,
+            "recall": 45
+          },
+          "f1": 0.44155844155844154,
+          "fn": 28,
+          "fp": 15,
+          "fpr": 0.23076923076923078,
+          "precision": 0.53125,
+          "recall": 0.37777777777777777,
+          "tn": 50,
+          "tp": 17
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 82,
+            "fpr": 65,
+            "precision": 37,
+            "recall": 45
+          },
+          "f1": 0.5365853658536586,
+          "fn": 23,
+          "fp": 15,
+          "fpr": 0.23076923076923078,
+          "precision": 0.5945945945945946,
+          "recall": 0.4888888888888889,
+          "tn": 50,
+          "tp": 22
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 77,
+            "fpr": 65,
+            "precision": 32,
+            "recall": 45
+          },
+          "f1": 0.44155844155844154,
+          "fn": 28,
+          "fp": 15,
+          "fpr": 0.23076923076923078,
+          "precision": 0.53125,
+          "recall": 0.37777777777777777,
+          "tn": 50,
+          "tp": 17
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 85,
+            "fpr": null,
+            "precision": 37,
+            "recall": 48
+          },
+          "f1": 0.4,
+          "fn": 31,
+          "fp": 20,
+          "fpr": null,
+          "precision": 0.4594594594594595,
+          "recall": 0.3541666666666667,
+          "tn": null,
+          "tp": 17
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 3769,
+            "fpr": 2188,
+            "precision": 1790,
+            "recall": 1979
+          },
+          "f1": 0.668081719288936,
+          "fn": 720,
+          "fp": 531,
+          "fpr": 0.2426873857404022,
+          "precision": 0.7033519553072626,
+          "recall": 0.6361798888327438,
+          "tn": 1657,
+          "tp": 1259
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5294117647058824,
+        "type_correct": 9
+      },
+      "specification": {
+        "base_arm": "pairwise-localization__fpr_budget",
+        "calibration_budget": 0.35,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": true,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "budget_sensitivity_only",
+        "source": "pairwise-localization"
+      },
+      "tokenFPR": 0.2426873857404022
+    },
+    "pairwise-localization__fpr_budget__C0_38": {
+      "SpanF1": 0.3953488372093023,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.24615384615384617,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 131,
+            "fpr": 1093,
+            "precision": 38,
+            "recall": 93
+          },
+          "f1": 0.2595419847328244,
+          "fn": 76,
+          "fp": 21,
+          "fpr": 0.0192131747483989,
+          "out_of_universe_predictions": 0,
+          "precision": 0.4473684210526316,
+          "recall": 0.1827956989247312,
+          "tn": 1072,
+          "tp": 17,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 78,
+            "fpr": 65,
+            "precision": 33,
+            "recall": 45
+          },
+          "f1": 0.4358974358974359,
+          "fn": 28,
+          "fp": 16,
+          "fpr": 0.24615384615384617,
+          "precision": 0.5151515151515151,
+          "recall": 0.37777777777777777,
+          "tn": 49,
+          "tp": 17
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 83,
+            "fpr": 65,
+            "precision": 38,
+            "recall": 45
+          },
+          "f1": 0.5301204819277109,
+          "fn": 23,
+          "fp": 16,
+          "fpr": 0.24615384615384617,
+          "precision": 0.5789473684210527,
+          "recall": 0.4888888888888889,
+          "tn": 49,
+          "tp": 22
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 78,
+            "fpr": 65,
+            "precision": 33,
+            "recall": 45
+          },
+          "f1": 0.4358974358974359,
+          "fn": 28,
+          "fp": 16,
+          "fpr": 0.24615384615384617,
+          "precision": 0.5151515151515151,
+          "recall": 0.37777777777777777,
+          "tn": 49,
+          "tp": 17
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 86,
+            "fpr": null,
+            "precision": 38,
+            "recall": 48
+          },
+          "f1": 0.3953488372093023,
+          "fn": 31,
+          "fp": 21,
+          "fpr": null,
+          "precision": 0.4473684210526316,
+          "recall": 0.3541666666666667,
+          "tn": null,
+          "tp": 17
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 3776,
+            "fpr": 2188,
+            "precision": 1797,
+            "recall": 1979
+          },
+          "f1": 0.666843220338983,
+          "fn": 720,
+          "fp": 538,
+          "fpr": 0.24588665447897623,
+          "precision": 0.7006121313299944,
+          "recall": 0.6361798888327438,
+          "tn": 1650,
+          "tp": 1259
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5294117647058824,
+        "type_correct": 9
+      },
+      "specification": {
+        "base_arm": "pairwise-localization__fpr_budget",
+        "calibration_budget": 0.38,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": true,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "budget_sensitivity_only",
+        "source": "pairwise-localization"
+      },
+      "tokenFPR": 0.24588665447897623
+    },
+    "pairwise-localization__max_span_f1": {
+      "SpanF1": 0.37777777777777777,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.3076923076923077,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 135,
+            "fpr": 1093,
+            "precision": 42,
+            "recall": 93
+          },
+          "f1": 0.2518518518518518,
+          "fn": 76,
+          "fp": 25,
+          "fpr": 0.022872827081427266,
+          "out_of_universe_predictions": 0,
+          "precision": 0.40476190476190477,
+          "recall": 0.1827956989247312,
+          "tn": 1068,
+          "tp": 17,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 82,
+            "fpr": 65,
+            "precision": 37,
+            "recall": 45
+          },
+          "f1": 0.4146341463414634,
+          "fn": 28,
+          "fp": 20,
+          "fpr": 0.3076923076923077,
+          "precision": 0.4594594594594595,
+          "recall": 0.37777777777777777,
+          "tn": 45,
+          "tp": 17
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 87,
+            "fpr": 65,
+            "precision": 42,
+            "recall": 45
+          },
+          "f1": 0.5057471264367817,
+          "fn": 23,
+          "fp": 20,
+          "fpr": 0.3076923076923077,
+          "precision": 0.5238095238095238,
+          "recall": 0.4888888888888889,
+          "tn": 45,
+          "tp": 22
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 82,
+            "fpr": 65,
+            "precision": 37,
+            "recall": 45
+          },
+          "f1": 0.4146341463414634,
+          "fn": 28,
+          "fp": 20,
+          "fpr": 0.3076923076923077,
+          "precision": 0.4594594594594595,
+          "recall": 0.37777777777777777,
+          "tn": 45,
+          "tp": 17
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 90,
+            "fpr": null,
+            "precision": 42,
+            "recall": 48
+          },
+          "f1": 0.37777777777777777,
+          "fn": 31,
+          "fp": 25,
+          "fpr": null,
+          "precision": 0.40476190476190477,
+          "recall": 0.3541666666666667,
+          "tn": null,
+          "tp": 17
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 4007,
+            "fpr": 2188,
+            "precision": 2028,
+            "recall": 1979
+          },
+          "f1": 0.6284002994759171,
+          "fn": 720,
+          "fp": 769,
+          "fpr": 0.35146252285191953,
+          "precision": 0.6208086785009862,
+          "recall": 0.6361798888327438,
+          "tn": 1419,
+          "tp": 1259
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5294117647058824,
+        "type_correct": 9
+      },
+      "specification": {
+        "base_arm": "pairwise-localization__max_span_f1",
+        "calibration_budget": null,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": false,
+        "geometry": "native",
+        "objective": "max_span_f1",
+        "selection_role": "unrestricted_diagnostic",
+        "source": "pairwise-localization"
+      },
+      "tokenFPR": 0.35146252285191953
+    },
+    "pairwise-plus-clean-gate__fpr_budget": {
+      "SpanF1": 0.41975308641975306,
+      "eligible_at_actual_FPR_le_0_40": true,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.16923076923076924,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 126,
+            "fpr": 1093,
+            "precision": 33,
+            "recall": 93
+          },
+          "f1": 0.2698412698412698,
+          "fn": 76,
+          "fp": 16,
+          "fpr": 0.01463860933211345,
+          "out_of_universe_predictions": 0,
+          "precision": 0.5151515151515151,
+          "recall": 0.1827956989247312,
+          "tn": 1077,
+          "tp": 17,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 73,
+            "fpr": 65,
+            "precision": 28,
+            "recall": 45
+          },
+          "f1": 0.4657534246575342,
+          "fn": 28,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6071428571428571,
+          "recall": 0.37777777777777777,
+          "tn": 54,
+          "tp": 17
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 78,
+            "fpr": 65,
+            "precision": 33,
+            "recall": 45
+          },
+          "f1": 0.5641025641025641,
+          "fn": 23,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6666666666666666,
+          "recall": 0.4888888888888889,
+          "tn": 54,
+          "tp": 22
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 73,
+            "fpr": 65,
+            "precision": 28,
+            "recall": 45
+          },
+          "f1": 0.4657534246575342,
+          "fn": 28,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6071428571428571,
+          "recall": 0.37777777777777777,
+          "tn": 54,
+          "tp": 17
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 81,
+            "fpr": null,
+            "precision": 33,
+            "recall": 48
+          },
+          "f1": 0.41975308641975306,
+          "fn": 31,
+          "fp": 16,
+          "fpr": null,
+          "precision": 0.5151515151515151,
+          "recall": 0.3541666666666667,
+          "tn": null,
+          "tp": 17
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 3709,
+            "fpr": 2188,
+            "precision": 1730,
+            "recall": 1979
+          },
+          "f1": 0.6788891884605015,
+          "fn": 720,
+          "fp": 471,
+          "fpr": 0.2152650822669104,
+          "precision": 0.7277456647398844,
+          "recall": 0.6361798888327438,
+          "tn": 1717,
+          "tp": 1259
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5294117647058824,
+        "type_correct": 9
+      },
+      "specification": {
+        "base_arm": "pairwise-plus-clean-gate__fpr_budget",
+        "calibration_budget": 0.4,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": true,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "primary",
+        "source": "pairwise-plus-clean-gate"
+      },
+      "tokenFPR": 0.2152650822669104
+    },
+    "pairwise-plus-clean-gate__fpr_budget__C0_35": {
+      "SpanF1": 0.41975308641975306,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.16923076923076924,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 126,
+            "fpr": 1093,
+            "precision": 33,
+            "recall": 93
+          },
+          "f1": 0.2698412698412698,
+          "fn": 76,
+          "fp": 16,
+          "fpr": 0.01463860933211345,
+          "out_of_universe_predictions": 0,
+          "precision": 0.5151515151515151,
+          "recall": 0.1827956989247312,
+          "tn": 1077,
+          "tp": 17,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 73,
+            "fpr": 65,
+            "precision": 28,
+            "recall": 45
+          },
+          "f1": 0.4657534246575342,
+          "fn": 28,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6071428571428571,
+          "recall": 0.37777777777777777,
+          "tn": 54,
+          "tp": 17
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 78,
+            "fpr": 65,
+            "precision": 33,
+            "recall": 45
+          },
+          "f1": 0.5641025641025641,
+          "fn": 23,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6666666666666666,
+          "recall": 0.4888888888888889,
+          "tn": 54,
+          "tp": 22
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 73,
+            "fpr": 65,
+            "precision": 28,
+            "recall": 45
+          },
+          "f1": 0.4657534246575342,
+          "fn": 28,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6071428571428571,
+          "recall": 0.37777777777777777,
+          "tn": 54,
+          "tp": 17
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 81,
+            "fpr": null,
+            "precision": 33,
+            "recall": 48
+          },
+          "f1": 0.41975308641975306,
+          "fn": 31,
+          "fp": 16,
+          "fpr": null,
+          "precision": 0.5151515151515151,
+          "recall": 0.3541666666666667,
+          "tn": null,
+          "tp": 17
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 3709,
+            "fpr": 2188,
+            "precision": 1730,
+            "recall": 1979
+          },
+          "f1": 0.6788891884605015,
+          "fn": 720,
+          "fp": 471,
+          "fpr": 0.2152650822669104,
+          "precision": 0.7277456647398844,
+          "recall": 0.6361798888327438,
+          "tn": 1717,
+          "tp": 1259
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5294117647058824,
+        "type_correct": 9
+      },
+      "specification": {
+        "base_arm": "pairwise-plus-clean-gate__fpr_budget",
+        "calibration_budget": 0.35,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": true,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "budget_sensitivity_only",
+        "source": "pairwise-plus-clean-gate"
+      },
+      "tokenFPR": 0.2152650822669104
+    },
+    "pairwise-plus-clean-gate__fpr_budget__C0_38": {
+      "SpanF1": 0.41975308641975306,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.16923076923076924,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 126,
+            "fpr": 1093,
+            "precision": 33,
+            "recall": 93
+          },
+          "f1": 0.2698412698412698,
+          "fn": 76,
+          "fp": 16,
+          "fpr": 0.01463860933211345,
+          "out_of_universe_predictions": 0,
+          "precision": 0.5151515151515151,
+          "recall": 0.1827956989247312,
+          "tn": 1077,
+          "tp": 17,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 73,
+            "fpr": 65,
+            "precision": 28,
+            "recall": 45
+          },
+          "f1": 0.4657534246575342,
+          "fn": 28,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6071428571428571,
+          "recall": 0.37777777777777777,
+          "tn": 54,
+          "tp": 17
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 78,
+            "fpr": 65,
+            "precision": 33,
+            "recall": 45
+          },
+          "f1": 0.5641025641025641,
+          "fn": 23,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6666666666666666,
+          "recall": 0.4888888888888889,
+          "tn": 54,
+          "tp": 22
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 73,
+            "fpr": 65,
+            "precision": 28,
+            "recall": 45
+          },
+          "f1": 0.4657534246575342,
+          "fn": 28,
+          "fp": 11,
+          "fpr": 0.16923076923076924,
+          "precision": 0.6071428571428571,
+          "recall": 0.37777777777777777,
+          "tn": 54,
+          "tp": 17
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 81,
+            "fpr": null,
+            "precision": 33,
+            "recall": 48
+          },
+          "f1": 0.41975308641975306,
+          "fn": 31,
+          "fp": 16,
+          "fpr": null,
+          "precision": 0.5151515151515151,
+          "recall": 0.3541666666666667,
+          "tn": null,
+          "tp": 17
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 3709,
+            "fpr": 2188,
+            "precision": 1730,
+            "recall": 1979
+          },
+          "f1": 0.6788891884605015,
+          "fn": 720,
+          "fp": 471,
+          "fpr": 0.2152650822669104,
+          "precision": 0.7277456647398844,
+          "recall": 0.6361798888327438,
+          "tn": 1717,
+          "tp": 1259
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5294117647058824,
+        "type_correct": 9
+      },
+      "specification": {
+        "base_arm": "pairwise-plus-clean-gate__fpr_budget",
+        "calibration_budget": 0.38,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": true,
+        "geometry": "native",
+        "objective": "fpr_budget",
+        "selection_role": "budget_sensitivity_only",
+        "source": "pairwise-plus-clean-gate"
+      },
+      "tokenFPR": 0.2152650822669104
+    },
+    "pairwise-plus-clean-gate__max_span_f1": {
+      "SpanF1": 0.3958333333333333,
+      "eligible_at_actual_FPR_le_0_40": false,
+      "metrics": {
+        "formulas": {
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "zero_denominator": 0
+        },
+        "fpr": 0.3076923076923077,
+        "fragment_candidate_level": {
+          "candidate_universe_size": 1186,
+          "denominators": {
+            "f1": 139,
+            "fpr": 1093,
+            "precision": 46,
+            "recall": 93
+          },
+          "f1": 0.2589928057553957,
+          "fn": 75,
+          "fp": 28,
+          "fpr": 0.025617566331198535,
+          "out_of_universe_predictions": 2,
+          "precision": 0.391304347826087,
+          "recall": 0.1935483870967742,
+          "tn": 1065,
+          "tp": 18,
+          "universe_version": "audit-candidates-v1"
+        },
+        "iou_threshold": 0.5,
+        "legacy_pair_level": {
+          "denominators": {
+            "f1": 84,
+            "fpr": 65,
+            "precision": 39,
+            "recall": 45
+          },
+          "f1": 0.4523809523809524,
+          "fn": 26,
+          "fp": 20,
+          "fpr": 0.3076923076923077,
+          "precision": 0.48717948717948717,
+          "recall": 0.4222222222222222,
+          "tn": 45,
+          "tp": 19
+        },
+        "n_neg_pairs": 65,
+        "n_pairs": 110,
+        "n_pairs_with_spans": 45,
+        "pair_existence": {
+          "denominators": {
+            "f1": 93,
+            "fpr": 65,
+            "precision": 48,
+            "recall": 45
+          },
+          "f1": 0.6021505376344086,
+          "fn": 17,
+          "fp": 20,
+          "fpr": 0.3076923076923077,
+          "precision": 0.5833333333333334,
+          "recall": 0.6222222222222222,
+          "tn": 45,
+          "tp": 28
+        },
+        "pair_level": {
+          "denominators": {
+            "f1": 84,
+            "fpr": 65,
+            "precision": 39,
+            "recall": 45
+          },
+          "f1": 0.4523809523809524,
+          "fn": 26,
+          "fp": 20,
+          "fpr": 0.3076923076923077,
+          "precision": 0.48717948717948717,
+          "recall": 0.4222222222222222,
+          "tn": 45,
+          "tp": 19
+        },
+        "protocol_version": "1.0.0",
+        "span_level": {
+          "denominators": {
+            "f1": 96,
+            "fpr": null,
+            "precision": 48,
+            "recall": 48
+          },
+          "f1": 0.3958333333333333,
+          "fn": 29,
+          "fp": 29,
+          "fpr": null,
+          "precision": 0.3958333333333333,
+          "recall": 0.3958333333333333,
+          "tn": null,
+          "tp": 19
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "token_level": {
+          "denominators": {
+            "f1": 4371,
+            "fpr": 2188,
+            "precision": 2392,
+            "recall": 1979
+          },
+          "f1": 0.6328071379547014,
+          "fn": 596,
+          "fp": 1009,
+          "fpr": 0.46115173674588666,
+          "precision": 0.5781772575250836,
+          "recall": 0.6988377968671046,
+          "tn": 1179,
+          "tp": 1383
+        },
+        "tokenization": {
+          "coverage": "either token endpoint inside inclusive span",
+          "pattern": "\\S+"
+        },
+        "type_accuracy": 0.5263157894736842,
+        "type_correct": 10
+      },
+      "specification": {
+        "base_arm": "pairwise-plus-clean-gate__max_span_f1",
+        "calibration_budget": null,
+        "category": "targeted-own-A-selection-repair",
+        "decoder_family": "no_unit_merge",
+        "eligible_for_final_ensemble": false,
+        "geometry": "native",
+        "objective": "max_span_f1",
+        "selection_role": "unrestricted_diagnostic",
+        "source": "pairwise-plus-clean-gate"
+      },
+      "tokenFPR": 0.46115173674588666
+    }
+  },
+  "control_lineage": {
+    "frozen-TV0-e6": {
+      "emissions_file_sha256": "bf5787ed35c3cd3ebe6ebca22c7598dd185b9a3816c4b89c48b63507bdc40591",
+      "original_T_exact_reconstruction_passed": true,
+      "original_policy_file_sha256": "17f994a8f20aba9caa2c9943b34e58488009467efc95ada67946fc29d6ac57bc",
+      "original_policy_sha256": "6762005966a1728e4e2a7e5258d20ddfc8cf2ae145fb935ea8701575f97d68cd",
+      "source_raw_C_grid_files": {
+        "C-counts.npz": "17a209490c781c6df8e819b70279a3426fa5539772f4ef7ac31b1b866d7ee13d",
+        "C-grid.json": "1bf79e2aa3212690bfc910827f9d824656db43c5707482fba8b5f26ff2f21bc6",
+        "C-row-order.json": "c2bcb9bfe49a0129559cb81c53ad8355492ad84cb08a1d2fedde95f4d00d1149"
+      }
+    },
+    "lexical-native-frozen": {
+      "emissions_file_sha256": "bf5787ed35c3cd3ebe6ebca22c7598dd185b9a3816c4b89c48b63507bdc40591",
+      "original_T_exact_reconstruction_passed": true,
+      "original_policy_file_sha256": "17f994a8f20aba9caa2c9943b34e58488009467efc95ada67946fc29d6ac57bc",
+      "original_policy_sha256": "62f4d14285a5a07329aa1c3275a5c3413201b9ccc2cbfb5c5780020282fb7c18",
+      "source_raw_C_grid_files": {
+        "C-counts.npz": "db48436bc6b189481793f84bab311b2430a11fa35eb5cf0af7e60637fe88ac49",
+        "C-grid.json": "1bf79e2aa3212690bfc910827f9d824656db43c5707482fba8b5f26ff2f21bc6",
+        "C-row-order.json": "c2bcb9bfe49a0129559cb81c53ad8355492ad84cb08a1d2fedde95f4d00d1149"
+      }
+    }
+  },
+  "gate_fitted_ranker_features_or_nested_second_level_OOF_claim": false,
+  "gate_inputs_are_base_excluded_A_inner_OOF_NOT_in_sample_meta_scores": true,
+  "gold_contract": {
+    "bytes": 3215123,
+    "pairs": 551,
+    "reference_sha256": "3f4a86cea1f8c32cd8cb3a1d528a56707abfdb099e45d12d0e85e812117736b8",
+    "sha256": "346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9",
+    "spans": 213
+  },
+  "held_opened": false,
+  "new_encoder_lexical_IDF_teacher_or_old_meta_fits": 0,
+  "outer_T_diagnostic_examples_used_for_fit": false,
+  "outer_fold": 4,
+  "plan_sha256": "5ef263b3c915399f4e95ce98780575ab1688c6e93b76fc3627fa056fdff135e4",
+  "provenance": {
+    "actor": "Igorr112323",
+    "created_utc": "2026-12-14T10:12:56.249811+00:00",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+    "run_attempt": "1",
+    "run_id": "49262227885",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49262227885",
+    "runner_sha": "749166a9ae0a29ca1f3b2ee45af86a45306c3669",
+    "sha": "749166a9ae0a29ca1f3b2ee45af86a45306c3669"
+  },
+  "raw_saved_source": {
+    "artifact": 16696768956,
+    "head_sha": "fdfb8be243fb1738dede048ec18cbd82219c9558",
+    "original_complete_schedule_audited": true,
+    "original_report_sha256": "c26c3a54d8662177eb48657e6efef6514bb1318add5418ae7f90a5cde0c6f571",
+    "run_id": 49164061914
+  },
+  "schema": "v7-wave7-targeted-selection-fold-v1"
+}

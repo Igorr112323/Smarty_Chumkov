@@ -1,0 +1,606 @@
+# SPDX-License-Identifier: MIT
+# Registered common scientific wave6; no VAL/held.
+name: V7 wave6 legal self-training and annotation diagnostics common scientific wave
+'on':
+  workflow_call: null
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  GH_TOKEN: ${{ github.token }}
+  HF_HUB_OFFLINE: '0'
+  TRANSFORMERS_OFFLINE: '0'
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+  TORCHINDUCTOR_COMPILE_THREADS: '1'
+concurrency:
+  group: v7-wave6-three-branch-common
+  cancel-in-progress: false
+jobs:
+  admit:
+    name: Authenticate actual wave5 FULL5/table/verdict; all three branches only
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    outputs:
+      mixed: ${{ steps.prepare.outputs.mixed }}
+      run_mixed: ${{ steps.prepare.outputs.run_mixed }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Authored bootstrap, pseudo-label/drift, diagnostics, raw collector and real tiny gradients only
+      run: python -m pytest -q tests/test_v7_wave6_common.py tests/test_v7_wave6_self_training.py tests/test_v7_wave6_diagnostics.py tests/test_v7_common_collect.py
+        tests/test_v7_common_fit.py tests/test_v7_common_schedule.py tests/test_v7_common_artifacts.py tests/test_v7_legal_distortions.py tests/test_v7_legal_prepare.py
+        tests/test_v7_legal_source_policy.py tests/test_v7_legal_transport.py --junitxml=out/v7-next-common-wave/authored-tests.xml
+    - id: prepare
+      name: Verify original collector artifact, adopted lineage and missing-only combinations
+      run: python tools/v7_wave6_common.py --stage prepare
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-wave6-admission
+        path: 'out/v7-next-common-wave/public-prepare/
+
+          out/v7-next-common-wave/authored-tests.xml
+
+          out/v7-next-common-wave/local-failure/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_source:
+    name: Approved original RusLawOD intake; both notices and six exclusions
+    needs:
+    - admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Release unused hosted toolchains, not repository/source data
+      run: 'sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+
+        df -h .'
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Approved original RusLawOD intake; both notices and six exclusions
+      run: python tools/v7_wave6_common.py --stage legal-source
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-legal-catalog
+        path: out/v7-next-common-wave/uploads/v7-common-legal-catalog
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_packets:
+    name: Own-A legal8k+8k, eight types, strict TV and quota; no padding
+    needs:
+    - legal_source
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Own-A legal8k+8k, eight types, strict TV and quota; no padding
+      run: python tools/v7_wave6_common.py --stage legal-packet --outer ${{ matrix.outer }} --node ${{ matrix.node }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-legal-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: out/v7-next-common-wave/uploads/v7-common-legal-packet-${{ matrix.outer }}-${{ matrix.node }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_fits:
+    name: Legal treatment and two matched controls, stateful own-A fit
+    needs:
+    - legal_packets
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+        lane:
+        - legal
+        - gold_repeat_control
+        - legal_clean_control
+    uses: ./.github/workflows/v7-wave6-fit-node.yml
+    with:
+      outer: ${{ matrix.outer }}
+      node: ${{ matrix.node }}
+      lane: ${{ matrix.lane }}
+  self_pool:
+    name: Original large unannotated pool; opaque protected and all-gold source exclusion
+    needs:
+    - admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Original large unannotated pool; opaque protected and all-gold source exclusion
+      run: python tools/v7_wave6_common.py --stage self-pool
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-self-unlabeled-pool
+        path: out/v7-next-common-wave/uploads/v7-common-self-unlabeled-pool
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_labels:
+    name: Saved synthetic-only small+base teachers; confidence and exact-mask agreement
+    needs:
+    - self_pool
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Saved synthetic-only small+base teachers; confidence and exact-mask agreement
+      run: python tools/v7_wave6_common.py --stage self-label --shard ${{ matrix.shard }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-self-labels-${{ matrix.shard }}
+        path: out/v7-next-common-wave/uploads/v7-common-self-labels-${{ matrix.shard }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_packets:
+    name: Own-A-only pseudo sampling, weights and hard drift gates; no gold relabel
+    needs:
+    - self_labels
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Own-A-only pseudo sampling, weights and hard drift gates; no gold relabel
+      run: python tools/v7_wave6_common.py --stage self-packet --outer ${{ matrix.outer }} --node ${{ matrix.node }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-self-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: out/v7-next-common-wave/uploads/v7-common-self-packet-${{ matrix.outer }}-${{ matrix.node }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_fits:
+    name: Weighted self-training, new student arm, no teacher refits
+    needs:
+    - self_packets
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    uses: ./.github/workflows/v7-wave6-fit-node.yml
+    with:
+      outer: ${{ matrix.outer }}
+      node: ${{ matrix.node }}
+      lane: self_training
+  legal_meta:
+    name: Only own-A inner OOF meta; C-only frozen policies; unchanged T
+    needs:
+    - legal_fits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        lane:
+        - legal
+        - gold_repeat_control
+        - legal_clean_control
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Only own-A inner OOF meta; C-only frozen policies; unchanged T
+      run: python tools/v7_wave6_common.py --stage meta --outer ${{ matrix.outer }} --lane ${{ matrix.lane }}
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.science.outputs.artifact != ''
+      with:
+        name: ${{ steps.science.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.science.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_meta:
+    name: Self-training own-A inner OOF meta and C-only policy
+    needs:
+    - self_fits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Self-training own-A inner OOF meta and C-only policy
+      run: python tools/v7_wave6_common.py --stage meta --outer ${{ matrix.outer }} --lane self_training
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-meta-self-training-${{ matrix.outer }}
+        path: out/v7-next-common-wave/uploads/v7-common-meta-self-training-${{ matrix.outer }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  combinations:
+    name: Genuinely missing saved-encoder combinations; no encoder/IDF replay
+    needs:
+    - admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include: ${{ fromJSON(needs.admit.outputs.mixed) }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Genuinely missing saved-encoder combinations; no encoder/IDF replay
+      run: python tools/v7_wave6_common.py --stage combinations --variant ${{ matrix.variant }} --outer ${{ matrix.outer }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-${{ matrix.variant }}-${{ matrix.outer }}
+        path: out/v7-next-common-wave/uploads/v7-common-${{ matrix.variant }}-${{ matrix.outer }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    if: needs.admit.outputs.run_mixed == 'true'
+  diagnostics:
+    name: Independent rule/model/document-paraphrase diagnostics; NOT human ceiling
+    needs:
+    - admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Independent rule/model/document-paraphrase diagnostics; NOT human ceiling
+      run: python tools/v7_wave6_common.py --stage diagnostics --outer ${{ matrix.outer }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-diagnostics-${{ matrix.outer }}
+        path: out/v7-next-common-wave/uploads/v7-common-diagnostics-${{ matrix.outer }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  collect:
+    name: Actual raw-bound common FULL5, TP/FP/FN, table and verdict; VAL closed
+    needs:
+    - admit
+    - legal_meta
+    - self_meta
+    - combinations
+    - diagnostics
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - run: python -m pip install -r requirements-v7-wave6.txt
+    - name: Actual raw-bound common FULL5, TP/FP/FN, table and verdict; VAL closed
+      run: python tools/v7_wave6_common.py --stage collect
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-wave6-OOF
+        path: out/v7-next-common-wave/uploads/v7-common-wave6-OOF
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    if: always() && needs.admit.result == 'success'

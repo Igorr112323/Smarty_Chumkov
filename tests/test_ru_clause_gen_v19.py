@@ -1,155 +1,105 @@
-"""Verification tests for the v19 synthetic Russian clause-level hallucination dataset."""
+"""Synthetic unit tests for v19 assembly/indexing, NOT a corpus acceptance run.
 
-from __future__ import annotations
-
-import hashlib
-import json
-import sys
-from collections import Counter
+The former tests opened Dataset/ and legacy artifacts during ordinary pytest.
+Full active-dataset QC belongs to journaled freeze/acceptance, not this suite.
+"""
+import copy
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
 from spanver.qc import inspect as qc_inspect
 from spanver.types import TYPE_KEYS
-from tools.gen_ru_clause_v19 import (
-    RusHalluBlacklist,
-    norm_text,
-    sha256_text,
-    summarize_style_and_oracles,
-    verify_zero_overlap,
-)
+from tools import gen_ru_clause_v19 as gen
 
-DATASET_JSONL = ROOT / "artifacts" / "ru_clause_gen_v19.jsonl"
-REPORT_JSON = ROOT / "artifacts" / "ru_clause_gen_v19.json"
-GENERATOR_PY = ROOT / "tools" / "gen_ru_clause_v19.py"
-DATASET_DIR = ROOT / "Dataset"
+BASE = [
+    "В учебной мастерской собирают деревянные макеты для занятий.",
+    "На рабочем столе лежат листы белой бумаги и простые карандаши.",
+]
+SHORT = "Сова принесла медный ключ."
+CLAUSE = "На обратной стороне модели нарисован зелёный воздушный шар."
+WHOLE = "В вымышленном саду распустились серебряные цветы. Над дорожкой кружатся бумажные бабочки."
 
 
-def _file_sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def synthetic_pair(index, base_sentences, insertions):
+    answer, spans = gen.insert_clauses_into_sents(base_sentences, [
+        (slot, text, "synthetic-donor", position, {"stem_overlap": 0.0, "ngram_overlap": 0.0})
+        for slot, text, position in insertions
+    ])
+    base = {"document_text": " ".join(BASE), "base_corpus": "synthetic-base",
+            "domain": "unit-fixture", "base_id": f"synthetic-{index}"}
+    return gen.make_pair_record(index, base, answer, spans, "synthetic-unit", ["synthetic-donor"], 0.0)
 
 
-@pytest.fixture(scope="module")
-def report() -> dict:
-    assert REPORT_JSON.exists(), f"Missing report: {REPORT_JSON}"
-    return json.loads(REPORT_JSON.read_text(encoding="utf-8"))
+@pytest.mark.parametrize("sentences,insertions,styles", [
+    ([], [(0, WHOLE, "start")], ["whole"]),
+    (BASE, [(0, SHORT, "start")], ["short"]),
+    (BASE, [(1, CLAUSE, "middle")], ["clause"]),
+    (BASE, [(0, SHORT, "start"), (2, CLAUSE, "end")], ["short", "clause"]),
+    (BASE, [], []),
+])
+def test_assembly_preserves_schema_exact_inclusive_slices_and_qc(sentences, insertions, styles):
+    pair = synthetic_pair(1, sentences, insertions)
+    report = qc_inspect([pair])
+    assert report["ok"] and report["coverage"] == 1.0
+    assert report["out_of_bounds"] == report["span_text_mismatch"] == report["overlaps"] == report["nested"] == 0
+    assert pair["clean"] == (not pair["spans"])
+    assert pair["split"] == "train" and pair["label_source"] == "programmatic_clause_v19"
+    assert [span["style"] for span in pair["spans"]] == styles
+    for span in pair["spans"]:
+        assert 0 <= span["start"] <= span["end"] < len(pair["model_output"])
+        assert pair["model_output"][span["start"]:span["end"] + 1] == span["text"]
+        assert span["type"] in TYPE_KEYS and span["donor_corpus"] != pair["base_corpus"]
+        assert 0.75 <= span["risk"] <= 1.0 and 0.80 <= span["confidence"] <= 1.0
 
 
-@pytest.fixture(scope="module")
-def pairs() -> list[dict]:
-    assert DATASET_JSONL.exists(), f"Missing dataset: {DATASET_JSONL}"
-    rows = [json.loads(line) for line in DATASET_JSONL.read_text(encoding="utf-8").splitlines() if line.strip()]
-    assert rows, "Dataset JSONL is empty"
-    return rows
+def test_internal_integrity_detects_duplicate_donors_and_cross_corpus_violation():
+    first = synthetic_pair(1, BASE, [(1, CLAUSE, "middle")])
+    second = copy.deepcopy(first)
+    second["pair_id"] = "synthetic-copy"
+    second["spans"][0]["donor_corpus"] = second["base_corpus"]
+    result = gen.verify_internal_integrity([first, second])
+    assert result["duplicate_documents"] == result["duplicate_answers"] == result["duplicate_donor_spans"] == 1
+    assert result["cross_corpus_violations"] == 1
+    assert result["missing_required_span_fields"] == 0
 
 
-def test_sha256_and_report_consistency(report: dict, pairs: list[dict]) -> None:
-    assert report["version"] == "ru_clause_gen_v19"
-    assert report["programmatic_only"] is True
-    assert report["manual_annotation"] is False
-    assert report["flip_augmentation_used"] is False
-    assert report["gates"]["all_passed"] is True
-
-    assert _file_sha256(DATASET_JSONL) == report["dataset_sha256"]
-    assert _file_sha256(GENERATOR_PY) == report["generator_script_sha256"]
-    assert len(pairs) == report["stats"]["n_pairs"]
-    assert sum(len(p["spans"]) for p in pairs) == report["stats"]["n_spans"]
-
-
-def test_span_schema_coordinates_and_qc(pairs: list[dict]) -> None:
-    qc = qc_inspect(pairs)
-    assert qc["ok"] is True
-    assert qc["control_pairs"] == 0
-    assert qc["out_of_bounds"] == 0
-    assert qc["span_text_mismatch"] == 0
-    assert qc["overlaps"] == 0
-    assert qc["nested"] == 0
-    assert qc["coverage"] == 1.0
-
-    required_span_keys = {"text", "start", "end", "type", "style", "position", "risk", "confidence", "donor_corpus"}
-    valid_types = set(TYPE_KEYS)
-    valid_styles = {"whole", "clause", "short"}
-
-    for pair in pairs:
-        ans = pair["model_output"]
-        assert isinstance(pair["document_text"], str) and len(pair["document_text"]) >= 50
-        assert isinstance(ans, str) and len(ans) >= 20
-        assert pair["clean"] == (len(pair["spans"]) == 0)
-
-        for sp in pair["spans"]:
-            assert required_span_keys.issubset(sp.keys())
-            s, e = sp["start"], sp["end"]
-            assert isinstance(s, int) and isinstance(e, int) and 0 <= s <= e < len(ans)
-            assert ans[s : e + 1] == sp["text"]
-            assert sp["type"] in valid_types
-            assert sp["style"] in valid_styles
-            assert 0.75 <= sp["risk"] <= 1.0
-            assert 0.80 <= sp["confidence"] <= 1.0
+def test_blacklist_index_uses_only_in_memory_synthetic_documents(tmp_path, monkeypatch):
+    reference = "В отдельном вымышленном описании находится красная башня с круглым окном."
+    seen = []
+    def fixture_gold(directory, _options):
+        assert Path(directory) == tmp_path
+        seen.append(directory)
+        return [{"document_text": reference}]
+    monkeypatch.setattr(gen, "build_gold", fixture_gold)
+    blacklist = gen.RusHalluBlacklist(tmp_path)
+    assert seen == [tmp_path]
+    assert blacklist.overlaps_document(reference)
+    assert blacklist.overlaps_clause(reference)
+    pair = synthetic_pair(1, BASE, [(1, CLAUSE, "middle")])
+    result = gen.verify_zero_overlap([pair], blacklist)
+    assert result["doc_overlap"] == 0
+    assert result["rushallu_gold_docs_checked"] == 1 and result["rushallu_unlabeled_docs_checked"] == 0
+    pair["document_text"] = reference
+    result = gen.verify_zero_overlap([pair], blacklist)
+    assert result["by_full_doc_sha256"] == result["by_subdoc_sha256"] == result["by_prefix_100"] == result["by_word_8gram"] == 1
+    assert result["doc_overlap"] > 0
 
 
-def test_strict_cross_corpus_no_duplicates_and_non_confirmation(pairs: list[dict]) -> None:
-    doc_hashes: set[str] = set()
-    ans_hashes: set[str] = set()
-    donor_hashes: set[str] = set()
-
-    for pair in pairs:
-        dh = sha256_text(pair["document_text"])
-        ah = sha256_text(pair["model_output"])
-        assert dh not in doc_hashes, f"Duplicate document in {pair['pair_id']}"
-        assert ah not in ans_hashes, f"Duplicate answer in {pair['pair_id']}"
-        doc_hashes.add(dh)
-        ans_hashes.add(ah)
-
-        base_corpus = pair["base_corpus"]
-        assert base_corpus not in {"rushallu_rag", "sberquad_rag", "ruscibench_rag"}
-
-        for sp in pair["spans"]:
-            assert sp["donor_corpus"] != base_corpus, f"Same-corpus span in {pair['pair_id']}"
-            sh = sha256_text(sp["text"])
-            assert sh not in donor_hashes, f"Duplicate donor span in {pair['pair_id']}"
-            donor_hashes.add(sh)
-
-            assert sp["doc_stem_overlap"] <= 0.15
-            assert sp["doc_ngram_overlap"] <= 0.25
-            if sp["style"] == "short":
-                assert sp["doc_stem_overlap"] == 0.0
-            assert norm_text(sp["text"]) not in norm_text(pair["document_text"])
+def test_style_summary_and_oracles_on_exact_synthetic_sentence_boundaries():
+    pairs = [synthetic_pair(1, [], [(0, WHOLE, "start")]),
+             synthetic_pair(2, BASE, [(1, CLAUSE, "middle")]),
+             synthetic_pair(3, BASE, [(0, SHORT, "start")])]
+    summary = gen.summarize_style_and_oracles(pairs, run_lexical_baseline=False)
+    assert summary["n_pairs"] == summary["n_spans"] == 3
+    assert all(summary["style_distribution"][style]["count"] == 1 for style in ("whole", "clause", "short"))
+    # Only oracle mechanics on explicit synthetic gold, never product recall.
+    assert summary["oracle_ceiling"]["oracle_candidate_multi"]["span_f1"] == 1.0
+    assert summary["oracle_ceiling"]["oracle_token_snap_expand"]["span_f1"] == 1.0
 
 
-def test_zero_doc_overlap_with_rushallu_rag(pairs: list[dict], report: dict) -> None:
-    blacklist = RusHalluBlacklist(DATASET_DIR)
-    overlap = verify_zero_overlap(pairs, blacklist)
-    assert overlap["doc_overlap"] == 0
-    assert overlap["by_doc_id"] == 0
-    assert overlap["by_full_doc_sha256"] == 0
-    assert overlap["by_subdoc_sha256"] == 0
-    assert overlap["by_prefix_100"] == 0
-    assert overlap["by_word_8gram"] == 0
-    assert overlap["by_inserted_clause"] == 0
-    assert report["doc_overlap"] == 0
-
-
-def test_style_distribution_and_oracle_ceilings(pairs: list[dict]) -> None:
-    styles = Counter(sp["style"] for p in pairs for sp in p["spans"])
-    total = sum(styles.values())
-    assert total > 0
-    # Realistic mix covering whole, clause, and short
-    assert 0.25 <= styles["whole"] / total <= 0.55
-    assert 0.35 <= styles["clause"] / total <= 0.65
-    assert 0.05 <= styles["short"] / total <= 0.20
-
-    summary = summarize_style_and_oracles(pairs, run_lexical_baseline=False)
-    oracles = summary["oracle_ceiling"]
-    assert oracles["oracle_candidate_top1"]["span_f1"] >= 0.60
-    assert oracles["oracle_candidate_multi"]["span_f1"] >= 0.60
-    assert oracles["oracle_sentence_multi"]["span_f1"] >= 0.60
-    assert oracles["oracle_token_snap_expand"]["span_f1"] >= 0.60
+def test_non_confirmation_heuristic_rejects_known_supported_synthetic_sentence():
+    document = " ".join(BASE)
+    ok, details = gen.check_unconfirmed(BASE[0], document, document,
+                                       gen.content_stems(document), gen.ngram_set(document), set(), set())
+    assert not ok and details["reason"] == "stem_overlap"

@@ -1,0 +1,68 @@
+name: approved-train-class-augmentation
+on:
+  workflow_call:
+    inputs:
+      feature_run:
+        type: string
+        default: '47240687476'
+permissions:
+  contents: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  refit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-train-head.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.feature_run }}
+          name: model-head-candidate
+          path: out/reused-head
+      - name: Fresh same-data control; expanded TRAIN-only synthetics; three independent head grids and repeat
+        run: python tools/ci_command.py --output out/augmentation/decoder-runner.json -- python tools/train_campaign_head.py --feature-cache out/reused-head
+      - name: All mechanical regressions, no blind inference
+        if: always()
+        run: |
+          python -m pytest -q -m 'not semantic' --junitxml=out/augmentation/unit.xml
+          python tools/summarize_feature_tests.py --junit out/augmentation/unit.xml --out out/augmentation/feature-semantics.json
+      - name: Exact environment
+        if: always()
+        run: |
+          mkdir -p out/augmentation
+          python -m pip freeze > out/augmentation/dependencies.txt
+      - name: Complete class-stage raw matrices and independently repeated candidate, not acceptance
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/augmentation --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: augmented-model-head-candidate
+          path: out/augmentation/
+          if-no-files-found: error
+          retention-days: 90

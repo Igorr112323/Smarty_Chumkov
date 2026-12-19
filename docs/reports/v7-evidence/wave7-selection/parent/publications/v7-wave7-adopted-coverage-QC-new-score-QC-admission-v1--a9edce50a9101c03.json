@@ -1,0 +1,583 @@
+{
+  "VAL_opened": false,
+  "all_pass": true,
+  "coverage_QC_adopted_without_retokenization": true,
+  "coverage_policy": {
+    "action": "quarantine whole original row before either teacher; never normalize, truncate, relabel or fabricate scores",
+    "class": "QC_NATIVE_TOKENIZER_UNMAPPED_NONSPACE",
+    "confidence_agreement_distribution_and_quota_minima_unchanged": true,
+    "frozen_TokenStream_windows_decoder_evaluator_or_checkpoint_readers_changed": false,
+    "original_pool_and_all16_shard_parent_membership_preserved": true,
+    "predicate": "otherwise-valid frozen native fast-pair has uncovered original nonspace Unicode codepoints for either fixed teacher tokenizer",
+    "schema": "v7-wave6-self-input-admissibility-v1",
+    "selection_uses_labels_model_scores_C_or_T": false
+  },
+  "coverage_quarantined_rows": 1,
+  "eligible_unchanged_rows": 2604,
+  "held_opened": false,
+  "minimum_eligible_unlabeled_pool": 2048,
+  "new_inference_in_admission": 0,
+  "new_score_QC_policy": {
+    "exact_raw_score_values_and_examples_native_CI_only": true,
+    "fatal_diagnoses": [
+      "TEACHER_SCORE_SCHEMA_INVALID",
+      "TEACHER_OFFSET_NOT_INTEGER_OR_OUT_OF_BOUNDS",
+      "TEACHER_OFFSETS_OVERLAP_OR_UNORDERED",
+      "TEACHER_PROBABILITY_NONNUMERIC",
+      "TEACHER_FINITE_PROBABILITY_OUT_OF_RANGE"
+    ],
+    "finite_out_of_range_clipping": false,
+    "frozen_teacher_mask_decoder_evaluator_tokenizer_windows_and_checkpoint_readers_changed": false,
+    "imputation_normalization_truncation_or_invented_scores": false,
+    "minimum_pool_confidence_agreement_class_drift_and_selected_own_A_minima_unchanged": true,
+    "quarantine_classes": [
+      "QC_TEACHER_NONFINITE_PROBABILITY",
+      "QC_TEACHER_INCOMPLETE_OR_TRUNCATED_SCORE_STREAM"
+    ],
+    "schema": "v7-wave7-self-explicit-score-QC-v1",
+    "unclassified_or_non_score_errors_swallowed": false,
+    "whole_original_row_for_either_teacher": true
+  },
+  "new_student_fits": 0,
+  "new_teacher_fits": 0,
+  "old15_compound_score_guards_are_NOT_assumed_NaN": true,
+  "original16_failure_diagnosis": {
+    "0": {
+      "artifact_id": 16697614946,
+      "exception_type": "ValueError",
+      "job_id": 151240427892,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 0,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "1": {
+      "artifact_id": 16697708653,
+      "exception_type": "ValueError",
+      "job_id": 151240427889,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 1,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "10": {
+      "artifact_id": 16698256780,
+      "exception_type": "ValueError",
+      "job_id": 151240427936,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 10,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "11": {
+      "artifact_id": 16698437928,
+      "exception_type": "ValueError",
+      "job_id": 151240427999,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 11,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "12": {
+      "artifact_id": 16699066605,
+      "exception_type": "ValueError",
+      "job_id": 151240427906,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 12,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "13": {
+      "artifact_id": 16699456749,
+      "exception_type": "ValueError",
+      "job_id": 151240427903,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 13,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "14": {
+      "artifact_id": 16699242558,
+      "exception_type": "ValueError",
+      "job_id": 151240427893,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 14,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "15": {
+      "artifact_id": 16699661554,
+      "exception_type": "ValueError",
+      "job_id": 151240427962,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 15,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "2": {
+      "artifact_id": 16698940463,
+      "exception_type": "ValueError",
+      "job_id": 151240427914,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 2,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "3": {
+      "artifact_id": 16697259650,
+      "exception_type": "ValueError",
+      "job_id": 151240427913,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 3,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "4": {
+      "artifact_id": 16698083763,
+      "exception_type": "ValueError",
+      "job_id": 151240427939,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 4,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "5": {
+      "artifact_id": 16698549100,
+      "exception_type": "ValueError",
+      "job_id": 151240427891,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 5,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "6": {
+      "artifact_id": 16697850868,
+      "exception_type": "ValueError",
+      "job_id": 151240427971,
+      "known_constant_error_message": "unmapped nonspace source characters; no silent truncation/normalization",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 137,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "infer",
+          "line": 563,
+          "repository_path": "tools/v7_learning.py"
+        },
+        {
+          "function": "__call__",
+          "line": 263,
+          "repository_path": "tools/v7_learning.py"
+        },
+        {
+          "function": "native_pair_streams",
+          "line": 77,
+          "repository_path": "spanver/v7_windows.py"
+        },
+        {
+          "function": "__post_init__",
+          "line": 46,
+          "repository_path": "spanver/v7_windows.py"
+        }
+      ],
+      "shard": 6,
+      "traceback_sha256": "3630b7afe405b3689d18be9ceabfc8b7ce9399e39cdff12a9826edba26ac41c1",
+      "unknown_error_message_published": false
+    },
+    "7": {
+      "artifact_id": 16697049347,
+      "exception_type": "ValueError",
+      "job_id": 151240427879,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 7,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "8": {
+      "artifact_id": 16698218544,
+      "exception_type": "ValueError",
+      "job_id": 151240427915,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 8,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    },
+    "9": {
+      "artifact_id": 16698137986,
+      "exception_type": "ValueError",
+      "job_id": 151240428057,
+      "known_constant_error_message": "finite ordered untruncated teacher answer-token scores required",
+      "raw_traceback_published": false,
+      "repository_frames": [
+        {
+          "function": "main",
+          "line": 289,
+          "repository_path": "tools/v7_wave6_common.py"
+        },
+        {
+          "function": "label_shard",
+          "line": 147,
+          "repository_path": "tools/v7_wave6_self.py"
+        },
+        {
+          "function": "confidence_label",
+          "line": 99,
+          "repository_path": "spanver/v7_self_training.py"
+        },
+        {
+          "function": "_teacher_mask",
+          "line": 83,
+          "repository_path": "spanver/v7_self_training.py"
+        }
+      ],
+      "shard": 9,
+      "traceback_sha256": "657ec600a5998a130157fa08a496cded4a10baa4d35d4ad4d769e80aae907fcc",
+      "unknown_error_message_published": false
+    }
+  },
+  "original_pool_regenerated": false,
+  "original_pool_sha256": "275feaccb45af1b34be225dbf69a48ca22dd917155e1ab8e967874d2d60b86ab",
+  "original_rows": 2605,
+  "provenance": {
+    "actor": "Igorr112323",
+    "created_utc": "2026-12-14T00:37:12.566244+00:00",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+    "run_attempt": "1",
+    "run_id": "49186112424",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49186112424",
+    "runner_sha": "fe9a5f3b665cd805e4c72913870d09973def1b58",
+    "sha": "fe9a5f3b665cd805e4c72913870d09973def1b58"
+  },
+  "schema": "v7-wave7-adopted-coverage-QC-new-score-QC-admission-v1"
+}

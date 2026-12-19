@@ -1,0 +1,95 @@
+{
+  "schema": "p0b-go5-prechange-evidence-qualification-v1",
+  "published_source": "8156061eb1edcc6ed3b7b94e24d2804a5d45a5f0",
+  "run_id": 49411037555,
+  "transport": "genuine authenticated job logs via no-follow API302 and direct external fetch; no signed URL persisted",
+  "full_log_bytes_saved": false,
+  "raw_job_log_sha256": null,
+  "raw_JUnit_or_ZIP_downloaded": false,
+  "retained_evidence": "bounded verbatim timestamped excerpts + complete unabridged ACTUAL records, not reconstructed JUnit",
+  "jobs": [
+    {
+      "job_id": 152086415149,
+      "profile": "clean",
+      "python": "3.10.22",
+      "platform": "Ubuntu22.04.5LTS / linux x64 / runner2.338.2 / ubuntu-22.04 image20261207.385.1",
+      "all_log_chunks_read": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "complete_actual_file": "pre-fix-py310-clean-actual.json",
+      "verbatim_actual_file": "pre-fix-py310-clean-actual.txt",
+      "bounded_excerpts": "pre-fix-py310-clean-excerpts.txt",
+      "failed_nodes": [
+        "tests/test_v7_span_mechanism_diagnostic.py::test_only_committed_public_aggregates_and_static_sources_are_read",
+        "tests/test_v7_span_mechanism_diagnostic.py::test_saved_aggregate_tampering_fails_before_a_decision",
+        "tests/test_v7_span_mechanism_diagnostic.py::test_missing_measurements_stay_null_and_anchors_are_not_pair_counts",
+        "tests/test_v7_span_mechanism_diagnostic.py::test_bounded_aggregate_is_reproducible_without_scoring"
+      ],
+      "error_nodes": [],
+      "internalerror_nodes": [],
+      "actual_counts": {
+        "tests": 1854,
+        "failures": 4,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 1850
+      },
+      "all_reported_failures_reach_same_guard": true
+    },
+    {
+      "job_id": 152086415297,
+      "profile": "full",
+      "python": "3.10.22",
+      "platform": "Ubuntu22.04.5LTS / linux x64 / runner2.338.2 / ubuntu-22.04 image20261207.385.1",
+      "all_log_chunks_read": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "complete_actual_file": "pre-fix-py310-full-actual.json",
+      "verbatim_actual_file": "pre-fix-py310-full-actual.txt",
+      "bounded_excerpts": "pre-fix-py310-full-excerpts.txt",
+      "failed_nodes": [
+        "tests/test_v7_span_mechanism_diagnostic.py::test_only_committed_public_aggregates_and_static_sources_are_read",
+        "tests/test_v7_span_mechanism_diagnostic.py::test_saved_aggregate_tampering_fails_before_a_decision",
+        "tests/test_v7_span_mechanism_diagnostic.py::test_missing_measurements_stay_null_and_anchors_are_not_pair_counts",
+        "tests/test_v7_span_mechanism_diagnostic.py::test_bounded_aggregate_is_reproducible_without_scoring"
+      ],
+      "error_nodes": [],
+      "internalerror_nodes": [],
+      "actual_counts": {
+        "tests": 2311,
+        "failures": 4,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 2307
+      },
+      "all_reported_failures_reach_same_guard": true
+    }
+  ],
+  "one_shared_mechanical_first_cause_proven": true,
+  "first_cause": "3.10.22 ast.unparse parenthesizes tuple comprehension target; 3.11 does not; text membership guard rejects an identical assignment AST",
+  "independent_full_only_reported_failure": false,
+  "scientific_or_product_cause_in_the_two_regression_failure_sets": false,
+  "allowed_scope": "semantics-preserving test compatibility of a static-source diagnostic assertion; no production/scientific computation change",
+  "conditional_GO_for_minimal_fix": true,
+  "runtime_Python310_local": "NOT_RUN_LOCAL / delegated_to_PR_matrix",
+  "static_reference_is_not_actual_runtime_PASS": true,
+  "code_change_applied_at_this_qualification": false,
+  "new_pushes_so_far": 0
+}

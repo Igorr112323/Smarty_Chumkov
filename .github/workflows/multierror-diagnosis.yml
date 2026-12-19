@@ -1,0 +1,43 @@
+name: frozen-multierror-diagnosis
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  decoder-diagnosis:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      SPANVER_SOURCE_SHA: ${{ github.sha }}
+      GH_TOKEN: ${{ github.token }}
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-train-head.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - name: TWO explicitly authorized baseline misses, never a selector/trainer input
+        run: python tools/trace_semantic_misses.py
+      - name: Full candidate to score to decoder to frozen matcher trace
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/multierror-diagnosis --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multierror-baseline-trace
+          path: out/multierror-diagnosis/
+          retention-days: 90
+          if-no-files-found: error

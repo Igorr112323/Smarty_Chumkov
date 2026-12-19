@@ -1,3 +1,8 @@
+import pytest
+
+pytest.importorskip("torch")
+pytest.importorskip("transformers")
+
 from spanver import lexfeat
 
 

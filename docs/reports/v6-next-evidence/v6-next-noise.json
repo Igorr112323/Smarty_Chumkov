@@ -1,0 +1,1557 @@
+{
+  "schema": "v6-next-noise-v1",
+  "provenance": {
+    "created_utc": "2026-12-05T12:14:41.147374+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47518532150",
+    "run_id": "47518532150",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "424a6a66477a69c430e9493ce783bf56f3e3c8c7",
+    "runner_sha": "424a6a66477a69c430e9493ce783bf56f3e3c8c7",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "plan_sha256": "21a8148d96d9c019693d33f49e5a8f46779061522dad09525bc23b9eda1d60cb",
+  "source_run": 47513062018,
+  "source_head": "6291d025bf4965187bb300bbef4372c37b6bfc1a",
+  "source_report_sha256": "a2bf5831e5a117ad5220bc49b9c40f6f91d2244fc1845c3aa6433cc940fcb67d",
+  "resamples": 20000,
+  "seed": 20261203,
+  "n_pairs": 150,
+  "gold_spans": 49,
+  "point_metrics_reproduced_exactly": true,
+  "prediction_files_sha256": {
+    "original_reference": "a6c2a14d92069aa1cd6fdec0ecc860910ac6f0ec2c6229b8c0b46d74fcfaad95",
+    "coordinate_control": "470743aa6ab4e302e8c685f16c1b1488d1d69f57c4b82e458c88d2ea9879a175",
+    "plus_synthetic6000": "d8940c28eb8ef401f8e4df7d3e248d784654e7b05085fedb3cce1cc85b6cabd0",
+    "plus_TRAIN_OOF_mining": "2e3ddfcd4fe04544e091a5ac35262a5741b491e9ffc24561f141d60b324ca67a",
+    "lexical_context_compatibility": "f4d99897e5d06537e08ea96cae7a014b4a2c9adc6974bbb9d02c9b8af6580951",
+    "lexical_fuzzy_entities": "6b20ed443b1b4e925059abd2918d5295833f3ef0301eb156f39147a3f2e1cee9",
+    "lexical_phrase_coverage": "57e5e72d3673236b3ab6e9bf8cb3e11aa618dea86fa3f71eac7dbf0d57cc0996",
+    "lexical_idf_overlap": "ee66b889beb7a36a43a90bd298bb68d40dbe60c6532d4493f9e8e430f9544883",
+    "lexical_all_four": "c5d8dc9aa967bdab16ccbf8b8c60a7e082e4ba8b71a33931dc4a21141a31a93a",
+    "RuFacts_weak_0.1": "50e0a2e8d3049c1d4f4366aea3406fe1690b42a06c6d4655bed439f466ea9731",
+    "RuFacts_weak_0.2": "5dd8b76b6f16554f1f82145c6193d291618660a81490e5471f30ca0cd2fb8094",
+    "RuFacts_weak_0.3": "ba9394968f499fc0c99b9e6d8c309817dfef681fb4e3bddddc82ed6dc0c5bd00",
+    "combined_without_RuFacts": "07976e9ff6542ed1c0ef3849c57fa1c535b61e65fb09c64495ef7a59f0a74ca9"
+  },
+  "original_phase_S_arms": 13,
+  "controls": 2,
+  "new_interventions": 11,
+  "pair_bootstrap": {
+    "control": {
+      "SpanF1": {
+        "point": 0.4369747899159664,
+        "CI95_percentile": [
+          0.3177570093457944,
+          0.5483942335141301
+        ],
+        "bootstrap_SE": 0.0591195539391013,
+        "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.23423402635071428,
+        "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+      },
+      "tokenFPR": {
+        "point": 0.2984034833091437,
+        "CI95_percentile": [
+          0.2203944560228388,
+          0.38490782590945455
+        ],
+        "bootstrap_SE": 0.04195122159922504,
+        "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.16621241012135599,
+        "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+      }
+    },
+    "arms": {
+      "original_reference": {
+        "SpanF1": {
+          "point": 0.4369747899159664,
+          "CI95_percentile": [
+            0.3177570093457944,
+            0.5483942335141301
+          ],
+          "delta_vs_control": 0.0,
+          "paired_delta_CI95_percentile": [
+            0.0,
+            0.0
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            0.0,
+            0.0
+          ],
+          "centered_bootstrap_p_two_sided": 1.0,
+          "paired_delta_bootstrap_SE": 0.0,
+          "approx_MDE_alpha05_power80": null,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0
+        },
+        "tokenFPR": {
+          "point": 0.2984034833091437,
+          "CI95_percentile": [
+            0.2203944560228388,
+            0.38490782590945455
+          ],
+          "delta_vs_control": 0.0,
+          "paired_delta_CI95_percentile": [
+            0.0,
+            0.0
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            0.0,
+            0.0
+          ],
+          "centered_bootstrap_p_two_sided": 1.0,
+          "paired_delta_bootstrap_SE": 0.0,
+          "approx_MDE_alpha05_power80": null,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0
+        }
+      },
+      "coordinate_control": {
+        "SpanF1": {
+          "point": 0.4369747899159664,
+          "CI95_percentile": [
+            0.3177570093457944,
+            0.5483942335141301
+          ],
+          "delta_vs_control": 0.0,
+          "paired_delta_CI95_percentile": [
+            0.0,
+            0.0
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            0.0,
+            0.0
+          ],
+          "centered_bootstrap_p_two_sided": 1.0,
+          "paired_delta_bootstrap_SE": 0.0,
+          "approx_MDE_alpha05_power80": null,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0
+        },
+        "tokenFPR": {
+          "point": 0.2984034833091437,
+          "CI95_percentile": [
+            0.2203944560228388,
+            0.38490782590945455
+          ],
+          "delta_vs_control": 0.0,
+          "paired_delta_CI95_percentile": [
+            0.0,
+            0.0
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            0.0,
+            0.0
+          ],
+          "centered_bootstrap_p_two_sided": 1.0,
+          "paired_delta_bootstrap_SE": 0.0,
+          "approx_MDE_alpha05_power80": null,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0
+        }
+      },
+      "plus_synthetic6000": {
+        "SpanF1": {
+          "point": 0.3652173913043478,
+          "CI95_percentile": [
+            0.24742268041237114,
+            0.4807692307692308
+          ],
+          "delta_vs_control": -0.07175739861161856,
+          "paired_delta_CI95_percentile": [
+            -0.14061909690138255,
+            -0.010694888727163598
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.17297578629782567,
+            0.010931887291512229
+          ],
+          "centered_bootstrap_p_two_sided": 0.031248437578121093,
+          "paired_delta_bootstrap_SE": 0.03321403885873447,
+          "approx_MDE_alpha05_power80": 0.0930519603004602,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.34373281335933203,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.25689404934687954,
+          "CI95_percentile": [
+            0.18753488773472446,
+            0.3341380356182394
+          ],
+          "delta_vs_control": -0.04150943396226414,
+          "paired_delta_CI95_percentile": [
+            -0.10528137433151015,
+            0.016313575855509105
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.13603014614198788,
+            0.03724006166943555
+          ],
+          "centered_bootstrap_p_two_sided": 0.17639118044097796,
+          "paired_delta_bootstrap_SE": 0.03100756974304859,
+          "approx_MDE_alpha05_power80": 0.08687034904173187,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "plus_TRAIN_OOF_mining": {
+        "SpanF1": {
+          "point": 0.3826086956521739,
+          "CI95_percentile": [
+            0.2641509433962264,
+            0.5
+          ],
+          "delta_vs_control": -0.054366094263792464,
+          "paired_delta_CI95_percentile": [
+            -0.12455763602820609,
+            0.005185425685425661
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.16192398995070809,
+            0.026646207960811966
+          ],
+          "centered_bootstrap_p_two_sided": 0.10219489025548723,
+          "paired_delta_bootstrap_SE": 0.03340930518859423,
+          "approx_MDE_alpha05_power80": 0.0935990155637905,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.919754012299385,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.3439767779390421,
+          "CI95_percentile": [
+            0.25536328366942146,
+            0.43782619325592037
+          ],
+          "delta_vs_control": 0.0455732946298984,
+          "paired_delta_CI95_percentile": [
+            -0.025181592601571757,
+            0.12861542755735064
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.05123638253935818,
+            0.17589762299750608
+          ],
+          "centered_bootstrap_p_two_sided": 0.25403729813509324,
+          "paired_delta_bootstrap_SE": 0.039688231952512816,
+          "approx_MDE_alpha05_power80": 0.1111899639711987,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "lexical_context_compatibility": {
+        "SpanF1": {
+          "point": 0.375,
+          "CI95_percentile": [
+            0.2465753424657534,
+            0.5
+          ],
+          "delta_vs_control": -0.06197478991596639,
+          "paired_delta_CI95_percentile": [
+            -0.15544829482948297,
+            0.025808067326092643
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.20498499531070352,
+            0.061236380756598284
+          ],
+          "centered_bootstrap_p_two_sided": 0.18054097295135244,
+          "paired_delta_bootstrap_SE": 0.046270351892858455,
+          "approx_MDE_alpha05_power80": 0.12963033389991765,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.20551523947750364,
+          "CI95_percentile": [
+            0.13040693108683651,
+            0.28928340281346965
+          ],
+          "delta_vs_control": -0.09288824383164004,
+          "paired_delta_CI95_percentile": [
+            -0.18486658992141064,
+            0.004348175288580521
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.22382465362312232,
+            0.05372416223686178
+          ],
+          "centered_bootstrap_p_two_sided": 0.053897305134743265,
+          "paired_delta_bootstrap_SE": 0.047513041328984616,
+          "approx_MDE_alpha05_power80": 0.13311183425487386,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.4850757462126894,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "lexical_fuzzy_entities": {
+        "SpanF1": {
+          "point": 0.40963855421686746,
+          "CI95_percentile": [
+            0.26666666666666666,
+            0.5411764705882353
+          ],
+          "delta_vs_control": -0.027336235699098932,
+          "paired_delta_CI95_percentile": [
+            -0.14771005005775895,
+            0.08661885124742855
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.208227950693001,
+            0.14389053000243757
+          ],
+          "centered_bootstrap_p_two_sided": 0.6426678666066696,
+          "paired_delta_bootstrap_SE": 0.05973262360778781,
+          "approx_MDE_alpha05_power80": 0.16734603533868406,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.15529753265602322,
+          "CI95_percentile": [
+            0.08284871869263793,
+            0.23719102703136918
+          ],
+          "delta_vs_control": -0.14310595065312046,
+          "paired_delta_CI95_percentile": [
+            -0.24540157468337942,
+            -0.036878588490070176
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.2881237481356314,
+            0.014942809561897743
+          ],
+          "centered_bootstrap_p_two_sided": 0.00759962001899905,
+          "paired_delta_bootstrap_SE": 0.05274038005086133,
+          "approx_MDE_alpha05_power80": 0.1477566691481532,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.08359582020898955,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "lexical_phrase_coverage": {
+        "SpanF1": {
+          "point": 0.4098360655737705,
+          "CI95_percentile": [
+            0.2926829268292683,
+            0.5217391304347826
+          ],
+          "delta_vs_control": -0.027138724342195886,
+          "paired_delta_CI95_percentile": [
+            -0.06936592818945758,
+            0.0034285714285714475
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.0927125994793128,
+            0.012710645235383806
+          ],
+          "centered_bootstrap_p_two_sided": 0.14524273786310685,
+          "paired_delta_bootstrap_SE": 0.018675798999588187,
+          "approx_MDE_alpha05_power80": 0.052321842413695224,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.2833091436865022,
+          "CI95_percentile": [
+            0.21070041220684851,
+            0.36505094869189886
+          ],
+          "delta_vs_control": -0.015094339622641506,
+          "paired_delta_CI95_percentile": [
+            -0.06604534201850222,
+            0.027275404006092734
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.0937782071302738,
+            0.04388892056576196
+          ],
+          "centered_bootstrap_p_two_sided": 0.5242237888105594,
+          "paired_delta_bootstrap_SE": 0.023859334403750182,
+          "approx_MDE_alpha05_power80": 0.0668439585795607,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "lexical_idf_overlap": {
+        "SpanF1": {
+          "point": 0.35051546391752575,
+          "CI95_percentile": [
+            0.2222222222222222,
+            0.4752475247524752
+          ],
+          "delta_vs_control": -0.08645932599844064,
+          "paired_delta_CI95_percentile": [
+            -0.19703529876615358,
+            0.019607843137254888
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.24556651331173315,
+            0.07141570937357261
+          ],
+          "centered_bootstrap_p_two_sided": 0.11889405529723514,
+          "paired_delta_bootstrap_SE": 0.05536535139619661,
+          "approx_MDE_alpha05_power80": 0.15511075006721461,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.24238026124818576,
+          "CI95_percentile": [
+            0.15717216466465558,
+            0.3325798640066713
+          ],
+          "delta_vs_control": -0.05602322206095792,
+          "paired_delta_CI95_percentile": [
+            -0.14529329145600922,
+            0.03803871611301029
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.18211144667504398,
+            0.08575000515169164
+          ],
+          "centered_bootstrap_p_two_sided": 0.22693865306734665,
+          "paired_delta_bootstrap_SE": 0.0466093519258328,
+          "approx_MDE_alpha05_power80": 0.1305800713812384,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "lexical_all_four": {
+        "SpanF1": {
+          "point": 0.37735849056603776,
+          "CI95_percentile": [
+            0.2524271844660194,
+            0.5
+          ],
+          "delta_vs_control": -0.059616299349928625,
+          "paired_delta_CI95_percentile": [
+            -0.1379017285833793,
+            0.013008908241391897
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.17493979881386246,
+            0.04289396170839471
+          ],
+          "centered_bootstrap_p_two_sided": 0.12009399530023498,
+          "paired_delta_bootstrap_SE": 0.03840544336453185,
+          "approx_MDE_alpha05_power80": 0.10759612242514721,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.21567489114658925,
+          "CI95_percentile": [
+            0.14751119224379852,
+            0.29154469090677165
+          ],
+          "delta_vs_control": -0.08272859216255443,
+          "paired_delta_CI95_percentile": [
+            -0.16081649241757295,
+            -0.010686397617537625
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.19857330274611307,
+            0.021305343786006067
+          ],
+          "centered_bootstrap_p_two_sided": 0.03134843257837108,
+          "paired_delta_bootstrap_SE": 0.03783113101653539,
+          "approx_MDE_alpha05_power80": 0.10598713744042058,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.3134843257837108,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "RuFacts_weak_0.1": {
+        "SpanF1": {
+          "point": 0.3937007874015748,
+          "CI95_percentile": [
+            0.27906976744186046,
+            0.5066666666666667
+          ],
+          "delta_vs_control": -0.04327400251439156,
+          "paired_delta_CI95_percentile": [
+            -0.10655779390054944,
+            0.019556862745097974
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.14024378062372506,
+            0.048206954382588194
+          ],
+          "centered_bootstrap_p_two_sided": 0.1768411579421029,
+          "paired_delta_bootstrap_SE": 0.0322671170535159,
+          "approx_MDE_alpha05_power80": 0.09039907816825102,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.3300435413642961,
+          "CI95_percentile": [
+            0.24883208575828913,
+            0.41940078916181855
+          ],
+          "delta_vs_control": 0.03164005805515241,
+          "paired_delta_CI95_percentile": [
+            -0.013057890703866062,
+            0.08057640386049027
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.03010649740752006,
+            0.10658866040723983
+          ],
+          "centered_bootstrap_p_two_sided": 0.17904104794760262,
+          "paired_delta_bootstrap_SE": 0.02374025523225484,
+          "approx_MDE_alpha05_power80": 0.0665103481329142,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "RuFacts_weak_0.2": {
+        "SpanF1": {
+          "point": 0.3875968992248062,
+          "CI95_percentile": [
+            0.2748091603053435,
+            0.4966442953020134
+          ],
+          "delta_vs_control": -0.049377890691160164,
+          "paired_delta_CI95_percentile": [
+            -0.10387543415893229,
+            0.00120345736135205
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.1314597542987408,
+            0.0234294268980048
+          ],
+          "centered_bootstrap_p_two_sided": 0.06379681015949203,
+          "paired_delta_bootstrap_SE": 0.026483918248379135,
+          "approx_MDE_alpha05_power80": 0.07419695388237128,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.6379681015949202,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.33875181422351236,
+          "CI95_percentile": [
+            0.2596236437133887,
+            0.4244357415514195
+          ],
+          "delta_vs_control": 0.04034833091436868,
+          "paired_delta_CI95_percentile": [
+            -0.0038884805112752827,
+            0.09042169765374926
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.021390495634656875,
+            0.11597443955725843
+          ],
+          "centered_bootstrap_p_two_sided": 0.09139543022848858,
+          "paired_delta_bootstrap_SE": 0.024032757009677216,
+          "approx_MDE_alpha05_power80": 0.06732981678881252,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.7311634418279086,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "RuFacts_weak_0.3": {
+        "SpanF1": {
+          "point": 0.38181818181818183,
+          "CI95_percentile": [
+            0.2608695652173913,
+            0.5
+          ],
+          "delta_vs_control": -0.055156608097784554,
+          "paired_delta_CI95_percentile": [
+            -0.12910301605953778,
+            0.009790489059550864
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.1641258696848861,
+            0.033801662334270996
+          ],
+          "centered_bootstrap_p_two_sided": 0.11839408029598521,
+          "paired_delta_bootstrap_SE": 0.03536261901654547,
+          "approx_MDE_alpha05_power80": 0.09907139071051435,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.30014513788098696,
+          "CI95_percentile": [
+            0.21305488007370194,
+            0.39277182675861466
+          ],
+          "delta_vs_control": 0.0017416545718432763,
+          "paired_delta_CI95_percentile": [
+            -0.09233145810070667,
+            0.1002670728455452
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.13688846228979146,
+            0.15141590786999617
+          ],
+          "centered_bootstrap_p_two_sided": 0.9731513424328784,
+          "paired_delta_bootstrap_SE": 0.049168189054490816,
+          "approx_MDE_alpha05_power80": 0.1377488716564453,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "combined_without_RuFacts": {
+        "SpanF1": {
+          "point": 0.3826086956521739,
+          "CI95_percentile": [
+            0.26229508196721313,
+            0.5038167938931297
+          ],
+          "delta_vs_control": -0.054366094263792464,
+          "paired_delta_CI95_percentile": [
+            -0.13352122936998048,
+            0.020238367545908433
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.1722839908500432,
+            0.05113852545244649
+          ],
+          "centered_bootstrap_p_two_sided": 0.16689165541722914,
+          "paired_delta_bootstrap_SE": 0.039073417461583354,
+          "approx_MDE_alpha05_power80": 0.10946750878152907,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.30827285921625547,
+          "CI95_percentile": [
+            0.22289227509974263,
+            0.3981873690207065
+          ],
+          "delta_vs_control": 0.009869375907111788,
+          "paired_delta_CI95_percentile": [
+            -0.08106614267328553,
+            0.10477211843626806
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.12084097924348615,
+            0.1536230073615627
+          ],
+          "centered_bootstrap_p_two_sided": 0.8393580320983951,
+          "paired_delta_bootstrap_SE": 0.04757987186770804,
+          "approx_MDE_alpha05_power80": 0.1332990657042799,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      }
+    },
+    "interpretation_counts": {
+      "SpanF1": {
+        "new_interventions": 11,
+        "negative_direction_points": 11,
+        "unadjusted_paired_CI_excludes_zero": 1,
+        "Holm_significantly_worse": 0,
+        "Holm_significantly_better": 0,
+        "not_distinguishable_from_zero": 11
+      },
+      "tokenFPR": {
+        "new_interventions": 11,
+        "negative_direction_points": 6,
+        "unadjusted_paired_CI_excludes_zero": 2,
+        "Holm_significantly_worse": 0,
+        "Holm_significantly_better": 0,
+        "not_distinguishable_from_zero": 11
+      }
+    }
+  },
+  "document_component_sensitivity": {
+    "components": 131,
+    "sizes": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "seed": 20261204,
+    "variable_pairs_per_cluster_draw": true,
+    "analysis": {
+      "control": {
+        "SpanF1": {
+          "point": 0.4369747899159664,
+          "CI95_percentile": [
+            0.3119266055045872,
+            0.5546218487394958
+          ],
+          "bootstrap_SE": 0.06172313358493563,
+          "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.2445495125601796,
+          "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+        },
+        "tokenFPR": {
+          "point": 0.2984034833091437,
+          "CI95_percentile": [
+            0.219102721348574,
+            0.38245527392369
+          ],
+          "bootstrap_SE": 0.04194750837451155,
+          "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.16619769817721172,
+          "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+        }
+      },
+      "arms": {
+        "original_reference": {
+          "SpanF1": {
+            "point": 0.4369747899159664,
+            "CI95_percentile": [
+              0.3119266055045872,
+              0.5546218487394958
+            ],
+            "delta_vs_control": 0.0,
+            "paired_delta_CI95_percentile": [
+              0.0,
+              0.0
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              0.0,
+              0.0
+            ],
+            "centered_bootstrap_p_two_sided": 1.0,
+            "paired_delta_bootstrap_SE": 0.0,
+            "approx_MDE_alpha05_power80": null,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0
+          },
+          "tokenFPR": {
+            "point": 0.2984034833091437,
+            "CI95_percentile": [
+              0.219102721348574,
+              0.38245527392369
+            ],
+            "delta_vs_control": 0.0,
+            "paired_delta_CI95_percentile": [
+              0.0,
+              0.0
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              0.0,
+              0.0
+            ],
+            "centered_bootstrap_p_two_sided": 1.0,
+            "paired_delta_bootstrap_SE": 0.0,
+            "approx_MDE_alpha05_power80": null,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0
+          }
+        },
+        "coordinate_control": {
+          "SpanF1": {
+            "point": 0.4369747899159664,
+            "CI95_percentile": [
+              0.3119266055045872,
+              0.5546218487394958
+            ],
+            "delta_vs_control": 0.0,
+            "paired_delta_CI95_percentile": [
+              0.0,
+              0.0
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              0.0,
+              0.0
+            ],
+            "centered_bootstrap_p_two_sided": 1.0,
+            "paired_delta_bootstrap_SE": 0.0,
+            "approx_MDE_alpha05_power80": null,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0
+          },
+          "tokenFPR": {
+            "point": 0.2984034833091437,
+            "CI95_percentile": [
+              0.219102721348574,
+              0.38245527392369
+            ],
+            "delta_vs_control": 0.0,
+            "paired_delta_CI95_percentile": [
+              0.0,
+              0.0
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              0.0,
+              0.0
+            ],
+            "centered_bootstrap_p_two_sided": 1.0,
+            "paired_delta_bootstrap_SE": 0.0,
+            "approx_MDE_alpha05_power80": null,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0
+          }
+        },
+        "plus_synthetic6000": {
+          "SpanF1": {
+            "point": 0.3652173913043478,
+            "CI95_percentile": [
+              0.2413793103448276,
+              0.48739495798319327
+            ],
+            "delta_vs_control": -0.07175739861161856,
+            "paired_delta_CI95_percentile": [
+              -0.13638668707231333,
+              -0.011028540686485448
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.17025656624654428,
+              0.009090909090909094
+            ],
+            "centered_bootstrap_p_two_sided": 0.024648767561621918,
+            "paired_delta_bootstrap_SE": 0.032288982410618616,
+            "approx_MDE_alpha05_power80": 0.09046033582949875,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.2711364431778411,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.25689404934687954,
+            "CI95_percentile": [
+              0.18662737396173684,
+              0.3343108547839503
+            ],
+            "delta_vs_control": -0.04150943396226414,
+            "paired_delta_CI95_percentile": [
+              -0.10516837722311777,
+              0.016722799767888298
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.13448920056521574,
+              0.04294733607026659
+            ],
+            "centered_bootstrap_p_two_sided": 0.1783910804459777,
+            "paired_delta_bootstrap_SE": 0.031015664327476274,
+            "approx_MDE_alpha05_power80": 0.08689302670981122,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 1.0,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "plus_TRAIN_OOF_mining": {
+          "SpanF1": {
+            "point": 0.3826086956521739,
+            "CI95_percentile": [
+              0.25489304812834224,
+              0.5084745762711864
+            ],
+            "delta_vs_control": -0.054366094263792464,
+            "paired_delta_CI95_percentile": [
+              -0.12465828321487149,
+              0.005336499148558723
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.1612285253364052,
+              0.025650678073358454
+            ],
+            "centered_bootstrap_p_two_sided": 0.10469476526173692,
+            "paired_delta_bootstrap_SE": 0.03360272782438974,
+            "approx_MDE_alpha05_power80": 0.09414090556108365,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.9422528873556323,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.3439767779390421,
+            "CI95_percentile": [
+              0.25177770319723014,
+              0.43922622958513224
+            ],
+            "delta_vs_control": 0.0455732946298984,
+            "paired_delta_CI95_percentile": [
+              -0.025415573833108367,
+              0.13046057978706666
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.05003953772555506,
+              0.1746750265345305
+            ],
+            "centered_bootstrap_p_two_sided": 0.25053747312634367,
+            "paired_delta_bootstrap_SE": 0.039815755098313005,
+            "approx_MDE_alpha05_power80": 0.11154723093143977,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 1.0,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "lexical_context_compatibility": {
+          "SpanF1": {
+            "point": 0.375,
+            "CI95_percentile": [
+              0.24,
+              0.5050505050505051
+            ],
+            "delta_vs_control": -0.06197478991596639,
+            "paired_delta_CI95_percentile": [
+              -0.15509282879818595,
+              0.02591438275503856
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.20104758918506144,
+              0.0595084653926156
+            ],
+            "centered_bootstrap_p_two_sided": 0.17994100294985252,
+            "paired_delta_bootstrap_SE": 0.04616656095613856,
+            "approx_MDE_alpha05_power80": 0.1293395547458291,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.9422528873556323,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.20551523947750364,
+            "CI95_percentile": [
+              0.129343477095843,
+              0.29005239842196046
+            ],
+            "delta_vs_control": -0.09288824383164004,
+            "paired_delta_CI95_percentile": [
+              -0.18249560633882395,
+              0.004592996555683067
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.22174483588291558,
+              0.04892065761476037
+            ],
+            "centered_bootstrap_p_two_sided": 0.05219739013049347,
+            "paired_delta_bootstrap_SE": 0.04746442069288157,
+            "approx_MDE_alpha05_power80": 0.1329756193994723,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.46977651117444125,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "lexical_fuzzy_entities": {
+          "SpanF1": {
+            "point": 0.40963855421686746,
+            "CI95_percentile": [
+              0.2702702702702703,
+              0.5348837209302325
+            ],
+            "delta_vs_control": -0.027336235699098932,
+            "paired_delta_CI95_percentile": [
+              -0.1384189774219511,
+              0.0790783658070891
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.18867148781456067,
+              0.12851266808698578
+            ],
+            "centered_bootstrap_p_two_sided": 0.6177191140442978,
+            "paired_delta_bootstrap_SE": 0.055127481468637204,
+            "approx_MDE_alpha05_power80": 0.1544443371943306,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.9422528873556323,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.15529753265602322,
+            "CI95_percentile": [
+              0.08292208488889373,
+              0.23815455088686768
+            ],
+            "delta_vs_control": -0.14310595065312046,
+            "paired_delta_CI95_percentile": [
+              -0.24255486514079838,
+              -0.0373286454319721
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.2850811241023819,
+              0.012797249965099466
+            ],
+            "centered_bootstrap_p_two_sided": 0.006849657517124144,
+            "paired_delta_bootstrap_SE": 0.05191693594525002,
+            "approx_MDE_alpha05_power80": 0.14544972031393028,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.07534623268836559,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "lexical_phrase_coverage": {
+          "SpanF1": {
+            "point": 0.4098360655737705,
+            "CI95_percentile": [
+              0.2877183967112025,
+              0.5263157894736842
+            ],
+            "delta_vs_control": -0.027138724342195886,
+            "paired_delta_CI95_percentile": [
+              -0.06896551724137928,
+              0.0033914753579196498
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.09543883899206361,
+              0.012579503351600952
+            ],
+            "centered_bootstrap_p_two_sided": 0.1462926853657317,
+            "paired_delta_bootstrap_SE": 0.018846499965208877,
+            "approx_MDE_alpha05_power80": 0.05280007571569576,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.9422528873556323,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.2833091436865022,
+            "CI95_percentile": [
+              0.2100569277898593,
+              0.36262247581955825
+            ],
+            "delta_vs_control": -0.015094339622641506,
+            "paired_delta_CI95_percentile": [
+              -0.06675732471615249,
+              0.026918723221134967
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.09443546433945885,
+              0.04248765083807503
+            ],
+            "centered_bootstrap_p_two_sided": 0.5240237988100594,
+            "paired_delta_bootstrap_SE": 0.023790171339465264,
+            "approx_MDE_alpha05_power80": 0.06665019236102068,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 1.0,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "lexical_idf_overlap": {
+          "SpanF1": {
+            "point": 0.35051546391752575,
+            "CI95_percentile": [
+              0.22448979591836735,
+              0.4752475247524752
+            ],
+            "delta_vs_control": -0.08645932599844064,
+            "paired_delta_CI95_percentile": [
+              -0.20090115338764905,
+              0.02242794704103038
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.2581923822059804,
+              0.07007380042338514
+            ],
+            "centered_bootstrap_p_two_sided": 0.13079346032698366,
+            "paired_delta_bootstrap_SE": 0.057079789015062346,
+            "approx_MDE_alpha05_power80": 0.15991389315760565,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.9422528873556323,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.24238026124818576,
+            "CI95_percentile": [
+              0.15558091449412653,
+              0.3348043975508694
+            ],
+            "delta_vs_control": -0.05602322206095792,
+            "paired_delta_CI95_percentile": [
+              -0.14312857745533097,
+              0.0398150520579144
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.17949791649167998,
+              0.08559262591814844
+            ],
+            "centered_bootstrap_p_two_sided": 0.22758862056897156,
+            "paired_delta_bootstrap_SE": 0.046737232326515304,
+            "approx_MDE_alpha05_power80": 0.13093833922147685,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 1.0,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "lexical_all_four": {
+          "SpanF1": {
+            "point": 0.37735849056603776,
+            "CI95_percentile": [
+              0.25,
+              0.5040650406504065
+            ],
+            "delta_vs_control": -0.059616299349928625,
+            "paired_delta_CI95_percentile": [
+              -0.13954512362929847,
+              0.011649935649935514
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.18002619322601174,
+              0.0410215677457056
+            ],
+            "centered_bootstrap_p_two_sided": 0.11569421528923554,
+            "paired_delta_bootstrap_SE": 0.03811848429064727,
+            "approx_MDE_alpha05_power80": 0.10679218212554879,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.9422528873556323,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.21567489114658925,
+            "CI95_percentile": [
+              0.14721191518812388,
+              0.2912500988332032
+            ],
+            "delta_vs_control": -0.08272859216255443,
+            "paired_delta_CI95_percentile": [
+              -0.16035440594091735,
+              -0.010390960595174711
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.19677070107663935,
+              0.02043578325767627
+            ],
+            "centered_bootstrap_p_two_sided": 0.03094845257737113,
+            "paired_delta_bootstrap_SE": 0.038163971015487665,
+            "approx_MDE_alpha05_power80": 0.10691961706148201,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.3094845257737113,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "RuFacts_weak_0.1": {
+          "SpanF1": {
+            "point": 0.3937007874015748,
+            "CI95_percentile": [
+              0.27184466019417475,
+              0.5106382978723404
+            ],
+            "delta_vs_control": -0.04327400251439156,
+            "paired_delta_CI95_percentile": [
+              -0.10795557797602186,
+              0.020090548953027754
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.1403194302380908,
+              0.04818007602625412
+            ],
+            "centered_bootstrap_p_two_sided": 0.184140792960352,
+            "paired_delta_bootstrap_SE": 0.032581258108037546,
+            "approx_MDE_alpha05_power80": 0.09127917110300128,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.9422528873556323,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.3300435413642961,
+            "CI95_percentile": [
+              0.24740870219807032,
+              0.4173946129259353
+            ],
+            "delta_vs_control": 0.03164005805515241,
+            "paired_delta_CI95_percentile": [
+              -0.012640798551750057,
+              0.08050224863624178
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.030897758009923133,
+              0.10400199931890644
+            ],
+            "centered_bootstrap_p_two_sided": 0.1823908804559772,
+            "paired_delta_bootstrap_SE": 0.02381092638469938,
+            "approx_MDE_alpha05_power80": 0.06670833938894985,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 1.0,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "RuFacts_weak_0.2": {
+          "SpanF1": {
+            "point": 0.3875968992248062,
+            "CI95_percentile": [
+              0.26666666666666666,
+              0.5035997868371966
+            ],
+            "delta_vs_control": -0.049377890691160164,
+            "paired_delta_CI95_percentile": [
+              -0.10416666666666663,
+              0.0005572836656117526
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.13109585141248867,
+              0.024159185680565125
+            ],
+            "centered_bootstrap_p_two_sided": 0.06234688265586721,
+            "paired_delta_bootstrap_SE": 0.026603932653406773,
+            "approx_MDE_alpha05_power80": 0.07453318446545734,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.6234688265586721,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.33875181422351236,
+            "CI95_percentile": [
+              0.2606676003220008,
+              0.42339077738962877
+            ],
+            "delta_vs_control": 0.04034833091436868,
+            "paired_delta_CI95_percentile": [
+              -0.003645105492512329,
+              0.0906314799488576
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.022525942645371867,
+              0.11728336214788838
+            ],
+            "centered_bootstrap_p_two_sided": 0.08994550272486376,
+            "paired_delta_bootstrap_SE": 0.023889343041416784,
+            "approx_MDE_alpha05_power80": 0.06692803033526316,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.7195640217989101,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "RuFacts_weak_0.3": {
+          "SpanF1": {
+            "point": 0.38181818181818183,
+            "CI95_percentile": [
+              0.2553087192323738,
+              0.5
+            ],
+            "delta_vs_control": -0.055156608097784554,
+            "paired_delta_CI95_percentile": [
+              -0.1268769935660378,
+              0.010397607003848277
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.16019785838072137,
+              0.035714714220811496
+            ],
+            "centered_bootstrap_p_two_sided": 0.11929403529823508,
+            "paired_delta_bootstrap_SE": 0.03515086587963862,
+            "approx_MDE_alpha05_power80": 0.09847814625226707,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.9422528873556323,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.30014513788098696,
+            "CI95_percentile": [
+              0.2116040185260199,
+              0.3946184926874838
+            ],
+            "delta_vs_control": 0.0017416545718432763,
+            "paired_delta_CI95_percentile": [
+              -0.0920584676692204,
+              0.1021328176121261
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.1324821019214264,
+              0.15126353757185634
+            ],
+            "centered_bootstrap_p_two_sided": 0.9729013549322534,
+            "paired_delta_bootstrap_SE": 0.04963549605620525,
+            "approx_MDE_alpha05_power80": 0.13905807204476917,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 1.0,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        },
+        "combined_without_RuFacts": {
+          "SpanF1": {
+            "point": 0.3826086956521739,
+            "CI95_percentile": [
+              0.2542372881355932,
+              0.5081967213114754
+            ],
+            "delta_vs_control": -0.054366094263792464,
+            "paired_delta_CI95_percentile": [
+              -0.13378407107895293,
+              0.01894830659536519
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.17160468490088,
+              0.05212815714939464
+            ],
+            "centered_bootstrap_p_two_sided": 0.16054197290135494,
+            "paired_delta_bootstrap_SE": 0.038887916112155016,
+            "approx_MDE_alpha05_power80": 0.10894781094303063,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 0.9422528873556323,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          },
+          "tokenFPR": {
+            "point": 0.30827285921625547,
+            "CI95_percentile": [
+              0.22078762571957644,
+              0.3985630471614774
+            ],
+            "delta_vs_control": 0.009869375907111788,
+            "paired_delta_CI95_percentile": [
+              -0.0800912838125944,
+              0.10666874546972775
+            ],
+            "paired_delta_Bonferroni_simultaneous_CI95": [
+              -0.11823066044562612,
+              0.15569718515081798
+            ],
+            "centered_bootstrap_p_two_sided": 0.8381580920953953,
+            "paired_delta_bootstrap_SE": 0.047658609128691944,
+            "approx_MDE_alpha05_power80": 0.1335196548507671,
+            "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+            "bootstrap_zero_denominator_draws": 0,
+            "Holm_p_family11": 1.0,
+            "Holm_reject_two_sided_05": false,
+            "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+          }
+        }
+      },
+      "interpretation_counts": {
+        "SpanF1": {
+          "new_interventions": 11,
+          "negative_direction_points": 11,
+          "unadjusted_paired_CI_excludes_zero": 1,
+          "Holm_significantly_worse": 0,
+          "Holm_significantly_better": 0,
+          "not_distinguishable_from_zero": 11
+        },
+        "tokenFPR": {
+          "new_interventions": 11,
+          "negative_direction_points": 6,
+          "unadjusted_paired_CI_excludes_zero": 2,
+          "Holm_significantly_worse": 0,
+          "Holm_significantly_better": 0,
+          "not_distinguishable_from_zero": 11
+        }
+      }
+    }
+  },
+  "files_sha256": {
+    "pair-counts.npz": "3d5b6ccab60d966dd546ec4582a5b842cc9309f403dcf96b9e9c85a425ba2b00",
+    "pair-draw-weights.npz": "71d292d3540975a6741b6faa20b6d0c6a92698aa25f701042f50948a0878eafe",
+    "pair-order.json": "5a10575bc7a29ec754bb4247c2f3a344c7d74af2c3350ffb428d0f2aaf868845"
+  },
+  "multiplicity": "primary SpanF1:Holm11; secondary tokenFPR:separate Holm11; Bonferroni simultaneous CIs also retained",
+  "limits": "Conditional on fixed models/VAL-selected policies/gold. Not nested training or selection variance, independent generalization, equivalence or annotation uncertainty. MDE is approximate and covariance-dependent.",
+  "fit_performed": false,
+  "new_model_inference": false,
+  "threshold_selection": false,
+  "protected_files_opened": [],
+  "held_opened": false,
+  "product_changed": false,
+  "all_pass": true
+}

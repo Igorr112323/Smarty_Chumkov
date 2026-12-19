@@ -1,0 +1,105 @@
+{
+  "scenario": "synthetic 1000 answer and document; local model on CPU, no HELD/VAL; socket.connect/connect_ex deny all non-loopback",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "python": "3.11.2",
+  "weights": "rubert-tiny2 assembled from manifest",
+  "package_file": "/tmp/p36-package/spanver/api.py",
+  "affinity_cpus": [
+    0,
+    1
+  ],
+  "cold_seconds": 1.8783597049998662,
+  "warm_samples_seconds": [
+    0.05521103999990373,
+    0.05100953399983155,
+    0.052020454000057725,
+    0.05058200200005558,
+    0.05110483099997509
+  ],
+  "median_seconds": 0.05110483099997509,
+  "max_seconds": 0.05521103999990373,
+  "profile_cumulative_inclusive_do_not_sum": [
+    {
+      "function": "model_score.py:312:verify_model",
+      "calls": 1,
+      "cumulative_seconds": 0.073598648
+    },
+    {
+      "function": "ensemble.py:180:__call__",
+      "calls": 1,
+      "cumulative_seconds": 0.070846562
+    },
+    {
+      "function": "fast_features.py:107:feature_table",
+      "calls": 1,
+      "cumulative_seconds": 0.049644826
+    },
+    {
+      "function": "fast_features.py:27:answer_token_features",
+      "calls": 1,
+      "cumulative_seconds": 0.03413555
+    },
+    {
+      "function": "model_runtime.py:96:infer",
+      "calls": 1,
+      "cumulative_seconds": 0.027953252
+    },
+    {
+      "function": "model_features.py:171:forward",
+      "calls": 1,
+      "cumulative_seconds": 0.027888766000000002
+    },
+    {
+      "function": "module.py:1507:_wrapped_call_impl",
+      "calls": 65,
+      "cumulative_seconds": 0.027728478
+    },
+    {
+      "function": "module.py:1513:_call_impl",
+      "calls": 65,
+      "cumulative_seconds": 0.027713702000000003
+    },
+    {
+      "function": "modeling_bert.py:1000:forward",
+      "calls": 1,
+      "cumulative_seconds": 0.027690893
+    },
+    {
+      "function": "modeling_bert.py:650:forward",
+      "calls": 1,
+      "cumulative_seconds": 0.026752231
+    },
+    {
+      "function": "modeling_bert.py:572:forward",
+      "calls": 3,
+      "cumulative_seconds": 0.02660128
+    },
+    {
+      "function": "modeling_bert.py:504:forward",
+      "calls": 3,
+      "cumulative_seconds": 0.019598361
+    },
+    {
+      "function": "modeling_bert.py:254:forward",
+      "calls": 3,
+      "cumulative_seconds": 0.017370984000000003
+    },
+    {
+      "function": "precision.py:245:apply",
+      "calls": 1,
+      "cumulative_seconds": 0.014538088000000001
+    },
+    {
+      "function": "precision.py:214:annotate",
+      "calls": 1,
+      "cumulative_seconds": 0.014456047000000001
+    }
+  ],
+  "network_blocked_attempts_count": 0,
+  "http_model_status": 200,
+  "http_spans_match": true,
+  "answer_risk": 0.0,
+  "source_data_opened": false,
+  "package_identity_note": "The tested extraction matches all 79 runtime entries of package SHA 8f4adafd08690fb38ff91610e9703bc751d2124c80b20fada4316901500f1262; README.txt alone differs (the final README was extended after this run).",
+  "network_limit": "Python socket.connect/connect_ex wrapper rejects non-loopback, not an OS/network-namespace firewall."
+}

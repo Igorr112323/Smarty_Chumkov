@@ -1,0 +1,19 @@
+{
+  "schema": "v6-QC-ordinary-authored-before-after-reason-v1",
+  "run_id": 47637202773,
+  "tests": 122,
+  "failures": 2,
+  "errors": 0,
+  "skipped": 1,
+  "corpus_opened": false,
+  "before": "Two new authored bootstrap fixtures requested20draws, below the frozen1000minimum; one old ciphertext-only exporter test skipped without optional cryptography.",
+  "after": "Fixture draws1000; frozen actual campaign draws20000 unchanged. Deselect the single superseded ciphertext-only exporter test, preserve its old source/CI history, and test authorized ordinary raw export directly. No crypto dependency or live key/storage testing added.",
+  "reason": "Respect the existing statistical helper contract, and stop treating the explicitly cancelled ciphertext-only output policy as an active prerequisite.",
+  "deselected_test": "tests/test_qc_ablation_v6.py::test_only_ciphertext_private_numerical_archive_is_publishable",
+  "ordinary_export_replacement_test": "tests/test_qc_ordinary_v6.py::test_raw_evidence_is_ordinary_exact_files_not_ciphertext",
+  "original_numerical_functions_resamples_rules_or_payload_SHA_changed": false,
+  "actual_preflight_or_model_dispatches": 0,
+  "failed_report_path": "docs/reports/v6-qc-evidence/ordinary-initial-authored-FAIL.json",
+  "failed_plan_path": "docs/reports/v6-qc-evidence/ordinary-initial-authored-plan.json",
+  "legacy_registration_PR_guard": "data/v6_ordinary_registration_PR_guard_receipt.json"
+}

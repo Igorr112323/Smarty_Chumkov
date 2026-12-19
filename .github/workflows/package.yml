@@ -1,0 +1,659 @@
+name: package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      p58_receipt_only:
+        description: Transfer existing P58 hash-only receipt to branch; no data access
+        type: boolean
+        default: false
+      p58_hash_export_only:
+        description: One-time sanctioned P58 hash export, no model execution
+        type: boolean
+        default: false
+      p57_train_overlap_only:
+        description: P57 selected train-member overlap audit only
+        type: boolean
+        default: false
+      p56_overlap_only:
+        description: P56 aggregate-only candidate overlap against permitted sources
+        type: boolean
+        default: false
+      p54_factmap_v2_only:
+        description: P54 fixed fact-map v2 TRAIN-only FULL5
+        type: boolean
+        default: false
+      p53_factmap_only:
+        description: P53 fixed rules TRAIN-only FULL5
+        type: boolean
+        default: false
+      p47_fixture_only:
+        description: P47 public fixture full process data-open journal
+        type: boolean
+        default: false
+      p46_diff_only:
+        description: P46 single public fixture value diff
+        type: boolean
+        default: false
+      p44_fixture_only:
+        description: P44 public three-arm integration fixture
+        type: boolean
+        default: false
+      p43_fixture_only:
+        description: P43 public synthetic feature reconstruction
+        type: boolean
+        default: false
+      p37_registry_only:
+        description: P37 Windows bounded key paths and baseline
+        type: boolean
+        default: false
+      p37_cpu_only:
+        description: 'P37 clean CPU-only storage and synthetic inference'
+        type: boolean
+        default: false
+      provenance_receipt_only:
+        description: 'Publish saved P37 provenance only'
+        type: boolean
+        default: false
+      provenance_only:
+        description: 'P37 source-only frozen/P26/GBM hash audit, no dataset or mixed cache'
+        type: boolean
+        default: false
+      browser_only:
+        description: 'Run only the synthetic headless UI probe'
+        type: boolean
+        default: false
+      receipt_only:
+        description: 'Publish only the saved P36 Windows probe from run 50181617376'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reproducible-zip:
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools
+            artifacts/spanver-0.2.0.zip
+            package.sha256
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Two independent builds and checked-in pin
+        run: |
+          python tools/build_package.py --out out/package-a
+          python tools/build_package.py --out out/package-b
+          cmp out/package-a/spanver-*.zip out/package-b/spanver-*.zip
+          python tools/verify_package.py --directory out/package-a
+      - name: Full ZIP entries, baseline compression comparison and mandatory module presence
+        run: python tools/package_inventory.py --package out/package-a/spanver-0.2.0.zip --out out/package-a
+      - name: Offline clean-extraction CLI smoke without ML dependencies
+        run: python tools/package_smoke.py --zip out/package-a/spanver-0.2.0.zip --output out/package-a/smoke.json
+      - name: Public JSON evidence in Check annotations (no artifact redirect needed)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/package-a
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-package
+          path: out/package-a/
+          if-no-files-found: error
+
+  p36-engineering:
+    if: ${{ !inputs.receipt_only && !inputs.browser_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    name: P36 update rollback synthetic smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tests/test_p36_engineering.py
+            tools/p36_windows_probe.py
+            artifacts/spanver-0.2.0.zip
+            package.sha256
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Synthetic-only risk and directory update/rollback tests
+        run: python -m unittest discover -s tests -p test_p36_engineering.py -v
+
+      - name: Windows extracted ZIP and bounded registry/service diff
+        if: matrix.os == 'windows-latest'
+        run: python tools/p36_windows_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.os == 'windows-latest'
+        with:
+          name: p36-windows-probe
+          path: out/p36-windows/windows-probe.json
+          if-no-files-found: warn
+          retention-days: 90
+
+  p36-saved-windows-receipt:
+    if: ${{ inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Download only previously saved synthetic Windows receipt
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50181617376
+          name: p36-windows-probe
+          path: p36-receipt
+      - name: Publish the saved aggregate receipt in a Check annotation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('p36-receipt/windows-probe.json')
+          value = json.loads(p.read_text(encoding='utf-8'))
+          text = json.dumps(value, ensure_ascii=True, separators=(',', ':'))
+          print('::notice title=P36-Windows-Receipt::' + text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          PY
+
+  p36-browser:
+    if: ${{ inputs.browser_only && !inputs.receipt_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools/p36_browser_probe.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install playwright==1.49.1
+      - name: Headless synthetic local web interaction
+        run: PYTHONPATH=. python tools/p36_browser_probe.py
+
+  p37-provenance:
+    if: ${{ inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.provenance_receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools/p37_provenance.py
+            tools/p26_paired.py
+            tools/p26_inference.py
+            docs/reports/p26-source-preflight.json
+            docs/reports/p26-c-reproduction.json
+            docs/reports/p26-inference-c-check.json
+            docs/reports/p26-val-profile.json
+            docs/reports/p25-c-selection.json
+            docs/reports/v7-evidence/wave8-fixed-policy-gate/authentication.json
+      - name: Hash only prelisted immutable model and policy members
+        run: python tools/p37_provenance.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p37-held-provenance
+          path: out/p37/held-provenance.json
+          if-no-files-found: warn
+
+  p37-saved-provenance-receipt:
+    if: ${{ inputs.provenance_receipt_only && !inputs.provenance_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50183843852
+          name: p37-held-provenance
+          path: p37-receipt
+      - name: Publish compressed saved receipt in bounded annotations
+        run: |
+          python - <<'PY'
+          import base64,zlib
+          from pathlib import Path
+          raw=Path('p37-receipt/held-provenance.json').read_bytes()
+          text=base64.b64encode(zlib.compress(raw,9)).decode('ascii')
+          chunks=[text[i:i+2500] for i in range(0,len(text),2500)]
+          for i,chunk in enumerate(chunks): print(f'::notice title=P37-Receipt-{i+1:03d}-of-{len(chunks):03d}::{chunk}')
+          PY
+
+  p37-cpu-storage:
+    if: ${{ inputs.p37_cpu_only && !inputs.p37_registry_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools/assemble_weights.py
+            tools/p37_cpu_disk.py
+            weights/rubert-tiny2
+            models/rubert-tiny2
+            artifacts/spanver-0.2.0.zip
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Build fresh CPU-only venv (no GPU packages)
+        run: |
+          python -m venv --copies /tmp/p37-cpuvenv
+          /tmp/p37-cpuvenv/bin/pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.2.2+cpu' 'numpy==1.26.4' 'transformers==4.44.2'
+      - name: Assemble local encoder and measure installed files
+        run: |
+          mkdir -p /tmp/p37-encoder
+          cp models/rubert-tiny2/{config.json,special_tokens_map.json,tokenizer.json,tokenizer_config.json,vocab.txt} /tmp/p37-encoder/
+          python tools/assemble_weights.py weights/rubert-tiny2 /tmp/p37-encoder
+          PYTHONPATH=. /tmp/p37-cpuvenv/bin/python tools/p37_cpu_disk.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p37-cpu-storage
+          path: out/p37/cpu-storage.json
+          if-no-files-found: warn
+
+  p37-registry-paths:
+    if: ${{ inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p43_fixture_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools/p37_registry_probe.py
+            artifacts/spanver-0.2.0.zip
+            package.sha256
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -B tools/p37_registry_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p37-registry-paths
+          path: out/p37/registry-paths.json
+          if-no-files-found: warn
+
+  p43-fixture:
+    if: ${{ inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p44_fixture_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools/assemble_weights.py
+            tools/p42_canary.py
+            tools/p43_held_features.py
+            tools/p43_fixture_model.py
+            tests/test_p43_held_features.py
+            tests/fixtures/p42-public-held.jsonl
+            weights/rubert-tiny2
+            models/rubert-tiny2
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Public synthetic unit tests
+        run: python -B -m unittest discover -s tests -p test_p43_held_features.py -v
+      - name: Install CPU-only runtime
+        run: pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.2.2+cpu' 'numpy==1.26.4' 'transformers==4.44.2'
+      - name: Assemble encoder and process public synthetic fixture only
+        run: |
+          mkdir -p /tmp/p43-encoder
+          cp models/rubert-tiny2/{config.json,special_tokens_map.json,tokenizer.json,tokenizer_config.json,vocab.txt} /tmp/p43-encoder/
+          python tools/assemble_weights.py weights/rubert-tiny2 /tmp/p43-encoder
+          python -B tools/p43_fixture_model.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p43-public-fixture
+          path: out/p43-fixture/
+          if-no-files-found: warn
+
+  p44-three-arm-public-fixture:
+    if: ${{ inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p46_diff_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools
+            tests/fixtures/p42-public-held.jsonl
+            weights/rubert-tiny2
+            models/rubert-tiny2
+            data/v7_engineering_pilot_002_plan.json
+            docs/reports/held-provenance.json
+            docs/reports/p26-source-preflight.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU source-inference dependencies
+        run: |
+          python -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0+cpu' 'transformers==4.53.3' 'huggingface-hub==0.33.4' 'tokenizers==0.21.2' 'safetensors==0.5.3' 'numpy==1.26.4' 'scipy==1.14.1' 'scikit-learn==1.5.2' 'threadpoolctl==3.5.0' 'onnxruntime==1.22.0'
+      - name: Assemble feature encoder and test three arms on public synthetic data
+        run: |
+          mkdir -p /tmp/p43-encoder
+          cp models/rubert-tiny2/{config.json,special_tokens_map.json,tokenizer.json,tokenizer_config.json,vocab.txt} /tmp/p43-encoder/
+          python tools/assemble_weights.py weights/rubert-tiny2 /tmp/p43-encoder
+          python -B tools/p44_fixture_launch.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p44-three-arm-fixture-receipt
+          path: |
+            out/p44-fixture/result.json
+            out/p44-fixture/access.jsonl
+          if-no-files-found: warn
+
+  p46-public-value-diff:
+    if: ${{ inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p47_fixture_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools
+            tests/fixtures/p42-public-held.jsonl
+            weights/rubert-tiny2
+            models/rubert-tiny2
+            data/v7_engineering_pilot_002_plan.json
+            docs/reports/held-provenance.json
+            docs/reports/p26-source-preflight.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Separate original CPU runtimes and assemble the public encoder
+        run: |
+          python -m venv /tmp/p46-p43
+          /tmp/p46-p43/bin/pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.2.2+cpu' 'numpy==1.26.4' 'transformers==4.44.2'
+          python -m venv /tmp/p46-p44
+          /tmp/p46-p44/bin/pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0+cpu' 'transformers==4.53.3' 'huggingface-hub==0.33.4' 'tokenizers==0.21.2' 'safetensors==0.5.3' 'numpy==1.26.4' 'scipy==1.14.1' 'scikit-learn==1.5.2' 'threadpoolctl==3.5.0' 'onnxruntime==1.22.0'
+          mkdir -p /tmp/p43-encoder
+          cp models/rubert-tiny2/{config.json,special_tokens_map.json,tokenizer.json,tokenizer_config.json,vocab.txt} /tmp/p43-encoder/
+          python tools/assemble_weights.py weights/rubert-tiny2 /tmp/p43-encoder
+      - name: One-pass capture and value diff (public fixture only)
+        run: |
+          python tools/p46_launcher.py /tmp/p46-p43/bin/python -B tools/p46_capture_fixture.py p43 /tmp/p46/p43.json
+          python tools/p46_launcher.py /tmp/p46-p44/bin/python -B tools/p46_capture_fixture.py p44 /tmp/p46/p44.json
+          PYTHONPATH=. /tmp/p46-p44/bin/python -B tools/p46_values_hash.py /tmp/p46/p43.json /tmp/p46/p44.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p46-public-fixture-diff
+          path: out/p46-diff/value-diff.json
+          if-no-files-found: warn
+
+  p47-data-open-fixture:
+    if: ${{ inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p53_factmap_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools
+            tests/fixtures/p42-public-held.jsonl
+            weights/rubert-tiny2
+            models/rubert-tiny2
+            data/v7_engineering_pilot_002_plan.json
+            docs/reports/held-provenance.json
+            docs/reports/p26-source-preflight.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install CPU source-inference dependencies
+        run: |
+          python -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0+cpu' 'transformers==4.53.3' 'huggingface-hub==0.33.4' 'tokenizers==0.21.2' 'safetensors==0.5.3' 'numpy==1.26.4' 'scipy==1.14.1' 'scikit-learn==1.5.2' 'threadpoolctl==3.5.0' 'onnxruntime==1.22.0'
+      - name: Assemble feature encoder and test three arms on public synthetic data
+        run: |
+          mkdir -p /tmp/p43-encoder
+          cp models/rubert-tiny2/{config.json,special_tokens_map.json,tokenizer.json,tokenizer_config.json,vocab.txt} /tmp/p43-encoder/
+          python tools/assemble_weights.py weights/rubert-tiny2 /tmp/p43-encoder
+          python -B tools/p46_launcher.py python -B tools/p47_data_journal_fixture.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p47-fixture-journal
+          path: |
+            out/p44-fixture/result.json
+            out/p44-fixture/access.jsonl
+            out/p47-fixture/data-open-journal.jsonl
+          if-no-files-found: warn
+
+  p53-factmap-train-full5:
+    if: ${{ inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p54_factmap_v2_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools
+            docs/reports/v7-evidence/p1-span-mechanism-diagnostic.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: One fixed TRAIN-only FULL5 pass
+        run: PYTHONPATH=. python -B tools/p53_factmap_full5.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p53-factmap-aggregate
+          path: out/p53-factmap-full5.json
+          if-no-files-found: warn
+
+  p54-factmap-v2-train-full5:
+    if: ${{ inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p56_overlap_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools
+            docs/reports/v7-evidence/p1-span-mechanism-diagnostic.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: One fixed TRAIN-only FULL5 pass
+        run: PYTHONPATH=. python -B tools/p54_factmap_v2_full5.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p54-factmap-v2-aggregate
+          path: out/p54-factmap-v2-full5.json
+          if-no-files-found: warn
+
+  p56-candidate-overlap:
+    if: ${{ inputs.p56_overlap_only && !inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p57_train_overlap_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            spanver
+            tools
+            data/protected_fingerprints.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Aggregate-only comparison; no protected payload or model
+        run: PYTHONPATH=. python -B tools/p56_overlap_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p56-overlap-aggregate
+          path: out/p56-overlap.json
+          if-no-files-found: warn
+
+  p57-train-overlap:
+    if: ${{ inputs.p57_train_overlap_only && !inputs.p56_overlap_only && !inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p58_hash_export_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Selected TRAIN range overlap, aggregate only
+        run: PYTHONPATH=. python -B tools/p57_range_train_overlap.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p57-train-overlap-aggregate
+          path: out/p57-train-overlap.json
+          if-no-files-found: warn
+
+  p58-one-time-hash-export:
+    if: ${{ inputs.p58_hash_export_only && github.run_attempt == 1 && !inputs.p57_train_overlap_only && !inputs.p56_overlap_only && !inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only && !inputs.p58_receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools
+            docs/reports/p58-hash-export-intent.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: One sanctioned hash export; never retry after protected open
+        run: PYTHONPATH=. python -B tools/p58_hash_export.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p58-hashes-and-counts-only
+          path: out/p58-*.json
+          if-no-files-found: warn
+
+  p58-copy-hash-only-receipt:
+    if: ${{ inputs.p58_receipt_only && !inputs.p58_hash_export_only && !inputs.p57_train_overlap_only && !inputs.p56_overlap_only && !inputs.p54_factmap_v2_only && !inputs.p53_factmap_only && !inputs.p47_fixture_only && !inputs.p46_diff_only && !inputs.p44_fixture_only && !inputs.p43_fixture_only && !inputs.p37_registry_only && !inputs.p37_cpu_only && !inputs.provenance_only && !inputs.provenance_receipt_only && !inputs.browser_only && !inputs.receipt_only }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/a09b0669-smarty-chumkov
+          persist-credentials: true
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools
+            docs/reports/p58-hash-export-intent.json
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: p58-hashes-and-counts-only
+          run-id: 50220089114
+          github-token: ${{ github.token }}
+          path: /tmp/p58-receipt
+      - name: Validate hashes and commit receipt, no protected data access
+        run: |
+          python -B tools/p58_publish_hash_receipt.py /tmp/p58-receipt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --sparse docs/reports/p58-hash-index.json docs/reports/p58-hash-overlap.json docs/reports/p58-access-journal.json
+          git commit -m 'P58 record hash-only export and overlap receipt [skip ci]'
+          git push origin arena/a09b0669-smarty-chumkov

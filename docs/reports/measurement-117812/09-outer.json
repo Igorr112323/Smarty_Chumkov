@@ -1,0 +1,235 @@
+{
+  "protocol": {
+    "recipe": "mean",
+    "policy": "balanced",
+    "floor": 0.25,
+    "target": 0.28,
+    "answer": 0.35,
+    "training": "A + auxiliary excluding C/T/val ancestry, three downweighted auxiliary HGB and D1 (incl. A-derived microclaims); extent fit only on unaugmented A",
+    "seed": 20261203,
+    "release": "median of the five C-only cutoffs, trained on full TRAIN; separate compact model",
+    "objective": "IoU>=0.5 greedy, micro; token endpoints; span TN undefined; report negative-answer FPR and candidate FPR separately"
+  },
+  "scope": "TRAIN only; P11 ordered greedy, IoU>=.5, inclusive; one prediction per T",
+  "order": "Span TP FP FN, token TP FP FN TN, answer TP FP FN TN",
+  "folds": [
+    {
+      "fold": 0,
+      "human_A": 330,
+      "auxiliary_A": 1778,
+      "C": 110,
+      "T": 111,
+      "cut": 0.6062171608240645,
+      "calibration_counts": [
+        5,
+        12,
+        30,
+        374,
+        666,
+        471,
+        2109,
+        9,
+        8,
+        23,
+        70
+      ],
+      "counts": [
+        9,
+        8,
+        29,
+        669,
+        474,
+        711,
+        2059,
+        11,
+        6,
+        25,
+        69
+      ]
+    },
+    {
+      "fold": 1,
+      "human_A": 331,
+      "auxiliary_A": 1774,
+      "C": 110,
+      "T": 110,
+      "cut": 0.47985942831256234,
+      "calibration_counts": [
+        12,
+        17,
+        39,
+        987,
+        719,
+        1038,
+        1863,
+        18,
+        11,
+        29,
+        52
+      ],
+      "counts": [
+        7,
+        23,
+        28,
+        334,
+        974,
+        511,
+        1801,
+        12,
+        18,
+        20,
+        60
+      ]
+    },
+    {
+      "fold": 2,
+      "human_A": 331,
+      "auxiliary_A": 1773,
+      "C": 110,
+      "T": 110,
+      "cut": 0.45575538269323834,
+      "calibration_counts": [
+        8,
+        21,
+        33,
+        480,
+        908,
+        789,
+        2352,
+        13,
+        15,
+        22,
+        60
+      ],
+      "counts": [
+        13,
+        17,
+        38,
+        1063,
+        725,
+        962,
+        1857,
+        20,
+        9,
+        27,
+        54
+      ]
+    },
+    {
+      "fold": 3,
+      "human_A": 331,
+      "auxiliary_A": 1786,
+      "C": 110,
+      "T": 110,
+      "cut": 0.3522081683517982,
+      "calibration_counts": [
+        15,
+        20,
+        33,
+        1065,
+        608,
+        914,
+        1580,
+        24,
+        11,
+        21,
+        54
+      ],
+      "counts": [
+        14,
+        32,
+        27,
+        753,
+        1138,
+        516,
+        2122,
+        23,
+        22,
+        12,
+        53
+      ]
+    },
+    {
+      "fold": 4,
+      "human_A": 330,
+      "auxiliary_A": 1782,
+      "C": 111,
+      "T": 110,
+      "cut": 0.35148001542675633,
+      "calibration_counts": [
+        15,
+        14,
+        23,
+        903,
+        676,
+        477,
+        1857,
+        19,
+        10,
+        17,
+        65
+      ],
+      "counts": [
+        20,
+        19,
+        28,
+        1266,
+        778,
+        713,
+        1410,
+        28,
+        11,
+        17,
+        54
+      ]
+    }
+  ],
+  "micro": {
+    "span": {
+      "TP": 63,
+      "FP": 99,
+      "FN": 150,
+      "TN": null,
+      "F1": 0.336,
+      "FPR": null
+    },
+    "token": {
+      "TP": 4085,
+      "FP": 4089,
+      "FN": 3413,
+      "TN": 9249,
+      "F1": 0.5213118938233793,
+      "FPR": 0.3065677013045434
+    },
+    "answer": {
+      "TP": 94,
+      "FP": 66,
+      "FN": 101,
+      "TN": 290,
+      "F1": 0.5295774647887324,
+      "FPR": 0.1853932584269663
+    }
+  },
+  "candidate_audit_v1": {
+    "TP": 62,
+    "FP": 99,
+    "FN": 350,
+    "TN": 5243,
+    "FPR": 0.01853238487457881,
+    "outside": 1
+  },
+  "errors": {
+    "FN_number": 35,
+    "FN_broad": 77,
+    "FN_available": 150,
+    "FP_clean": 66,
+    "FN_unsupported_addition": 71,
+    "FN_contradiction": 18,
+    "FN_local": 73,
+    "FN_omission": 6,
+    "FN_scope": 7,
+    "FN_entity": 9,
+    "FP_boundary": 33,
+    "FN_temporal": 4
+  }
+}
