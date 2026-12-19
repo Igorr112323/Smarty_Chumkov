@@ -3,7 +3,7 @@ from tools.pivot_prepare import cache,store,rows,read,OUT
 from spanver.pivot_target import grid,vector,predict_features,overlap
 from sklearn.ensemble import ExtraTreesRegressor
 import gzip,json,numpy as np
-def main():
+def main(rotated=False):
     with gzip.open('tools/pivot_lm.json.gz','rt',encoding='utf8') as f:lm=json.load(f)
     samples=rows();features=cache('features');split=read(OUT/'22-split.json')
     x=[];idx=[];w=[];bounds=[]
@@ -18,7 +18,7 @@ def main():
     X=np.asarray(x,dtype=np.float32);w=np.asarray(w)
     print(X.shape,flush=True)
     scores={}
-    for k,ids in enumerate([s['train'] for s in split]+[list(range(551))]):
+    for k,ids in enumerate([s['train'] for s in split] + ([] if rotated else [list(range(551))])):
         sel=[];Y=[]
         for i in ids:
             a=samples[i]['model_output']
@@ -36,6 +36,7 @@ def main():
             t=f.tree_
             out.append([[int(t.feature[j]),float(t.threshold[j]),int(t.children_left[j]),int(t.children_right[j])]
                   if t.children_left[j]>=0 else t.value[j].reshape(-1).tolist() for j in range(t.node_count)])
+        tree.n_jobs=1
         values=tree.predict(X)
         for j in range(0,len(X),25):
             assert np.allclose(values[j],np.mean([predict_features(X[j],a) for a in out],axis=0))
@@ -44,8 +45,8 @@ def main():
             with gzip.GzipFile('tools/pivot_target.json.gz','wb',mtime=0) as f:
                 f.write(json.dumps(out,separators=(',',':')).encode())
         else:
-            for i in split[k]['t']+list(range(551,len(samples))):
+            for i in (split[k]['c'] if rotated else split[k]['t']+list(range(551,len(samples)))):
                 scores[k,i]=[[idx[j][1],list(map(float,values[j]))] for j in bounds[i]]
-    for tag in ('v','t'):
+    for tag in (('c',) if rotated else ('v','t')):
         store('target-'+tag,[scores[k,i] for k,i,p in cache(tag)])
 if __name__=='__main__':main()
