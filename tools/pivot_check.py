@@ -1,5 +1,5 @@
 """Independent text and coordinate recount, no threshold tuning and no held reader."""
-import csv,hashlib,json,math
+import csv,hashlib,json,math,sys
 from collections import Counter
 from functools import lru_cache
 import numpy as np
@@ -12,8 +12,13 @@ from tools.decision_trace import assign
 from spanver.v7_inputs import components
 
 SERIES=('local','rank','rescue','transfer','style','geometry','blend','retain','veto')
+SUPPLEMENT='--supplement' in sys.argv
+if SUPPLEMENT:SERIES+=('target','cost')
+def output(stem):return OUT/(('22-extra-' if SUPPLEMENT else '22-')+stem)
 def csvfile(stem,table):
-    with (OUT/f'22-{stem}.csv').open('w',encoding='utf8',newline='') as f:
+    if SUPPLEMENT:
+        table=[row for row in table if row[0] in ('plan','baseline') or row[0].startswith(('target/','cost/'))]
+    with output(stem+'.csv').open('w',encoding='utf8',newline='') as f:
         csv.writer(f,lineterminator='\n').writerows(table)
 def metrics(x):
     f=lambda i:2*x[i]/max(1,2*x[i]+x[i+1]+x[i+2])
@@ -94,7 +99,7 @@ def main():
     for line in dev[1:]:
         line[-2]=int(line[-3] and line[1]>=81 and line[2]<=108)
     csvfile('results',results);csvfile('validation',dev);csvfile('folds',block)
-    (OUT/'22-recovered.json').write_text(json.dumps(changes,separators=(',',':'))+'\n','utf8')
+    output('recovered.json').write_text(json.dumps(changes,separators=(',',':'))+'\n','utf8')
     variants=len(matrices)-1
     info=dict(variants=variants,unique_with_base=len(seen),groups=len(links),in_union=len(found),
               wide_in_union=len(found&wide),top_in_union=len(found&top),missed_by_all=len(labels-found))
@@ -111,7 +116,7 @@ def main():
         s=2*tp/(2*tp+fp+fn)
         if name=='baseline':base_sample=s
         results_by_name[name]=np.quantile(s-base_sample,[.025,.5,.975]).tolist()
-    dump(OUT/'22-verified.json',info)
-    dump(OUT/'22-bootstrap.json',dict(seed=22001178,n=10000,difference=results_by_name))
+    dump(output('verified.json'),info)
+    dump(output('bootstrap.json'),dict(seed=22001178,n=10000,difference=results_by_name))
     print(info)
 if __name__=='__main__':main()

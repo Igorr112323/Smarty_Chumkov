@@ -47,14 +47,25 @@ class Predictor(Parent):
         fr=scores(encoded(a,d),self.style_model)
         name=self.variant
         family,key=name.split('/',1)
+        if family in ('target','cost') and family not in self.books:
+            self.books[family]={n:v['cfg'] for n,v in load(family+'_lock.json')['plans'].items()}
         cfg=self.books[family][key]
         offers=None
         if family in ('geometry','retain','veto') or (family=='blend' and cfg['edge'].startswith(('soft','broad'))):
             models=[self.claims22[k] for k in ('all','extra','terra','plus')]
             offers=propose(a,regions(a,d,parts,self.lm,models))
         ex=Example(a,point,full,parts,estimates,fr,self.books,self.calib,offers=offers)
-        detected=detect(a,d) if family in ('retain','veto') or (family=='blend' and cfg['fact']) else None
-        if family=='veto':
+        detected=detect(a,d) if family in ('retain','veto','target','cost') or (family=='blend' and cfg['fact']) else None
+        if family in ('target','cost'):
+            from spanver.pivot_target import estimate,output
+            from spanver.pivot_cost import choices,decide
+            if not hasattr(self,'targets22'):self.targets22=load('target.json.gz')
+            regions22=estimate(a,d,parts,self.lm,self.targets22)
+            if family=='target':
+                prediction=output(ex,regions22,detected,cfg)
+            else:
+                prediction=decide(ex,choices(ex,regions22,detected),detected,cfg)
+        elif family=='veto':
             stats=veto.forest(veto.vec(full,veto.KEYS),self.trees22)
             prediction=veto.apply(ex,cfg,detected,stats)
         elif family=='retain':prediction=retained(ex,cfg,detected)
