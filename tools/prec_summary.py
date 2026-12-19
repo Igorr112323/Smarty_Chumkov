@@ -7,7 +7,7 @@ from tools.mass_meter import verify,read,save,acceptable
 from tools.window_data import data
 
 ROOT=Path('out')
-SERIES={'a':'','b':'-second','c':'-third','d':'-fourth','e':'-fifth'}
+SERIES={'a':'','b':'-second','c':'-third','d':'-fourth','e':'-fifth','f':'-sixth'}
 KEYS=('span','token','answer','candidate')
 HEADER=[k+'_'+v for k in KEYS for v in ('TP','FP','FN','TN') if (k,v)!=('span','TN')]
 def raw(m):

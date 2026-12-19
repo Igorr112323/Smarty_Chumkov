@@ -33,7 +33,8 @@ class Predictor(Control):
             return
         series,name=plan.split('/',1)
         filename={'a':'prec_lock.json','b':'prec_second_lock.json',
-                  'c':'prec_third_lock.json','d':'prec_fourth_lock.json','e':'prec_fifth_lock.json'}[series]
+                  'c':'prec_third_lock.json','d':'prec_fourth_lock.json','e':'prec_fifth_lock.json',
+                  'f':'prec_sixth_lock.json'}[series]
         self.choice=json.loads((DIR/filename).read_text('utf8'))['plans'][name]
         self.regime=series
         keys=['original','rag','rbr','tydi','own','all','anah','complete','ruf','augmented'] if series=='c' else [self.choice.get('head','tydi')]
