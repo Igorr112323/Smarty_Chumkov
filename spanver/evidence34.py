@@ -514,7 +514,10 @@ def select(answer,document,head=None,semantic=None):
             return decode(answer,document,scores,.26,'adaptive',checked=True)
         if route(answer,document)=='alignment':
             return aligned_spans(answer,document)
-        from .module import verify
-        return verify(answer,document)['spans']
+        # The product layer computes answer risk and mixture once after selection.
+        from .module import lexical_session
+        from .ranker import select_spans
+        with lexical_session():
+            return select_spans(answer,document)
     head = head or load()
     return decode(answer,document,estimate(answer,document,head,semantic),head['cut'],head['policy'],checked=True)

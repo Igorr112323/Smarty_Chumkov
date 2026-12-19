@@ -42,6 +42,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -72,6 +77,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -129,6 +139,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -172,6 +187,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -215,6 +235,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -260,6 +285,11 @@ jobs:
       - name: Current trigger control plane, not the historical tested source
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -267,6 +297,11 @@ jobs:
       - name: Immutable historical tested source (NO source overlay)
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: 1683d263c3d57172a9ce45976353242eb078b3d5
           persist-credentials: false
@@ -334,6 +369,11 @@ jobs:
       - name: Current trigger control plane, not the historical tested source
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -341,6 +381,11 @@ jobs:
       - name: Immutable historical tested source (NO source overlay)
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: 291680ae315fb29f543cea355d400c7641f329bf
           persist-credentials: false
@@ -402,6 +447,11 @@ jobs:
       - name: Current trigger control plane, not the historical tested source
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -409,6 +459,11 @@ jobs:
       - name: Immutable historical tested source (NO source overlay)
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: e49ccc244afaa1634d7d8bd66f9b88228e1041e3
           persist-credentials: false
@@ -416,6 +471,11 @@ jobs:
       - name: Exact terminal numerical fixture owner (sealed evidence, no numeric pytest)
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: 8fc22109274ddcf9f567cb73053baf1890b4234e
           persist-credentials: false
@@ -482,6 +542,11 @@ jobs:
       - name: Current trigger control plane, not the historical tested source
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -489,6 +554,11 @@ jobs:
       - name: Immutable historical tested source (NO source overlay)
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: d7726c0c3b3ffc5f9396a11c7f06108e5467c199
           persist-credentials: false
@@ -545,6 +615,11 @@ jobs:
       - name: Current trigger control plane, not the historical tested source
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
@@ -552,6 +627,11 @@ jobs:
       - name: Immutable historical tested source (NO source overlay)
         uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: 1587a233253b034291441882539b5f770e825c2a
           persist-credentials: false
@@ -599,6 +679,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/artifacts/gold1200*.jsonl
+            !/artifacts/held351*.jsonl
           lfs: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false

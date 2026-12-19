@@ -44,7 +44,7 @@ jobs:
         if: always() && hashFiles('out/shipped/spanver.exe') != ''
         uses: actions/checkout@v4
         with:
-          ref: 1279e0e027c5d36536464c7dd23be5bd0857f0a6
+          ref: a6b026490c53656b232cc400e41268e3d3535ba7
           persist-credentials: false
           path: previous
           sparse-checkout-cone-mode: false
@@ -53,7 +53,7 @@ jobs:
             /tools/build_package.py
             /tools/exe_entry.py
             /.gitattributes
-      - name: Build version 0.2.1
+      - name: Build version 0.2.2
         if: always() && hashFiles('previous/tools/exe_entry.py') != ''
         working-directory: previous
         run: |
@@ -62,7 +62,7 @@ jobs:
           python -m PyInstaller --clean --noconfirm --onefile --console --noupx --name spanver --paths . --collect-data spanver --distpath out/old tools/exe_entry.py
       - name: Update restart rollback restart and reject unlisted files
         if: always() && hashFiles('previous/out/old/spanver.exe') != ''
-        run: python tools/rollback35.py previous/out/old/spanver.exe out/shipped/spanver.exe previous/out/portable/spanver-0.2.1.zip out/portable/spanver-0.2.2.zip
+        run: python tools/rollback35.py previous/out/old/spanver.exe out/shipped/spanver.exe previous/out/portable/spanver-0.2.2.zip out/portable/spanver-0.2.3.zip
       - name: Summarize authored fixtures
         if: always() && hashFiles('docs/reports/release34/windows.json') != ''
         run: |

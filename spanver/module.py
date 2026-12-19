@@ -1,3 +1,6 @@
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import wraps
 import math
 import re
 import time
@@ -102,6 +105,38 @@ _SPACE_RE = re.compile(r"\s+")
 _FORMAT_SAFE_RE = re.compile(r"^[\x00-\xac\xae-\u052f\u2000-\u200a\u2010-\u2029\u2030-\u205f\u2116]*$")
 
 
+_lexicon = ContextVar("spanver_lexicon", default=None)
+
+
+@contextmanager
+def lexical_session():
+    """Reuse pure lookups in one request. No text survives in a global cache."""
+    saved = _lexicon.set({})
+    try:
+        yield
+    finally:
+        _lexicon.reset(saved)
+
+
+def _memoize_word(function):
+    @wraps(function)
+    def apply(value):
+        session = _lexicon.get()
+        if session is None or not value or len(value) > 512:
+            return function(value)
+        cache = session.get(function)
+        if cache is None:
+            cache = session[function] = {}
+        if value in cache:
+            return cache[value]
+        result = function(value)
+        if len(cache) < 4096:
+            cache[value] = result
+        return result
+    return apply
+
+
+@_memoize_word
 def normalize(text):
     """Same text as locate._apply, without building six unused origin maps.
 
@@ -175,6 +210,7 @@ _ENDINGS_BY_LAST = {key: tuple(s for s in ENDINGS if s[-1] == key)
                     for key in {s[-1] for s in ENDINGS}}
 
 
+@_memoize_word
 def stem(token):
     lowered = token.lower()
     if lowered in EXCEPTIONS:

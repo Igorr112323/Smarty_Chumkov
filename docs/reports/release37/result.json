@@ -1,0 +1,166 @@
+{
+  "ci_acceptance": false,
+  "data_version": "data-v4.1.0",
+  "freeze_sha256": "039120ca82a2d165a9be2544d923040eaea184c3816fe54e0ae0dd3e7df3ec3f",
+  "integrity": {
+    "comparisons": [
+      {
+        "document_answer_intersection": 0,
+        "document_key_intersection": 0,
+        "left": "held",
+        "pair_id_intersection": 0,
+        "right": "train"
+      },
+      {
+        "document_answer_intersection": 0,
+        "document_key_intersection": 0,
+        "left": "held",
+        "pair_id_intersection": 0,
+        "right": "val"
+      },
+      {
+        "document_answer_intersection": 0,
+        "document_key_intersection": 0,
+        "left": "train",
+        "pair_id_intersection": 0,
+        "right": "val"
+      }
+    ],
+    "ok": true
+  },
+  "intent_sha256": "058b9def195449b2b4e518f292192af2e39dea4596d7cf96c5f2e82688a39c0e",
+  "method": "local-contract-0117812",
+  "predictor_calls": 351,
+  "qc": {
+    "normalized_input_repeats": 2,
+    "ok": true,
+    "pairs": 351,
+    "spans": 248
+  },
+  "results": {
+    "formulas": {
+      "f1": "2*TP/(2*TP+FP+FN)",
+      "fpr": "FP/(FP+TN)",
+      "precision": "TP/(TP+FP)",
+      "recall": "TP/(TP+FN)",
+      "zero_denominator": 0
+    },
+    "fpr": 0.45410628019323673,
+    "fragment_candidate_level": {
+      "candidate_universe_size": 4685,
+      "denominators": {
+        "f1": 716,
+        "fpr": 4143,
+        "precision": 174,
+        "recall": 542
+      },
+      "f1": 0.1340782122905028,
+      "fn": 494,
+      "fp": 126,
+      "fpr": 0.03041274438812455,
+      "out_of_universe_predictions": 39,
+      "precision": 0.27586206896551724,
+      "recall": 0.08856088560885608,
+      "tn": 4017,
+      "tp": 48,
+      "universe_version": "audit-candidates-v1"
+    },
+    "iou_threshold": 0.5,
+    "legacy_pair_level": {
+      "denominators": {
+        "f1": 293,
+        "fpr": 207,
+        "precision": 149,
+        "recall": 144
+      },
+      "f1": 0.37542662116040953,
+      "fn": 89,
+      "fp": 94,
+      "fpr": 0.45410628019323673,
+      "precision": 0.3691275167785235,
+      "recall": 0.3819444444444444,
+      "tn": 113,
+      "tp": 55
+    },
+    "n_neg_pairs": 207,
+    "n_pairs": 351,
+    "n_pairs_with_spans": 144,
+    "pair_existence": {
+      "denominators": {
+        "f1": 344,
+        "fpr": 207,
+        "precision": 200,
+        "recall": 144
+      },
+      "f1": 0.6162790697674418,
+      "fn": 38,
+      "fp": 94,
+      "fpr": 0.45410628019323673,
+      "precision": 0.53,
+      "recall": 0.7361111111111112,
+      "tn": 113,
+      "tp": 106
+    },
+    "pair_level": {
+      "denominators": {
+        "f1": 293,
+        "fpr": 207,
+        "precision": 149,
+        "recall": 144
+      },
+      "f1": 0.37542662116040953,
+      "fn": 89,
+      "fp": 94,
+      "fpr": 0.45410628019323673,
+      "precision": 0.3691275167785235,
+      "recall": 0.3819444444444444,
+      "tn": 113,
+      "tp": 55
+    },
+    "protocol_version": "1.0.0",
+    "span_level": {
+      "denominators": {
+        "f1": 461,
+        "fpr": null,
+        "precision": 213,
+        "recall": 248
+      },
+      "f1": 0.2386117136659436,
+      "fn": 193,
+      "fp": 158,
+      "fpr": null,
+      "precision": 0.25821596244131456,
+      "recall": 0.2217741935483871,
+      "tn": null,
+      "tp": 55
+    },
+    "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+    "token_level": {
+      "denominators": {
+        "f1": 12175,
+        "fpr": 9905,
+        "precision": 6049,
+        "recall": 6126
+      },
+      "f1": 0.41659137577002053,
+      "fn": 3590,
+      "fp": 3513,
+      "fpr": 0.3546693589096416,
+      "precision": 0.4192428500578608,
+      "recall": 0.4139732288605942,
+      "tn": 6392,
+      "tp": 2536
+    },
+    "tokenization": {
+      "coverage": "either token endpoint inside inclusive span",
+      "pattern": "\\S+"
+    },
+    "type_accuracy": 0.6181818181818182,
+    "type_correct": 34
+  },
+  "source_rows": 1200,
+  "source_sha256": "910398513413d8a2896fdc8e1d13b716220ce0199a81c29cd39472e87951a9e5",
+  "split_bytes": 2394677,
+  "split_sha256": "27be1f7e2ab2576764b57c5e8f74b733eec30145cc6ce39e61ffcd69658ea981",
+  "utc": "2026-12-19T21:16:22.160862+00:00"
+}
