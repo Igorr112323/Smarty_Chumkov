@@ -27,6 +27,8 @@ def data(d,a):
 
 
 def run(exe,folder,port,dev):
+    # Use the same canonical path at launch and shutdown, including runner TEMP aliases.
+    folder=folder.resolve()
     shutil.copyfile(exe,folder/'spanver.exe')
     target = str(folder/'spanver.exe')
     env = {k:v for k,v in os.environ.items() if k.upper() in
@@ -166,9 +168,15 @@ def run(exe,folder,port,dev):
                 # Stop only the inner copy from this private test directory. The launcher
                 # then reaps the child and removes its onefile extraction directory.
                 shell=Path(env['SYSTEMROOT'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
-                command=("Get-Process -Name spanver -ErrorAction SilentlyContinue | "
-                         "Where-Object { $_.Path -eq $env:TEST_EXE -and $_.Id -ne [int]$env:TEST_PID } | "
-                         "Stop-Process -ErrorAction Stop")
+                command=("$ErrorActionPreference='Stop'; "
+                         "$targets=@(Get-Process -Name spanver -ErrorAction SilentlyContinue | "
+                         "Where-Object { $_.Path -eq $env:TEST_EXE -and $_.Id -ne [int]$env:TEST_PID }); "
+                         "if ($targets.Count -ne 1) { "
+                         "$targets=@(Get-CimInstance Win32_Process -Filter "
+                         "(\"Name='spanver.exe' AND ParentProcessId=\"+[int]$env:TEST_PID) | "
+                         "ForEach-Object {Get-Process -Id $_.ProcessId}) }; "
+                         "if ($targets.Count -ne 1) {throw 'Expected one test child'}; "
+                         "$targets | Stop-Process -ErrorAction Stop")
                 # Resolve 8.3 paths returned by tempfile on hosted Windows runners.
                 # Avoid an orphaned test process if PowerShell itself times out.
                 try:
