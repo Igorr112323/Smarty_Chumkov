@@ -3,6 +3,7 @@ Questions and provenance are reviewer metadata. Predictions use only the two vis
 """
 import re,json,random
 from collections import Counter,defaultdict
+from pathlib import Path
 from tools.prec_inputs import row,write,lines,OUT,Guard,norm,valid,digest
 from tools.mass_annotate import change,stable,extra
 from tools.mass_review import stems
@@ -175,7 +176,9 @@ def compose(k,d,parts,questions,kind,foreign):
 def main():
     g=Guard()
     old={r['source_document_sha256'] for r in lines(OUT/'mass-train.jsonl')}
-    reviewed={k for k,h,checks in lines(OUT/'mass-reviewed.jsonl')}
+    reviewed=set(json.loads(Path('tools/prec_exclusions.json').read_text('utf8')))
+    if (OUT/'mass-reviewed.jsonl').exists():
+        assert reviewed=={k for k,h,checks in lines(OUT/'mass-reviewed.jsonl')}
     data={}
     pool=[]
     for k,(d,qa) in enumerate(lines(OUT/'mass-source.jsonl')):
@@ -214,7 +217,8 @@ def main():
             accepted.append(r)
             seen.add(a)
     status=dict(sources=len(data),constructed=sum(made.values()),by_pattern=passed,
-                by_reason=reasons,unique_sources=len(used))
+                by_reason=reasons,attempted_sources=len(used),
+                unique_sources=len({r["source_document_sha256"] for r in accepted}))
     print(status,flush=True)
     write('own',accepted,g,status)
     assert 5000<=len(accepted)<=10000
