@@ -1,0 +1,301 @@
+{
+ "stage": 2,
+ "lock_sha": "9598ef30ee67188081f2d6a1b4f4eb453a36f1b1c18b27d68546083d00d26901",
+ "chosen": "local+1@50",
+ "parent": {
+  "stage": 0,
+  "weight": 0,
+  "cuts": [
+   0.6062171608240645,
+   0.47985942831256234,
+   0.45575538269323834,
+   0.3522081683517982,
+   0.35148001542675633
+  ]
+ },
+ "baseline": {
+  "span": {
+   "TP": 63,
+   "FP": 99,
+   "FN": 150,
+   "TN": null,
+   "F1": 0.336,
+   "FPR": null
+  },
+  "token": {
+   "TP": 4085,
+   "FP": 4089,
+   "FN": 3413,
+   "TN": 9249,
+   "F1": 0.5213118938233793,
+   "FPR": 0.3065677013045434
+  },
+  "answer": {
+   "TP": 94,
+   "FP": 66,
+   "FN": 101,
+   "TN": 290,
+   "F1": 0.5295774647887324,
+   "FPR": 0.1853932584269663
+  },
+  "candidate": {
+   "TP": 62,
+   "FP": 99,
+   "FN": 350,
+   "TN": 5243,
+   "FPR": 0.01853238487457881,
+   "outside": 1
+  },
+  "density": {
+   "pred": 162,
+   "gold": 213,
+   "needed_tp": 94,
+   "short": 31,
+   "extra_if_perfect": 41,
+   "multi": 2
+  }
+ },
+ "before": {
+  "span": {
+   "TP": 63,
+   "FP": 99,
+   "FN": 150,
+   "TN": null,
+   "F1": 0.336,
+   "FPR": null
+  },
+  "token": {
+   "TP": 4085,
+   "FP": 4089,
+   "FN": 3413,
+   "TN": 9249,
+   "F1": 0.5213118938233793,
+   "FPR": 0.3065677013045434
+  },
+  "answer": {
+   "TP": 94,
+   "FP": 66,
+   "FN": 101,
+   "TN": 290,
+   "F1": 0.5295774647887324,
+   "FPR": 0.1853932584269663
+  },
+  "candidate": {
+   "TP": 62,
+   "FP": 99,
+   "FN": 350,
+   "TN": 5243,
+   "FPR": 0.01853238487457881,
+   "outside": 1
+  },
+  "density": {
+   "pred": 162,
+   "gold": 213,
+   "needed_tp": 94,
+   "short": 31,
+   "extra_if_perfect": 41,
+   "multi": 2
+  }
+ },
+ "micro": {
+  "span": {
+   "TP": 71,
+   "FP": 120,
+   "FN": 142,
+   "TN": null,
+   "F1": 0.35148514851485146,
+   "FPR": null
+  },
+  "token": {
+   "TP": 4666,
+   "FP": 4624,
+   "FN": 2832,
+   "TN": 8714,
+   "F1": 0.5558732427924709,
+   "FPR": 0.34667866246813617
+  },
+  "answer": {
+   "TP": 108,
+   "FP": 78,
+   "FN": 87,
+   "TN": 278,
+   "F1": 0.5669291338582677,
+   "FPR": 0.21910112359550563
+  },
+  "candidate": {
+   "TP": 70,
+   "FP": 120,
+   "FN": 342,
+   "TN": 5222,
+   "FPR": 0.022463496817671284,
+   "outside": 1
+  },
+  "density": {
+   "pred": 191,
+   "gold": 213,
+   "needed_tp": 101,
+   "short": 30,
+   "extra_if_perfect": 40,
+   "multi": 5
+  }
+ },
+ "vs_parent": {
+  "recovered": 8,
+  "lost": 0,
+  "FP_delta": 21,
+  "token_FP_delta": 535
+ },
+ "vs_baseline": {
+  "recovered": 8,
+  "lost": 0,
+  "FP_delta": 21,
+  "token_FP_delta": 535
+ },
+ "order": "span TP FP FN, token / answer / fixed candidate TP FP FN TN",
+ "folds": [
+  [
+   14,
+   14,
+   24,
+   916,
+   631,
+   464,
+   1902,
+   18,
+   10,
+   18,
+   65,
+   14,
+   14,
+   53,
+   958
+  ],
+  [
+   8,
+   24,
+   27,
+   443,
+   999,
+   402,
+   1776,
+   13,
+   19,
+   19,
+   59,
+   8,
+   24,
+   61,
+   924
+  ],
+  [
+   14,
+   23,
+   37,
+   1236,
+   962,
+   789,
+   1620,
+   24,
+   12,
+   23,
+   51,
+   14,
+   23,
+   87,
+   1126
+  ],
+  [
+   14,
+   36,
+   27,
+   753,
+   1201,
+   516,
+   2059,
+   23,
+   24,
+   12,
+   51,
+   13,
+   36,
+   69,
+   1144
+  ],
+  [
+   21,
+   23,
+   27,
+   1318,
+   831,
+   661,
+   1357,
+   30,
+   13,
+   15,
+   52,
+   21,
+   23,
+   72,
+   1070
+  ]
+ ],
+ "verified": true,
+ "audit": {
+  "original_groups": {
+   "accepted": {
+    "before": 63,
+    "matched": 63
+   },
+   "final_cut": {
+    "before": 41,
+    "matched": 6,
+    "missed": 35
+   },
+   "filtered": {
+    "before": 11,
+    "missed": 11
+   },
+   "risk": {
+    "before": 81,
+    "missed": 79,
+    "matched": 2
+   },
+   "rank": {
+    "before": 14,
+    "missed": 14
+   },
+   "alignment": {
+    "before": 1,
+    "missed": 1
+   },
+   "support": {
+    "before": 1,
+    "missed": 1
+   },
+   "widened": {
+    "before": 1,
+    "missed": 1
+   }
+  },
+  "new_FN": {
+   "silent": 89,
+   "overlap_or_competition": 46,
+   "disjoint": 7
+  },
+  "new_FN_types": {
+   "Oversight": 9,
+   "Contradiction": 25,
+   "Unconfirmed": 43,
+   "Missing": 16,
+   "Partial": 38,
+   "unverifiable": 3,
+   "Excess": 6,
+   "invented": 1,
+   "contradictory": 1
+  },
+  "FP": {
+   "on_clean": 80,
+   "on_error": 40
+  }
+ }
+}

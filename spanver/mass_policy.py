@@ -71,3 +71,76 @@ def deploy(a,tab,d,sig,base,cfg,k):
     if cfg['stage']==3:
         return combine(a,tab,d,sig,base,cfg,k)
     raise ValueError(cfg['stage'])
+
+def experts(a,tab,d,sig):
+    from .decision_refine import proposals
+    sem,z,local=sig
+    return (proposals(a,tab,d,sem,z,local,'independent'),
+            proposals(a,tab,d,sem,z,local,'repair'))
+
+def assemble(a,d,sig,base,choices2,cv,cr,fusion,threshold):
+    from .island_rank import choices,merge
+    if d['direct'] is not None:
+        return d['direct']
+    sem,z,local=sig
+    v,r=choices2
+    independent=[s for s,w in v if w>=cv]
+    repair=[s for s,w in r if w>=cr]
+    fresh=choices(local,threshold,1)
+    fresh=[dict(x,risk=min(1.,x['risk']),confidence=min(1.,x['risk'])) for x in fresh]
+    semantic=merge(base,fresh,d['p'][1]>d['p'][2])
+    parts=[independent,repair,semantic]
+    def box(s):
+        return s['start'],s['end']
+    def similarity(s,others):
+        return max((overlap(box(s),box(u)) for u in others),default=0.)
+    # These branches share inputs and often return exactly the same coordinates.
+    # Count each branch once, and do not re-add the same interval or a nested copy.
+    candidates={box(s):s for items in parts for s in items}
+    chosen=[]
+    ordered=[]
+    for (l,h),s in candidates.items():
+        sims=[similarity(s,group) for group in parts]
+        count=sum(v>=.5 for v in sims)
+        individual=similarity(s,fresh)
+        local_peak=max((overlap((l,h),(b,e))*w for b,e,w in sem[1:]),default=0.)
+        short=2*(h-l+1)<len(a)
+        support=local_peak if short else .5*(sem[0][2]+z[1])
+        if fusion=='quorum':
+            keep=count>=2
+        elif fusion=='union':
+            keep=True
+        elif fusion=='verified':
+            keep=count>=2 or (sims[0]==1. and support>=.33) or (individual>=.7 and support>=.55)
+        elif fusion=='extend':
+            keep=sims[0]==1. or (sims[1]==1. and support>.55) or (individual>.68 and support>.44)
+        elif fusion=='reinforce':
+            keep=(sims[0]==1. or sims[1]>=.6 or individual>.68 or
+                  (sims[2]==1. and (support>.36 or (short and d['p'][1]>.25))))
+        elif fusion=='retain':
+            keep=sims[0]==1. or sims[1]+sims[2]>=1.35 or (sims[2]==1. and not independent)
+        elif fusion in ('vote_local','vote_gap','vote_strict'):
+            # Combine the two leading validation schemes. Require corroboration
+            # for an isolated semantic hit unless the voting expert abstained.
+            rescue=(not independent and individual==1.)
+            if fusion=='vote_gap':
+                rescue=rescue and local_peak>=.45
+            if fusion=='vote_strict':
+                rescue=rescue and local_peak>=.70
+            keep=count>=2 or rescue
+        elif fusion=='patch':
+            keep=sims[0]==1. or (sims[1]==1. and sims[2]>=.5) or (not independent and individual==1.)
+        else:
+            raise ValueError(fusion)
+        if keep:
+            score=.40*sims[0]+.22*sims[1]+.17*sims[2]+.11*individual+.10*support
+            ordered.append((score,l,h,s))
+    for _,l,h,s in sorted(ordered,key=lambda x:-x[0]):
+        if free(l,h,chosen):
+            chosen.append(s)
+    return chosen
+
+def combine(a,tab,d,sig,base,cfg,k):
+    if cfg['parent']['stage']==2:
+        base=deploy(a,tab,d,sig,base,cfg['parent'],k)
+    return assemble(a,d,sig,base,experts(a,tab,d,sig),cfg['cv'][k],cfg['cr'][k],cfg['fusion'],cfg['threshold'])

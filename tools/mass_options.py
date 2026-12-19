@@ -51,3 +51,35 @@ def options(stage,parent,rows,tables):
                         runs[key].append((k,i,add(base,more,cfg,k)))
         print('reserve val',k,flush=True)
     return configs,runs,'parent'
+
+def joint(parent,rows,tables):
+    from spanver.mass_policy import experts,assemble
+    from tools.recovery_study import tune
+    configs={'parent':parent}
+    runs=defaultdict(list)
+    vote_cuts,repair_cuts=[],[]
+    for k,(c,v) in blocks(rows,tables,'val',bool(parent['weight'])):
+        ids=c[1]
+        train=merged(rows,tables,c,parent['weight'])
+        heads=[experts(rows[i]['model_output'],tables[i],d,sig)
+               for i,d,sig in zip(ids,train,signals(k,'c',ids),strict=True)]
+        cv=max(.25,tune(rows,ids,[z[0] for z in heads],.30))
+        cr=max(.12,tune(rows,ids,[z[1] for z in heads],.31))
+        vote_cuts.append(cv)
+        repair_cuts.append(cr)
+        for d,sig in zip(merged(rows,tables,v,parent['weight']),signals(k,'v',v[1]),strict=True):
+            i=d['i']
+            a=rows[i]['model_output']
+            base=infer(a,tables[i],d,sig,parent,k)
+            runs['parent'].append((k,i,base))
+            candidates=experts(a,tables[i],d,sig)
+            for fusion in ('quorum','verified','extend','union','patch','reinforce','retain','vote_local','vote_gap','vote_strict'):
+                near=fusion in ('patch','quorum','retain') or fusion.startswith('vote_')
+                for threshold in ((.23,.28,.31,.34,.37,.40,.45) if near else (.23,.34,.45)):
+                    key=f'{fusion}@{threshold}'
+                    configs.setdefault(key,dict(stage=3,parent=parent,weight=parent['weight'],cuts=parent['cuts'],
+                                            cv=vote_cuts,cr=repair_cuts,fusion=fusion,threshold=threshold))
+                    pred=assemble(a,d,sig,base,candidates,cv,cr,fusion,threshold)
+                    runs[key].append((k,i,pred))
+        print('joint val',k,flush=True)
+    return configs,runs,'parent'
