@@ -1,0 +1,423 @@
+{
+ "config": {
+  "family": "inner",
+  "rule": {
+   "start": {
+    "undo": 0.27,
+    "bounds": "contrast",
+    "omit": "anchor"
+   },
+   "weak2": "overtake",
+   "gate2": "weak_answer",
+   "partial2": "anaphora"
+  },
+  "cuts": [
+   0.6062171608240645,
+   0.47985942831256234,
+   0.45575538269323834,
+   0.3522081683517982,
+   0.35148001542675633
+  ],
+  "name": "inner-strict",
+  "validation_counts": [
+   91,
+   135,
+   154,
+   4516,
+   3294,
+   3079,
+   13931,
+   142,
+   80,
+   88,
+   440
+  ],
+  "mean_span": 0.3850823022216587,
+  "objective": "max mean val span F1, then pooled val F1, then fewer FP; token/answer F1 >= .50, token FPR <= .30, answer FPR <= .35",
+  "deployment": "train only after measurement on all 551 C cross-predictions; use median C cutoff"
+ },
+ "folds": [
+  {
+   "fold": 0,
+   "A": 330,
+   "C": 110,
+   "T": 111,
+   "cut": 0.6062171608240645,
+   "before": [
+    9,
+    8,
+    29,
+    669,
+    474,
+    711,
+    2059,
+    11,
+    6,
+    25,
+    69
+   ],
+   "raw": [
+    17,
+    20,
+    21,
+    931,
+    701,
+    449,
+    1832,
+    23,
+    13,
+    13,
+    62
+   ],
+   "delta": [
+    10,
+    2,
+    14,
+    2
+   ]
+  },
+  {
+   "fold": 1,
+   "A": 331,
+   "C": 110,
+   "T": 110,
+   "cut": 0.47985942831256234,
+   "before": [
+    7,
+    23,
+    28,
+    334,
+    974,
+    511,
+    1801,
+    12,
+    18,
+    20,
+    60
+   ],
+   "raw": [
+    10,
+    29,
+    25,
+    485,
+    826,
+    360,
+    1949,
+    16,
+    23,
+    16,
+    55
+   ],
+   "delta": [
+    3,
+    0,
+    10,
+    4
+   ]
+  },
+  {
+   "fold": 2,
+   "A": 331,
+   "C": 110,
+   "T": 110,
+   "cut": 0.45575538269323834,
+   "before": [
+    13,
+    17,
+    38,
+    1063,
+    725,
+    962,
+    1857,
+    20,
+    9,
+    27,
+    54
+   ],
+   "raw": [
+    11,
+    29,
+    40,
+    983,
+    902,
+    1042,
+    1680,
+    24,
+    15,
+    23,
+    48
+   ],
+   "delta": [
+    2,
+    4,
+    13,
+    1
+   ]
+  },
+  {
+   "fold": 3,
+   "A": 331,
+   "C": 110,
+   "T": 110,
+   "cut": 0.3522081683517982,
+   "before": [
+    14,
+    32,
+    27,
+    753,
+    1138,
+    516,
+    2122,
+    23,
+    22,
+    12,
+    53
+   ],
+   "raw": [
+    14,
+    39,
+    27,
+    664,
+    977,
+    605,
+    2283,
+    25,
+    27,
+    10,
+    48
+   ],
+   "delta": [
+    3,
+    3,
+    15,
+    8
+   ]
+  },
+  {
+   "fold": 4,
+   "A": 330,
+   "C": 111,
+   "T": 110,
+   "cut": 0.35148001542675633,
+   "before": [
+    20,
+    19,
+    28,
+    1266,
+    778,
+    713,
+    1410,
+    28,
+    11,
+    17,
+    54
+   ],
+   "raw": [
+    16,
+    34,
+    32,
+    997,
+    750,
+    982,
+    1438,
+    31,
+    19,
+    14,
+    46
+   ],
+   "delta": [
+    4,
+    8,
+    23,
+    8
+   ]
+  }
+ ],
+ "micro": {
+  "span": {
+   "TP": 68,
+   "FP": 151,
+   "FN": 145,
+   "TN": null,
+   "F1": 0.3148148148148148,
+   "FPR": null
+  },
+  "token": {
+   "TP": 4060,
+   "FP": 4156,
+   "FN": 3438,
+   "TN": 9182,
+   "F1": 0.5167366679394171,
+   "FPR": 0.31159094316989056
+  },
+  "answer": {
+   "TP": 119,
+   "FP": 97,
+   "FN": 76,
+   "TN": 259,
+   "F1": 0.5790754257907542,
+   "FPR": 0.27247191011235955
+  }
+ },
+ "candidate_audit_v1": {
+  "TP": 67,
+  "FP": 151,
+  "FN": 345,
+  "TN": 5191,
+  "outside": 1,
+  "FPR": 0.028266566828903033
+ },
+ "errors": {
+  "FP_clean": 97,
+  "FN_number": 34,
+  "FN_broad": 79,
+  "FN_available": 145,
+  "FP_boundary": 54,
+  "FN_contradiction": 17,
+  "FN_unsupported_addition": 68,
+  "FN_local": 66,
+  "FN_scope": 8,
+  "FN_entity": 11,
+  "FN_temporal": 3,
+  "FN_omission": 4
+ },
+ "delta": [
+  22,
+  17,
+  75,
+  23
+ ],
+ "order": "span TP FP FN, token TP FP FN TN, answer TP FP FN TN",
+ "delta_order": "TP recovered, TP lost, FP added, FP removed",
+ "cohort": {
+  "accepted": {
+   "total": 63,
+   "TP": 46,
+   "FN": 17
+  },
+  "final_cut": {
+   "total": 41,
+   "TP": 12,
+   "FN": 29
+  },
+  "filtered": {
+   "total": 11,
+   "TP": 2,
+   "FN": 9
+  },
+  "risk": {
+   "total": 81,
+   "TP": 6,
+   "FN": 75
+  },
+  "rank": {
+   "total": 14,
+   "TP": 1,
+   "FN": 13
+  },
+  "alignment": {
+   "total": 1,
+   "TP": 0,
+   "FN": 1
+  },
+  "support": {
+   "total": 1,
+   "TP": 0,
+   "FN": 1
+  },
+  "widened": {
+   "total": 1,
+   "TP": 1,
+   "FN": 0
+  }
+ },
+ "residual": {
+  "final_cut": 29,
+  "lost_at_widened": 9,
+  "risk": 75,
+  "filtered": 9,
+  "rank": 13,
+  "alignment": 1,
+  "support": 1,
+  "lost_at_bounds": 7,
+  "lost_at_weak2": 1
+ },
+ "regained": {
+  "recovered_at_omission": 3,
+  "recovered_at_gate2": 10,
+  "recovered_at_weak2": 6,
+  "recovered_at_widened": 2,
+  "recovered_at_partial2": 1
+ },
+ "by_type": {
+  "Missing": {
+   "total": 28,
+   "TP": 11,
+   "before": 10
+  },
+  "Oversight": {
+   "total": 14,
+   "TP": 6,
+   "before": 5
+  },
+  "Contradiction": {
+   "total": 32,
+   "TP": 6,
+   "before": 5
+  },
+  "Unconfirmed": {
+   "total": 53,
+   "TP": 13,
+   "before": 8
+  },
+  "Partial": {
+   "total": 65,
+   "TP": 23,
+   "before": 25
+  },
+  "Excess": {
+   "total": 16,
+   "TP": 9,
+   "before": 10
+  },
+  "unverifiable": {
+   "total": 3,
+   "TP": 0,
+   "before": 0
+  },
+  "invented": {
+   "total": 1,
+   "TP": 0,
+   "before": 0
+  },
+  "contradictory": {
+   "total": 1,
+   "TP": 0,
+   "before": 0
+  }
+ },
+ "route": {
+  "old_correctable": 52,
+  "same_count_corrections": 5,
+  "same_count_losses": 9,
+  "new_oracle": 119,
+  "new_correctable": 51,
+  "new_no_output": 80,
+  "new_too_few": 14,
+  "predicted": 219,
+  "TP": 68,
+  "required": 108,
+  "gap": 40,
+  "F1_ceiling_fixed_slots": 0.5509259259259259
+ },
+ "training_overlap": {
+  "original": 81,
+  "other_A_appearances": 243,
+  "still_weak": 232,
+  "by_repetitions": {
+   "3": 72,
+   "2": 7,
+   "1": 2
+  }
+ }
+}
