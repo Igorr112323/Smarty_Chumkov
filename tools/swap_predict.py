@@ -10,6 +10,7 @@ from spanver.compact_claims import result
 from spanver.swap_committee import source_views,vote,consensus,bid,decode
 from spanver import swap_exchange as exchange
 from spanver.swap_units import units,localize
+from spanver.swap_cover import alternatives,decide
 from spanver.claim_policy import overlap
 
 def locks():
@@ -31,8 +32,8 @@ class Predictor(Previous):
         self.plan=plan
         self.family,name=plan.split('/',1)
         self.rules=locks()
-        if self.family=='units':
-            self.swap_cfg=json.loads((DIR/'swap_units_lock.json').read_text('utf8'))['validation'][name]['cfg']
+        if self.family in ('units','cover'):
+            self.swap_cfg=json.loads((DIR/f'swap_{self.family}_lock.json').read_text('utf8'))['validation'][name]['cfg']
         elif self.family=='exchange':
             self.exchange_heads=json.loads((DIR/'swap_exchange_heads.json').read_text('utf8'))
             self.swap_cfg=json.loads((DIR/'swap_exchange_lock.json').read_text('utf8'))['validation'][name]['cfg']
@@ -59,12 +60,16 @@ class Predictor(Previous):
         views=source_views(a,ctx,p,u,v,median(self.choice['cuts']),heads)
         c,base,opts=views['long']
         cfg=self.swap_cfg
-        if self.family=='units':
+        if self.family in ('units','cover'):
             parent=cfg['parent']
             pred=base if parent=='initial' else vote('budget',self.rules['budget'][parent],0,ctx,c,base,opts,views)
-            item=localize(units(a,d,c,evidence),pred,cfg['mode'],cfg['depth']) if opts else None
-            if item and item[0]>=cfg['min']:
-                pred=item[1]
+            seq=units(a,d,c,evidence) if opts else []
+            if self.family=='cover':
+                pred=decide(alternatives(a,seq,c,pred),pred,cfg)
+            else:
+                item=localize(seq,pred,cfg['mode'],cfg['depth'])
+                if item and item[0]>=cfg['min']:
+                    pred=item[1]
         elif self.family=='exchange':
             example=exchange.example(ctx,c,base,opts)
             proposals=[exchange.proposal(example,heads,cfg['kind'],cfg['penalty']) for heads in self.exchange_heads]
