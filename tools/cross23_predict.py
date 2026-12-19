@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 from tools.pivot_predict import Predictor as Parent,DIR
 from spanver.cross23_view import observe
+from spanver import cross23_consensus as consensus,cross23_cost as cost
 from spanver.cross23_span import anatomy,posterior
 from spanver.cross23_policy import analyze,decide
 from spanver import cross23_cond as cond,cross23_focus as focus,cross23_align as align,cross23_place as place
@@ -21,7 +22,7 @@ class Predictor(Parent):
 
     def select(self,plan):
         family,key=plan.split('/',1)
-        if family not in ('local','focus','place','pool'):raise ValueError(family)
+        if family not in ('local','focus','place','consensus','cost','pool'):raise ValueError(family)
         self.policy23=family
         self.study_id='study23-'+plan
         if family=='pool':
@@ -30,7 +31,8 @@ class Predictor(Parent):
             return
         lock=read(family+'_lock.json')
         self.cfg23=lock['plans'][lock['chosen'] if key=='selected' else key]['cfg']
-        for item in ['heads']+dict(focus=['cond'],place=['align']).get(family,[]):
+        if family=='cost':self.cut23=read('consensus_lock.json')['plans']['balanced']['cfg']['cut']
+        for item in ['heads']+dict(focus=['cond'],place=['align'],consensus=['cond','align'],cost=['cond','align']).get(family,[]):
             if item not in self.extra23:self.extra23[item]=read(item+'.json.gz')
 
     def custom_decision(self,e,regions,force,d):
@@ -52,6 +54,12 @@ class Predictor(Parent):
         if self.policy23=='place':
             preds=align.predict(align.describe(a,d),self.extra23['align'][cfg['source']])
             return place.emit(place.build(a,p,post,preds),cfg)
+        if self.policy23 in ('cost','consensus'):
+            cls=cond.compute(X,lr,self.extra23['cond'])
+            wrd=align.predict(align.describe(a,d),self.extra23['align'][cfg['source']])
+            if self.policy23=='cost':
+                return cost.emit(cost.profile(a,p,post,cls,wrd,self.cut23),cfg)
+            return place.emit(consensus.build(a,p,post,cls,wrd),cfg)
         raise ValueError(self.policy23)
 def main():
     ap=argparse.ArgumentParser()
