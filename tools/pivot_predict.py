@@ -47,23 +47,26 @@ class Predictor(Parent):
         fr=scores(encoded(a,d),self.style_model)
         name=self.variant
         family,key=name.split('/',1)
-        if family in ('target','cost','trim','conf'):
-            for group in ('target','cost','trim','conf'):
+        if family in ('target','cost','trim','conf','syntax'):
+            for group in ('target','cost','trim','conf','syntax'):
                 if group not in self.books:
                     self.books[group]={n:v['cfg'] for n,v in load(group+'_lock.json')['plans'].items()}
         cfg=self.books[family][key]
         offers=None
-        if family in ('geometry','retain','veto','trim','conf') or (family=='blend' and cfg['edge'].startswith(('soft','broad'))):
+        if family in ('geometry','retain','veto','trim','conf','syntax') or (family=='blend' and cfg['edge'].startswith(('soft','broad'))):
             models=[self.claims22[k] for k in ('all','extra','terra','plus')]
             offers=propose(a,regions(a,d,parts,self.lm,models))
         ex=Example(a,point,full,parts,estimates,fr,self.books,self.calib,offers=offers)
-        detected=detect(a,d) if family in ('retain','veto','target','cost','trim','conf') or (family=='blend' and cfg['fact']) else None
-        if family in ('target','cost','trim','conf'):
+        detected=detect(a,d) if family in ('retain','veto','target','cost','trim','conf','syntax') or (family=='blend' and cfg['fact']) else None
+        if family in ('target','cost','trim','conf','syntax'):
             from spanver.pivot_target import estimate,output
             from spanver.pivot_cost import choices,decide
             if not hasattr(self,'targets22'):self.targets22=load('target.json.gz')
             regions22=estimate(a,d,parts,self.lm,self.targets22)
-            if family=='conf':
+            if family=='syntax':
+                from spanver.pivot_syntax import compile_views,join
+                prediction=join(ex,compile_views(ex,regions22,detected),detected,cfg)
+            elif family=='conf':
                 from spanver.pivot_conf import run
                 prediction=run(ex,regions22,detected,cfg)
             elif family=='trim':
