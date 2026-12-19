@@ -348,13 +348,124 @@ def long_spans(answer,document):
     return spans
 
 
+# Interpretable ridge-logistic slopes fitted on development train only.
+# Ordered by fast_vector, followed by the whole-only and sentence-only terms.
+# Factor                       any       whole     coverage    sentence
+_FAST_FACTORS = (
+    ('bias',                      -1.86156,  -1.02392,  -1.15010,  -4.30655),
+    ('chars',                      0.14557,   0.06823,   0.08754,   0.05947),
+    ('words',                      0.15779,   0.01488,   0.05507,   0.11195),
+    ('repetitions',                0.00687,  -0.04558,  -0.00354,   0.02260),
+    ('missing_names',              0.14586,   0.23254,   0.20949,  -0.37386),
+    ('missing_numbers',           -0.04065,   0.11074,   0.02961,   0.45229),
+    ('missing_words',              0.02033,  -0.05012,  -0.02595,   0.11408),
+    ('missing_share',             -0.07444,   0.24038,   0.11421,  -0.14331),
+    ('unknown_run',                0.09417,   0.00715,   0.03599,   0.15767),
+    ('known_run',                  0.31940,   0.21502,   0.23738,   0.07976),
+    ('relative_run',               0.16131,   0.08086,   0.04469,   0.06166),
+    ('bigram_share',              -0.22078,  -0.04036,  -0.12510,  -0.44329),
+    ('trigram_share',             -0.25853,  -0.06137,  -0.14323,  -0.38419),
+    ('best_passage',               0.03827,   0.03563,   0.10155,   0.36644),
+    ('passage_ratio',              0.40097,   0.55772,   0.53287,  -0.14051),
+    ('negations',                 -0.29907,  -0.32961,  -0.33219,   0.13141),
+    ('clauses',                   -0.14859,  -0.11713,  -0.16227,  -0.12882),
+    ('notice',                    -0.33498,  -0.26013,  -0.28450,  -0.11920),
+    ('meta',                      -0.01444,   0.01420,   0.04221,  -0.09846),
+    ('transition',                 0.07234,  -0.04796,   0.02119,  -0.16840),
+    ('notice_meta',               -0.23320,  -0.17689,  -0.19440,   0.28156),
+    ('notice_transition',          0.38166,   0.49010,   0.44485,  -1.24022),
+    ('notice_tail',               -0.06130,  -0.04862,  -0.05482,   0.14664),
+    ('notice_position',           -0.01465,  -0.01107,  -0.01462,  -0.12619),
+    ('contrast',                   0.01655,  -0.14470,  -0.08986,  -0.18205),
+    ('example',                   -0.00916,  -0.19731,  -0.16373,  -0.00475),
+    ('scope',                      0.21309,   0.03076,   0.09781,   0.23707),
+    ('modality',                  -0.04574,  -0.03691,  -0.07767,   0.07072),
+    ('list',                      -0.17860,  -0.19032,  -0.12869,  -0.47370),
+    ('quantity',                   0.19082,   0.14822,   0.20216,  -0.05576),
+    ('layout',                     0.44539,   0.46073,   0.43773,   0.55567),
+    ('quote',                     -0.53885,  -0.15184,  -0.22093,  -0.13052),
+    ('attribution',                0.31131,   0.37200,   0.26314,   0.13154),
+    ('abstract',                   0.03172,  -0.00974,   0.05562,  -0.23738),
+    ('entropy',                   -0.03235,  -0.03314,  -0.03118,   0.04076),
+    ('attention',                 -0.55536,  -0.40196,  -0.45516,   0.06017),
+    ('cosine',                    -0.28748,  -0.27026,  -0.29204,   0.16792),
+    ('unknown',                    0.24818,   0.12999,   0.19352,  -0.18215),
+    ('paired',                    -0.41584,  -0.29772,  -0.35394,  -0.67394),
+    ('document_words',             0.14557,   0.09238,   0.10196,      None),
+    ('claims',                    -0.17795,  -0.22625,  -0.24102,      None),
+    ('length_ratio',              -0.35444,  -0.37555,  -0.29677,      None),
+    ('notices',                   -0.70377,  -0.45765,  -0.53249,      None),
+    ('repetition_factor',         -0.01700,   0.13099,   0.04660,      None),
+    ('max_unknown_count',         -0.01045,   0.02297,   0.01021,      None),
+    ('max_unknown_share',          0.24034,   0.25108,   0.23602,      None),
+    ('max_unknown_run',           -0.00426,  -0.00118,  -0.00346,      None),
+    ('max_missing_lexemes',        0.50635,   0.27149,   0.34362,      None),
+    ('max_bigrams',               -0.51891,  -0.54587,  -0.55463,      None),
+    ('max_trigrams',              -0.23891,  -0.22131,  -0.22885,      None),
+    ('max_passage_overlap',       -0.21535,  -0.57263,  -0.48951,      None),
+    ('max_outside',                0.02409,   0.02234,   0.04557,      None),
+    ('left',                          None,      None,      None,  -0.05812),
+    ('right',                         None,      None,      None,   0.88185),
+    ('length',                        None,      None,      None,   2.97297),
+    ('first',                         None,      None,      None,   0.16008),
+    ('last',                          None,      None,      None,   0.16437),
+    ('overall_unknown',               None,      None,      None,  -0.80613),
+    ('overall_bigrams',               None,      None,      None,  -0.31383),
+    ('overall_notice',                None,      None,      None,  -0.15092),
+)
+_FAST_PARAMS = tuple(tuple(row[col] for row in _FAST_FACTORS if row[col] is not None)
+                     for col in range(1, 5))
+
+
+def fast_vector(x):
+    """Fixed-scale evidence for one whole response or one sentence."""
+    log = math.log1p
+    return [1., log(x[0]), log(x[1]), log(x[4]), log(x[6]), log(x[8]),
+            log(x[9]), x[10], log(x[11]), log(x[12]), x[14], x[16], x[18],
+            x[23], x[25], log(x[26]), log(x[28]+x[30]), x[31], x[32], x[33],
+            x[36], x[37], log(max(0,x[34])), log(max(0,x[35])),
+            *x[43:53], x[53], x[57], x[61], x[65], x[69]]
+
+
+def fast_features(answer, document):
+    group, units = shape(answer, document)
+    vec = fast_vector(group)
+    vec.extend([math.log1p(group[73]), math.log1p(group[74]), math.log1p(group[77]),
+                math.log1p(group[79]), group[82], group[96], group[102], group[108],
+                math.log1p(group[114]), group[120], group[126], group[132], group[138]])
+    candidates = [(a,b,fast_vector(row) + row[73:78] + [group[10],group[16],group[31]])
+                  for a,b,row in units]
+    return vec, candidates
+
+
+def fast_scores(features, params):
+    whole, units = features
+    def score(x, weights):
+        logit = sum(a*b for a,b in zip(x, weights, strict=True))
+        return 1 / (1 + math.exp(-max(-40., min(40., logit))))
+    return ([score(whole,w) for w in params[:3]],
+            [(i,j,score(v,params[3])) for i,j,v in units])
+
+
+
+def fast_route(answer, document):
+    # Comparable lengths make overlapping D1 windows expensive.
+    return 5*len(answer) >= 2*len(document)
+
+
+def dense(answer, document):
+    return (sum(answer.count(c) for c in '.!?;\n') > 48 or
+            sum(document.count(c) for c in '.!?;\n') > 160 or
+            answer.count(' ') > max(300, len(answer)//3))
+
+
 def route(answer,document):
     if len(answer)>3500 or len(document)>24000:
         return 'stream'
     if WEIGHTS.is_file():
         return 'forest'
     # Limit the cost of pairwise candidate generation for multi-claim inputs.
-    if len(claims(answer))>=15:
+    if dense(answer,document) or (not fast_route(answer,document) and len(claims(answer))>=15):
         return 'alignment'
     return 'ranker'
 
@@ -391,10 +502,16 @@ def aligned_spans(answer,document):
 def select(answer,document,head=None,semantic=None):
     if len(answer)>3500 or len(document)>24000:
         return long_spans(answer,document)
+    portable = head is None and not WEIGHTS.is_file()
+    if portable and dense(answer,document):
+        return [] if answer.strip() in document else aligned_spans(answer,document)
     special = direct(answer,document)
     if special is not None:
         return special
-    if head is None and not WEIGHTS.is_file():
+    if portable:
+        if fast_route(answer,document):
+            scores = fast_scores(fast_features(answer,document),_FAST_PARAMS)
+            return decode(answer,document,scores,.26,'adaptive',checked=True)
         if route(answer,document)=='alignment':
             return aligned_spans(answer,document)
         from .module import verify

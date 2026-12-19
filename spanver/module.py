@@ -170,6 +170,11 @@ ALIASES = {
 }
 
 
+# Preserve suffix precedence and avoid testing unrelated final characters.
+_ENDINGS_BY_LAST = {key: tuple(s for s in ENDINGS if s[-1] == key)
+                    for key in {s[-1] for s in ENDINGS}}
+
+
 def stem(token):
     lowered = token.lower()
     if lowered in EXCEPTIONS:
@@ -178,7 +183,7 @@ def stem(token):
         lowered = ALIASES[lowered]
     if lowered in NUMBER_WORDS_DIGITS:
         return NUMBER_WORDS_DIGITS[lowered]
-    for ending in ENDINGS:
+    for ending in _ENDINGS_BY_LAST.get(lowered[-1:], ()):
         if lowered.endswith(ending) and len(lowered) - len(ending) >= 4:
             return lowered[: -len(ending)]
     return lowered
