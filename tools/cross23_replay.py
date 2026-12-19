@@ -5,8 +5,8 @@ import sys
 
 def main():
     if not __debug__:raise RuntimeError('Assertions must be enabled')
-    for name in sys.argv[1:] or ['local','join','focus','place','consensus','cost','guard']:
-        if name not in ('local','join','focus','place','consensus','cost','guard'):raise ValueError(name)
+    for name in sys.argv[1:] or ['local','join','focus','place','consensus','cost','guard','jury']:
+        if name not in ('local','join','focus','place','consensus','cost','guard','jury'):raise ValueError(name)
         mod=import_module('tools.cross23_'+name)
         def run(tag,m,bags):
             # Do not write temporary decision tables into the model input directory.
