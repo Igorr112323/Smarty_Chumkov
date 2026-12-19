@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from tools.pivot_predict import Predictor as Parent,DIR
 from spanver.cross23_view import observe
-from spanver import cross23_consensus as consensus,cross23_cost as cost,cross23_guard as guard,cross23_jury as jury
+from spanver import cross23_consensus as consensus,cross23_cost as cost,cross23_guard as guard,cross23_jury as jury,cross23_snap as snap
 from spanver.cross23_span import anatomy,posterior
 from spanver.cross23_policy import analyze,decide
 from spanver import cross23_cond as cond,cross23_focus as focus,cross23_align as align,cross23_place as place
@@ -22,7 +22,7 @@ class Predictor(Parent):
 
     def select(self,plan):
         family,key=plan.split('/',1)
-        if family not in ('local','focus','place','consensus','cost','guard','jury','pool'):raise ValueError(family)
+        if family not in ('local','focus','place','consensus','cost','guard','jury','snap','pool'):raise ValueError(family)
         self.policy23=family
         self.study_id='study23-'+plan
         if family=='pool':
@@ -31,9 +31,9 @@ class Predictor(Parent):
             return
         lock=read(family+'_lock.json')
         self.cfg23=lock['plans'][lock['chosen'] if key=='selected' else key]['cfg']
-        if family=='jury':self.jury23=jury.thresholds(read('guard_lock.json')['plans'])
-        if family in ('cost','guard','jury'):self.cut23=read('consensus_lock.json')['plans']['balanced']['cfg']['cut']
-        for item in ['heads']+dict(focus=['cond'],place=['align'],consensus=['cond','align'],cost=['cond','align'],guard=['cond','align'],jury=['cond','align']).get(family,[]):
+        if family in ('jury','snap'):self.jury23=jury.thresholds(read('guard_lock.json')['plans'])
+        if family in ('cost','guard','jury','snap'):self.cut23=read('consensus_lock.json')['plans']['balanced']['cfg']['cut']
+        for item in ['heads']+dict(focus=['cond'],place=['align'],consensus=['cond','align'],cost=['cond','align'],guard=['cond','align'],jury=['cond','align'],snap=['cond','align']).get(family,[]):
             if item not in self.extra23:self.extra23[item]=read(item+'.json.gz')
 
     def custom_decision(self,e,regions,force,d):
@@ -55,9 +55,11 @@ class Predictor(Parent):
         if self.policy23=='place':
             preds=align.predict(align.describe(a,d),self.extra23['align'][cfg['source']])
             return place.emit(place.build(a,p,post,preds),cfg)
-        if self.policy23 in ('cost','consensus','guard','jury'):
+        if self.policy23 in ('cost','consensus','guard','jury','snap'):
             cls=cond.compute(X,lr,self.extra23['cond'])
             wrd=align.predict(align.describe(a,d),self.extra23['align'][cfg['source']])
+            if self.policy23=='snap':
+                return snap.emit(snap.options(a,d,p,post,cls,wrd,self.cut23,self.jury23),cfg)
             if self.policy23=='jury':
                 return cost.emit(jury.build(a,p,post,cls,wrd,self.cut23,self.jury23),cfg)
             if self.policy23=='guard':

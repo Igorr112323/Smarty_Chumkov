@@ -51,7 +51,7 @@ def main():
         out['safe-'+tag]=dict(record,interval=ci(ref[tag]))
     extra,record=profile(controls['baseline'])
     out['rotated_baseline']=dict(record,interval=ci(extra),safe_minus_baseline=ci(ref['c']-extra))
-    for name in ('local','focus','consensus','cost','guard','jury'):
+    for name in ('local','focus','consensus','cost','guard','jury','snap'):
         results=cache('23-'+name+'-coords')
         with (OUT/f'23-{name}-scores.csv').open(encoding='utf8') as fp:
             values=list(csv.DictReader(fp))
