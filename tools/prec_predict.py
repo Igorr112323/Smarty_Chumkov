@@ -95,6 +95,8 @@ class Predictor(Control):
         all_probs={k:[predict_trees(model,vec) for lr,vec in lex] for k,model in self.heads.items()}
         probs=all_probs[self.choice.get('head','tydi')]
         ctx=describe(a,raw,view,sig,prior)
+        if hasattr(self,'refine_swaps'):
+            return self.refine_swaps(a,d,ctx,all_probs,raw,view,sem,lex)
         cands=assessment(ctx,probs)
         cfg=self.choice
         if 'nli' in cfg or self.regime in ('c','d','e'):
