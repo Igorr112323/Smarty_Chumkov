@@ -40,11 +40,11 @@ class Predictor(ParentWithContrast):
         super().__init__()
         self.study_id='study24-endpoints'
         self.cfg=json.loads((DIR/'steady24_lock.json').read_text('utf8'))['chosen']['cfg']
-        self.head={n:weights('steady24_'+n+'.json.gz') for n in sources(self.cfg)}
+        self.head24={n:weights('steady24_'+n+'.json.gz') for n in sources(self.cfg)}
         self.cover=weights('steady24_coverage.json.gz')
     def decision(self,a,d,z,rec):
         x=text_features(a,d,rec)
-        pred={key:estimate(x,head) for key,head in self.head.items()}
+        pred={key:estimate(x,head) for key,head in self.head24.items()}
         return decide(a,d,z,pred,evaluate(topics(a,d),self.cover),self.cfg)
 def smoke(p):
     d='В 2020 году мост длиной 720 метров открыт для пешеходов. У моста две опоры.'
