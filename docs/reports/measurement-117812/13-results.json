@@ -1,0 +1,644 @@
+{
+ "previous": {
+  "protocol": {
+   "recipe": "mean",
+   "policy": "balanced",
+   "floor": 0.25,
+   "target": 0.28,
+   "answer": 0.35,
+   "training": "A + auxiliary excluding C/T/val ancestry, three downweighted auxiliary HGB and D1 (incl. A-derived microclaims); extent fit only on unaugmented A",
+   "seed": 20261203,
+   "release": "median of the five C-only cutoffs, trained on full TRAIN; separate compact model",
+   "objective": "IoU>=0.5 greedy, micro; token endpoints; span TN undefined; report negative-answer FPR and candidate FPR separately"
+  },
+  "scope": "TRAIN only; P11 ordered greedy, IoU>=.5, inclusive; one prediction per T",
+  "order": "Span TP FP FN, token TP FP FN TN, answer TP FP FN TN",
+  "folds": [
+   {
+    "fold": 0,
+    "human_A": 330,
+    "auxiliary_A": 1778,
+    "C": 110,
+    "T": 111,
+    "cut": 0.6062171608240645,
+    "calibration_counts": [
+     5,
+     12,
+     30,
+     374,
+     666,
+     471,
+     2109,
+     9,
+     8,
+     23,
+     70
+    ],
+    "counts": [
+     9,
+     8,
+     29,
+     669,
+     474,
+     711,
+     2059,
+     11,
+     6,
+     25,
+     69
+    ]
+   },
+   {
+    "fold": 1,
+    "human_A": 331,
+    "auxiliary_A": 1774,
+    "C": 110,
+    "T": 110,
+    "cut": 0.47985942831256234,
+    "calibration_counts": [
+     12,
+     17,
+     39,
+     987,
+     719,
+     1038,
+     1863,
+     18,
+     11,
+     29,
+     52
+    ],
+    "counts": [
+     7,
+     23,
+     28,
+     334,
+     974,
+     511,
+     1801,
+     12,
+     18,
+     20,
+     60
+    ]
+   },
+   {
+    "fold": 2,
+    "human_A": 331,
+    "auxiliary_A": 1773,
+    "C": 110,
+    "T": 110,
+    "cut": 0.45575538269323834,
+    "calibration_counts": [
+     8,
+     21,
+     33,
+     480,
+     908,
+     789,
+     2352,
+     13,
+     15,
+     22,
+     60
+    ],
+    "counts": [
+     13,
+     17,
+     38,
+     1063,
+     725,
+     962,
+     1857,
+     20,
+     9,
+     27,
+     54
+    ]
+   },
+   {
+    "fold": 3,
+    "human_A": 331,
+    "auxiliary_A": 1786,
+    "C": 110,
+    "T": 110,
+    "cut": 0.3522081683517982,
+    "calibration_counts": [
+     15,
+     20,
+     33,
+     1065,
+     608,
+     914,
+     1580,
+     24,
+     11,
+     21,
+     54
+    ],
+    "counts": [
+     14,
+     32,
+     27,
+     753,
+     1138,
+     516,
+     2122,
+     23,
+     22,
+     12,
+     53
+    ]
+   },
+   {
+    "fold": 4,
+    "human_A": 330,
+    "auxiliary_A": 1782,
+    "C": 111,
+    "T": 110,
+    "cut": 0.35148001542675633,
+    "calibration_counts": [
+     15,
+     14,
+     23,
+     903,
+     676,
+     477,
+     1857,
+     19,
+     10,
+     17,
+     65
+    ],
+    "counts": [
+     20,
+     19,
+     28,
+     1266,
+     778,
+     713,
+     1410,
+     28,
+     11,
+     17,
+     54
+    ]
+   }
+  ],
+  "micro": {
+   "span": {
+    "TP": 63,
+    "FP": 99,
+    "FN": 150,
+    "TN": null,
+    "F1": 0.336,
+    "FPR": null
+   },
+   "token": {
+    "TP": 4085,
+    "FP": 4089,
+    "FN": 3413,
+    "TN": 9249,
+    "F1": 0.5213118938233793,
+    "FPR": 0.3065677013045434
+   },
+   "answer": {
+    "TP": 94,
+    "FP": 66,
+    "FN": 101,
+    "TN": 290,
+    "F1": 0.5295774647887324,
+    "FPR": 0.1853932584269663
+   }
+  },
+  "candidate_audit_v1": {
+   "TP": 62,
+   "FP": 99,
+   "FN": 350,
+   "TN": 5243,
+   "FPR": 0.01853238487457881,
+   "outside": 1
+  },
+  "errors": {
+   "FN_number": 35,
+   "FN_broad": 77,
+   "FN_available": 150,
+   "FP_clean": 66,
+   "FN_unsupported_addition": 71,
+   "FN_contradiction": 18,
+   "FN_local": 73,
+   "FN_omission": 6,
+   "FN_scope": 7,
+   "FN_entity": 9,
+   "FP_boundary": 33,
+   "FN_temporal": 4
+  }
+ },
+ "final": {
+  "config": {
+   "mode": "independent",
+   "cap": 0.3,
+   "floor": 0.35,
+   "cuts": [
+    0.5094085849733491,
+    0.47985942831256234,
+    0.3512132175656923,
+    0.35,
+    0.35
+   ],
+   "release_cut": "median of five C-only cutoffs",
+   "selection": "external validation only, prefer lower token FPR among policies within 0.001 of top mean span F1"
+  },
+  "micro": {
+   "span": {
+    "TP": 65,
+    "FP": 140,
+    "FN": 148,
+    "TN": null,
+    "F1": 0.31100478468899523,
+    "FPR": null
+   },
+   "token": {
+    "TP": 4050,
+    "FP": 3971,
+    "FN": 3448,
+    "TN": 9367,
+    "F1": 0.5219408467040402,
+    "FPR": 0.29772079772079774
+   },
+   "answer": {
+    "TP": 117,
+    "FP": 86,
+    "FN": 78,
+    "TN": 270,
+    "F1": 0.5879396984924623,
+    "FPR": 0.24157303370786518
+   }
+  },
+  "candidate_audit_v1": {
+   "TP": 64,
+   "FP": 140,
+   "FN": 348,
+   "TN": 5202,
+   "FPR": 0.02620741295394983,
+   "outside": 1
+  },
+  "errors": {
+   "FP_clean": 86,
+   "FN_unsupported_addition": 69,
+   "FN_broad": 84,
+   "FN_available": 148,
+   "FN_contradiction": 17,
+   "FN_number": 37,
+   "FN_local": 64,
+   "FN_omission": 6,
+   "FN_scope": 8,
+   "FN_entity": 8,
+   "FP_boundary": 54,
+   "FN_temporal": 3
+  },
+  "folds": [
+   {
+    "fold": 0,
+    "A": 330,
+    "C": 110,
+    "T": 111,
+    "cut": 0.5094085849733491,
+    "counts": [
+     12,
+     14,
+     26,
+     855,
+     571,
+     525,
+     1962,
+     16,
+     10,
+     20,
+     65
+    ]
+   },
+   {
+    "fold": 1,
+    "A": 331,
+    "C": 110,
+    "T": 110,
+    "cut": 0.47985942831256234,
+    "counts": [
+     7,
+     23,
+     28,
+     334,
+     773,
+     511,
+     2002,
+     12,
+     18,
+     20,
+     60
+    ]
+   },
+   {
+    "fold": 2,
+    "A": 331,
+    "C": 110,
+    "T": 110,
+    "cut": 0.3512132175656923,
+    "counts": [
+     16,
+     33,
+     35,
+     1105,
+     961,
+     920,
+     1621,
+     32,
+     16,
+     15,
+     47
+    ]
+   },
+   {
+    "fold": 3,
+    "A": 331,
+    "C": 110,
+    "T": 110,
+    "cut": 0.35,
+    "counts": [
+     13,
+     39,
+     28,
+     722,
+     1020,
+     547,
+     2240,
+     24,
+     27,
+     11,
+     48
+    ]
+   },
+   {
+    "fold": 4,
+    "A": 330,
+    "C": 111,
+    "T": 110,
+    "cut": 0.35,
+    "counts": [
+     17,
+     31,
+     31,
+     1034,
+     646,
+     945,
+     1542,
+     33,
+     15,
+     12,
+     50
+    ]
+   }
+  ],
+  "order": "span TP FP FN, token TP FP FN TN, answer TP FP FN TN",
+  "transitions": {
+   "kept": 52,
+   "recovered": 13,
+   "missed": 137,
+   "lost": 11
+  },
+  "recovered_by_stage": {
+   "final_cut": 4,
+   "risk": 8,
+   "rank": 1
+  },
+  "per_fold": [
+   {
+    "kept": 9,
+    "recovered": 3,
+    "missed": 26
+   },
+   {
+    "missed": 28,
+    "kept": 7
+   },
+   {
+    "missed": 32,
+    "kept": 10,
+    "recovered": 6,
+    "lost": 3
+   },
+   {
+    "kept": 12,
+    "missed": 26,
+    "lost": 2,
+    "recovered": 1
+   },
+   {
+    "kept": 14,
+    "missed": 25,
+    "lost": 6,
+    "recovered": 3
+   }
+  ]
+ },
+ "bounds": {
+  "old": {
+   "oracle": 94,
+   "given": 162,
+   "TP": 63,
+   "absent": 106,
+   "wrong_width": 31,
+   "extra": 68,
+   "insufficient_slots": 13,
+   "broad_hit": 62,
+   "broad_nothing": 74,
+   "local_nothing": 32,
+   "local_other": 41,
+   "iou_none": 7,
+   "iou_low": 16,
+   "iou_mid": 21,
+   "local_hit": 1,
+   "broad_other": 3,
+   "required_TP": 94,
+   "oracleF1": 0.5013333333333333
+  },
+  "new": {
+   "oracle": 117,
+   "given": 205,
+   "TP": 65,
+   "absent": 79,
+   "wrong_width": 52,
+   "extra": 88,
+   "insufficient_slots": 17,
+   "broad_hit": 55,
+   "broad_nothing": 61,
+   "local_nothing": 18,
+   "broad_other": 23,
+   "iou_low": 23,
+   "local_hit": 10,
+   "local_other": 46,
+   "iou_none": 15,
+   "iou_mid": 31,
+   "required_TP": 105,
+   "oracleF1": 0.5598086124401914
+  }
+ },
+ "speed": {
+  "compact": {
+   "cold": 0.09759740000299644,
+   "protocol": {
+    "samples": [
+     0.0134995,
+     0.0129838,
+     0.0127103,
+     0.0112147,
+     0.0114991,
+     0.0094662,
+     0.0093426
+    ],
+    "backend": [
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1"
+    ],
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "numbers": {
+    "samples": [
+     0.0115244,
+     0.0150332,
+     0.0114628,
+     0.0117853,
+     0.011665,
+     0.0114881,
+     0.0117046
+    ],
+    "backend": [
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1"
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "distinct": {
+    "samples": [
+     0.0119304,
+     0.010952,
+     0.012883,
+     0.0147492,
+     0.0141364,
+     0.0109177,
+     0.0120328
+    ],
+    "backend": [
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1"
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "free_text": {
+    "samples": [
+     0.0150995,
+     0.0136315,
+     0.0188391,
+     0.0124977,
+     0.0145129,
+     0.0149112,
+     0.0147553
+    ],
+    "backend": [
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1",
+     "compact-claim-1"
+    ],
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ },
+ "training": [
+  {
+   "human": 330,
+   "aux": 1778,
+   "derived": 6992,
+   "C": 110,
+   "T": 111
+  },
+  {
+   "human": 331,
+   "aux": 1774,
+   "derived": 7043,
+   "C": 110,
+   "T": 110
+  },
+  {
+   "human": 331,
+   "aux": 1773,
+   "derived": 7026,
+   "C": 110,
+   "T": 110
+  },
+  {
+   "human": 331,
+   "aux": 1786,
+   "derived": 7007,
+   "C": 110,
+   "T": 110
+  },
+  {
+   "human": 330,
+   "aux": 1782,
+   "derived": 7016,
+   "C": 111,
+   "T": 110
+  }
+ ]
+}

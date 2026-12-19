@@ -28,12 +28,13 @@ class Predictor(Baseline):
         state=json.loads((DIR/'decision_release.json').read_text('utf8'))
         if state['schema']!='dual-1' or self.config['recipe']!='mean':
             raise ValueError('wrong release')
+        # Initialize ORT before Torch on Windows to avoid conflicting runtime DLLs.
+        self.ground=Ground(self.ground_path)
         b=load_model(self.config['weights'])
         if self.head['encoder']!=b['sha'] or state['trees']['encoder']!=b['sha']:
             raise ValueError('wrong encoder')
         b['torch'].set_num_threads(2)
         self.bundle=b
-        self.ground=Ground(self.ground_path)
         self.state=state
 
     def __call__(self,a,d):
