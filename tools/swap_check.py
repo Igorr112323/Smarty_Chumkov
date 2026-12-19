@@ -10,7 +10,7 @@ from tools.claim_evaluate import evaluate_one
 from tools.decision_trace import assign
 from spanver.v7_inputs import components
 
-SERIES=('first','guard','transfer','curve','budget','committee','exchange','units','cover','joint')
+SERIES=('first','guard','transfer','curve','budget','committee','exchange','units','cover','joint','reserve')
 HEADER='TP FP FN token_TP token_FP token_FN token_TN answer_TP answer_FP answer_FN answer_TN cand_TP cand_FP cand_FN cand_TN outside'.split()
 def write(name,values):
     with (OUT/f'21-{name}.csv').open('w',encoding='utf8',newline='') as f:
@@ -93,7 +93,7 @@ def main():
     write('results',total);write('validation',dev);write('folds',byfold)
     save('changes',diagnostics)
     names=['baseline','guard/same_count','transfer/return-science','budget/priority','committee/stable']
-    names.extend(tag for tag in matrices if tag.startswith(("units/","cover/","joint/")))
+    names.extend(tag for tag in matrices if tag.startswith(("units/","cover/","joint/","reserve/")))
     block=np.hstack([matrices[n][:,:7] for n in names])
     agg=np.array([block[g].sum(axis=0) for g in groups],float)
     gen=np.random.default_rng(21117812)

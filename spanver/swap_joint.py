@@ -10,11 +10,12 @@ FAMILIES=('mix','length','clean','unanimous','evidence','budget','corroborate',
 def context(a,d,seq,z,c,base,o,rules,k):
     if not o:
         return None
-    scores=[]
+    scores=[];margins={}
     for name in FAMILIES:
         cfg=rules[name]
         raw,lr=suggestion(z,c,base,o,name,cfg['w'])
         delta=raw-cfg['cuts'][k]
+        margins[name]=(delta,lr)
         scores.append((max(-.25,min(.25,delta)),lr))
     anchors=list(dict.fromkeys(lr for s,lr in scores))
     support=[(max(0.,s+.12),lr) for s,lr in scores]
@@ -38,7 +39,7 @@ def context(a,d,seq,z,c,base,o,rules,k):
         anchored=.50*mix+.50*prior,stable=.65*mix+.35*scores[-1][0]+.04*(r['signals']-2),
         group=.55*mix+.45*sum(v for v,x in scores[6:9])/3,
         coherent=mix+.08*(agreement-.5),guarded=mix+.06*(r['signals']-2)-.10*r['cost'])
-    return dict(whole=full,seq=seq,alts=opts,bids=bids,same=same,edge=edge)
+    return dict(margins=margins,whole=full,seq=seq,alts=opts,bids=bids,same=same,edge=edge)
 
 def boundary(ctx,cfg):
     if not ctx:
@@ -58,3 +59,14 @@ def offer(ctx,rule):
     if not ctx:
         return None
     return ctx['bids'][rule['method']],boundary(ctx,rule)
+
+def reserve(ctx,rule):
+    if not ctx:
+        return None
+    name=rule['method']
+    if name in ctx['margins']:
+        score,lr=ctx['margins'][name]
+        if lr==ctx['whole']:
+            lr=decide(ctx['alts'],[lr],rule)[0]
+        return score,lr
+    return offer(ctx,rule)
