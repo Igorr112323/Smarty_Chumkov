@@ -1,0 +1,72 @@
+{
+  "schema": "v7-wave7-immutable-authored-fixtures-CI-source-environment-reproduction-v1",
+  "parent_run_id": 49186112424,
+  "parent_head_sha": "fe9a5f3b665cd805e4c72913870d09973def1b58",
+  "parent_plan_sha256": "5b3a1681714d981d48aa802150e78933b5b15d8f21ce7e2ae2bfad97d8811f0c",
+  "evidence_scope": "local authored fixtures only; NOT a native-CI failure-packet inspection or scientific recovery",
+  "source_files_sha256": {
+    "tests/test_v7_selection_repair.py": "54493f381194a5766f029529629bf908509752982eeacfb695cf3f70a780b92e",
+    "tests/test_v7_wave7_selection.py": "fd245123565e749c7c33d4c0fe34edb55fb6028304de23743b3dca287d98f4e5",
+    "tests/test_v7_wave7_selection_integration.py": "2afe9efc385d23614eabc24f5c5b70a8f0018f617725e1d854e8eb4e4fd8406c",
+    "tests/test_v7_self_score_qc.py": "94bd8892d8e1bbf31b05959670c7f9def306dc9e9e3f3f9d48dda85efa0b753e",
+    "tests/test_v7_wave7_legal_resources.py": "b99bf8d27e48f971ca25661d1e1392b847636410eede77b2e89bfe9ad6b871c9",
+    "tests/test_v7_wave7_input_repairs.py": "68438b52df20baa684d01e87528a82338056e8217607dc85a2b5af3f902e53cc"
+  },
+  "all_252_inherited_and_21_new_executed_pins_unchanged": true,
+  "single_changed_environment_between_cases": "SPANVER_SOURCE_SHA",
+  "commands_use_unit_data_guard_offline_and_separate_temporary_directories": true,
+  "runs": [
+    {
+      "fixture_environment": "real-source",
+      "SPANVER_SOURCE_SHA": "fe9a5f3b665cd805e4c72913870d09973def1b58",
+      "exit_code": 1,
+      "tests": 90,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 87,
+      "duration_seconds": 8.418,
+      "failure_messages": [
+        {
+          "node": "tests.test_v7_wave7_selection_integration::test_actual_authored_fold_heads_and_gate_remain_identical_when_outer_T_gold_changes",
+          "message": "ValueError: exact actual scientific run/head/attempt provenance required"
+        },
+        {
+          "node": "tests.test_v7_wave7_input_repairs::test_native_previous_coverage_QC_with_failed_old15_guard_flag_is_adopted_without_retokenization_or_regenerating_pool",
+          "message": "ValueError: exact actual scientific run/head/attempt provenance required"
+        },
+        {
+          "node": "tests.test_v7_wave7_input_repairs::test_independent_input_terminal_does_not_turn_source_or_score_failures_into_weak_measured_models",
+          "message": "ValueError: exact actual scientific run/head/attempt provenance required"
+        }
+      ],
+      "JUnit_sha256": "2eeddbaea525d86634322b3f0a34ad7e929051e93e2a27b16eae5ca7534102ef",
+      "JUnit_path_is_local_scratch": "out/v7-wave7-selection/CI-env-full-real-source.xml"
+    },
+    {
+      "fixture_environment": "authored-source",
+      "SPANVER_SOURCE_SHA": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "exit_code": 0,
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 90,
+      "duration_seconds": 8.89,
+      "failure_messages": [],
+      "JUnit_sha256": "19f6702bf89be01d9eb9e80753a559c29edf03cf4662976aa7973434c98d1922",
+      "JUnit_path_is_local_scratch": "out/v7-wave7-selection/CI-env-full-authored-source.xml"
+    }
+  ],
+  "diagnosis": "three authored fixtures replace GITHUB_SHA with a synthetic a-times40 value without also replacing an inherited SPANVER_SOURCE_SHA; provenance() prefers SPANVER_SOURCE_SHA, while provenance_check() compares against synthetic GITHUB_SHA",
+  "native_selection_job_failure_step_confirmed": "Execute separately scoped WAVE7 stage",
+  "exact_native_failure_XML_read": false,
+  "native_failure_cause_confirmed_from_XML": false,
+  "future_test_only_correction": "Within the three authored fixtures, bind SPANVER_SOURCE_SHA to the same synthetic value using monkeypatch. Do not substitute synthetic provenance in any real CI scientific process.",
+  "executed_tests_workflow_or_plan_modified": false,
+  "new_scientific_dispatch_or_rerun": false,
+  "new_real_fits_or_inference_from_this_reproduction": 0,
+  "native_raw_payloads_downloaded_locally": 0,
+  "VAL_opened": false,
+  "held_opened": false
+}

@@ -1,0 +1,13 @@
+{
+  "status": "upstream_encoder_found_and_exported; final_native_candidate_posterior_has_no_token_output",
+  "requested": "frozen native scorer per-token probabilities on each own-C fold",
+  "reason": "The bound frozen source is stack_native_stronger_inner_OOF, a native span-candidate scorer. Its own-C entries expose coordinates and per-candidate probabilities, not per-token probabilities. A native candidate probability cannot be promoted to a token probability.",
+  "source": "data/v7_parallel_product_sweep_plan.json profiles.frozen-TV0-e6",
+  "alternative_not_substituted": "stack_token_inner_OOF is a distinct token scorer; exporting it as frozen would be false provenance.",
+  "data_saved": true,
+  "source_evidence": "docs/reports/p24-c-gates.json",
+  "T_VAL_held_access": false,
+  "export": "docs/reports/p24-frozen-upstream-encoder-own-c.json.gz",
+  "export_sha256": "23c9ce2ee0f3735843f9ff78836dafc8302f1661086d386530e0ac1b9bcb9d98",
+  "correction": "The W3 DL arm is the actual refit-A encoder output used by frozen native candidate meta; it is not the final candidate scorer output and differs from stack_token_inner_OOF. See p24-frozen-encoder-prereg.md."
+}

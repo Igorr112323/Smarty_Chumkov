@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+name: V7 wave6 read-only exact failed trace diagnosis
+run-name: V7 wave6 read-only shard6 and legal trace / no retry or fit
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v7-wave6-readonly-trace.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONDONTWRITEBYTECODE: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+concurrency:
+  group: v7-wave6-readonly-failed-trace
+  cancel-in-progress: false
+jobs:
+  exact_failed_traces_only:
+    name: Read shard6 and legal existing tracebacks; no other jobs touched
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install pytest==8.3.5
+      - name: Authored trace privacy, archive and read-only guard tests only
+        run: python -m pytest -q tests/test_v7_wave6_readonly_trace.py --junitxml=out/v7-wave6-readonly-trace/unit.xml
+      - name: Authenticate exact existing failed CI contexts and inspect only traceback members
+        run: python tools/v7_wave6_readonly_trace.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave6-readonly-existing-shard6-legal-diagnosis
+          path: out/v7-wave6-readonly-trace/
+          if-no-files-found: error
+          retention-days: 90

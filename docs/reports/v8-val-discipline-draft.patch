@@ -1,0 +1,158 @@
+diff --git a/.github/workflows/metrics.yml b/.github/workflows/metrics.yml
+index b7a024a..db1b3d4 100644
+--- a/.github/workflows/metrics.yml
++++ b/.github/workflows/metrics.yml
+@@ -296,9 +296,10 @@ jobs:
+           python-version: '3.11'
+       - name: Rebuild approved train/val twice without opening protected data
+         run: |
+-          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+-          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data-repeat
++          python tools/v8_val_read_journal.py python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
++          python tools/v8_val_read_journal.py python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data-repeat
+           cmp out/data/train.jsonl out/data-repeat/train.jsonl
++          printf '{"operation":"compare_generated_val","datasets":["out/data/val.jsonl","out/data-repeat/val.jsonl"]}\n' >> out/data/val-access-journal.jsonl
+           cmp out/data/val.jsonl out/data-repeat/val.jsonl
+       - name: Public structural evidence
+         if: always()
+@@ -339,16 +340,22 @@ jobs:
+       - name: Training-only dependencies; lexical product remains stdlib-only
+         run: python -m pip install -r requirements-train-lexical.txt
+       - name: Scratch ranker fit, independent repeat and exact committed runtime reproduction
++        if: ${{ false }} # VAL tuning/evaluation closed until a separately authorized frozen verification
+         run: python tools/train_detector_ranker.py --registry out/data --out out/metrics/retrain --verify-bundled spanver/ranker_weights.json
+       - name: Candidate reachability and numeric shared-signal diagnostic (train/val only)
++        if: ${{ false }} # VAL tuning/evaluation closed until a separately authorized frozen verification
+         run: python tools/diagnose_detector.py --registry out/data --output out/metrics/detector-diagnostic.json
+       - name: Full exact val threshold curve and committed operating-point recheck
++        if: ${{ false }} # VAL tuning/evaluation closed until a separately authorized frozen verification
+         run: python tools/sweep_detector.py --registry out/data --out out/metrics/threshold --verify-config spanver/decoder_config.json
+       - name: Val-selected precision configuration recheck (raw ranker sweep above remains independent)
++        if: ${{ false }} # VAL tuning/evaluation closed until a separately authorized frozen verification
+         run: python tools/tune_precision.py --registry out/data --out out/metrics/precision --verify-config spanver/precision_config.json
+       - name: Per-type thresholds plus positive margin, full joint val recheck
++        if: ${{ false }} # VAL tuning/evaluation closed until a separately authorized frozen verification
+         run: python tools/tune_type_thresholds.py --registry out/data --out out/decisions/types --verify-config spanver/type_thresholds.json
+       - name: Empirical monotone span precision from train/val predictions (not ai_share)
++        if: ${{ false }} # VAL tuning/evaluation closed until a separately authorized frozen verification
+         run: |
+           if test -f spanver/multispan_config.json; then
+             python tools/calibrate_span_confidence.py --registry out/data --joint-decoder --out out/decisions/span-confidence --verify-config spanver/multispan_config.json
+@@ -359,7 +366,7 @@ jobs:
+         if: always()
+         run: python tools/evaluate_protocol.py --dataset out/data/train.jsonl --split train --output out/metrics/train.json
+       - name: Val development gate (not a held acceptance)
+-        if: always()
++        if: ${{ false }} # VAL closed; always() must not bypass this guard
+         run: python tools/evaluate_protocol.py --dataset out/data/val.jsonl --split val --output out/metrics/val.json --enforce-targets
+       - name: Public type-decision and confidence evidence (separate annotation budget)
+         if: always()
+diff --git a/tests/test_metrics_governance.py b/tests/test_metrics_governance.py
+index 589ebb7..6fea8e7 100644
+--- a/tests/test_metrics_governance.py
++++ b/tests/test_metrics_governance.py
+@@ -150,3 +150,47 @@ def test_provenance_only_research_inventory_is_not_mistaken_for_development_inpu
+     assert all(item['read_by'] for item in data['non_python_inputs'])
+     assert any(item['path'] == 'data/runtime_provenance.json' and item.get('may_be_absent')
+                for item in data['non_python_inputs'])
++
++
++def test_v8_push_blocks_all_val_model_work_preserves_original_test_scope_and_journals():
++    """Synthetic control-plane fixture only; no TRAIN/VAL/held is read."""
++    jobs = workflow()['jobs']
++    steps = jobs['development']['steps']
++    disabled = ('tools/train_detector_ranker.py', 'tools/diagnose_detector.py',
++                'tools/sweep_detector.py', 'tools/tune_precision.py',
++                'tools/tune_type_thresholds.py', 'tools/calibrate_span_confidence.py',
++                '--split val')
++    for command in disabled:
++        matched = [step for step in steps if command in step.get('run', '')]
++        assert len(matched) == 1, command
++        assert matched[0].get('if') == '${{ false }}', command
++    assert any('--split train' in step.get('run', '') for step in steps)
++    dq = '\n'.join(step.get('run', '') for step in jobs['data-quality']['steps'])
++    assert dq.count('python tools/freeze_data.py') == 2
++    assert 'compare_generated_val' in dq and 'val-access-journal.jsonl' in dq
++    assert dq.count('python tools/v8_val_read_journal.py python tools/freeze_data.py') == 2
++    journal = (ROOT / 'tools/v8_val_read_journal.py').read_text()
++    assert 'sys.addaudithook(audit)' in journal
++    assert "if '--acceptance' in argv:" in journal
++    # No pytest/CI job, step or existing command was removed to avoid test work.
++    ci = yaml.load((ROOT / '.github/workflows/ci.yml').read_text(), Loader=yaml.BaseLoader)
++    for name in ('ownership-policy', 'tests', 'p1a3-ac-evidence'):
++        assert name in ci['jobs']
++    assert len([s for s in steps if 'run' in s]) >= 10
++
++
++def test_v8_journals_each_synthetic_val_read_before_open(tmp_path):
++    import subprocess
++    import sys
++    synthetic = tmp_path / 'tools' / 'freeze_data.py'
++    synthetic.parent.mkdir()
++    source = tmp_path / 'gold_v3.jsonl'
++    source.write_text('synthetic', encoding='utf-8')
++    synthetic.write_text("from pathlib import Path\np=Path('gold_v3.jsonl')\np.read_text()\np.read_bytes()\n", encoding='utf-8')
++    runner = ROOT / 'tools/v8_val_read_journal.py'
++    proc = subprocess.run([sys.executable, str(runner), 'python', 'tools/freeze_data.py', '--out', 'journal'], cwd=tmp_path, capture_output=True, text=True)
++    assert proc.returncode == 0, proc.stderr
++    rows = [json.loads(line) for line in (tmp_path / 'journal/val-access-journal.jsonl').read_text().splitlines()]
++    assert len(rows) == 2 and all(row['event'] == 'val_source_read_intent' for row in rows)
++    blocked = subprocess.run([sys.executable, str(runner), 'python', 'tools/freeze_data.py', '--acceptance'], cwd=tmp_path, capture_output=True)
++    assert blocked.returncode != 0
+diff --git a/tools/v8_val_read_journal.py b/tools/v8_val_read_journal.py
+new file mode 100644
+index 0000000..0decb63
+--- /dev/null
++++ b/tools/v8_val_read_journal.py
+@@ -0,0 +1,51 @@
++"""Run the existing data builder with a fail-closed, row-free VAL read journal.
++
++The approved source contains both TRAIN and VAL. Log each attempted physical
++read of it or a generated val.jsonl before the open is allowed. This is a
++Python audit hook, not an OS security boundary; it does not authorize VAL model
++scoring or access to held data.
++"""
++import json
++import os
++from pathlib import Path
++import runpy
++import sys
++
++
++def run(argv):
++    if len(argv) < 3 or argv[0:2] != ['python', 'tools/freeze_data.py']:
++        raise ValueError('freeze_data invocation required')
++    if '--acceptance' in argv:
++        raise ValueError('held acceptance is closed')
++    output = Path(argv[argv.index('--out') + 1]) if '--out' in argv else Path('out/data')
++    journal = output / 'val-access-journal.jsonl'
++    busy = False
++
++    def audit(event, args):
++        nonlocal busy
++        if busy or event != 'open' or not args or not isinstance(args[0], (str, bytes, os.PathLike)):
++            return
++        path = os.fsdecode(args[0]); mode = args[1] if len(args) > 1 else None
++        flags = args[2] if len(args) > 2 else None
++        reading = isinstance(mode, str) and ('r' in mode or '+' in mode)
++        if not isinstance(mode, str) and isinstance(flags, int):
++            reading = flags & os.O_ACCMODE in (os.O_RDONLY, os.O_RDWR)
++        if not reading or Path(path).name not in ('gold_v3.jsonl', 'val.jsonl'):
++            return
++        busy = True
++        try:
++            journal.parent.mkdir(parents=True, exist_ok=True)
++            with journal.open('a', encoding='utf-8') as handle:
++                handle.write(json.dumps({'event': 'val_source_read_intent', 'path': path}, sort_keys=True) + '\n')
++                handle.flush()
++                os.fsync(handle.fileno())
++        finally:
++            busy = False
++
++    sys.addaudithook(audit)
++    sys.argv = [argv[1], *argv[2:]]
++    runpy.run_path(argv[1], run_name='__main__')
++
++
++if __name__ == '__main__':
++    run(sys.argv[1:])

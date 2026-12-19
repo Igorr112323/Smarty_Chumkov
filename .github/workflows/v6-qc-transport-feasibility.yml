@@ -1,0 +1,55 @@
+name: v6-QC-transport-feasibility-only
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-qc-transport-feasibility.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+jobs:
+  authored-metadata-only-no-keys-or-source-payloads:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Feasibility-only authority and unchanged original registrations, no model imports
+        run: python tools/audit_qc_transport_feasibility_v6.py --guard
+      - run: python -m pip install pytest==8.3.5 PyYAML==6.0.2
+      - name: Authored metadata, provenance, no-source and no-execution refusals only
+        run: python -m pytest -q tests/test_qc_transport_feasibility_v6.py --junitxml=out/QC-transport-feasibility/unit.xml
+      - name: Preserve actual authored status even on failure, never source data
+        if: always()
+        run: |
+          python - <<'PY'
+          import json,os,subprocess,zlib
+          from tools.authored_failure_v6 import summarize
+          from tools import auto_v6_evidence as t
+          from tools.protocol_common import sha256,write_json
+          d=summarize('out/QC-transport-feasibility/unit.xml')
+          d.update(feasibility_plan_sha256=sha256('data/v6_qc_transport_feasibility_plan.json'),
+            source_datasets_or_packets_opened=False,private_key_read_or_generated=False,
+            storage_or_secret_write_performed=False,preflight_or_model_operations_performed=False)
+          d['all_pass']=d['all_pass'] and d['skipped']==0
+          t.no_plaintext(d);write_json('out/QC-transport-feasibility/authored-status.json',d);raw=t.canonical(d)
+          f={'run_id':os.environ['GITHUB_RUN_ID'],'head_sha':os.environ['SPANVER_SOURCE_SHA'],
+             'bytes':len(raw),'sha256':t.sha(raw),'data':t.b64(zlib.compress(raw,9))}
+          body='<!--v6-QC-feasibility-authored-status-->\n```json\n'+json.dumps(f,separators=(',',':'))+'\n```'
+          subprocess.run(['gh','api','--method','POST','repos/'+t.REPO+'/issues/28/comments','--input','-'],
+              input=json.dumps({'body':body}),text=True,stdout=subprocess.PIPE,check=True)
+          PY
+      - name: Read only source and storage metadata; publish aggregates, never keys or packets
+        run: python tools/audit_qc_transport_feasibility_v6.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-transport-feasibility-public-metadata
+          path: out/QC-transport-feasibility/
+          retention-days: 90
+          if-no-files-found: error

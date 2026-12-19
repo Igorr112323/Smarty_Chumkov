@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Explicit supplied new250 human handback transport (metadata only, not labels)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "repository", "run_id", "artifact_id", "artifact_name", "artifact_sha256", "bundle_manifest_file", "bundle_manifest_sha256", "purpose"],
+  "properties": {
+    "schema": {"const": "v6-new-human-transport-v1"},
+    "repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+    "run_id": {"type": "integer", "minimum": 1},
+    "artifact_id": {"type": "integer", "minimum": 1},
+    "artifact_name": {"type": "string", "pattern": "^v6-new-human-handback-[A-Za-z0-9_.-]+$"},
+    "artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "bundle_manifest_file": {"type": "string", "minLength": 1},
+    "bundle_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "purpose": {"const": "new250_human_handback_TRAIN_candidate_only"}
+  },
+  "description": "Runtime also requires the current repository, supplied successful manual CI attempt1, exact artifact/run/digest/retention and bounded ZIP with canonical contained non-linked paths. Manifest and every input/seal/cohort/guide are then independently validated by new_human_v6.py. This schema supplies no actual IDs, archive, humans, labels, agreement or corpus-admission authority."
+}

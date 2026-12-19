@@ -1,0 +1,71 @@
+name: v6-authored-browser-existing-JUnit-diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-authored-browser-diagnostic.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  read-existing-authored-browser-failure-only:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Bind exact failed public authored UI artifact; no study inputs or execution
+        run: |
+          mkdir -p out/browser-diagnostic
+          python - <<'PY'
+          import json,subprocess
+          prefix='repos/Igorr112323/Smarty_Chumkov/'
+          def api(path): return json.loads(subprocess.check_output(['gh','api',prefix+path]))
+          r=api('actions/runs/47545206803')
+          assert r['conclusion']=='failure' and r['run_attempt']==1 and r['event']=='pull_request'
+          assert r['head_sha']=='64e0530ee77b4c2e22593f2a497cadd83b3dff64'
+          a=api('actions/artifacts/15942833179')
+          assert not a['expired'] and a['workflow_run']['id']==47545206803 and a['name']=='annotation-ui-authored'
+          assert a['digest']=='sha256:6ed9fbbbae7082763fbbd065a8937d0f9860c9771a4240eff7563e0bb070752a'
+          jobs=api('actions/runs/47545206803/jobs?per_page=100')['jobs']
+          browser=next(j for j in jobs if j['id']==145752213264)
+          assert browser['name']=='annotation-ui-fixtures' and browser['conclusion']=='failure'
+          unit=[j for j in jobs if j['name'].startswith('tests (')]
+          assert len(unit)==4 and all(j['conclusion']=='success' for j in unit)
+          with open('out/browser-diagnostic/source-metadata.json','w') as f:
+              json.dump({'run':r,'artifact':a,'browser_job':browser},f,indent=2)
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47545206803'
+          name: annotation-ui-authored
+          path: out/existing-authored-browser
+      - name: Parse existing JUnit only; do not execute tests, browser, corpus or models
+        run: |
+          python tools/authored_failure_v6.py --junit out/existing-authored-browser/unit.xml --source-run 47545206803 --out out/browser-diagnostic/v6-contract40-fixtures.json
+          python - <<'PY'
+          import json
+          p='out/browser-diagnostic/v6-contract40-fixtures.json'
+          d=json.load(open(p));s=json.load(open('out/browser-diagnostic/source-metadata.json'))
+          d['diagnostic_scope']='Existing authored-only Chrome JUnit; no rerun or model study. Successful publication is not a passing source test.'
+          d['source_job_id']=s['browser_job']['id']
+          d['source_artifact_id']=s['artifact']['id']
+          d['source_artifact_digest_from_GitHub']=s['artifact']['digest']
+          d['source_head_sha']=s['run']['head_sha']
+          with open(p,'w') as f: json.dump(d,f,ensure_ascii=False,indent=2);f.write('\n')
+          PY
+      - name: Publish authored failure traces only, not data or training results
+        run: python tools/annotate_evidence.py --directory out/browser-diagnostic --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-authored-browser-failure-diagnostic
+          path: out/browser-diagnostic/
+          if-no-files-found: error

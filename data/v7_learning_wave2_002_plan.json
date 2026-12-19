@@ -1,0 +1,608 @@
+{
+  "schema": "v7-wave2-explicit-recovery-and-goldstyle-plan-v1",
+  "revision": "wave2-domain-001-recovery-001",
+  "wave": "wave2-domain-001",
+  "execution_kind": "explicit same-fit continuation from authenticated committed1251; NOT original retry or new synthetic fit",
+  "original_plan": {
+    "path": "data/v7_learning_wave2_001_plan.json",
+    "sha256": "9be78e5c258b236b529fa704512b7b794b468dadd21f50f7020281a252ec5629",
+    "source_sha": "f10d5c12bdd82c9bc0de9fb0f1ca3296bc16c37d",
+    "run_id": 47789657418,
+    "run_attempt": 1,
+    "conclusion": "failure"
+  },
+  "prefix_receipt_path": "data/v7_learning_wave2_001_prefix_receipt.json",
+  "prefix_receipt_sha256": "e42634ec719e394de13fa5ac223b0151f0af7fe654662daaa45dbcea2f87f814",
+  "diagnostic_receipt_path": "data/v7_learning_wave2_001_handoff_diagnostic_receipt.json",
+  "diagnostic_receipt_sha256": "47b28703984a199fe9b102ed8b53878fc513349ebe533daec4625e6623c50e8a",
+  "diagnostic_finding": "authenticated runtime guard ValueError before restore/update; failed-host differing field unknown; NEW inspector differences={} is NOT failed-host evidence",
+  "shared_cycle": "wave2-shared-20k-ce2",
+  "unchanged_shared_recipe": {
+    "model": "small",
+    "seed": 20261203,
+    "loss": "answer_only_pair_normalized_CE",
+    "gamma": 0.0,
+    "encoder_lr": 2e-05,
+    "token_head_lr": 0.001,
+    "weight_decay": 0.01,
+    "effective_batch_size": 8,
+    "max_grad_norm": 1.0,
+    "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+    "synthetic_epochs": 2,
+    "gold_replay_epochs": 5,
+    "gold_weight": 4.0,
+    "synthetic_replay_weight": 1.0,
+    "replay_worlds": 10,
+    "pretrain_training_seconds": null,
+    "gold_training_seconds": null,
+    "budget_note": "global pretrain5004updates split into4stateful CI sections, NOT4fits; full declared gold epochs. All prefixes/failures retained, never called full schedules",
+    "window": {
+      "max_length": 1024,
+      "context_capacity": 768,
+      "answer_capacity": 253,
+      "context_overlap": 128,
+      "answer_overlap": 32
+    },
+    "CPU": {
+      "cpu_cores": 2,
+      "torch_threads": 2,
+      "interop_threads": 1,
+      "seed": 20261203
+    },
+    "outer_folds": 5,
+    "gold_roles": "A=three folds; C=next fold; T=outer fold",
+    "calibration_tokenFPR_budget": 0.35,
+    "outer_contract_tokenFPR_limit": 0.4,
+    "target_SpanF1": 0.5,
+    "lexical_blend": 0.5,
+    "learned_meta_head": false,
+    "lexical_parameters": {
+      "max_iter": 120,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 10,
+      "l2_regularization": 1.0,
+      "learning_rate": 0.05
+    },
+    "resamples": 20000,
+    "pretrain_max_updates": null,
+    "gold_max_updates": null,
+    "checkpoint_resume_in_same_runner": true,
+    "synthetic_train_pairs": 20016,
+    "decoder_search": true,
+    "require_completed_diagnostics": true,
+    "measurement_scope": "wave2_full20k2e_shared_domain_gap_A_local_style_nested_OOF",
+    "goldstyle": false,
+    "loss_scope": "gold_replay_only; shared20k_synthetic_CE",
+    "lexical_required_in_final_ensemble": true
+  },
+  "shared_total_optimizer_updates": 5004,
+  "shared_unique_synthetic_pairs": 20016,
+  "shared_total_presentations": 40032,
+  "shared_full_epochs": 2,
+  "start_optimizer_update": 1251,
+  "remaining_optimizer_updates": 3753,
+  "remaining_sections": [
+    1,
+    2,
+    3
+  ],
+  "section_new_updates": 1251,
+  "repeat_section0_allowed": false,
+  "optimizer_restart_allowed": false,
+  "implicit_runtime_waiver_allowed": false,
+  "required_separate_code_gate": "same-source test/small-ce-001 success before recovery dispatch",
+  "required_style_preflight_views_before_resumed_updates": 20,
+  "handoff": {
+    "required_preserved_state": [
+      "model",
+      "AdamW moments",
+      "scheduler",
+      "Python/numpy/torch CPU RNG",
+      "cursor",
+      "committed counts",
+      "consumed-ID/source ledger",
+      "hash-linked history"
+    ],
+    "required_restored_cursors": [
+      1251,
+      2502,
+      3753
+    ],
+    "no_optimizer_step_during_handoff": true,
+    "allowed_host_only_runtime_changes": [
+      "CPU",
+      "torch_cpu_capability",
+      "exact corroborated CPU capability usage line inside torch_build"
+    ],
+    "all_other_runtime_versions_build_dtype_determinism_and_threads": "strict unchanged",
+    "python_version_pin": "3.11.18",
+    "heterogeneous_CPU_bitwise_uninterrupted_equivalence_claimed": false,
+    "required_source_proof": "full original numerical module AST equality except inventory metadata and exact optional no-step resume admission shim; original numerical dependencies unchanged",
+    "unchanged_numerical_module_AST_sha256": "97cb06d1f181dc2be7320d1f9c33df3a13d11bc79f79615e059852d9210450e6",
+    "unchanged_fit_numerical_AST_sha256": "5a83c8acefd0a61466db0adfa85e7cc80cb39e49af377f11ed4d6f3e72482bd3"
+  },
+  "profiles": {
+    "wave2-ce-w2-e5-minimal": {
+      "gold_weight": 2.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": false
+    },
+    "wave2-ce-w2-e5-goldstyle": {
+      "gold_weight": 2.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": true
+    },
+    "wave2-ce-w4-e5-minimal": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": false
+    },
+    "wave2-ce-w4-e5-goldstyle": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": true
+    },
+    "wave2-ce-w4-e6-minimal": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 6,
+      "goldstyle": false
+    },
+    "wave2-ce-w4-e6-goldstyle": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 6,
+      "goldstyle": true
+    },
+    "wave2-ce-w2-e6-goldstyle": {
+      "gold_weight": 2.0,
+      "gold_replay_epochs": 6,
+      "goldstyle": true
+    },
+    "wave2-focal-w4-e5-goldstyle": {
+      "gold_weight": 4.0,
+      "gold_replay_epochs": 5,
+      "goldstyle": true,
+      "gamma": 2.0,
+      "loss": "answer_only_pair_normalized_focal"
+    }
+  },
+  "max_parallel_gold_outer_jobs": 8,
+  "outer_folds": 5,
+  "real_inner_base_fits_per_outer": 3,
+  "gold_encoder_nodes_if_full": 160,
+  "lexical_IDF_nodes_if_full": 160,
+  "common_synthetic_fit_count": 1,
+  "style": {
+    "statistical_fit_population": "independently this base own-A or inner-A only; all statistical fit IDs included as lineage ancestors",
+    "global551_C_T_statistics_used": false,
+    "replay_rows_per_fit_epoch": 120,
+    "original_replay_world_selection_unchanged": true,
+    "word_touch_length_bins": [
+      {
+        "name": "1",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "2",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "name": "3-5",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "name": "6-10",
+        "min": 6,
+        "max": 10
+      },
+      {
+        "name": "11-20",
+        "min": 11,
+        "max": 20
+      },
+      {
+        "name": "21-40",
+        "min": 21,
+        "max": 40
+      },
+      {
+        "name": "41-80",
+        "min": 41,
+        "max": 80
+      },
+      {
+        "name": "81-160",
+        "min": 81,
+        "max": 160
+      },
+      {
+        "name": "161+",
+        "min": 161,
+        "max": null
+      }
+    ],
+    "short_control_slots": "max(1,floor(original positive span slots/20)); reported separately; not pure-gold matching",
+    "matched_stratum_acceptance": "EXACT largest-remainder integer own-A bin quotas AND each span exactly its stratified own-A donor length",
+    "all_output_acceptance": "EXACT declared mixture quotas (matched+short control), with both stratum and overall median/percentiles/TV reported",
+    "long_unit_acceptance": "require both wholly and partly unsupported10+word units, with input clauses/sentences/multiple-sentence units and independently recomputed atom truth",
+    "donor_tail_clipping_allowed": false,
+    "max_render_words_fail_not_clip": 4096,
+    "same_answer_opposite_context_contrasts_required": true,
+    "gold_text_copying_allowed": false,
+    "exact_gold_type_frequency_or_length_only_causal_ablation_claimed": false,
+    "human_semantic_review_completed": false,
+    "universal_semantic_zero_noise_proven": false
+  },
+  "decoder": {
+    "own_A_only_grid_statistics": true,
+    "policy_selection": "C-only family+threshold; separate Cbudget.35 and unrestricted maxSpanF1, no per-type thresholds",
+    "input_only_unit_scopes": [
+      "clause",
+      "sentence",
+      "paragraph"
+    ],
+    "negative_gap_word_candidates": [
+      4,
+      8
+    ],
+    "postmerge_minimum_word_candidates": [
+      3,
+      6,
+      10,
+      "clip(floor(own-A p25/2),3,20)"
+    ],
+    "new_union_or_expansion_size_guard": "clip(ceil(own-A p95),32,256); does NOT clip existing model spans",
+    "original_token_and_native_grids_preserved": true,
+    "genuine_one_token_short_error_candidate_retained": true,
+    "fragmentation_diagnosis": [
+      "selected vs own-A length p50/p90/p95",
+      "T-gold lengths diagnosis only after frozen C policy",
+      "selected vs independently C-selected raw min1 control",
+      "1-2word FP count/fraction",
+      "actual SpanF1/tokenFPR/count deltas",
+      "genuine-short-gold recall"
+    ],
+    "empty_decoder_count_reduction_is_quality_success": false
+  },
+  "arms": {
+    "DL__fpr_budget": {
+      "source": "DL",
+      "geometry": "token",
+      "lexical_weight": 0.0,
+      "objective": "fpr_budget",
+      "category": "DL-diagnostic",
+      "eligible_for_final_ensemble": false
+    },
+    "DL__max_span_f1": {
+      "source": "DL",
+      "geometry": "token",
+      "lexical_weight": 0.0,
+      "objective": "max_span_f1",
+      "category": "DL-diagnostic",
+      "eligible_for_final_ensemble": false
+    },
+    "blend_lexical50_DL50__fpr_budget": {
+      "source": "blend_lexical50_DL50",
+      "geometry": "token",
+      "lexical_weight": 0.5,
+      "objective": "fpr_budget",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": true
+    },
+    "blend_lexical50_DL50__max_span_f1": {
+      "source": "blend_lexical50_DL50",
+      "geometry": "token",
+      "lexical_weight": 0.5,
+      "objective": "max_span_f1",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": false
+    },
+    "blend_lexical80_DL20__fpr_budget": {
+      "source": "blend_lexical80_DL20",
+      "geometry": "token",
+      "lexical_weight": 0.8,
+      "objective": "fpr_budget",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": true
+    },
+    "blend_lexical80_DL20__max_span_f1": {
+      "source": "blend_lexical80_DL20",
+      "geometry": "token",
+      "lexical_weight": 0.8,
+      "objective": "max_span_f1",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": false
+    },
+    "blend_lexical90_DL10__fpr_budget": {
+      "source": "blend_lexical90_DL10",
+      "geometry": "token",
+      "lexical_weight": 0.9,
+      "objective": "fpr_budget",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": true
+    },
+    "blend_lexical90_DL10__max_span_f1": {
+      "source": "blend_lexical90_DL10",
+      "geometry": "token",
+      "lexical_weight": 0.9,
+      "objective": "max_span_f1",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": false
+    },
+    "blend_lexical95_DL05__fpr_budget": {
+      "source": "blend_lexical95_DL05",
+      "geometry": "token",
+      "lexical_weight": 0.95,
+      "objective": "fpr_budget",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": true
+    },
+    "blend_lexical95_DL05__max_span_f1": {
+      "source": "blend_lexical95_DL05",
+      "geometry": "token",
+      "lexical_weight": 0.95,
+      "objective": "max_span_f1",
+      "category": "blend-grid",
+      "eligible_for_final_ensemble": false
+    },
+    "lexical_projection_only__fpr_budget": {
+      "source": "lexical_projection_only",
+      "geometry": "token",
+      "lexical_weight": 1.0,
+      "objective": "fpr_budget",
+      "category": "lexical-only",
+      "eligible_for_final_ensemble": true
+    },
+    "lexical_projection_only__max_span_f1": {
+      "source": "lexical_projection_only",
+      "geometry": "token",
+      "lexical_weight": 1.0,
+      "objective": "max_span_f1",
+      "category": "lexical-only",
+      "eligible_for_final_ensemble": false
+    },
+    "stack_token_inner_OOF__fpr_budget": {
+      "source": "stack_token_inner_OOF",
+      "geometry": "token",
+      "objective": "fpr_budget",
+      "category": "stacking",
+      "eligible_for_final_ensemble": true
+    },
+    "stack_token_inner_OOF__max_span_f1": {
+      "source": "stack_token_inner_OOF",
+      "geometry": "token",
+      "objective": "max_span_f1",
+      "category": "stacking",
+      "eligible_for_final_ensemble": false
+    },
+    "stack_native_inner_OOF_GBM__fpr_budget": {
+      "source": "stack_native_inner_OOF_GBM",
+      "geometry": "native",
+      "objective": "fpr_budget",
+      "category": "stacking",
+      "eligible_for_final_ensemble": true
+    },
+    "stack_native_inner_OOF_GBM__max_span_f1": {
+      "source": "stack_native_inner_OOF_GBM",
+      "geometry": "native",
+      "objective": "max_span_f1",
+      "category": "stacking",
+      "eligible_for_final_ensemble": false
+    },
+    "stack_native_lexical_geometry_no_DL__fpr_budget": {
+      "source": "stack_native_lexical_geometry_no_DL",
+      "geometry": "native",
+      "objective": "fpr_budget",
+      "category": "lexical-only-meta-ablation",
+      "eligible_for_final_ensemble": true
+    },
+    "stack_native_lexical_geometry_no_DL__max_span_f1": {
+      "source": "stack_native_lexical_geometry_no_DL",
+      "geometry": "native",
+      "objective": "max_span_f1",
+      "category": "lexical-only-meta-ablation",
+      "eligible_for_final_ensemble": false
+    },
+    "lexical_native_only__fpr_budget": {
+      "source": "lexical_native_only",
+      "geometry": "native",
+      "objective": "fpr_budget",
+      "category": "lexical-only",
+      "eligible_for_final_ensemble": true
+    },
+    "lexical_native_only__max_span_f1": {
+      "source": "lexical_native_only",
+      "geometry": "native",
+      "objective": "max_span_f1",
+      "category": "lexical-only",
+      "eligible_for_final_ensemble": false
+    },
+    "stack_token_inner_OOF__short_error_control__fpr_budget": {
+      "source": "stack_token_inner_OOF",
+      "geometry": "token",
+      "objective": "fpr_budget",
+      "category": "short-error-control",
+      "eligible_for_final_ensemble": true,
+      "decoder_family": "short_error_control"
+    },
+    "stack_token_inner_OOF__short_error_control__max_span_f1": {
+      "source": "stack_token_inner_OOF",
+      "geometry": "token",
+      "objective": "max_span_f1",
+      "category": "short-error-control",
+      "eligible_for_final_ensemble": false,
+      "decoder_family": "short_error_control"
+    },
+    "blend_lexical95_DL05__short_error_control__fpr_budget": {
+      "source": "blend_lexical95_DL05",
+      "geometry": "token",
+      "lexical_weight": 0.95,
+      "objective": "fpr_budget",
+      "category": "short-error-control",
+      "eligible_for_final_ensemble": true,
+      "decoder_family": "short_error_control"
+    },
+    "blend_lexical95_DL05__short_error_control__max_span_f1": {
+      "source": "blend_lexical95_DL05",
+      "geometry": "token",
+      "lexical_weight": 0.95,
+      "objective": "max_span_f1",
+      "category": "short-error-control",
+      "eligible_for_final_ensemble": false,
+      "decoder_family": "short_error_control"
+    },
+    "DL__short_error_control__fpr_budget": {
+      "source": "DL",
+      "geometry": "token",
+      "lexical_weight": 0.0,
+      "objective": "fpr_budget",
+      "category": "short-error-control",
+      "eligible_for_final_ensemble": false,
+      "decoder_family": "short_error_control"
+    },
+    "DL__short_error_control__max_span_f1": {
+      "source": "DL",
+      "geometry": "token",
+      "lexical_weight": 0.0,
+      "objective": "max_span_f1",
+      "category": "short-error-control",
+      "eligible_for_final_ensemble": false,
+      "decoder_family": "short_error_control"
+    }
+  },
+  "main_candidate": "honest A-inner-OOF stacking, lexical mandatory",
+  "separate_report_categories": [
+    "stacking",
+    "blend-grid",
+    "lexical-only",
+    "GBM-anchor",
+    "lexical-only-meta-ablation",
+    "short-error-control",
+    "DL-diagnostic"
+  ],
+  "lexical_DL_blend_grid": [
+    [
+      50,
+      50
+    ],
+    [
+      80,
+      20
+    ],
+    [
+      90,
+      10
+    ],
+    [
+      95,
+      5
+    ]
+  ],
+  "historical_GBM_anchor": {
+    "SpanF1": 0.37155963302752293,
+    "tokenFPR": 0.3763392857142857,
+    "same_fold_procedure_as_V7": false,
+    "paired_superiority_claimed": false
+  },
+  "best_full_eligible_arm_SpanF1_must_exceed": 0.372,
+  "conditional_next_wave_goal_if_goldstyle_merge_jump": 0.45,
+  "standing_contract": {
+    "SpanF1_min": 0.5,
+    "tokenFPR_max": 0.4
+  },
+  "next_if_gap_remains": [
+    "more gold-span adaptation/epochs",
+    "hand-refined own-A synthetic length-histogram acceptance; NOT architecture"
+  ],
+  "retain_all_weak_failed_partial_arms_raw_matrices_and_provenance": true,
+  "VAL_or_held_authorized": false,
+  "runtime_promotion_authorized": false,
+  "code_sha256": {
+    ".github/workflows/v7-pilot-log-diagnostic.yml": "70f8cd3357071701f789215079d7fff676508a07207404c6e6b7038ce9c6c9c4",
+    ".github/workflows/v7-wave2.yml": "388308e27face1b85807f4b956c7cd6454b1cf648e82c2b19295de298f6b2443",
+    "LICENSE-V7": "a7ef0b1611fbe022a70728eabb7a9f0856c23a8d770b7d90e7af4b4983ef4e0e",
+    "data/protected_fingerprints.json": "ba030d7d1e7284101de69d32352e5484cd6dfa656f020f7aafb48e759e02e75d",
+    "data/stage1_tradeoff_receipt.json": "de23664f818b9c6facf5959bd6afff3ca26be58fdfd04093d2734eda2dfade99",
+    "data/v7_engineering_pilot_002_plan.json": "6f431fb8a56b3331185b3751c46ad6ef2c5a526631ba94b3a85d08201b4356f0",
+    "data/v7_learning_diagnostic_001_receipt.json": "215cdc2bb59240751a6aac251b10ff85b0028a612670e17101d1b65bd7fbc445",
+    "data/v7_learning_extension_receipt.json": "b9f6d2ae69942b398e3047881e6125c0eb04604b9fe46f818605868cb77651ed",
+    "data/v7_learning_generation_receipt.json": "1d744fb618a222323ff1128d84a36153456c6f2f8870983b7247fa5eab634706",
+    "data/v7_learning_shared_pretrain_001.json": "138647d9583895beea62f0b8577a44e5ac6d5d683ad3fabda9b3eeafdbed8ecd",
+    "data/v7_learning_wave1_001_receipt.json": "4e7715c3777cd9fa42eaf1faeaeb312328f4833ae25c3a0db9ce81886902bae8",
+    "data/v7_learning_wave2_001_handoff_diagnostic_receipt.json": "47b28703984a199fe9b102ed8b53878fc513349ebe533daec4625e6623c50e8a",
+    "data/v7_learning_wave2_001_plan.json": "9be78e5c258b236b529fa704512b7b794b468dadd21f50f7020281a252ec5629",
+    "data/v7_learning_wave2_001_prefix_receipt.json": "e42634ec719e394de13fa5ac223b0151f0af7fe654662daaa45dbcea2f87f814",
+    "docs/reports/stage1-evidence/tradeoff.json": "b05ea6a53e1e247b9dac520a4da4c56d93ecdd1048b85a2867a738dae8e406d5",
+    "docs/reports/v7-evidence/learning-diagnostic-001/gold-OOF.json": "69e0148a9bb1144303e081a9a9b3d2ce6ba10eb58205982f8b5343cdcc2fd1af",
+    "docs/reports/v7-evidence/learning-diagnostic-001/synthetic-dev.json": "d9cda890adedf4b042c863b1f0382e3c238e0960fa2fd74e46dd479426bb28c2",
+    "docs/reports/v7-evidence/learning-generation-10k.json": "dc66cbd8e68fa239bcffa264c3039783961bf65811d587ba097985ef203932e4",
+    "docs/reports/v7-evidence/learning-generation-20k.json": "4bd8380ec66eb1f36b820f802cb36990e1503d86e311be9de04ff5719e98801a",
+    "docs/reports/v7-evidence/learning-small-ce-001/pretrain.json": "02ac2623d41149b7e9daf93bd06b5b695c3d6c9cfb3f5218651e247f9e062af5",
+    "docs/reports/v7-evidence/learning-wave2-001/handoff-diagnostic.json": "35002f0c07a1e908abd0ba56af2bb1bc876db31ffd3e3165e1fa316d2fd390ce",
+    "docs/reports/v7-evidence/learning-wave2-001/shared-section-0.json": "25fc62d32777bef4b1659e09d86bbd1db2694ce304aaab6d84072b2a6af79a91",
+    "requirements-ci.txt": "f24ebe76a695f781bda3af50a2392c195a81467e94c3d4bacd14599030b06dcf",
+    "requirements-stage1-modern.txt": "145acb1f9e142d6ccebfa1e580e3966668a4cac429ae31347d8e1159f2c3e90b",
+    "requirements-train-lexical.txt": "af84a747329a3f82dc50ff42cf2ed7db75e13470511d407f30f55542087d49b9",
+    "spanver/claim_evidence.py": "b4032b24afbb540cfc5b37e61bf231f0ce8694d63c48b4057534f111fdb3da95",
+    "spanver/claims.py": "475590ae26b3fc2d68ffef52204e3449db9327300a9cc92ae08d1401f05a92dd",
+    "spanver/evaluate.py": "08912fef0f40206f0d2a62b250d8bde55e6b4f9ef5bd6eb8f7fd41987c0f2a55",
+    "spanver/exact_forests.py": "1175c70de285f93eea9721e81afe604d4eb4d0b14e8262ef8c47d90f430e07b9",
+    "spanver/fresh_ranker.py": "10c6e770f44f1452982d5e2d979a83a5cd8b1c0ab3c293778cb27fdc2b80bb57",
+    "spanver/lexical_v6.py": "cc8f4413b10bdc66ac0a9d0a6f95e58c53a4cba8144f1400a321dcdf71fa7dd1",
+    "spanver/local_ranker.py": "29305a45ea9077255da044abb221b97a239867164341c604804a2653d2755062",
+    "spanver/module.py": "d3d50233903e14871163f0aad519334b45a6b9e39651ef5fabe558e343d02e56",
+    "spanver/precision.py": "4045d7c28d0ecb2ca811acd14372b040222f85a298ed178f6021e793d4ea2189",
+    "spanver/ranker.py": "2d3daceb62750c5a76ff1d57aee6e773f605dadb17ab418603ef2f70deb2ed84",
+    "spanver/v7_candidate_stacking.py": "28cee039b4e77d038c80b128d33e65cc6942ce1e66f335e8f4f41924c1db5d25",
+    "spanver/v7_decoding.py": "f6cf44602373df5bebc31cb4e3f32a2c37cd69220f3aecd7f4ad5913adc6fcc0",
+    "spanver/v7_fit_engine.py": "55d6f6543fe56f1b4d1abe2298ec95678aa8bf4284464d637817da8d60589d67",
+    "spanver/v7_goldstyle.py": "87d9f41c3755187f9d3884d9b7face467b6d84a515c5227ce785dc4cf9f05c40",
+    "spanver/v7_inputs.py": "4d866f43e8486b65fa76ea27ad58dd0441391f9c181d6b0e1e232780e714f71a",
+    "spanver/v7_span_style.py": "5abce995709261e8002af74bda5d622875c16f78c5f769edaa38e648cba7c739",
+    "spanver/v7_stacking.py": "4ce844cac97349775ac88fda3753b322ce673c9e9d9ef87d77c82f23cc62d9d5",
+    "spanver/v7_streaming_mil.py": "32c2a59332b3c587ae5334593d2782bd1380e95b910056a659eb30ff4b3314c6",
+    "spanver/v7_synthetic.py": "6d124be2ec5b9e6d6a16280c156e6aaf667016a371a83e7348ff26886e12da2e",
+    "spanver/v7_token_labels.py": "5fb333dd71d598021f2efdbc492e0b425e5bd914b2c7b1718e0812b00e874ed2",
+    "spanver/v7_token_model.py": "02c19f2c543d9b05b72962be571f22c6c16e09cbe2a4386224b49813b9f676b4",
+    "spanver/v7_windows.py": "28f64e92f0e4a107311e5ede57e56781c9689baa234d4d93249fac854fdc38a3",
+    "tests/conftest.py": "cc3172ce2f588126d87cb4343e3e7441299613df726d4f9bc1b5c8321ea0bfd7",
+    "tests/isolation/sitecustomize.py": "1f6a70926181692aae1c2ac72bf045cb06e003c792e106151934b59b42d1bca9",
+    "tests/isolation/unit_data_guard.py": "228a33f9488ca44f6e6eea50dfa364eeb9a0c73a604afa5b315455cb21e39c93",
+    "tests/test_v7_checkpoint.py": "bd1fa9168a97fcf7bbee96f03226cf310297d5ac730ff503e7efad365a5e5121",
+    "tests/test_v7_clause_decoding.py": "454fcf027849bd3d5bd43f7b9415a7b10a584445c764150bcfdb16a9c9a7ecd8",
+    "tests/test_v7_decoding.py": "d57373e57e22aca590d3af6ede5cd9f01817441939136ccaaa99bd298b8acbdc",
+    "tests/test_v7_diagnostics.py": "e2a0f7f67d3c505501e13b10778df19389de04ed75e946e9ebd18417fbec129f",
+    "tests/test_v7_fit_engine.py": "2cd61bc82026616963abc31e0a25d95a202bfa64697142ef545aab7dd35aecb8",
+    "tests/test_v7_goldstyle_histogram.py": "03626ea0502fac9c4e7a566129ebf7fadc23b34d31a0d182a645c005deba7e76",
+    "tests/test_v7_learning.py": "dab052b2218f501f77cfdb3c9beb9c10b7e10587187b21cd33388087c5e668ae",
+    "tests/test_v7_learning_recipes.py": "d324c5f6d1cfa5a6cbe6cdb22ddfb6f86557883d83db3a2bb4b60505ad41027c",
+    "tests/test_v7_runtime_continuation.py": "dc7d7a1f94455c9c483a014b1ff340cf555d14974b01a02f33aeb4f52256dfb3",
+    "tests/test_v7_stacking.py": "857b44432608c566937e18848bd36b015aef2441e2b51c4ed4de7402e6bc7751",
+    "tests/test_v7_wave2.py": "54619a68cb654150dfbd2bad166d3d758c06bf7f4a835efd6fa9100a42ef3012",
+    "tests/test_v7_wave2_handoff_diagnostic.py": "11771df3b0b4c616aec74183b517b319d43fa5d87b562d38ed498b0602eb81ac",
+    "tests/test_v7_wave2_recovery.py": "1e929ecc90a1764f8f74cd8234d8e3f9aa6bc5f35503de669299914a184a9de9",
+    "tests/v7_authored_training.py": "9a9e371501f5982313a9982794bfa50c36a527d369333421587cc7d0d5a7d23d",
+    "tools/auto_v6_evidence.py": "37a9be94b9964011b3eb6e9d0bb6f4cc76c42c42325ee2e7a41fd845c4cf89e0",
+    "tools/bootstrap_v6.py": "b93973b2462aff90df38a366dc40547d4729aa2d7486ef4b54c70f5ea611c786",
+    "tools/data_quality.py": "6f96c3638f2ff38091cd6ea9e7af95788f6aba29b995811582b3504013007d45",
+    "tools/levers_learning_v6.py": "4c2ae0c06347401d127681632fd4808a84d84fc53a4e007a1698bedffbbe8e67",
+    "tools/protocol_common.py": "fb2602caef09bfe72e4826c34d8463a5d613c940f4864ec94d73df78be4a0628",
+    "tools/stage1_evidence.py": "9c0c83202df5b7332881a2f9fa2b04018c2706abbd6208cb03494f5c473ef142",
+    "tools/train_detector_ranker.py": "e6dcf9f0f0d874773f0c63457b7cd6c9e140a1ac3c828e75b8d8c751ca265967",
+    "tools/v7_checkpoint.py": "c84445344675d234f8ece55dd22033a4d33532683fd67598ecf2dad5f566a7e1",
+    "tools/v7_diagnostics.py": "2f79cbf19cc4636f641d25e0cff2cd242e1a907daac05ed571ba8f4de0927aab",
+    "tools/v7_engineering_pilot.py": "0d4e65ad94346485c1b0f55bf87aa4c45eea139b764a7e4ccdf11e3ee8c0b3f9",
+    "tools/v7_learning.py": "14026a20c039fe5722d6cfc3149cc9497ee55bf87eed619a2a25afc67393c1da",
+    "tools/v7_learning_recipes.py": "7a0b64bd2619a625707a94b50d04d11de42d8de08c2fa0551f9ab3eb89e37d94",
+    "tools/v7_prepare_synthetic.py": "005b78dc903ce167404270be155fbf0b0a63b9d8e9d6589bc876c3b3e1f7869e",
+    "tools/v7_runtime_continuation.py": "dbc6849d1f68eacebf42c097a1ad02ae756513723d125da829750da03f5344cc",
+    "tools/v7_train.py": "1ca22fa7b1b73c4a9d7569555e6c561411be3f551bd7db6e009cca07d17c1c93",
+    "tools/v7_train_inputs.py": "1aafbb0072c1f4ee329d12455a5e527d3d3c915d5b076b27d28b9384d09c7526",
+    "tools/v7_wave2.py": "29f262c3b6f22e8b432ad9041d2d9cd9ab8e76783f20f314d96f39020cb80257",
+    "tools/v7_wave2_handoff_diagnostic.py": "5ae06a9839ebf9f70c408c0879ee701872b613ed5d476523b0b15e016c567760",
+    "tools/v7_wave2_recipes.py": "2d498e6baf437674bede07cbaf98c10f2e1aa3fab93f45ccdc1f5b6e18697aed",
+    "tools/v7_wave2_recovery.py": "d50c02fad75c8013e0b6d087177792eff2853495ae044d2c53b5dc2f5d399348"
+  }
+}

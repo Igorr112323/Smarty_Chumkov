@@ -1,0 +1,110 @@
+name: windows-exe
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      windows_preview_tag:
+        description: 'Optional M18-only prerelease, windows-vX.Y.Z-pr50-suffix; never complete product'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  SPANVER_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+concurrency:
+  group: exe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      PYTHONHASHSEED: '0'
+      SOURCE_DATE_EPOCH: '1767225600'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - run: python -m pip install pyinstaller==6.11.1
+      - name: Two independent standalone lexical builds (model runtime not yet bundled)
+        shell: pwsh
+        run: |
+          foreach ($directory in @('out/exe-first', 'out/exe')) {
+            python -m PyInstaller --clean --noconfirm --onefile --console --noupx --name spanver --paths . --collect-data spanver --exclude-module torch --exclude-module transformers --exclude-module numpy --exclude-module sklearn --exclude-module pyarrow --specpath out/exe-spec --workpath out/exe-build --distpath $directory tools/exe_entry.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Smoke outside checkout, size gate, SHA256SUMS
+        run: python tools/exe_smoke.py --exe out/exe/spanver.exe --compare out/exe-first/spanver.exe --output out/exe/exe.json
+      - name: Retain verified offline passport WITHOUT any Release or API request
+        shell: pwsh
+        run: |
+          $version = python -c "from spanver import __version__; print(__version__)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/windows_passport.py --directory out/exe --tag "windows-v${version}-pr50-$env:SPANVER_SOURCE_SHA"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Public JSON evidence in Check annotations (no artifact redirect needed)
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-exe
+          path: out/exe/
+          retention-days: 90
+          if-no-files-found: error
+
+  publish-windows-preview:
+    needs: windows-smoke
+    if: github.event_name == 'workflow_dispatch' && inputs.windows_preview_tag != ''
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WINDOWS_PREVIEW_TAG: ${{ inputs.windows_preview_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-exe
+          path: out/windows-preview
+      - name: Require measured size, repeat, standalone Windows smoke and full passport
+        run: python tools/ci_command.py --output out/windows-preview/windows-release.json -- python tools/windows_passport.py --directory out/windows-preview --tag "$WINDOWS_PREVIEW_TAG"
+      - name: Publish explicitly scoped M18 prerelease, never a full-product release
+        run: >-
+          python tools/ci_command.py --output out/windows-preview/windows-release.json --
+          gh release create "$WINDOWS_PREVIEW_TAG" --repo "$GITHUB_REPOSITORY"
+          --target "$GITHUB_SHA" --prerelease
+          --title "SpanVer Windows preview (M18 only)"
+          --notes-file out/windows-preview/windows-release-notes.md
+          out/windows-preview/spanver.exe out/windows-preview/SHA256SUMS
+          out/windows-preview/windows-passport.json out/windows-preview/exe.json
+
+      - name: Public publication result, including failures
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/windows-preview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-passport
+          path: out/windows-preview/
+          if-no-files-found: error

@@ -1,0 +1,51 @@
+{
+  "schema": "v7-wave6-local-authored-validation-NOT-scientific-execution-v1",
+  "plan_sha256": "f3237173fbad5101899d38d7061eb3796a98300eedd3209f496a083b827f44be",
+  "unit_runtime": {
+    "SPANVER_V7_CYCLE": "small-ce-001",
+    "TORCHINDUCTOR_COMPILE_THREADS": 1,
+    "OMP_OPENBLAS_MKL_threads": 2,
+    "HF_and_transformers_offline": true
+  },
+  "checks": {
+    "sealed_admission": {
+      "tests": 330,
+      "passed": 330,
+      "failed": [],
+      "errors": 0,
+      "skipped": 0,
+      "junit_xml_sha256": "b52684c97973b5300d17c59b11e525a70787752de30d49826c67c665ef4896ed"
+    },
+    "frozen_regression": {
+      "tests": 443,
+      "passed": 442,
+      "failed": [
+        "test_workflow_eight_way_parallelism_and_four_stateful_sections_not_eight_pretrains"
+      ],
+      "errors": 0,
+      "skipped": 0,
+      "junit_xml_sha256": "93a06451840100bb51c377888f6689d2c9414013a375d0143b49035077dbda9c"
+    }
+  },
+  "frozen_regression_failure_is_existing_unchanged_wave2_workflow_test_expectation": true,
+  "baseline_failure_source_file_sha256": {
+    ".github/workflows/v7-wave2.yml": "31084b140a4577260ca6293e1cff94938c770f0cd5aef6b736b0b5fe175b75e5",
+    "tests/test_v7_wave2.py": "77613d5e6f79ba406ac91140c52d11cdea8b7e8a82a529e26ae9af6a0da7eecf",
+    "tools/v7_wave2_recipes.py": "2d498e6baf437674bede07cbaf98c10f2e1aa3fab93f45ccdc1f5b6e18697aed"
+  },
+  "baseline_failure_files_equal_HEAD_49f4ed1": true,
+  "existing_frozen_test_or_workflow_not_modified": true,
+  "workflow_syntax": {
+    "tool": "actionlint.kjanat.dev1.17.1, npm packaged binary",
+    "syntax_exit_code": 0,
+    "shellcheck_and_pyflakes_not_run": true,
+    "ignored_only": "node20 deprecation notices; existing same action majors succeeded in actual wave5 closure"
+  },
+  "original146_execution_and7_frozen_pins_unchanged": true,
+  "successor202_execution_pins_checked": true,
+  "no_plaintext_checked": true,
+  "scientific_task_fit_or_inference_performed_locally": false,
+  "real_legal_source_requests_locally": 0,
+  "VAL_opened": false,
+  "held_opened": false
+}

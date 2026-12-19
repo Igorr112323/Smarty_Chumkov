@@ -1,0 +1,159 @@
+{
+  "provenance": {
+    "created_utc": "2026-12-17T20:40:08.801234+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/50152344872",
+    "run_id": "50152344872",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "fa1fab3aaf6615e6bef80e440b2b105248c0598a",
+    "runner_sha": "fa1fab3aaf6615e6bef80e440b2b105248c0598a",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "platform": "Linux-6.8.0-1077-azure-x86_64-with-glibc2.35",
+  "python": "3.11.18",
+  "cpu_count": 4,
+  "cpu": "x86_64",
+  "method": "separate process per scenario; cold and warmed timings; all warmed samples must meet target; 10k diagnostic only",
+  "scenarios": [
+    {
+      "backend": "model",
+      "scenario": "answer-1000",
+      "answer_chars": 1000,
+      "document_chars": 1000,
+      "limit_seconds": 0.025,
+      "process_wall_seconds": 3.0982117690000024,
+      "cold_seconds": 2.4344662940000035,
+      "samples_seconds": [
+        0.056565767999998684,
+        0.05951364699998862,
+        0.05265165100000502,
+        0.052950060000000576,
+        0.054327939000003767
+      ],
+      "median_seconds": 0.054327939000003767,
+      "max_seconds": 0.05951364699998862,
+      "runs": 5,
+      "spans": 0,
+      "status": "measured",
+      "passed": false,
+      "session_limit_seconds": 0.03,
+      "session_passed": false
+    },
+    {
+      "backend": "model",
+      "scenario": "answer-10000",
+      "answer_chars": 10000,
+      "document_chars": 5000,
+      "limit_seconds": null,
+      "process_wall_seconds": 3.7168113900000037,
+      "cold_seconds": 2.060735244,
+      "samples_seconds": [
+        0.25223230299999955,
+        0.24924703899999656,
+        0.25383121199999437,
+        0.2529428950000039,
+        0.25130383900000197
+      ],
+      "median_seconds": 0.25223230299999955,
+      "max_seconds": 0.25383121199999437,
+      "runs": 5,
+      "spans": 0,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": null,
+      "session_passed": true
+    },
+    {
+      "backend": "model",
+      "scenario": "answer-50000",
+      "answer_chars": 50000,
+      "document_chars": 5000,
+      "limit_seconds": 0.8,
+      "process_wall_seconds": 3.9622080950000083,
+      "cold_seconds": 2.070670333999999,
+      "samples_seconds": [
+        0.2755418340000091,
+        0.3330799519999914,
+        0.2693473909999966,
+        0.3317984170000017,
+        0.2728675479999936
+      ],
+      "median_seconds": 0.2755418340000091,
+      "max_seconds": 0.3330799519999914,
+      "runs": 5,
+      "spans": 0,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": 1.0,
+      "session_passed": true
+    },
+    {
+      "backend": "model",
+      "scenario": "answer-2000000",
+      "answer_chars": 2000000,
+      "document_chars": 5000,
+      "limit_seconds": 45.0,
+      "process_wall_seconds": 17.713901303,
+      "cold_seconds": 9.510979679000002,
+      "samples_seconds": [
+        7.788562223
+      ],
+      "median_seconds": 7.788562223,
+      "max_seconds": 7.788562223,
+      "runs": 1,
+      "spans": 0,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": 60.0,
+      "session_passed": true
+    },
+    {
+      "backend": "model",
+      "scenario": "document-2000000-short-answer",
+      "answer_chars": 1000,
+      "document_chars": 2000000,
+      "limit_seconds": 45.0,
+      "process_wall_seconds": 9.17612892199999,
+      "cold_seconds": 5.311402462999993,
+      "samples_seconds": [
+        3.4624283380000094
+      ],
+      "median_seconds": 3.4624283380000094,
+      "max_seconds": 3.4624283380000094,
+      "runs": 1,
+      "spans": 1,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": 60.0,
+      "session_passed": true
+    },
+    {
+      "backend": "model",
+      "scenario": "document-2000000-answer-2000000",
+      "answer_chars": 2000000,
+      "document_chars": 2000000,
+      "limit_seconds": 45.0,
+      "process_wall_seconds": 24.362720139000004,
+      "cold_seconds": 12.958104296999977,
+      "samples_seconds": [
+        11.005897139000012
+      ],
+      "median_seconds": 11.005897139000012,
+      "max_seconds": 11.005897139000012,
+      "runs": 1,
+      "spans": 0,
+      "status": "measured",
+      "passed": true,
+      "session_limit_seconds": 60.0,
+      "session_passed": true
+    }
+  ],
+  "backend": "model",
+  "session_all_pass": false,
+  "session_scope": "Additional user-session limits; original frozen gates remain unchanged",
+  "all_pass": false,
+  "original_report_sha256": "75b1c6d175220e151d5cc27d8a2cdf41b6a7420f9d38ac7db4f5569e8e0429c4",
+  "source_manifests_sha256": "fb8a70bd741af1758f1881bffdadb7b87c63f8c6c325a7d88d19aef2ec90542a",
+  "evidence_note": "Compact Check copy; full SHA manifests are in the CI artifact."
+}

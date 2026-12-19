@@ -1,0 +1,15 @@
+# P11c — mFAVA и поиск русских span-данных
+
+Новые данные в A-train не добавлены. Проверка mFAVA против каждого outer T выполнена в CI по существующему metadata mapping: совпадения обнаружены. Полного семантического/компонентного exclusion и P11c FULL5 нет.
+
+В исходном checkout уже находятся `Dataset/mFAVA_ru/test.json` (Git blob `5ceadcb8d156b89782f9386614cdaa1c5de5dedd`, 1411 multilingual, 267 RU), `artifacts/mfava_train_extra.jsonl` (48), `mfava_train_v2.jsonl` (150), `mfava_train_v3.jsonl` (148); эти названия train — локальные исторические преобразования, а не доказательство, что это исходный upstream train. Подробные источники, хеши и исторические exposure/overlap — [data inventory](data-inventory.md) и [mFAVA reference](../mfava-reference-v6.md). Ранее обнаружены защищённые document/ID overlaps; 4 записи/12 spans прошли отдельный unprotected QC, но права и полное новое T-исключение не подтверждены. Исходные тексты и разметка во время этой проверки локально не открывались.
+
+Первичный [HF mHallucination_Detection@3110fa7](https://huggingface.co/datasets/WueNLP/mHallucination_Detection/blob/3110fa75cb1619d0aa2a6985668ee81d58250013/README.md) наконец проверен: `license: cc` без указания вида/версии; карточка называет опубликованную выборку test, не train. Первичный GitHub LICENSE отсутствует; лицензия статьи CC BY 4.0 и вторичная метка каталога не подтверждают условия конкретных преобразованных файлов и upstream контекстов. Этот источник остаётся на hold для коммерческого TRAIN, а не объявляется NC или свободным.
+
+Другие просмотренные варианты: PsiloQA CC BY 4.0 не включает русский; HalOmi в основном CC BY-NC 4.0; RusHallu-RAG имеет бейдж Apache, но для underlying данных и разметки нет подтверждённого полного файла лицензии в изученной ревизии (см. inventory). RuCoLA — не span hallucination corpus, а его текст имеет отдельные исходные права. Итого **пригодный новый русский span-источник с подтверждёнными требуемыми правами и изоляцией пока не найден**; это результат ограниченного поиска, не доказательство отсутствия таких корпусов.
+
+## T overlap по метаданным
+
+[CI 49855588925](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49855588925), audit job `153626334260` и check `153627803901` прошли; весь run failure из-за ошибочно включившегося unrelated public-evidence job, sentinel исправлен. Использован привязанный SHA256 metadata mapping (267 записей), пять source-bound outer T и TRAIN-only gold; held-файлы не открыты. Для каждого из extra/v2/v3: по одной строке совпадает с T по ID и полному нормализованному документу в fold 0 и fold 2, в folds 1/3/4 совпадений по этим двум признакам нет. Эти совпавшие записи нельзя добавлять в соответствующий A. Exact-проверка не исключает совпадения фрагментов, компонентов документа и семантических парафраз; held/VAL здесь не проверены заново. Лицензия не установлена, добавления/fit не было. [Пофолдовое JSON](p11c-overlap-audit.json).
+
+Повтор после исправления sentinel: [CI 49856232482](https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/49856232482), job `153628601394`, check `153630255123` — success; пофолдовые результаты идентичны.

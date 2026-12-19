@@ -1,0 +1,97 @@
+{
+  "provenance": {
+    "created_utc": "2026-12-05T07:23:53.381331+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47493736883",
+    "run_id": "47493736883",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "7d620a16321060332a08f3cfee35b00bee1ad4c9",
+    "runner_sha": "7d620a16321060332a08f3cfee35b00bee1ad4c9",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "mode": "preflight",
+  "plan_sha256": "a6f1d8b1a670f877e2a81e470711866850a9152904558203a7bb42eb71ec4ce7",
+  "before_registry": {
+    "approved_data_manifest_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+    "training_data_sha256": {
+      "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+      "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+    }
+  },
+  "integrity_passed": true,
+  "review_approved": false,
+  "gold_review_completed": false,
+  "proposal_written": false,
+  "training_authorized": false,
+  "next_parts_blocked": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "agreement": null,
+  "gold_changes": null,
+  "held_read": false,
+  "corpus_text_read": false,
+  "all_pass": false,
+  "all_pass_scope": "campaign blocked on absent A/B/original guide/cohort/arbitration, not a negative quality result",
+  "source_report_sha256": "e89f824d17894af37b73ce47f1850d8d68cfdbda0506ff048f9bcaaedcbc4bd4",
+  "regressions": {
+    "provenance": {
+      "created_utc": "2026-12-05T07:23:53.310386+00:00",
+      "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47493736883",
+      "run_id": "47493736883",
+      "run_attempt": "1",
+      "actor": "Igorr112323",
+      "event": "workflow_dispatch",
+      "sha": "7d620a16321060332a08f3cfee35b00bee1ad4c9",
+      "runner_sha": "7d620a16321060332a08f3cfee35b00bee1ad4c9",
+      "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+    },
+    "feature_schema_version": "token-five-v2",
+    "features": [
+      "doc_attention_share",
+      "attention_entropy",
+      "cos_proximity",
+      "doc_overlap",
+      "uncertainty"
+    ],
+    "transformer_channels": [
+      "doc_attention_share",
+      "attention_entropy",
+      "cos_proximity"
+    ],
+    "lexical_per_token_channels": [
+      "doc_overlap",
+      "uncertainty"
+    ],
+    "meaning_tests": {
+      "test_overlap_is_per_word_not_number_missing_or_substring": true,
+      "test_uncertainty_marks_only_cue_tokens_including_multiword_cues": true,
+      "test_subwords_receive_their_own_word_support_not_a_fragment_constant": true,
+      "test_attention_semantics_uniform_vs_concentrated_and_full_answer_windows": true
+    },
+    "unit_regressions": {
+      "passed": 866,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "total": 866,
+      "empty_answer_intercept_passed": true,
+      "at_least_500_executed": true,
+      "all_pass": true
+    },
+    "all_pass": true,
+    "scope": "Synthetic feature semantics/offset tests only; not hallucination quality or AI-origin acceptance"
+  },
+  "artifact": {
+    "id": 15921467930,
+    "name": "v6-gold-review",
+    "bytes": 18623
+  },
+  "review_inputs_received": false,
+  "workflow_success_is_gold_review_acceptance": false,
+  "status": "BLOCKED awaiting external A/B + original pre-review guide/cohort provenance + arbitration; preflight mechanics PASS only"
+}

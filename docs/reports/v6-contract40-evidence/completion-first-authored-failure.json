@@ -1,0 +1,31 @@
+{
+  "schema": "v6-contract40-technical-completion-authored-v1",
+  "provenance": {
+    "created_utc": "2026-12-05T19:11:35.743718+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47558087121",
+    "run_id": "47558087121",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "push",
+    "sha": "c2b0c774f11c48661981fe4445d4219324603d61",
+    "runner_sha": "c2b0c774f11c48661981fe4445d4219324603d61",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "source_run": null,
+  "tests": 56,
+  "failures": [
+    {
+      "test": "tests.test_contract40_completion_v6::test_train_rows_bound_to_same_CI_bytes_and_train_role",
+      "kind": "failure",
+      "message": "ValueError: completion approved TRAIN geometry/QC failed",
+      "trace": "tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_train_rows_bound_to_same_0')\n\n    def test_train_rows_bound_to_same_CI_bytes_and_train_role(tmp_path):\n        answer = 'Это авторский учебный пример.'\n        row = {'pair_id': 'AUTHORED-only', 'split': 'train', 'document_text': 'Авторский учебный источник.',\n               'model_output': answer, 'spans': [], 'source_dataset': 'gold_v3'}\n        path = tmp_path / 'train.jsonl'\n        path.write_text(json.dumps(row, ensure_ascii=False) + '\\n')\n        entry = {'sha256': sha256(path), 'bytes': path.stat().st_size, 'pairs': 1}\n>       assert inputs.train_jsonl(path, entry, entry['sha256']) == [row]\n\ntests/test_contract40_completion_v6.py:264: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\npath = PosixPath('/tmp/pytest-of-runner/pytest-0/test_train_rows_bound_to_same_0/train.jsonl')\nentry = {'bytes': 235, 'pairs': 1, 'sha256': '950dd469731b6ce68ed4747621b530dd5ce6020d3cf6df601633a46349a3e698'}\nexpected_sha = '950dd469731b6ce68ed4747621b530dd5ce6020d3cf6df601633a46349a3e698'\n\n    def train_jsonl(path, entry, expected_sha, *, weak=False):\n        path = Path(path)\n        if path.name == 'val.jsonl' or 'held' in path.name.lower():\n            raise ValueError('completion TRAIN reader refuses evaluation files')\n        path = _regular_file(path)\n        if sha256(path) != expected_sha or expected_sha != entry['sha256'] or path.stat().st_size != entry['bytes']:\n            raise ValueError('approved TRAIN artifact byte identity differs')\n        rows = [json.loads(line, object_pairs_hook=_unique_object, parse_constant=_invalid_constant)\n                for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]\n        if len(rows) != entry['pairs'] or not rows or any(p.get('split') != 'train' for p in rows):\n            raise ValueError('completion needs exact nonempty TRAIN-only rows')\n        if weak:\n            if any(p.get('supervision_role') != 'weak_candidate_classification_only_NOT_boundary_gold'\n                   or p.get('boundary_gold_available') is not False or p.get('spans') != []\n                   or type(p.get('weak_pair_label')) is not int or p['weak_pair_label'] not in {0, 1}\n                   or p.get('source_coordinate_convention') != 'unicode_character_end_exclusive'\n                   or p.get('source_path') not in {'Dataset/RuFacts/train_with_spans.json', 'Dataset/RuFacts/val_with_spans.json'} for p in rows):\n                raise ValueError('unchanged registered weak RuFacts roles required')\n            if not inspect_pairs([dict(p, spans=p['weak_fact_units']) for p in rows], source_convention=INCLUSIVE)['deduplicated_admission_ok']:\n                raise ValueError('unchanged TRAIN RuFacts geometry differs')\n        elif not inspect_strict(rows)['ok']:\n>           raise ValueError('completion approved TRAIN geometry/QC failed')\nE           ValueError: completion approved TRAIN geometry/QC failed\n\ntools/contract40_completion_inputs_v6.py:47: ValueError"
+    }
+  ],
+  "skipped": 0,
+  "test_or_corpus_execution_performed_by_this_tool": false,
+  "all_pass": false,
+  "plan_sha256": "b38b2177287f44bed0964f2d0fcef11da395ef024676acb18f5f676e47a7cbea",
+  "corpus_opened": false,
+  "model_operations_on_corpus": false,
+  "technical_completion_of_SELECT_run": 47545219874
+}

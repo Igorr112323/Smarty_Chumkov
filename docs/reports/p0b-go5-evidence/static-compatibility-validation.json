@@ -1,0 +1,36 @@
+{
+  "schema": "p0b-go5-postchange-static-compatibility-v1",
+  "local_python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "CPython310_runtime_local": "NOT_RUN_LOCAL / delegated_to_PR_matrix",
+  "execution_kind": "v3.10.22 stdlib AST formatter under Python3.11; NOT actual Python3.10 runtime PASS",
+  "official_formatter_reference": "https://github.com/python/cpython/blob/v3.10.22/Lib/ast.py",
+  "official_formatter_sha256": "2bacf018a141dd55b5ab20e4e2cc39ca7390b26f06948f8a8cb6edbedc292829",
+  "all_static_assertions_with_exact310_formatter": "PASS",
+  "remaining_source_facts_assertions_unchanged": true,
+  "generated_aggregate_sha256": "e04ef68cf1752aa11b1867358d18f6514823a35bf14c491783ab3b6e1c86f144",
+  "generated_aggregate_bytes": 25344,
+  "original_committed_aggregate_byte_equal": true,
+  "current311_and_exact310_formatter_outputs_byte_equal": true,
+  "syntax_feature_version_310_parse": "PASS (syntax check only)",
+  "old_checker_caught_by_extended_existing_regression": {
+    "expected_rejection": true,
+    "exception": "AssertionError",
+    "function": "source_facts",
+    "published_line": 106,
+    "probe": "new authored formatter regression assertions against original published checker"
+  },
+  "negative_probe_instrumentation_note": "First scratch binding bypassed the existing read spy; delegating old.read to current bounded read corrected the probe without code/assertion changes. That draft was not a pytest run or compatibility result.",
+  "authored_semantics_mutations_rejected": [
+    "fold+1 to fold+2",
+    "modulo5 to modulo6",
+    "equality to inequality",
+    "outer.items to outer.values",
+    "swapped tuple targets",
+    "assignment target renamed"
+  ],
+  "collected_diagnostic_cases_before": 14,
+  "collected_diagnostic_cases_after": 14,
+  "no_import_of_runtime_or_training_modules": true,
+  "new_scientific_measurement_or_saved_score_diagnostic": false
+}

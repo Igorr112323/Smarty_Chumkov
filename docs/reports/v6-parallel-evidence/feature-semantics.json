@@ -1,0 +1,48 @@
+{
+  "provenance": {
+    "created_utc": "2026-12-05T11:11:09.261960+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47513062018",
+    "run_id": "47513062018",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "6291d025bf4965187bb300bbef4372c37b6bfc1a",
+    "runner_sha": "6291d025bf4965187bb300bbef4372c37b6bfc1a",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "feature_schema_version": "token-five-v2",
+  "features": [
+    "doc_attention_share",
+    "attention_entropy",
+    "cos_proximity",
+    "doc_overlap",
+    "uncertainty"
+  ],
+  "transformer_channels": [
+    "doc_attention_share",
+    "attention_entropy",
+    "cos_proximity"
+  ],
+  "lexical_per_token_channels": [
+    "doc_overlap",
+    "uncertainty"
+  ],
+  "meaning_tests": {
+    "test_overlap_is_per_word_not_number_missing_or_substring": true,
+    "test_uncertainty_marks_only_cue_tokens_including_multiword_cues": true,
+    "test_subwords_receive_their_own_word_support_not_a_fragment_constant": true,
+    "test_attention_semantics_uniform_vs_concentrated_and_full_answer_windows": true
+  },
+  "unit_regressions": {
+    "passed": 1036,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 1036,
+    "empty_answer_intercept_passed": true,
+    "at_least_500_executed": true,
+    "all_pass": true
+  },
+  "all_pass": true,
+  "scope": "Synthetic feature semantics/offset tests only; not hallucination quality or AI-origin acceptance"
+}

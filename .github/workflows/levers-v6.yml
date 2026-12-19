@@ -1,0 +1,116 @@
+name: v6-parallel-levers
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        default: prepare
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  coordinate-preparation:
+    if: inputs.stage == 'prepare'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Refuse repeats of the completed preparation before any corpus access
+        run: python -c "from tools.prepare_levers_v6 import pinned_plan; pinned_plan()"
+      - run: python -m pip install -r requirements-ci.txt -r requirements-train-lexical.txt
+      - name: Mechanical regressions on authored fixtures, never corpus quality tests
+        run: python -m pytest -q tests/test_span_coordinates.py tests/test_auxiliary_census_v6.py tests/test_auxiliary_adapters_v6.py tests/test_levers_preparation_v6.py --junitxml=out/v6-front-prepare/unit.xml
+      - name: Rebuild the unchanged approved parent, no held file opened
+        run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - name: Coordinates and lineage FIRST; exact endpoint proposal then synthetic and weak TRAIN preparation, never fitting
+        run: python tools/prepare_levers_v6.py
+      - name: Publish aggregate coordinate/registry receipts only, never dataset texts
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/v6-front-prepare --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-front-preparation
+          path: out/v6-front-prepare/
+          retention-days: 90
+          if-no-files-found: error
+
+  registered-contribution-study:
+    if: inputs.stage == 'study'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-train-head.txt}
+      - name: Refuse repeats/source drift before reading any corpus or assembling models
+        run: python -c "from tools.run_levers_v6 import check_plan; check_plan()"
+      - run: python -m pip install -r requirements-train-head.txt
+      - name: Full authored mechanical and five-channel semantics regressions, no held/semantic candidate inference
+        run: |
+          python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/v6-front-study/unit.xml
+          python tools/summarize_feature_tests.py --junit out/v6-front-study/unit.xml --out out/v6-front-study/feature-semantics.json
+      - name: Require actual successful coordinate-first preparation, not a self-approved local dataset
+        run: |
+          mkdir -p out/front-source-meta
+          gh api repos/Igorr112323/Smarty_Chumkov/actions/runs/47511311367 > out/front-source-meta/run.json
+          python - <<'PY'
+          import json
+          a=json.load(open('data/levers_v6_registry_approval.json'))
+          r=json.load(open('out/front-source-meta/run.json'))
+          assert r['id']==a['run_id']==47511311367
+          assert r['head_sha']==a['head_sha']=='8d33ca1ebbfeb411f9297d79db09de9cdd7191a6'
+          assert r['conclusion']==a['conclusion']=='success' and r['run_attempt']==a['run_attempt']==1
+          assert a['held_access_authorized'] is False and a['production_promotion_authorized'] is False
+          PY
+      - name: Assemble exact offline encoder; rebuild unchanged original approved parent only
+        run: |
+          python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+          python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          name: v6-front-preparation
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/feature-source
+      - name: Fresh controls then synthesis, TRAIN-only OOF, four lexical families, weak RuFacts, combined VAL freeze
+        run: python tools/run_levers_v6.py
+      - name: Public aggregate contribution/OOF/freeze receipts only, raw matrices stay artifacts
+        if: always()
+        run: |
+          mkdir -p out/v6-front-study
+          python -m pip freeze > out/v6-front-study/dependencies.txt
+          python tools/annotate_evidence.py --directory out/v6-front-study --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-front-contribution-study
+          path: out/v6-front-study/
+          retention-days: 90
+          if-no-files-found: error

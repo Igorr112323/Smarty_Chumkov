@@ -1,0 +1,28 @@
+{
+  "schema": "p42-readiness-v1",
+  "scope": "pre-access engineering only; no HELD/VAL dataset opened, no new metrics",
+  "preregistration_commit": "7aec40e",
+  "fixture_and_candidate_allowlist_commit": "8ecea90",
+  "candidate_allowlist": "docs/reports/p42-held-allowlist.json",
+  "fixture_journal": "docs/reports/p42-fixture-canary.json",
+  "fixture_deny_val_attempt": "ABORT-denylist (builtins.open and os.open)",
+  "fixture_dry_run": "synthetic fixture actual input paths equal the fixture allowlist",
+  "feature_encoder_source_identity": {
+    "status": "exact",
+    "assembled_weight_sha256": "137fa2b1d944dae19c74456dfe8fac2f780d9acf34e037f5d1e37acba1157768",
+    "actual_bundle_sha256": "0c9bc782f0395f436c3de02adf16e91db3d2ae4240831b1bcf59af3f62862cf0",
+    "expected_bundle_sha256_source": "data/v6_final_numerical_plan.json:encoder_sha256",
+    "scope": "local public encoder/config files only; no corpus"
+  },
+  "held_only_path_ready": false,
+  "blockers": [
+    "p26_inference.prepare unconditionally downloads a mixed feature cache containing VAL; cannot invoke under no-VAL constraint",
+    "no implemented and validated feature-table creation wired into source-pinned three-arm held scoring and original own-C policies",
+    "canary is demonstrated only for synthetic fixture; not integrated into model/ZIP extraction/held runner; guard covers selected Python open APIs, not native operations or an OS sandbox",
+    "production archive member and exact access closure have not been validated without opening the protected archive; durable one-shot runner and result persistence are absent"
+  ],
+  "held_dataset_or_archive_opened_p42": false,
+  "val_dataset_or_archive_opened_p42": false,
+  "one_shot_measurement_attempt_consumed": false,
+  "note": "Source-member hashes were established in P37, not a demonstration that a newly constructed held-only reader gives faithful features or that all accesses are guarded."
+}

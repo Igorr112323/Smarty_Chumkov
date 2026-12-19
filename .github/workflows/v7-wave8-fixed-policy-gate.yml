@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: MIT
+# Existing gates only. No legal/self replay and no new fit.
+name: V7 WAVE8 fixed original policy and saved gate, zero fits
+run-name: V7 WAVE8 fixed frozen policy plus saved gate / zero fits / VAL CLOSED
+'on':
+  workflow_dispatch: null
+  push:
+    branches:
+    - arena/a09b0669-smarty-chumkov
+    paths:
+    - .github/workflows/v7-wave8-fixed-policy-gate.yml
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONHASHSEED: '0'
+  HF_HUB_OFFLINE: '0'
+  TRANSFORMERS_OFFLINE: '0'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+concurrency:
+  group: v7-wave8-fixed-policy-gate-one
+  cancel-in-progress: false
+jobs:
+  registration_only:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    steps:
+    - run: echo 'Registration only; no scientific dispatch, fits, inference or corpus IO on push.'
+  fixed_policy_FULL5:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind new fixed-policy zero-fit wave
+      run: echo "SPANVER_WAVE8_FIXED_GATE_PLAN_SHA256=$(sha256sum data/v7_wave8_fixed_policy_gate_plan.json | cut
+        -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate first attempt and immutable parent/scientific sources BEFORE payload IO
+      run: python tools/v7_wave8_fixed_policy_gate.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Authored gate adoption, C-only policy and prediction-subset regressions
+      env:
+        PYTHONPATH: ${{ github.workspace }}/tests/isolation:${{ github.workspace }}
+      run: python -m pytest -q tests/test_v7_wave8_fixed_policy_gate.py --junitxml=out/v7-wave8-fixed-policy-gate/unit.xml
+    - name: Actual fixed-policy FULL5 with existing gates; zero fits or encoder inference
+      run: python tools/v7_wave8_fixed_policy_gate.py --stage run
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-wave8-fixed-policy-gate-FULL5
+        path: out/v7-wave8-fixed-policy-gate/uploads/v7-wave8-fixed-policy-gate-FULL5/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave8-fixed-gate-native-failure
+        path: 'out/v7-wave8-fixed-policy-gate/FULL5/
+
+          out/v7-wave8-fixed-policy-gate/failure/
+
+          out/v7-wave8-fixed-policy-gate/private-access.jsonl
+
+          out/v7-wave8-fixed-policy-gate/original-TRAIN/access.jsonl
+
+          out/v7-wave8-fixed-policy-gate/unit.xml'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn

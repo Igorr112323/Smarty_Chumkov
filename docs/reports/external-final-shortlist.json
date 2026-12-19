@@ -1,0 +1,82 @@
+{
+  "phase": "P57",
+  "selection_rule_preregistered_before_candidate_payload": "docs/reports/external-final-prereg.md, commit 2ecaa7b",
+  "selection_status": "no_candidate_confirmed_eligible",
+  "confirmed_eligible_count": 0,
+  "qualification_caveat": "Approved v4 parent TRAIN overlap is zero on measured fields; no complete protected answer/AI250 indexes or exhaustive historic training provenance established. Zero confirmed candidates is not proof none exists.",
+  "primary": null,
+  "backup": null,
+  "measurement_performed": false,
+  "history_audit": "Case-insensitive current reports name/alias search and all-ref commit-message grep (730 commit log entries); an exhaustive historical contents search remains incomplete after P51 timeout. Name absence is not proof of nonuse.; full historical content audit remains incomplete.",
+  "overlap": "P56: TRAIN QC gold551 and VAL/HELD document fingerprints/IDs; P57 CI 50219022761: full approved v4 parent TRAIN 2584 documents/answers/IDs via strict byte ranges. Complete historical TRAIN, VAL/HELD answer hashes and AI250 metadata-only overlap are not established.",
+  "candidates": [
+    {
+      "name": "FactButcher Russian Fact-Checking Benchmark",
+      "url": "https://github.com/Teplitsa/factbutcher-benchmark/releases/tag/dataset-v1.0.0",
+      "license": "CC-BY-4.0 (published dataset); original source rights subject to NOTICE",
+      "language": "ru",
+      "size": "423 claims",
+      "gold_levels": {
+        "pair": "claim truth-verdict only; document-answer pair mapping/evidence not established",
+        "token": false,
+        "span": false
+      },
+      "history": "No earlier project use established by bounded audit; not exhaustive",
+      "overlap": "0/423 claims vs documents and answers of approved v4 TRAIN 2584; 0/423 claim IDs vs parent TRAIN IDs. VAL/HELD document index comparisons 0/423; corresponding answer indexes and AI250 not available.",
+      "verdict": "не установлен: подтверждённой пригодности нет; не объявлен сожжённым или чистым",
+      "reason": "No full overlap or provenance proof; some claims have no written fact-check/complete sources, three-way labels need compatible document-evidence mapping."
+    },
+    {
+      "name": "X-FACT Russian subset",
+      "url": "https://huggingface.co/datasets/SEACrowd/x_fact",
+      "license": "MIT stated by dataset card; source-specific copyright and evidence rights unverified",
+      "language": "ru and 24 other languages",
+      "size": "434 RU claims in pinned zero-shot TSV, 31,189 all languages overall",
+      "gold_levels": {
+        "pair": "fact-checker veracity; document-answer evidence and compatible mapping not established",
+        "token": false,
+        "span": false
+      },
+      "history": "No earlier project use established by bounded audit; not exhaustive",
+      "overlap": "0/434 claims and evidence vs documents and answers of approved v4 TRAIN 2584. Candidate pair IDs unavailable. VAL/HELD document index comparisons 0/434; corresponding answer indexes and AI250 not available.",
+      "verdict": "не установлен: подтверждённой пригодности нет; не объявлен сожжённым или чистым",
+      "reason": "Evidence fields exist but whether snippets are sufficient reference documents and source rights are not validated; class mapping, full overlap and historic nonuse not established."
+    },
+    {
+      "name": "ruSciFact",
+      "url": "https://github.com/mlsa-iai-msu-lab/ruscifact",
+      "license": "unverified dataset/source rights (listed as excluded, not claimed permissive)",
+      "language": "ru",
+      "size": "1,128 claim/abstract pairs",
+      "gold_levels": {
+        "pair": "supported/refuted claim",
+        "token": false,
+        "span": false
+      },
+      "history": "Project data inventory identifies ruSciFact donor/clean pool for v19",
+      "overlap": "not run; known source use",
+      "verdict": "сожжён как независимый кандидат; права не подтверждены"
+    },
+    {
+      "name": "RusHallu-RAG",
+      "url": "https://github.com/feudor2/RusHallu-RAG",
+      "license": "dataset license not independently confirmed; article license is distinct",
+      "language": "ru",
+      "size": "1,000 pairs",
+      "gold_levels": {
+        "pair": true,
+        "token": "derivable with valid offsets",
+        "span": true
+      },
+      "history": "Project source gold, documented in data-inventory",
+      "overlap": "not run; source already used",
+      "verdict": "сожжён: исходный набор проекта"
+    }
+  ],
+  "sources": [
+    "https://github.com/Teplitsa/factbutcher-benchmark",
+    "https://huggingface.co/datasets/SEACrowd/x_fact",
+    "https://dialogue-conf.org/wp-content/uploads/2025/04/VatolinAetal.071.pdf",
+    "https://dialogue-conf.org/wp-content/uploads/2026/06/SadkovskiiFNasyrovaRSorokinA.087.pdf"
+  ]
+}

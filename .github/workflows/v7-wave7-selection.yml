@@ -1,0 +1,740 @@
+# SPDX-License-Identifier: MIT
+# NEW WAVE7 scope; historical registrations/readers remain immutable.
+name: V7 WAVE7 targeted selection repair and independent input amendments
+run-name: V7 WAVE7 targeted ranking-localization and clean gate / original FULL5 / VAL CLOSED
+'on':
+  workflow_dispatch: null
+  push:
+    branches:
+    - arena/a09b0669-smarty-chumkov
+    paths:
+    - .github/workflows/v7-wave7-selection.yml
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONHASHSEED: '0'
+  HF_HUB_OFFLINE: '0'
+  TRANSFORMERS_OFFLINE: '0'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+concurrency:
+  group: v7-wave7-targeted-selection-one
+  cancel-in-progress: false
+jobs:
+  registration_only:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    steps:
+    - run: echo 'Registration only. No corpus, fit, inference or scientific dispatch on push.'
+  selection_folds:
+    name: New own-A hard-negative/localization ranker and excluded-feature answer gate
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: 'python -m pytest -q tests/test_v7_selection_repair.py tests/test_v7_wave7_selection.py tests/test_v7_wave7_selection_integration.py tests/test_v7_self_score_qc.py tests/test_v7_wave7_legal_resources.py tests/test_v7_wave7_input_repairs.py
+        --junitxml=out/v7-wave7-selection/unit.xml
+
+        python tools/v7_wave7_selection.py --stage fold --outer ${{ matrix.outer }}'
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-wave7-selection-fold-${{ matrix.outer }}
+        path: out/v7-wave7-selection/uploads/v7-wave7-selection-fold-${{ matrix.outer }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-selection-${{ matrix.outer }}
+        path: 'out/v7-wave7-selection/selection-fold/
+
+          out/v7-wave7-selection/failure/
+
+          out/v7-wave7-selection/unit.xml'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-selection-${{ matrix.outer }}
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  selection_collect:
+    name: Actual selection FULL5 plus automatic error analysis or frozen-winner routing
+    needs:
+    - selection_folds
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    outputs:
+      assemble: ${{ steps.science.outputs.assemble }}
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage collect
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-wave7-targeted-selection-FULL5
+        path: out/v7-wave7-selection/uploads/v7-wave7-targeted-selection-FULL5/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-selection-collector
+        path: 'out/v7-wave7-selection/selection-FULL5/
+
+          out/v7-wave7-selection/failure/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-selection-collector
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  assemble_selection:
+    name: Assemble ACTUAL saved winner weights and parameters, never open VAL
+    needs:
+    - selection_collect
+    if: always() && needs.selection_collect.outputs.assemble == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage assemble --outer ${{ matrix.outer }}
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-wave7-assembled-fold-${{ matrix.outer }}
+        path: out/v7-wave7-selection/uploads/v7-wave7-assembled-fold-${{ matrix.outer }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-assembly-${{ matrix.outer }}
+        path: out/v7-wave7-selection/failure/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-assembly-${{ matrix.outer }}
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_source:
+    name: NEW legal256MiB amendment; same five SHA-authenticated original volumes
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage legal-source
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-common-legal-catalog
+        path: out/v7-wave7-selection/uploads/v7-common-legal-catalog/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-wave7-legal-resource-evidence
+        path: 'out/v7-wave7-selection/legal-resource-QC/
+
+          out/v7-wave7-selection/legal-source/alternative-reader*.json
+
+          out/v7-wave7-selection/legal-source/archive-listing.txt
+
+          out/v7-wave7-selection/legal-source/transport-access.jsonl
+
+          out/v7-wave7-selection/legal-source/source-manifest.json
+
+          out/v7-wave7-selection/legal-source/manifest-seal.json'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-legal-source
+        path: out/v7-wave7-selection/failure/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-legal-source
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_packets:
+    name: Unchanged legal8k+8k/eight types/own-A TV and exact source exclusions
+    needs:
+    - legal_source
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage legal-packet --outer ${{ matrix.outer }} --node ${{ matrix.node }}
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-common-legal-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: out/v7-wave7-selection/uploads/v7-common-legal-packet-${{ matrix.outer }}-${{ matrix.node }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-legal-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: 'out/v7-wave7-selection/failure/
+
+          out/v7-wave7-selection/packets/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-legal-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_fits:
+    name: Only unstarted legal and matched-control own-A fits, frozen numerical machinery
+    needs:
+    - legal_packets
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+        lane:
+        - legal
+        - gold_repeat_control
+        - legal_clean_control
+    uses: ./.github/workflows/v7-wave7-input-fit-node.yml
+    with:
+      outer: ${{ matrix.outer }}
+      node: ${{ matrix.node }}
+      lane: ${{ matrix.lane }}
+  legal_meta:
+    name: New legal/control complete heads and unchanged C-only/FULL5 measurement
+    needs:
+    - legal_fits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        lane:
+        - legal
+        - gold_repeat_control
+        - legal_clean_control
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage supplement-meta --outer ${{ matrix.outer }} --lane ${{ matrix.lane }}
+    - uses: actions/upload-artifact@v6
+      if: always() && steps.science.outputs.artifact != ''
+      with:
+        name: ${{ steps.science.outputs.artifact }}
+        path: out/v7-wave7-selection/uploads/${{ steps.science.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-legal-meta-${{ matrix.outer }}-${{ matrix.lane }}
+        path: 'out/v7-wave7-selection/failure/
+
+          out/v7-wave7-selection/meta-output/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-legal-meta-${{ matrix.outer }}-${{ matrix.lane }}
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_admit:
+    name: Adopt all2605 original parents and exact previous coverage QC; no guessed score cause
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage self-admit
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-wave7-self-input-QC
+        path: out/v7-wave7-selection/uploads/v7-wave7-self-input-QC/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-self-admit
+        path: out/v7-wave7-selection/failure/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-self-admit
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_labels:
+    name: Saved teachers, classify actual scores and quarantine only authorized garbage rows
+    needs:
+    - self_admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage self-label --shard ${{ matrix.shard }}
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-common-self-labels-${{ matrix.shard }}
+        path: out/v7-wave7-selection/uploads/v7-common-self-labels-${{ matrix.shard }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-self-label-${{ matrix.shard }}
+        path: 'out/v7-wave7-selection/self-labels/
+
+          out/v7-wave7-selection/failure/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-self-label-${{ matrix.shard }}
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_packets:
+    name: Honest unchanged own-A pseudo quotas/confidence/exact masks/drift; infeasible FAIL
+    needs:
+    - self_labels
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage self-packet --outer ${{ matrix.outer }} --node ${{ matrix.node }}
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-common-self-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: out/v7-wave7-selection/uploads/v7-common-self-packet-${{ matrix.outer }}-${{ matrix.node }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-self-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: 'out/v7-wave7-selection/self-packet/
+
+          out/v7-wave7-selection/failure/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-self-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_fits:
+    name: Only new unstarted self-student fits after unchanged feasibility gates
+    needs:
+    - self_packets
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    uses: ./.github/workflows/v7-wave7-input-fit-node.yml
+    with:
+      outer: ${{ matrix.outer }}
+      node: ${{ matrix.node }}
+      lane: self_training
+  self_meta:
+    name: New self-student complete heads and unchanged original C/T evaluation
+    needs:
+    - self_fits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage supplement-meta --outer ${{ matrix.outer }} --lane self_training
+    - uses: actions/upload-artifact@v6
+      if: always() && steps.science.outputs.artifact != ''
+      with:
+        name: ${{ steps.science.outputs.artifact }}
+        path: out/v7-wave7-selection/uploads/${{ steps.science.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-self-meta-${{ matrix.outer }}
+        path: 'out/v7-wave7-selection/failure/
+
+          out/v7-wave7-selection/meta-output/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-self-meta-${{ matrix.outer }}
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  input_repairs_terminal:
+    name: Separate truthful legal/self terminal, including FAIL/null quality
+    needs:
+    - legal_source
+    - legal_packets
+    - legal_fits
+    - legal_meta
+    - self_admit
+    - self_labels
+    - self_packets
+    - self_fits
+    - self_meta
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11.18
+    - name: Bind NEW WAVE7 registration, never redispatch old final
+      run: echo "SPANVER_WAVE7_SELECTION_PLAN_SHA256=$(sha256sum data/v7_wave7_selection_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Authenticate authority, immutable pins and unique first attempt BEFORE payload IO
+      run: python tools/v7_wave7_selection.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave7-selection.txt
+    - name: Execute separately scoped WAVE7 stage
+      id: science
+      run: python tools/v7_wave7_selection.py --stage supplement-collect
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: v7-wave7-input-repairs-terminal
+        path: out/v7-wave7-selection/uploads/v7-wave7-input-repairs-terminal/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-native-input-terminal
+        path: 'out/v7-wave7-selection/failure/
+
+          out/v7-wave7-selection/input-repair-terminal/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v6
+      if: failure()
+      with:
+        name: v7-wave7-status-input-terminal
+        path: out/v7-wave7-selection/failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn

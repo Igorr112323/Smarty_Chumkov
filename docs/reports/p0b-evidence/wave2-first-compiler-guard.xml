@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="242" time="22.080" timestamp="2026-12-14T20:23:59.431382+00:00" hostname="e2b.local"><testcase classname="tests.test_v7_learning" name="test_native_decoder_uses_original_unicode_inclusive_coordinates" time="0.011" /><testcase classname="tests.test_v7_learning" name="test_threshold_is_selected_on_supplied_calibration_not_outer_labels" time="0.239" /><testcase classname="tests.test_v7_learning" name="test_explicit_empty_endpoint_handles_exactly_one_probability" time="0.001" /><testcase classname="tests.test_v7_learning" name="test_contract_seven_counts_do_not_confuse_pair_fpr_with_token_fpr" time="0.000" /><testcase classname="tests.test_v7_learning" name="test_authentication_failure_does_not_start_gold_payload_transport" time="0.002" /><testcase classname="tests.test_v7_learning" name="test_only_exact_train_zip_member_is_parsed_and_actual_operation_is_logged" time="0.008" /><testcase classname="tests.test_v7_learning" name="test_tiny_authored_modernbert_executes_new_curriculum_driver[0.0]" time="5.341"><failure message="PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_tiny_authored_modernbert_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd99334b150&gt;
+gamma = 0.0
+
+    @pytest.mark.parametrize("gamma", [0., 2.])
+    def test_tiny_authored_modernbert_executes_new_curriculum_driver(tmp_path, monkeypatch, gamma):
+        import torch
+&gt;       from transformers import ModernBertConfig, ModernBertModel
+
+tests/test_v7_learning.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+&lt;frozen importlib._bootstrap&gt;:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in &lt;module&gt;
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in &lt;module&gt;
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in &lt;module&gt;
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=14', '--write-fd=17']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+&gt;           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError</failure></testcase><testcase classname="tests.test_v7_learning" name="test_tiny_authored_modernbert_executes_new_curriculum_driver[2.0]" time="0.005"><failure message="PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_tiny_authored_modernbert_1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd8bd79d790&gt;
+gamma = 2.0
+
+    @pytest.mark.parametrize("gamma", [0., 2.])
+    def test_tiny_authored_modernbert_executes_new_curriculum_driver(tmp_path, monkeypatch, gamma):
+        import torch
+&gt;       from transformers import ModernBertConfig, ModernBertModel
+
+tests/test_v7_learning.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+&lt;frozen importlib._bootstrap&gt;:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in &lt;module&gt;
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in &lt;module&gt;
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in &lt;module&gt;
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=18', '--write-fd=21']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+&gt;           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError</failure></testcase><testcase classname="tests.test_v7_learning" name="test_decoder_policy_is_calibrated_on_C_with_raw_counts_and_no_true_type_routing" time="0.052" /><testcase classname="tests.test_v7_learning" name="test_calibrated_decoder_keeps_one_explicit_empty_endpoint_available" time="0.023" /><testcase classname="tests.test_v7_learning" name="test_twenty_k_selection_authenticates_extension_not_original_generation" time="0.001" /><testcase classname="tests.test_v7_learning" name="test_extension_loader_reads_only_exact_train_member_with_its_own_count_schema" time="0.003" /><testcase classname="tests.test_v7_learning" name="test_shared_initialization_path_performs_no_new_synthetic_fit" time="0.001" /><testcase classname="tests.test_v7_learning" name="test_changed_shared_report_is_rejected_before_model_asset_is_read" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_approved_source_metadata_including_exact_original_workflow_digest_and_attempt" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[sha]" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[workflow]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[attempt]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[event]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[branch]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[repo]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[failed]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[expired]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[name]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[digest]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[size]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_unapproved_live_source_metadata_is_terminal_before_any_artifact_read[parent]" time="0.000" /><testcase classname="tests.test_v7_train_inputs" name="test_current_missing_admission_plan_blocks_gold_even_in_faked_valid_CI" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_no_local_PR_retry_branch_source_or_fixture_bypass[GITHUB_ACTIONS-false]" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_no_local_PR_retry_branch_source_or_fixture_bypass[GITHUB_EVENT_NAME-pull_request]" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_no_local_PR_retry_branch_source_or_fixture_bypass[GITHUB_RUN_ATTEMPT-2]" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_no_local_PR_retry_branch_source_or_fixture_bypass[GITHUB_REF-refs/heads/main]" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_no_local_PR_retry_branch_source_or_fixture_bypass[SPANVER_SOURCE_SHA-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_no_local_PR_retry_branch_source_or_fixture_bypass[SPANVER_ACCEPTANCE-]" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_no_local_PR_retry_branch_source_or_fixture_bypass[SPANVER_V7_TRAIN_INPUT_STAGE-fixtures]" time="0.001" /><testcase classname="tests.test_v7_train_inputs" name="test_durable_intent_precedes_first_hash_read_only_exact_gold_packet_is_opened" time="0.006" /><testcase classname="tests.test_v7_train_inputs" name="test_failed_intent_write_prevents_even_gold_hash_pass" time="0.002" /><testcase classname="tests.test_v7_train_inputs" name="test_changed_gold_bytes_are_logged_failed_not_parsed_or_repaired" time="0.004" /><testcase classname="tests.test_v7_train_inputs" name="test_gold_alias_rejected_before_intent_and_hash[hardlink]" time="0.002" /><testcase classname="tests.test_v7_train_inputs" name="test_gold_alias_rejected_before_intent_and_hash[symlink]" time="0.002" /><testcase classname="tests.test_v7_train_inputs" name="test_failed_authorized_record_prevents_parsing_even_after_the_intended_hash_read" time="0.004" /><testcase classname="tests.test_v7_decoding" name="test_unmodified_raw_run_and_short_number_candidate_are_retained" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_one_negative_token_can_be_bridged_then_minimum_length_is_applied" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_extra_merge_never_bridges_sentence_line_or_more_than_one_negative_token[\u0410. \u0411 \u0412-probabilities0]" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_extra_merge_never_bridges_sentence_line_or_more_than_one_negative_token[\u0410\n\u0411 \u0412-probabilities1]" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_extra_merge_never_bridges_sentence_line_or_more_than_one_negative_token[\u0410 \u0411 \u0413 \u0412-probabilities2]" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_word_pooling_uses_original_unicode_characters_not_first_subword_or_type" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_overlapping_byte_fallback_is_coalesced_before_word_mean" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_grid_is_bounded_has_raw_choice_and_one_explicit_empty_endpoint" time="0.001" /><testcase classname="tests.test_v7_decoding" name="test_decoder_has_no_silent_invalid_or_true_type_routing_fallback[config0]" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_decoder_has_no_silent_invalid_or_true_type_routing_fallback[config1]" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_decoder_has_no_silent_invalid_or_true_type_routing_fallback[config2]" time="0.000" /><testcase classname="tests.test_v7_decoding" name="test_decoder_has_no_silent_invalid_or_true_type_routing_fallback[config3]" time="0.000" /><testcase classname="tests.test_v7_learning_recipes" name="test_toy_is_explicit_and_not_the_campaign_baseline" time="0.000" /><testcase classname="tests.test_v7_learning_recipes" name="test_prepared_comparisons_change_only_the_named_training_knob" time="0.001" /><testcase classname="tests.test_v7_learning_recipes" name="test_prepared_profiles_have_full_declared_gold_epochs_not_eight_updates[small-ce-10k-gold4e-w2]" time="0.000" /><testcase classname="tests.test_v7_learning_recipes" name="test_prepared_profiles_have_full_declared_gold_epochs_not_eight_updates[small-ce-20k-gold4e-w2]" time="0.000" /><testcase classname="tests.test_v7_learning_recipes" name="test_prepared_profiles_have_full_declared_gold_epochs_not_eight_updates[small-focal-10k-gold4e-w2]" time="0.000" /><testcase classname="tests.test_v7_learning_recipes" name="test_prepared_profiles_have_full_declared_gold_epochs_not_eight_updates[small-ce-10k-gold4e-w4]" time="0.000" /><testcase classname="tests.test_v7_learning_recipes" name="test_prepared_profiles_have_full_declared_gold_epochs_not_eight_updates[small-ce-10k-gold3e-w2]" time="0.000" /><testcase classname="tests.test_v7_learning_recipes" name="test_prepared_profiles_have_full_declared_gold_epochs_not_eight_updates[small-ce-10k-gold5e-w2]" time="0.000" /><testcase classname="tests.test_v7_learning_recipes" name="test_gold_epochs_keep_C_and_T_excluded_instead_of_inflating_A_to_440" time="0.008" /><testcase classname="tests.test_v7_learning_recipes" name="test_recipe_values_are_not_mutated_by_another_iteration" time="0.001" /><testcase classname="tests.test_v7_learning_recipes" name="test_first_wave_is_six_independent_profiles_with_one_shared_synthetic_CE_source" time="0.001" /><testcase classname="tests.test_v7_diagnostics" name="test_diagnostic_seven_counts_equal_authoritative_evaluator" time="0.000" /><testcase classname="tests.test_v7_diagnostics" name="test_unrestricted_C_SpanF1_is_distinct_from_FPR_constrained_arm" time="0.008" /><testcase classname="tests.test_v7_diagnostics" name="test_length_diagnosis_distinguishes_BPE_fragments_from_contract_coverage" time="0.000" /><testcase classname="tests.test_v7_diagnostics" name="test_failed_synthetic_source_authentication_opens_no_payload" time="0.001" /><testcase classname="tests.test_v7_diagnostics" name="test_cached_grid_geometry_equals_exact_decoder_for_every_candidate" time="0.056" /><testcase classname="tests.test_v7_diagnostics" name="test_family_arms_and_unseen_T_are_not_selection_inputs" time="0.039" /><testcase classname="tests.test_v7_diagnostics" name="test_histogram_uses_greedy_predicted_order_not_independent_gold_hits" time="0.000" /><testcase classname="tests.test_v7_diagnostics" name="test_all_requested_fixed_lexical_weights_and_geometry_guard" time="0.001" /><testcase classname="tests.test_v7_diagnostics" name="test_saved_scores_archive_digest_precedes_decoding_and_only_exact_members_open[False]" time="0.005" /><testcase classname="tests.test_v7_diagnostics" name="test_saved_scores_archive_digest_precedes_decoding_and_only_exact_members_open[True]" time="0.003" /><testcase classname="tests.test_v7_stacking" name="test_real_inner_partition_required_and_meta_uses_A_only" time="0.721" /><testcase classname="tests.test_v7_stacking" name="test_outer_pooled_or_IDF_leakage_cannot_be_relabelled_inner_OOF[encoder]" time="0.004" /><testcase classname="tests.test_v7_stacking" name="test_outer_pooled_or_IDF_leakage_cannot_be_relabelled_inner_OOF[lexical]" time="0.003" /><testcase classname="tests.test_v7_stacking" name="test_outer_pooled_or_IDF_leakage_cannot_be_relabelled_inner_OOF[idf]" time="0.003" /><testcase classname="tests.test_v7_stacking" name="test_incomplete_or_nonexcluded_fit_ledger_fails[missing]" time="0.003" /><testcase classname="tests.test_v7_stacking" name="test_incomplete_or_nonexcluded_fit_ledger_fails[duplicate]" time="0.003" /><testcase classname="tests.test_v7_stacking" name="test_incomplete_or_nonexcluded_fit_ledger_fails[gold-pretrain]" time="0.003" /><testcase classname="tests.test_v7_stacking" name="test_incomplete_or_nonexcluded_fit_ledger_fails[refit-on-C]" time="0.003" /><testcase classname="tests.test_v7_stacking" name="test_incomplete_or_nonexcluded_fit_ledger_fails[incomplete-predictions]" time="0.003" /><testcase classname="tests.test_v7_stacking" name="test_C_T_labels_do_not_change_inner_features_meta_or_predictions" time="0.010" /><testcase classname="tests.test_v7_stacking" name="test_existing_six_recipes_unchanged_and_only_explicit_suffix_fits_inner_meta" time="0.001" /><testcase classname="tests.test_v7_stacking" name="test_missing_diagnostics_prevents_next_fit_before_any_data_model_IO" time="0.005" /><testcase classname="tests.test_v7_stacking" name="test_diagnostic_gate_accepts_completed_measurement_not_an_F1_waiver" time="0.003" /><testcase classname="tests.test_v7_stacking" name="test_tiny_authored_nested_driver_executes_three_real_random_encoder_fits" time="0.004"><failure message="PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_tiny_authored_nested_driv0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd8bda09150&gt;
+
+    def test_tiny_authored_nested_driver_executes_three_real_random_encoder_fits(tmp_path, monkeypatch):
+        """CI-only tiny RANDOM weights; authored lexical stub, never a real model.
+    
+        Executes the actual new nested orchestrator, optimizer/checkpoint/inference
+        and meta fit. No native snapshot/corpus may be provisioned by this test.
+        """
+        import torch
+        from safetensors.torch import save_file
+&gt;       from transformers import ModernBertConfig, ModernBertModel
+
+tests/test_v7_stacking.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+&lt;frozen importlib._bootstrap&gt;:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in &lt;module&gt;
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in &lt;module&gt;
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in &lt;module&gt;
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=15', '--write-fd=20']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+&gt;           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError</failure></testcase><testcase classname="tests.test_v7_fit_engine" name="test_schedule_is_explicit_full_epochs_weighted_replay_with_no_dropped_final_batch" time="0.003" /><testcase classname="tests.test_v7_fit_engine" name="test_invalid_schedule_never_silently_resamples_or_repairs[duplicate]" time="0.001" /><testcase classname="tests.test_v7_fit_engine" name="test_invalid_schedule_never_silently_resamples_or_repairs[bad_source]" time="0.001" /><testcase classname="tests.test_v7_fit_engine" name="test_invalid_schedule_never_silently_resamples_or_repairs[changed_source]" time="0.001" /><testcase classname="tests.test_v7_fit_engine" name="test_invalid_schedule_never_silently_resamples_or_repairs[zero_weight]" time="0.000" /><testcase classname="tests.test_v7_fit_engine" name="test_invalid_schedule_never_silently_resamples_or_repairs[infinite_weight]" time="0.001" /><testcase classname="tests.test_v7_fit_engine" name="test_invalid_schedule_never_silently_resamples_or_repairs[bool_weight]" time="0.001" /><testcase classname="tests.test_v7_fit_engine" name="test_invalid_schedule_never_silently_resamples_or_repairs[epochs]" time="0.001" /><testcase classname="tests.test_v7_fit_engine" name="test_invalid_schedule_never_silently_resamples_or_repairs[empty]" time="0.000" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[sequential-0]" time="0.411" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[sequential-1]" time="0.268" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[sequential-3]" time="0.246" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[sequential-4]" time="0.241" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[sequential-5]" time="0.238" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[sequential-7]" time="0.250" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[sequential-8]" time="0.238" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[linear-0]" time="0.246" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[linear-1]" time="0.242" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[linear-3]" time="0.244" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[linear-4]" time="0.235" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[linear-5]" time="0.243" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[linear-7]" time="0.235" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[linear-8]" time="0.242" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[constant-0]" time="0.236" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[constant-1]" time="0.242" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[constant-3]" time="0.237" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[constant-4]" time="0.234" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[constant-5]" time="0.235" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[constant-7]" time="0.232" /><testcase classname="tests.test_v7_fit_engine" name="test_interruption_at_update_phase_and_short_batch_boundaries_matches_every_state_and_RNG_exactly[constant-8]" time="0.239" /><testcase classname="tests.test_v7_fit_engine" name="test_snapshot_clones_moments_parameters_and_rng_not_live_state_dict_aliases" time="0.036" /><testcase classname="tests.test_v7_fit_engine" name="test_full_effective_batch_weights_match_joint_objective_before_clipping_and_update[0.0-1.0]" time="0.080" /><testcase classname="tests.test_v7_fit_engine" name="test_full_effective_batch_weights_match_joint_objective_before_clipping_and_update[2.0-3.0]" time="0.080" /><testcase classname="tests.test_v7_fit_engine" name="test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint[second_backward]" time="0.009" /><testcase classname="tests.test_v7_fit_engine" name="test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint[nonfinite_gradient]" time="0.019" /><testcase classname="tests.test_v7_fit_engine" name="test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint[optimizer_partial]" time="0.022" /><testcase classname="tests.test_v7_fit_engine" name="test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint[scheduler_partial]" time="0.030" /><testcase classname="tests.test_v7_fit_engine" name="test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint[intent_journal]" time="0.004" /><testcase classname="tests.test_v7_fit_engine" name="test_any_partial_backward_update_or_journal_failure_poisoned_no_cursor_advance_or_checkpoint[commit_journal]" time="0.021" /><testcase classname="tests.test_v7_fit_engine" name="test_wrong_batch_identity_does_not_forward_or_advance" time="0.003" /><testcase classname="tests.test_v7_fit_engine" name="test_changed_data_model_tokenizer_source_plan_fit_or_graph_binding_cannot_resume[data_admission_sha256]" time="0.026" /><testcase classname="tests.test_v7_fit_engine" name="test_changed_data_model_tokenizer_source_plan_fit_or_graph_binding_cannot_resume[fit_membership_sha256]" time="0.026" /><testcase classname="tests.test_v7_fit_engine" name="test_changed_data_model_tokenizer_source_plan_fit_or_graph_binding_cannot_resume[graph_node_sha256]" time="0.024" /><testcase classname="tests.test_v7_fit_engine" name="test_changed_data_model_tokenizer_source_plan_fit_or_graph_binding_cannot_resume[initial_model_sha256]" time="0.026" /><testcase classname="tests.test_v7_fit_engine" name="test_changed_data_model_tokenizer_source_plan_fit_or_graph_binding_cannot_resume[numerical_plan_sha256]" time="0.024" /><testcase classname="tests.test_v7_fit_engine" name="test_changed_data_model_tokenizer_source_plan_fit_or_graph_binding_cannot_resume[source_inventory_sha256]" time="0.024" /><testcase classname="tests.test_v7_fit_engine" name="test_changed_data_model_tokenizer_source_plan_fit_or_graph_binding_cannot_resume[tokenizer_sha256]" time="0.024" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[cursor]" time="0.054" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[counts]" time="0.051" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[window_counts]" time="0.051" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[shape]" time="0.052" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[nonfinite]" time="0.052" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[optimizer_order]" time="0.054" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[moments]" time="0.051" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[moment_step]" time="0.053" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[scheduler_epoch]" time="0.054" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[scheduler_config]" time="0.053" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[python_rng]" time="0.051" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[numpy_rng]" time="0.050" /><testcase classname="tests.test_v7_fit_engine" name="test_corrupt_complete_state_is_rejected_not_restarted[torch_rng]" time="0.059" /><testcase classname="tests.test_v7_fit_engine" name="test_parameter_group_order_change_and_schedule_change_are_not_a_new_fit_resume" time="0.026" /><testcase classname="tests.test_v7_fit_engine" name="test_snapshot_with_uncommitted_gradient_or_failed_engine_cannot_be_resumable" time="0.003" /><testcase classname="tests.test_v7_fit_engine" name="test_tiny_random_native_modernbert_resume_is_also_exact_not_only_authored_linear_model" time="0.004"><failure message="PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH">def test_tiny_random_native_modernbert_resume_is_also_exact_not_only_authored_linear_model():
+&gt;       continuous = make_engine(native=True); advance(continuous); expected = continuous.snapshot()
+
+tests/test_v7_fit_engine.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/v7_authored_training.py:46: in make_engine
+    from transformers import ModernBertConfig, ModernBertModel
+&lt;frozen importlib._bootstrap&gt;:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in &lt;module&gt;
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in &lt;module&gt;
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in &lt;module&gt;
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=16', '--write-fd=23']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+&gt;           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError</failure></testcase><testcase classname="tests.test_v7_fit_engine" name="test_unsupported_or_nonfresh_training_lifecycles_are_rejected[lambda_scheduler]" time="0.004" /><testcase classname="tests.test_v7_fit_engine" name="test_unsupported_or_nonfresh_training_lifecycles_are_rejected[used_optimizer]" time="0.022" /><testcase classname="tests.test_v7_fit_engine" name="test_unsupported_or_nonfresh_training_lifecycles_are_rejected[frozen]" time="0.003" /><testcase classname="tests.test_v7_fit_engine" name="test_unsupported_or_nonfresh_training_lifecycles_are_rejected[eval]" time="0.003" /><testcase classname="tests.test_v7_fit_engine" name="test_unsupported_or_nonfresh_training_lifecycles_are_rejected[fp64]" time="0.003" /><testcase classname="tests.test_v7_fit_engine" name="test_unsupported_or_nonfresh_training_lifecycles_are_rejected[missing_binding]" time="0.002" /><testcase classname="tests.test_v7_fit_engine" name="test_lifecycle_or_runtime_cannot_change_silently_midfit[parameter_order]" time="0.021" /><testcase classname="tests.test_v7_fit_engine" name="test_lifecycle_or_runtime_cannot_change_silently_midfit[loss_knob]" time="0.021" /><testcase classname="tests.test_v7_fit_engine" name="test_lifecycle_or_runtime_cannot_change_silently_midfit[runtime]" time="0.022" /><testcase classname="tests.test_v7_fit_engine" name="test_instance_scheduler_monkeypatch_is_invalid_state_and_rejected_before_any_optimizer_work" time="0.003" /><testcase classname="tests.test_v7_checkpoint" name="test_committed_checkpoint_safe_roundtrip_and_immutable_destination" time="0.084" /><testcase classname="tests.test_v7_checkpoint" name="test_separate_interpreter_resume_exact_parameters_moments_scheduler_rng_cursor_counts_and_history" time="3.786" /><testcase classname="tests.test_v7_checkpoint" name="test_corrupted_unpinned_or_aliased_checkpoint_fails_before_deserialization[wrong_manifest_sha]" time="0.033" /><testcase classname="tests.test_v7_checkpoint" name="test_corrupted_unpinned_or_aliased_checkpoint_fails_before_deserialization[wrong_state_sha]" time="0.031" /><testcase classname="tests.test_v7_checkpoint" name="test_corrupted_unpinned_or_aliased_checkpoint_fails_before_deserialization[wrong_size]" time="0.031" /><testcase classname="tests.test_v7_checkpoint" name="test_corrupted_unpinned_or_aliased_checkpoint_fails_before_deserialization[path_traversal]" time="0.029" /><testcase classname="tests.test_v7_checkpoint" name="test_corrupted_unpinned_or_aliased_checkpoint_fails_before_deserialization[absolute_path]" time="0.031" /><testcase classname="tests.test_v7_checkpoint" name="test_corrupted_unpinned_or_aliased_checkpoint_fails_before_deserialization[wrong_binding]" time="0.031" /><testcase classname="tests.test_v7_checkpoint" name="test_corrupted_unpinned_or_aliased_checkpoint_fails_before_deserialization[duplicate_key]" time="0.035" /><testcase classname="tests.test_v7_checkpoint" name="test_corrupted_unpinned_or_aliased_checkpoint_fails_before_deserialization[hardlink]" time="0.034" /><testcase classname="tests.test_v7_checkpoint" name="test_corrupted_unpinned_or_aliased_checkpoint_fails_before_deserialization[symlink]" time="0.034" /><testcase classname="tests.test_v7_checkpoint" name="test_partial_failed_write_preserves_diagnostics_has_no_manifest_and_aborts_engine" time="0.026" /><testcase classname="tests.test_v7_checkpoint" name="test_unsupported_pickle_global_never_falls_back_to_weights_only_false" time="0.039" /><testcase classname="tests.test_v7_checkpoint" name="test_authored_journal_is_fsynced_jsonl_and_rejects_nonfinite_before_append" time="0.002" /><testcase classname="tests.test_v7_runtime_continuation" name="test_explicit_handoff_preserves_ALL_state_but_strict_reader_still_rejects_changed_CPU" time="0.161" /><testcase classname="tests.test_v7_runtime_continuation" name="test_only_CPU_identity_capability_may_change_never_versions_bindings_or_numerical_plan[source]" time="0.004" /><testcase classname="tests.test_v7_runtime_continuation" name="test_only_CPU_identity_capability_may_change_never_versions_bindings_or_numerical_plan[loss]" time="0.004" /><testcase classname="tests.test_v7_runtime_continuation" name="test_only_CPU_identity_capability_may_change_never_versions_bindings_or_numerical_plan[schedule]" time="0.004" /><testcase classname="tests.test_v7_runtime_continuation" name="test_only_CPU_identity_capability_may_change_never_versions_bindings_or_numerical_plan[torch]" time="0.004" /><testcase classname="tests.test_v7_runtime_continuation" name="test_only_CPU_identity_capability_may_change_never_versions_bindings_or_numerical_plan[libc]" time="0.004" /><testcase classname="tests.test_v7_runtime_continuation" name="test_only_CPU_identity_capability_may_change_never_versions_bindings_or_numerical_plan[threads]" time="0.004" /><testcase classname="tests.test_v7_runtime_continuation" name="test_only_CPU_identity_capability_may_change_never_versions_bindings_or_numerical_plan[dtype]" time="0.004" /><testcase classname="tests.test_v7_runtime_continuation" name="test_only_CPU_identity_capability_may_change_never_versions_bindings_or_numerical_plan[determinism]" time="0.004" /><testcase classname="tests.test_v7_runtime_continuation" name="test_same_runtime_handoff_matches_uninterrupted_fit_every_state_and_RNG" time="0.211" /><testcase classname="tests.test_v7_runtime_continuation" name="test_bad_external_parent_pin_aborts_before_any_tensor_deserialization" time="0.029" /><testcase classname="tests.test_v7_runtime_continuation" name="test_state_digest_detects_optimizer_moment_scheduler_and_RNG_changes" time="0.050" /><testcase classname="tests.test_v7_runtime_continuation" name="test_tiny_authored_modernbert_driver_sections_use_one_schedule_and_exact_cursor" time="0.004"><failure message="PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_tiny_authored_modernbert_2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fd8bd9f5610&gt;
+
+    def test_tiny_authored_modernbert_driver_sections_use_one_schedule_and_exact_cursor(tmp_path,monkeypatch):
+        import torch
+&gt;       from transformers import ModernBertConfig,ModernBertModel
+
+tests/test_v7_runtime_continuation.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+&lt;frozen importlib._bootstrap&gt;:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in &lt;module&gt;
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in &lt;module&gt;
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in &lt;module&gt;
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=24', '--write-fd=27']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+&gt;           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError</failure></testcase><testcase classname="tests.test_v7_runtime_continuation" name="test_explicit_source_revision_and_CPU_dispatch_metadata_preserve_every_numerical_state" time="0.217" /><testcase classname="tests.test_v7_wave2" name="test_eight_profiles_share_full20k2e_CE_and_explicit5_to6_gold_epochs" time="0.001" /><testcase classname="tests.test_v7_wave2" name="test_arm_groups_do_not_hide_lexical_or_replace_stack_by_blend" time="0.000" /><testcase classname="tests.test_v7_wave2" name="test_gold_style_is_fitted_on_own_A_only_and_counterfactual_answers_remain_equal" time="0.200" /><testcase classname="tests.test_v7_wave2" name="test_style_excluded_ancestor_cannot_enter_as_an_implicit_donor" time="0.005" /><testcase classname="tests.test_v7_wave2" name="test_native_features_keep_label_free_geometry_and_lexical_ablation_has_no_DL" time="0.005" /><testcase classname="tests.test_v7_wave2" name="test_native_GBM_meta_fits_A_inner_predictions_and_no_outer_rows[True]" time="0.179" /><testcase classname="tests.test_v7_wave2" name="test_native_GBM_meta_fits_A_inner_predictions_and_no_outer_rows[False]" time="0.039" /><testcase classname="tests.test_v7_wave2" name="test_native_policy_C_only_unrestricted_is_separate_and_counts_are_contractual" time="0.054" /><testcase classname="tests.test_v7_wave2" name="test_pinned_predecessor_bytes_verified_before_any_JSON_parse" time="0.001" /><testcase classname="tests.test_v7_wave2" name="test_local_campaign_scope_refuses_before_api_or_payload[False]" time="0.001" /><testcase classname="tests.test_v7_wave2" name="test_local_campaign_scope_refuses_before_api_or_payload[True]" time="0.012" /><testcase classname="tests.test_v7_wave2" name="test_workflow_eight_way_parallelism_and_four_stateful_sections_not_eight_pretrains" time="0.048" /><testcase classname="tests.test_v7_wave2" name="test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again[None]" time="0.003" /><testcase classname="tests.test_v7_wave2" name="test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again[prefix]" time="0.003" /><testcase classname="tests.test_v7_wave2" name="test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again[focal-pretrain]" time="0.003" /><testcase classname="tests.test_v7_wave2" name="test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again[wrong-model-bytes]" time="0.003" /><testcase classname="tests.test_v7_wave2" name="test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again[gold-style-common]" time="0.003" /><testcase classname="tests.test_v7_wave2" name="test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again[empty-handoffs]" time="0.003" /><testcase classname="tests.test_v7_wave2" name="test_full_shared_receipt_is_required_and_consumers_never_fit_synthetic_again[restarted-cursor]" time="0.003" /><testcase classname="tests.test_v7_wave2" name="test_complete_authored_score_to_C_policy_to_T_diagnostics_keeps_all26_arms_and_T_out" time="0.203" /><testcase classname="tests.test_v7_wave2" name="test_reduced_fragment_counts_from_predicting_nothing_are_not_quality_success" time="0.001" /><testcase classname="tests.test_v7_wave2" name="test_report_keeps_GBM_anchor_separate_and_stacking_first_with_quantile_FP_table" time="0.002" /><testcase classname="tests.test_v7_wave2_handoff_diagnostic" name="test_trace_publication_is_known_constant_only_not_arbitrary_private_message" time="0.288" /><testcase classname="tests.test_v7_wave2_handoff_diagnostic" name="test_only_exact_bounded_zip_member_is_decoded" time="0.002" /><testcase classname="tests.test_v7_wave2_handoff_diagnostic" name="test_inspector_local_scope_refuses_before_API_checkpoint_or_corpus_read" time="0.006" /><testcase classname="tests.test_v7_wave2_recovery" name="test_only_dynamic_corroborated_CPU_dispatch_line_is_normalized_not_compiler_or_versions" time="0.001" /><testcase classname="tests.test_v7_wave2_recovery" name="test_no_implicit_source_adaptation_and_no_data_loss_or_schedule_waiver" time="0.001" /><testcase classname="tests.test_v7_wave2_recovery" name="test_source_compatibility_masks_only_exact_admission_shim_not_training_or_resume_internals" time="0.006" /><testcase classname="tests.test_v7_wave2_recovery" name="test_recovery_local_scope_refuses_before_API_or_any_campaign_IO" time="0.001" /><testcase classname="tests.test_v7_wave2_recovery" name="test_separate_full_dependency_code_gate_requires_exact_source_and_precedes_recovery[None]" time="0.000" /><testcase classname="tests.test_v7_wave2_recovery" name="test_separate_full_dependency_code_gate_requires_exact_source_and_precedes_recovery[old-source]" time="0.000" /><testcase classname="tests.test_v7_wave2_recovery" name="test_separate_full_dependency_code_gate_requires_exact_source_and_precedes_recovery[not-finished]" time="0.000" /><testcase classname="tests.test_v7_wave2_recovery" name="test_separate_full_dependency_code_gate_requires_exact_source_and_precedes_recovery[failure]" time="0.000" /><testcase classname="tests.test_v7_wave2_recovery" name="test_separate_full_dependency_code_gate_requires_exact_source_and_precedes_recovery[rerun]" time="0.000" /><testcase classname="tests.test_v7_wave2_recovery" name="test_separate_full_dependency_code_gate_requires_exact_source_and_precedes_recovery[duplicate]" time="0.000" /><testcase classname="tests.test_v7_wave2_recovery" name="test_separate_full_dependency_code_gate_requires_exact_source_and_precedes_recovery[after-dispatch]" time="0.000" /><testcase classname="tests.test_v7_wave2_recovery" name="test_original_archive_report_and_public_canonical_transport_need_content_not_reserialized_byte_equality" time="0.001" /><testcase classname="tests.test_v7_goldstyle_histogram" name="test_explicit_histogram_quotas_exact_lengths_and_both_error_scales_are_admission_criteria" time="0.274" /><testcase classname="tests.test_v7_goldstyle_histogram" name="test_no_global_C_T_or_outer_A_statistics_can_leak_into_an_inner_A_profile" time="0.083" /><testcase classname="tests.test_v7_goldstyle_histogram" name="test_target_criteria_reject_a_short_only_corpus_instead_of_claiming_long_goldstyle" time="0.141" /><testcase classname="tests.test_v7_goldstyle_histogram" name="test_independent_truth_check_rejects_supported_fake_error_and_wrong_counterfactual" time="0.057" /><testcase classname="tests.test_v7_goldstyle_histogram" name="test_quantiles_are_exactly_aggregatable_with_empty_and_extreme_lengths" time="0.001" /><testcase classname="tests.test_v7_goldstyle_histogram" name="test_word_touch_vs_contract_endpoints_are_not_conflated_in_fragment_diagnostics" time="0.000" /><testcase classname="tests.test_v7_clause_decoding" name="test_clause_scale_merge_reduces_authored_fragmentation_but_short_candidate_remains" time="0.001" /><testcase classname="tests.test_v7_clause_decoding" name="test_explicit_scopes_control_comma_sentence_and_paragraph_crossings" time="0.001" /><testcase classname="tests.test_v7_clause_decoding" name="test_input_only_sentence_expansion_keeps_unicode_and_honors_A_size_guard" time="0.001" /><testcase classname="tests.test_v7_clause_decoding" name="test_A_grid_uses_no_T_statistics_and_optimized_C_grid_matches_exact_decoder" time="0.017" /><testcase classname="tests.test_v7_clause_decoding" name="test_native_candidates_can_expand_merge_then_apply_clause_minimum" time="0.001" /><testcase classname="tests.test_v7_clause_decoding" name="test_no_silent_scope_or_bounds_fallback[bad0]" time="0.001" /><testcase classname="tests.test_v7_clause_decoding" name="test_no_silent_scope_or_bounds_fallback[bad1]" time="0.002" /><testcase classname="tests.test_v7_clause_decoding" name="test_no_silent_scope_or_bounds_fallback[bad2]" time="0.001" /><testcase classname="tests.test_v7_clause_decoding" name="test_no_silent_scope_or_bounds_fallback[bad3]" time="0.001" /><testcase classname="tests.test_v7_clause_decoding" name="test_no_silent_scope_or_bounds_fallback[bad4]" time="0.001" /></testsuite></testsuites>

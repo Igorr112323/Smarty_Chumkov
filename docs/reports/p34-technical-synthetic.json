@@ -1,0 +1,149 @@
+{
+  "package_root": "/tmp/p32-package/spanver",
+  "backend": "shipped lexical + optional model; no new fits",
+  "python": "3.11.2",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "cpu_count": 2,
+  "torch": "2.2.2+cu121",
+  "transformers": "4.44.2",
+  "workload": "repetitive synthetic equal-length answer and document; separate process per scenario; timing begins after Python imports but before first verification; 5 warm except 2M=1; single CPU thread",
+  "rows": [
+    {
+      "backend": "lexical",
+      "answer_chars": 1000,
+      "document_chars": 1000,
+      "cold_seconds": 0.03606645200000003,
+      "warm_samples_seconds": [
+        0.014132996999933312,
+        0.013731140000004416,
+        0.013607995000029405,
+        0.013561815000002753,
+        0.013591916999985187
+      ],
+      "warm_median_seconds": 0.013607995000029405,
+      "warm_max_seconds": 0.014132996999933312,
+      "spans": 0
+    },
+    {
+      "backend": "lexical",
+      "answer_chars": 50000,
+      "document_chars": 50000,
+      "cold_seconds": 0.1304743769999277,
+      "warm_samples_seconds": [
+        0.0906871439999577,
+        0.09133383999994749,
+        0.09027821300003325,
+        0.10386121199996978,
+        0.12779424600000766
+      ],
+      "warm_median_seconds": 0.09133383999994749,
+      "warm_max_seconds": 0.12779424600000766,
+      "spans": 0
+    },
+    {
+      "backend": "lexical",
+      "answer_chars": 2000000,
+      "document_chars": 2000000,
+      "cold_seconds": 4.059187863000034,
+      "warm_samples_seconds": [
+        3.8602160100000447
+      ],
+      "warm_median_seconds": 3.8602160100000447,
+      "warm_max_seconds": 3.8602160100000447,
+      "spans": 0
+    },
+    {
+      "backend": "model",
+      "answer_chars": 1000,
+      "document_chars": 1000,
+      "cold_seconds": 2.7547375369999827,
+      "warm_samples_seconds": [
+        0.05610854299993662,
+        0.05837552399998458,
+        0.056290787000079945,
+        0.052428329999997914,
+        0.06007527599990681
+      ],
+      "warm_median_seconds": 0.056290787000079945,
+      "warm_max_seconds": 0.06007527599990681,
+      "spans": 0
+    },
+    {
+      "backend": "model",
+      "answer_chars": 50000,
+      "document_chars": 50000,
+      "cold_seconds": 2.15683676499998,
+      "warm_samples_seconds": [
+        0.3350162230000251,
+        0.43263059299999895,
+        0.3964791729999888,
+        0.38951220399997055,
+        0.3254975849999937
+      ],
+      "warm_median_seconds": 0.38951220399997055,
+      "warm_max_seconds": 0.43263059299999895,
+      "spans": 0
+    },
+    {
+      "backend": "model",
+      "answer_chars": 2000000,
+      "document_chars": 2000000,
+      "cold_seconds": 11.904403138999896,
+      "warm_samples_seconds": [
+        10.107543128999964
+      ],
+      "warm_median_seconds": 10.107543128999964,
+      "warm_max_seconds": 10.107543128999964,
+      "spans": 0
+    }
+  ],
+  "smoke": {
+    "cli_returncode": 0,
+    "cli_valid": true,
+    "health_status": 200,
+    "health": {
+      "status": "ok",
+      "service": "spanver"
+    },
+    "web_status": 200,
+    "html_page": true,
+    "verify_status": 200,
+    "http_cli_spans_agree": true,
+    "http_cli_share_agree": true,
+    "browser_interaction_tested": false
+  },
+  "source_mixture": [
+    {
+      "target": 0.0,
+      "raw": 0.0,
+      "ai_share": 0.0,
+      "error": 0.0
+    },
+    {
+      "target": 0.25,
+      "raw": 0.25,
+      "ai_share": 0.25,
+      "error": 0.0
+    },
+    {
+      "target": 0.5,
+      "raw": 0.5,
+      "ai_share": 0.5,
+      "error": 0.0
+    },
+    {
+      "target": 0.75,
+      "raw": 0.75,
+      "ai_share": 0.75,
+      "error": 0.0
+    },
+    {
+      "target": 1.0,
+      "raw": 1.0,
+      "ai_share": 1.0,
+      "error": 0.0
+    }
+  ],
+  "mixture_truth": "script-defined sentence source, not human/AI authorship",
+  "new_fit": false
+}

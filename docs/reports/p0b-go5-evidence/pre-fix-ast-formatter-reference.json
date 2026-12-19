@@ -1,0 +1,25 @@
+{
+  "schema": "p0b-go5-prechange-first-cause-reference-v1",
+  "genuine_CI_run": 49411037555,
+  "genuine_failed_jobs": [
+    152086415149,
+    152086415297
+  ],
+  "published_source": "8156061eb1edcc6ed3b7b94e24d2804a5d45a5f0",
+  "source_unchanged_sha256": "4d866f43e8486b65fa76ea27ad58dd0441391f9c181d6b0e1e232780e714f71a",
+  "reference": "https://github.com/python/cpython/blob/v3.10.22/Lib/ast.py",
+  "reference_sha256": "2bacf018a141dd55b5ab20e4e2cc39ca7390b26f06948f8a8cb6edbedc292829",
+  "execution_kind": "CPython3.10.22 stdlib AST formatter under localPython3.11, NOT a Python3.10 interpreter execution",
+  "local_Python310": "NOT_RUN_LOCAL / delegated_to_PR_matrix",
+  "Python310_unparse_calibration_line": "calibration = {pid for (pid, f) in outer.items() if f == (fold + 1) % 5}",
+  "Python311_unparse_calibration_line": "calibration = {pid for pid, f in outer.items() if f == (fold + 1) % 5}",
+  "old_substring_guard_310": false,
+  "old_substring_guard_311": true,
+  "assignment_AST_semantically_identical": true,
+  "source_only_310_formatter_reproduced_original_failure": {
+    "function": "source_facts",
+    "line": 106,
+    "exception": "AssertionError"
+  },
+  "source_only_current311_formatter_all_static_checks_pass": true
+}

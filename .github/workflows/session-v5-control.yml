@@ -1,0 +1,66 @@
+name: single-frozen-v5-candidate-control
+on:
+  workflow_call:
+    inputs:
+      source_run:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  control:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -r requirements-paired.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+          name: exact-compiled-runtime-repair
+          path: out/frozen-artifact
+      - name: Full mechanical regressions before the single blind read
+        run: |
+          # Skip semantic inference and collection of that module. Other existing
+          # unit tests check fixture structure/reachability, not candidate outcomes.
+          python -m pytest -q -m 'not semantic' --ignore=tests/test_semantic_acceptance.py --junitxml=out/session-v5-control/unit.xml
+          python tools/summarize_feature_tests.py --junit out/session-v5-control/unit.xml --out out/session-v5-control/feature-semantics.json
+      - name: Freeze/source/head/bundle/val/package/offline guards then ONE aggregate-only semantic32
+        env:
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: >-
+          python tools/control_session_v5.py --freeze data/model_session_v5_freeze.json
+          --artifact-directory out/frozen-artifact --artifact-run "$SOURCE_RUN"
+      - name: Publish aggregate control only, no case outcomes/texts
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/session-v5-control --publish-issue 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: session-v5-frozen-control
+          path: out/session-v5-control/
+          retention-days: 90
+          if-no-files-found: error

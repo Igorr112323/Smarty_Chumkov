@@ -1,0 +1,577 @@
+{
+  "schema": "stage1-complete-requirements-registry-v1",
+  "claim": "scope-bound evidence matrix, not a closure of all requirements",
+  "items": [
+    {
+      "id": "ТЗ1",
+      "requirement": "Локальный CPU/offline модуль; stdlib lexical core",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Историческая offline CLI поставка; не переносится на исследовательские модели автоматически.",
+      "evidence_sources": [
+        "v5_control"
+      ],
+      "issue": null
+    },
+    {
+      "id": "ТЗ2",
+      "requirement": "spans/ai_share/meta, inclusive Unicode offsets, допустимые типы",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Контракт runtime и authored regressions; type schema не означает type accuracy.",
+      "evidence_sources": [
+        "v5_control",
+        "data"
+      ],
+      "issue": null
+    },
+    {
+      "id": "ТЗ3",
+      "requirement": "Пять честных per-token признаков и meaning tests",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Три transformer-derived + два lexical канала; не доказан отдельный causal gain каждого.",
+      "evidence_sources": [
+        "v5_repair",
+        "phaseS"
+      ],
+      "issue": null
+    },
+    {
+      "id": "ТЗ4",
+      "requirement": "Доля участия ИИ [0;1], калибровка шагом .25",
+      "status": "CLOSED SCOPED",
+      "scope_and_remaining": "Принятое #15: synthetic source-mixture estimator, не детектор реального авторства; model-specific вариант не поставлен.",
+      "evidence_sources": [
+        "gate31"
+      ],
+      "issue": 15
+    },
+    {
+      "id": "ТЗ5",
+      "requirement": "P/R/F1/FPR на раздельных уровнях; IoU≥.5",
+      "status": "IMPLEMENTED / SCOPED",
+      "scope_and_remaining": "Span TN/FPR=null; token/pair-existence/finite-candidate denominators отдельны; метод не доказывает качество.",
+      "evidence_sources": [
+        "final_val",
+        "final_stack"
+      ],
+      "issue": null
+    },
+    {
+      "id": "ТЗ6",
+      "requirement": "Span F1≥.50 и tokenFPR≤.40 на финальном тесте",
+      "status": "FAIL / NOT ACCEPTED",
+      "scope_and_remaining": "Финальный reused VAL V6 не прошёл обе point цели; held этой кампании не измерен. Pair F1 не заменяет span F1.",
+      "evidence_sources": [
+        "final_val"
+      ],
+      "issue": null
+    },
+    {
+      "id": "ТЗ7",
+      "requirement": "Скорость 1k/50k/2M и отдельный cold50k",
+      "status": "FAIL",
+      "scope_and_remaining": "Все исходные и дополнительные gates сохранены; известны warm1k/cold50k FAIL. V6/современным моделям timing старого bundle не присвоен.",
+      "evidence_sources": [
+        "v5_repair"
+      ],
+      "issue": null
+    },
+    {
+      "id": "ТЗ8",
+      "requirement": "CLI, HTTP, локальный веб",
+      "status": "PARTIAL",
+      "scope_and_remaining": "CLI и API имеют scoped evidence; исходный browser CSP harness failure не закрыт diagnostic green.",
+      "evidence_sources": [
+        "v5_control",
+        "browser"
+      ],
+      "issue": null
+    },
+    {
+      "id": "ТЗ9",
+      "requirement": "Малый детерминированный source ZIP; отдельные веса и Windows EXE",
+      "status": "PARTIAL / AWAITS PERMISSIONS",
+      "scope_and_remaining": "Исторический ZIP/CLI подтверждены; #25 ждёт permissions,403 не повторяется; совокупная release acceptance не пройдена.",
+      "evidence_sources": [
+        "v5_control",
+        "release"
+      ],
+      "issue": 25
+    },
+    {
+      "id": "Э1",
+      "requirement": "Материалы этапа1/НТО, методика и 50+ измеренных конфигураций",
+      "status": "REPORTING CI",
+      "scope_and_remaining": "Сводный каталог scoped по протоколам, без подсчёта exact refits как новых опытов. Не удостоверяет антиплагиат ≥80%.",
+      "evidence_sources": [
+        "phaseS",
+        "curriculum",
+        "oof",
+        "contract",
+        "qc",
+        "final_silver",
+        "final_stack"
+      ],
+      "issue": null
+    },
+    {
+      "id": "Э2",
+      "requirement": "Современные русские encoders2025–2026, max2–3; +.005 OOF",
+      "status": "PENDING LIMITED TRACK",
+      "scope_and_remaining": "Только один ограниченный трек; не заменён старым rubert-tiny2/ruBERT-base и не разрешает VAL tuning.",
+      "evidence_sources": [
+        "modern"
+      ],
+      "issue": null
+    },
+    {
+      "id": "Э3",
+      "requirement": "Реальный budget530MB int8 inference weights",
+      "status": "PENDING ARTIFACT CHECK",
+      "scope_and_remaining": "Считаются реальные bytes экспортированных весов, float embeddings/norms раскрываются; не parameter-count estimate и не RAM.",
+      "evidence_sources": [
+        "modern"
+      ],
+      "issue": null
+    },
+    {
+      "id": "M1",
+      "requirement": "Span F1≥.55",
+      "status": "FAIL / HELD NOT MEASURED",
+      "scope_and_remaining": "V6 final VAL ниже цели; independent held acceptance отсутствует.",
+      "evidence_sources": [
+        "final_val"
+      ],
+      "issue": 8
+    },
+    {
+      "id": "M2",
+      "requirement": "Token F1≥.58",
+      "status": "NOT ACCEPTED",
+      "scope_and_remaining": "Исторические VAL PASS не закрывают held и не переносятся на V6.",
+      "evidence_sources": [
+        "v5_control",
+        "final_val"
+      ],
+      "issue": 9
+    },
+    {
+      "id": "M3",
+      "requirement": "Pair-existence F1≥.65",
+      "status": "NOT ACCEPTED",
+      "scope_and_remaining": "Используется pair-existence, не legacy pair; held acceptance отсутствует.",
+      "evidence_sources": [
+        "v5_control",
+        "final_val"
+      ],
+      "issue": 10
+    },
+    {
+      "id": "M4",
+      "requirement": "Token FPR≤.35",
+      "status": "FAIL / HELD NOT MEASURED",
+      "scope_and_remaining": "Новый final VAL V6 выше лимита; прежние scoped VAL points отдельно.",
+      "evidence_sources": [
+        "final_val",
+        "v5_control"
+      ],
+      "issue": 11
+    },
+    {
+      "id": "M5",
+      "requirement": "Pair-existence FPR≤.30",
+      "status": "NOT ACCEPTED",
+      "scope_and_remaining": "Не закрывается низким finite-candidate FPR или старым lexical point.",
+      "evidence_sources": [
+        "final_val",
+        "v5_control"
+      ],
+      "issue": 12
+    },
+    {
+      "id": "M6",
+      "requirement": "Finite fragment-candidate FPR≤.20",
+      "status": "SCOPED DEVELOPMENT",
+      "scope_and_remaining": "Конечный audit-candidates-v1 universe; не span FPR и не held acceptance.",
+      "evidence_sources": [
+        "final_val",
+        "v5_control"
+      ],
+      "issue": 13
+    },
+    {
+      "id": "M7",
+      "requirement": "Authored semantic32/32",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Исторический frozen control; не human corpus quality и не повторён для V6/нового encoder.",
+      "evidence_sources": [
+        "v5_control"
+      ],
+      "issue": 14
+    },
+    {
+      "id": "M8",
+      "requirement": "AI-share max/LOO error≤.15/.15",
+      "status": "CLOSED SCOPED",
+      "scope_and_remaining": "Принятое закрытие #15 сохраняется; только обозначенный synthetic mixture scope.",
+      "evidence_sources": [
+        "gate31"
+      ],
+      "issue": 15
+    },
+    {
+      "id": "M9",
+      "requirement": "Пять per-token features + meaning tests",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Смысл и equality подтверждены для указанного extractor/bundle, не будущих weights.",
+      "evidence_sources": [
+        "v5_repair",
+        "phaseS"
+      ],
+      "issue": 16
+    },
+    {
+      "id": "M10",
+      "requirement": "Warm1k≤.025с (дополнительно≤.03с)",
+      "status": "FAIL",
+      "scope_and_remaining": "Worst-sample model timing остаётся красным; init-only не оправдывает warm failure.",
+      "evidence_sources": [
+        "v5_repair"
+      ],
+      "issue": 17
+    },
+    {
+      "id": "M11",
+      "requirement": "Warm50k≤.8с (дополнительно≤1с); cold50k≤1с отдельно",
+      "status": "PARTIAL / COLD FAIL",
+      "scope_and_remaining": "Старые warm PASS не закрывают cold; никакого переноса загрузки за timer.",
+      "evidence_sources": [
+        "v5_repair"
+      ],
+      "issue": 18
+    },
+    {
+      "id": "M12",
+      "requirement": "Все 2M сценарии≤45с (дополнительно≤60с)",
+      "status": "SCOPED PASS / NOT REQUALIFIED",
+      "scope_and_remaining": "Повторяющийся fixture; не worst-case bound для любого текста и не timing нового stack.",
+      "evidence_sources": [
+        "v5_repair"
+      ],
+      "issue": 19
+    },
+    {
+      "id": "M13",
+      "requirement": "Document/answer 2M boundary, +1→4xx",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Механические API regressions указанного runtime; не новое испытание текущего HEAD.",
+      "evidence_sources": [
+        "gate31"
+      ],
+      "issue": 20
+    },
+    {
+      "id": "M14",
+      "requirement": "Wrong-type/malformed HTTP→controlled4xx",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Исторические регрессии; сетевой bind/CSP и совместная приёмка остаются отдельными.",
+      "evidence_sources": [
+        "gate31"
+      ],
+      "issue": 21
+    },
+    {
+      "id": "M15",
+      "requirement": "Монотонная confidence, без legacy threshold .98",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Matching runtime calibration; не ECE/held coverage/AI-authorship guarantee.",
+      "evidence_sources": [
+        "gate31"
+      ],
+      "issue": 22
+    },
+    {
+      "id": "M16",
+      "requirement": "ZIP≤600000B, deterministic SHA/pin и retrain chain",
+      "status": "PARTIAL",
+      "scope_and_remaining": "Исторический ZIP/offline delivery PASS; новые research fits не поставлены.",
+      "evidence_sources": [
+        "v5_control"
+      ],
+      "issue": 23
+    },
+    {
+      "id": "M17",
+      "requirement": "Head и clean/offline model CLI в поставке",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Указанный historical head/bundle, не V6/новые encoders; общий quality gate не закрыт.",
+      "evidence_sources": [
+        "v5_control"
+      ],
+      "issue": 24
+    },
+    {
+      "id": "M18",
+      "requirement": "Windows EXE≤9000000B, deterministic smoke, публикация",
+      "status": "ЖДЁТ PERMISSIONS",
+      "scope_and_remaining": "Сборка lexical preview ранее подтверждена;403 hold, публикация/ретрай не выполнялись.",
+      "evidence_sources": [
+        "release"
+      ],
+      "issue": 25
+    },
+    {
+      "id": "M19",
+      "requirement": "Strict QC и disjoint frozen data",
+      "status": "CLOSED STRUCTURAL",
+      "scope_and_remaining": "Принятое #26 сохраняется. Не тотальная human semantic verification и не отсутствие всей pretraining exposure.",
+      "evidence_sources": [
+        "data",
+        "qc"
+      ],
+      "issue": 26
+    },
+    {
+      "id": "M20",
+      "requirement": "README/STATUS/compliance: каждый quantitative claim из CI",
+      "status": "CI-GENERATED SNAPSHOT",
+      "scope_and_remaining": "Генератор сводит scoped evidence и явно оставляет незакрытое; не удостоверяет автоматически все исторические docs.",
+      "evidence_sources": [
+        "curve",
+        "final_val",
+        "v5_control"
+      ],
+      "issue": 27
+    },
+    {
+      "id": "D1",
+      "requirement": "Детектор не пропускает очевидную ложь",
+      "status": "PARTIAL",
+      "scope_and_remaining": "Исторический authored semantic PASS не доказывает corpus качество; V6 отрицателен.",
+      "evidence_sources": [
+        "v5_control",
+        "final_val"
+      ],
+      "issue": 28
+    },
+    {
+      "id": "D2",
+      "requirement": "span.text/inclusive bounds",
+      "status": "CLOSED STRUCTURAL / LIMITED",
+      "scope_and_remaining": "QC принят; исторические unresolved source strings не объявляются исправленными догадкой.",
+      "evidence_sources": [
+        "data",
+        "qc"
+      ],
+      "issue": 29
+    },
+    {
+      "id": "D3",
+      "requirement": "TRAIN/held leakage",
+      "status": "SCOPED ISOLATION",
+      "scope_and_remaining": "Известные источники/parents/donors исключены; incomplete lineage удалена, upstream exposure неизвестна.",
+      "evidence_sources": [
+        "contract",
+        "final_silver"
+      ],
+      "issue": 30
+    },
+    {
+      "id": "D4",
+      "requirement": "doc_overlap/uncertainty semantics",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Meaning fixtures/parity, а не доказанный downstream feature gain.",
+      "evidence_sources": [
+        "phaseS",
+        "v5_repair"
+      ],
+      "issue": 31
+    },
+    {
+      "id": "D5",
+      "requirement": "Model head/CLI availability",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "См. M17; research model не подменяет поставленный bundle.",
+      "evidence_sources": [
+        "v5_control"
+      ],
+      "issue": 32
+    },
+    {
+      "id": "D6",
+      "requirement": "Legacy confidence floor",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "См. M15; risk и confidence различаются.",
+      "evidence_sources": [
+        "gate31"
+      ],
+      "issue": 33
+    },
+    {
+      "id": "D7",
+      "requirement": "Batching/tokenization reuse",
+      "status": "IMPLEMENTED / SPEED FAIL",
+      "scope_and_remaining": "Exact batching/request-local reuse проверены; скорость всё равно FAIL.",
+      "evidence_sources": [
+        "v5_repair"
+      ],
+      "issue": 34
+    },
+    {
+      "id": "D8",
+      "requirement": "HTTP limits/type/bind",
+      "status": "PARTIAL",
+      "scope_and_remaining": "API scoped regressions есть; общий browser harness defect открыт.",
+      "evidence_sources": [
+        "gate31",
+        "browser"
+      ],
+      "issue": 35
+    },
+    {
+      "id": "D9",
+      "requirement": "Offline/safe weights loader",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Network-denied CLI; для нового encoder отдельный int8/offline preflight.",
+      "evidence_sources": [
+        "v5_control",
+        "modern"
+      ],
+      "issue": 36
+    },
+    {
+      "id": "D10",
+      "requirement": "Package pin/retrain chain",
+      "status": "PARTIAL",
+      "scope_and_remaining": "Historical package SHA существует; текущая research цепочка не продвинута.",
+      "evidence_sources": [
+        "v5_control"
+      ],
+      "issue": 37
+    },
+    {
+      "id": "D11",
+      "requirement": "Устаревшие README/STATUS/compliance",
+      "status": "CI-GENERATED SNAPSHOT",
+      "scope_and_remaining": "Старый held/pair-based partial claim не используется как современная приёмка.",
+      "evidence_sources": [
+        "final_val",
+        "curve"
+      ],
+      "issue": 38
+    },
+    {
+      "id": "D12",
+      "requirement": "Threshold sweep/clean pytest collection",
+      "status": "SCOPED / NOT GLOBAL PASS",
+      "scope_and_remaining": "Free selector исправлен; mechanical passes не стирают browser failure и FAIL качества.",
+      "evidence_sources": [
+        "contract",
+        "browser"
+      ],
+      "issue": 39
+    },
+    {
+      "id": "I1",
+      "requirement": "Frozen evaluator/protocol",
+      "status": "IMPLEMENTED",
+      "scope_and_remaining": "Evaluator1.0.0 и исходные gates сохранены.",
+      "evidence_sources": [
+        "final_val"
+      ],
+      "issue": 40
+    },
+    {
+      "id": "I2",
+      "requirement": "clean/full Python3.10/3.11 CI",
+      "status": "SCOPED",
+      "scope_and_remaining": "Старые mechanical receipts; новый общий PR green не заявляется.",
+      "evidence_sources": [
+        "contract",
+        "browser"
+      ],
+      "issue": 41
+    },
+    {
+      "id": "I3",
+      "requirement": "32 semantic fixtures",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Отдельный historical frozen control, не quality corpus.",
+      "evidence_sources": [
+        "v5_control"
+      ],
+      "issue": 42
+    },
+    {
+      "id": "I4",
+      "requirement": "TRAIN/VAL и отдельный protected acceptance",
+      "status": "IMPLEMENTED / HELD CLOSED",
+      "scope_and_remaining": "Held запускается только по новой явной команде пользователя, не этим отчётом.",
+      "evidence_sources": [
+        "final_val"
+      ],
+      "issue": 43
+    },
+    {
+      "id": "I5",
+      "requirement": "End-to-end benchmark scenarios",
+      "status": "IMPLEMENTED / FAIL OPEN",
+      "scope_and_remaining": "Методика и samples сохранены, численные gates не ослаблены.",
+      "evidence_sources": [
+        "v5_repair"
+      ],
+      "issue": 44
+    },
+    {
+      "id": "I6",
+      "requirement": "Детерминированный ZIP и SHA",
+      "status": "SCOPED PASS",
+      "scope_and_remaining": "Не тот же объект, что model weights или полный Release.",
+      "evidence_sources": [
+        "v5_control"
+      ],
+      "issue": 45
+    },
+    {
+      "id": "I7",
+      "requirement": "Windows offline build/smoke",
+      "status": "PARTIAL / AWAITS PERMISSIONS",
+      "scope_and_remaining": "Сборка не означает разрешения публикации.",
+      "evidence_sources": [
+        "release"
+      ],
+      "issue": 46
+    },
+    {
+      "id": "I8",
+      "requirement": "Actions-only dashboard/STATUS",
+      "status": "PARTIAL",
+      "scope_and_remaining": "Данный отчётный snapshot генерируется CI; Pages/default-branch deployment не выполняется.",
+      "evidence_sources": [
+        "curve",
+        "final_val"
+      ],
+      "issue": 47
+    },
+    {
+      "id": "I9",
+      "requirement": "Projects workflow",
+      "status": "NOT VERIFIED",
+      "scope_and_remaining": "Отчётная матрица не заменяет актуальный аудит Projects board; изменение board не выполнялось.",
+      "evidence_sources": [
+        "gate31"
+      ],
+      "issue": 48
+    },
+    {
+      "id": "I10",
+      "requirement": "Версионированный полный Release/SHA256SUMS",
+      "status": "BLOCKED / NOT PUBLISHED",
+      "scope_and_remaining": "#25 permissions и совокупные gates остаются блокерами; tag/assets не изменяются.",
+      "evidence_sources": [
+        "release",
+        "v5_control"
+      ],
+      "issue": 49
+    }
+  ]
+}

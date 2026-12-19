@@ -1,0 +1,59 @@
+name: encoder-adapter-experiment
+on:
+  workflow_call:
+    inputs:
+      feature_run:
+        type: string
+        default: '47240687476'
+permissions:
+  contents: read
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  adapter:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-train-head.txt
+      - run: python tools/assemble_weights.py weights/rubert-tiny2 models/rubert-tiny2
+      - run: python tools/freeze_data.py --fingerprints data/protected_fingerprints.json --out out/data
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.feature_run || '47240687476' }}
+          name: model-head-candidate
+          path: out/reused-head
+      - name: Task-adapter train-only fits in two independent processes, then val/development comparison
+        run: python tools/ci_command.py --output out/adapter/adapter-runner.json -- python tools/train_encoder_adapter.py --feature-cache out/reused-head
+      - name: Actual runtime recheck and blind semantic ONLY after parameters are frozen
+        run: python tools/ci_command.py --output out/adapter/adapter-eval-runner.json -- python tools/evaluate_encoder_adapter.py
+      - name: Public positive OR negative experiment result
+        if: always()
+        run: python tools/annotate_evidence.py --directory out/adapter --publish-issue 24
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encoder-adapter-experiment
+          path: out/adapter/
+          if-no-files-found: error
+          retention-days: 90

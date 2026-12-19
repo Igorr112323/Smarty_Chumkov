@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: MIT
+# Next-wave successor only. NEVER redispatch final wave6 or the product sweep.
+name: V7 wave7 actual saved-prediction error navigation
+run-name: V7 wave7 automatic saved-prediction error navigation / no replay or VAL
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v7-wave7-error-navigation.yml]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  PYTHONDONTWRITEBYTECODE: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+concurrency:
+  group: v7-wave7-saved-prediction-error-navigation-one
+  cancel-in-progress: false
+jobs:
+  registration_only:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    steps:
+      - run: echo 'Registration only. No data or model access, no science on push.'
+  error_navigation:
+    # No needs: transitive failures in the CLOSED predecessor cannot skip this.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - name: Bind separately committed next-wave read-only plan
+        run: echo "SPANVER_WAVE7_AUDIT_PLAN_SHA256=$(sha256sum data/v7_wave7_error_navigation_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: Reject replay, changed frozen pins or closed-data access BEFORE payload IO
+        run: python tools/v7_wave7_error_navigation.py --guard
+      - run: python -m pip install -r requirements-v7-product-sweep.txt
+      - name: Authored audit, exact terminal evidence and source-binding regressions
+        run: python -m pytest -q tests/test_v7_wave7_error_navigation.py tests/test_v7_wave6_finish.py tests/test_v7_next_product_sweep.py --junitxml=out/v7-wave7-error-navigation/unit.xml
+      - name: Actual original FULL5 error classes from saved scores and original policies only
+        run: python tools/v7_wave7_error_navigation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave7-actual-error-navigation
+          path: out/v7-wave7-error-navigation/uploads/v7-wave7-actual-error-navigation/
+          retention-days: 90
+          compression-level: 1
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-wave7-error-navigation-native-raw
+          path: out/v7-wave7-error-navigation/
+          retention-days: 90
+          compression-level: 1
+          if-no-files-found: warn

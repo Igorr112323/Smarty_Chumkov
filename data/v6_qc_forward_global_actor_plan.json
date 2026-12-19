@@ -1,0 +1,24 @@
+{
+  "schema": "v6-QC-global-actor-route-only-plan-v1",
+  "before": "GET /repos/Igorr112323/Smarty_Chumkov/user ->404",
+  "after": "GET /user, unchanged dispatch-actor equality",
+  "reason": "The frozen repository-scoped api helper incorrectly prefixes the global authenticated-user endpoint; local forwarding failed before scratch/private-key read or response, while the original same one-shot CI recipient remains live",
+  "formal_rule": "Only literal user endpoint uses gh api user; every repository route and the original actor/bot/run/head/plan/nonce/expiry/crypto/header/allowlist checks are unchanged",
+  "active_preflight_continued_not_retried": 47568258964,
+  "initial_local_forwarding_command_exit_code": 1,
+  "initial_local_private_key_read": false,
+  "initial_local_keys_unwrapped_or_forwarded": false,
+  "CI_redispatch_authorized": false,
+  "crypto_or_numerical_changes_authorized": false,
+  "original_source_and_completion_plan_modified": false,
+  "source_labels_or_VAL_or_held_access_authorized": false,
+  "files_sha256": {
+    "tools/qc_forward_global_actor_v6.py": "e88b315e3a50fbd8c6e9ea51601a096350433263efc236402d9cc6f90185910e",
+    "tests/test_qc_forward_global_actor_v6.py": "5f235d806d13126bdc862abc6938996016790482f8a28f2ae90e7a22e4ce97fa",
+    ".github/workflows/v6-qc-forward-global-actor.yml": "bd1d5b482fe73001c25e2c9896203724d090bc94bcc2668f4c8ccedf5c8ca067",
+    "data/v6_qc_preflight_completion_plan.json": "28aa00de42f9eda4bba174c203a95a7c516ecc3cac3b39b78edcc92a44bfa591",
+    "tools/complete_qc_preflight_v6.py": "e8aacae9001c123a484a2014241145d4eb31486e5a13747ab1fd7a54cd480ceb",
+    "tools/qc_train_key_transport_v6.py": "efb40cf0a711576155774724235b6e27941aec24253955d7d8f1655c5d8cc2ca",
+    "data/v6_qc_ablation_plan.json": "976e7f74259b1983d218d5e9de8518df18e24ceacfc7deff146b24630e9cc276"
+  }
+}

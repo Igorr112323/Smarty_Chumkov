@@ -1,0 +1,362 @@
+{
+  "VAL_or_held_opened": false,
+  "all_pass": true,
+  "fit": {
+    "all_parameters_trainable": true,
+    "binding": {
+      "data_admission_sha256": "8608bd9a2da837db9c39e92aa13db886960b4ee7e1a4ec017423832a014b9567",
+      "fit_membership_sha256": "d3392254d0f2f9cd38141fd326ead399e0f2cd6fa95fc203e3aa14351e79566a",
+      "graph_node_sha256": "70acee573d6733a69ae6c2e137bb67a78886339573dd926606ed7f2143c81f05",
+      "initial_model_sha256": "aa6288fdb579613fc551c45423aacb5bf88b9657b7393ea43fe5510e5320759e",
+      "numerical_plan_sha256": "ad7e658d187be029cad4fabe3c0877fd1bff5048776b4e6207b9b5411977de71",
+      "source_inventory_sha256": "14d9c1d89bea7ff5d06eca44d8d84f60c216ecf64e3ab3367c80a3bdba3a395a",
+      "tokenizer_sha256": "5192e9a6317eb3d11668c01b6427529e8fac176f2a6c5fefa445d17d06d3ec74"
+    },
+    "checkpoint": {
+      "manifest": {
+        "checkpoint_boundary": "after_complete_effective_batch_optimizer_and_scheduler_commit",
+        "committed_counts": {
+          "active_answer_tokens": 718381,
+          "answer_tokens": 718381,
+          "first_pass_model_tokens": 2993928,
+          "forward_windows": 5896,
+          "gold_pairs": 0,
+          "optimizer_updates": 737,
+          "pairs": 5896,
+          "replay_model_tokens": 2993928,
+          "replayed_windows": 5896,
+          "synthetic_pairs": 5896
+        },
+        "history_sha256": "c12a170c2e6d826abab2657ba23cb5af7c9ff2f36800224546e58dd01a59142b",
+        "next_batch": 737,
+        "schema": "v7-streaming-checkpoint-manifest-v1",
+        "signature_sha256": "01069ed8ab80ead2f2cdebba65e396407b36826faf4dd23177d5eb98c0c5e2ad",
+        "state_file": {
+          "bytes": 412827344,
+          "name": "state.pt",
+          "sha256": "76a398fb39539cdde5aa08fef90090a2d455e6edd509362496bba95f58feada0"
+        }
+      },
+      "manifest_sha256": "71813ca895b6a690050e2d0ead2f24672562525a361528304d6a86092b645e33"
+    },
+    "checkpoint_selection_on_gold_or_VAL": false,
+    "class_weight_fit_mass": {
+      "negative": 9609.046851351777,
+      "positive": 398.9531486481731
+    },
+    "committed_counts": {
+      "active_answer_tokens": 718381,
+      "answer_tokens": 718381,
+      "first_pass_model_tokens": 2993928,
+      "forward_windows": 5896,
+      "gold_pairs": 0,
+      "optimizer_updates": 737,
+      "pairs": 5896,
+      "replay_model_tokens": 2993928,
+      "replayed_windows": 5896,
+      "synthetic_pairs": 5896
+    },
+    "complete_schedule": false,
+    "consumed_identity_sha256": "8e8abffdbacc0c9a56289b656993e937cd6e78ca23e1ee3cc2ee3da435ba84e5",
+    "consumed_unique_gold_pairs": 0,
+    "consumed_unique_synthetic_pairs": 5896,
+    "encoder_and_head_probe_changes": {
+      "encoder.layers.0.attn.Wqkv.weight": {
+        "after": "e1a3d17ea0d70b3d8db3e673fb678bd1196ca57f8055a76ec4d8348fe880a311",
+        "before": "ff87b098205efed2fac74a31f4824325e529508937875de6ab7fe95de7e6ed74"
+      },
+      "encoder.layers.11.attn.Wqkv.weight": {
+        "after": "81a8652852b2a81820d3469e86ea3cfcf6b54046ce5c62948604fdd66307e53f",
+        "before": "dbdb310422e9c951c793285825c9f8071ee67be4a8d547b0b1eb46bd18b83fea"
+      },
+      "token_head.weight": {
+        "after": "245dbf65ac0501b8d2214b3185cc1709fd9d915cb1375682163a711160654d27",
+        "before": "cf21cbc9d998f0947531b082d82b51e08c2ee233b928bf7bf895f205656e37bc"
+      }
+    },
+    "final_model_sha256": "69244434a529844f4298f1a6038695bbc4d108034b0173c0363f766af483f143",
+    "first_batch_intent_utc": "2026-12-06T20:28:17.665875+00:00",
+    "initial_model_sha256": "aa6288fdb579613fc551c45423aacb5bf88b9657b7393ea43fe5510e5320759e",
+    "node": {
+      "gold_fit_ids": [],
+      "name": "synthetic-pretrain"
+    },
+    "optimizer_updates": 737,
+    "positive_weight": 20.0,
+    "provenance": {
+      "actor": "Igorr112323",
+      "created_utc": "2026-12-06T22:28:24.462460+00:00",
+      "event": "workflow_dispatch",
+      "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+      "run_attempt": "1",
+      "run_id": "47697645977",
+      "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47697645977",
+      "runner_sha": "28415a7ee5626c0d69ff1f6d17c0ab654a8f8bb8",
+      "sha": "28415a7ee5626c0d69ff1f6d17c0ab654a8f8bb8"
+    },
+    "recipe": {
+      "CPU": {
+        "cpu_cores": 2,
+        "interop_threads": 1,
+        "seed": 20261203,
+        "torch_threads": 2
+      },
+      "budget_note": "label-blind wall-time stop only after a committed batch; actual prefix is reported, not called a complete epoch",
+      "calibration_tokenFPR_budget": 0.35,
+      "effective_batch_size": 8,
+      "encoder_lr": 2e-05,
+      "gamma": 0.0,
+      "gold_replay_epochs": 3,
+      "gold_roles": "A=three folds; C=next fold; T=outer fold",
+      "gold_training_seconds": 1800,
+      "gold_weight": 8.0,
+      "learned_meta_head": false,
+      "lexical_blend": 0.5,
+      "lexical_parameters": {
+        "l2_regularization": 1.0,
+        "learning_rate": 0.05,
+        "max_iter": 120,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10
+      },
+      "loss": "answer_only_pair_normalized_CE",
+      "max_grad_norm": 1.0,
+      "model": "small",
+      "outer_contract_tokenFPR_limit": 0.4,
+      "outer_folds": 5,
+      "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+      "pretrain_training_seconds": 7200,
+      "replay_worlds": 10,
+      "resamples": 20000,
+      "seed": 20261203,
+      "synthetic_epochs": 1,
+      "synthetic_replay_weight": 1.0,
+      "target_SpanF1": 0.5,
+      "token_head_lr": 0.001,
+      "weight_decay": 0.01,
+      "window": {
+        "answer_capacity": 253,
+        "answer_overlap": 32,
+        "context_capacity": 768,
+        "context_overlap": 128,
+        "max_length": 1024
+      }
+    },
+    "schedule": {
+      "effective_batch_size": 8,
+      "incomplete_last_batch_dropped": false,
+      "phases": [
+        {
+          "epochs": 1,
+          "gold_per_epoch": 0,
+          "optimizer_updates": 1251,
+          "pairs_per_epoch": 10008,
+          "phase": "synthetic",
+          "synthetic_per_epoch": 10008
+        }
+      ],
+      "schedule_sha256": "fcb3a25f9088037d7b55e8edabb4245ab0369c8a429f84388f11474008c70842",
+      "seed": 20261203,
+      "total_optimizer_updates": 1251,
+      "total_pair_presentations": 10008,
+      "workers_or_prefetch": 0
+    },
+    "training_seconds": 7204.998307099
+  },
+  "generated_train_pairs": 10008,
+  "gold_labels_used_for_synthetic_fit": false,
+  "inputs": {
+    "generation_report_sha256": "dc66cbd8e68fa239bcffa264c3039783961bf65811d587ba097985ef203932e4",
+    "gold": {
+      "QC": {
+        "errors": {},
+        "evaluation_membership_preserved": true,
+        "normalized_input_repeats": 0,
+        "ok": true,
+        "pairs": 551,
+        "spans": 213
+      },
+      "contract": {
+        "bytes": 3215123,
+        "pairs": 551,
+        "reference_sha256": "3f4a86cea1f8c32cd8cb3a1d528a56707abfdb099e45d12d0e85e812117736b8",
+        "sha256": "346d4bfa93d94db9c3731670c522e11347ffb627a9413a3fa300e365466286d9",
+        "spans": 213
+      },
+      "isolation": {
+        "opaque_role_count": 2,
+        "protected_pair_or_document_or_ancestor_hits": 0,
+        "protected_texts_or_labels_opened": false
+      },
+      "source": {
+        "artifact_digest": "sha256:0185a4f21734680204df2f8773677ca3788fe06a85970c6ea92015883835e640",
+        "artifact_id": 15981936605,
+        "artifact_name": "v6-QC-original-canonical-TRAIN-plaintext",
+        "head_sha": "9f9bf647c0a74290b06246b9034d86f071cab37d",
+        "run_id": 47636261727
+      }
+    },
+    "synthetic_isolation_from_all_gold": {
+      "considered": 10008,
+      "excluded_ancestor_keys_sha256": "aebd90ea420c1f8dd6ab49d11f6ca46b0aafb98bbd7a463191d0424c9c99f041",
+      "excluded_source_lineage": 0,
+      "gold_partition_changed": false,
+      "known_parent_document_donor_overlap_after_exclusion": 0,
+      "retained": 10008,
+      "retained_pair_order_sha256": "95caf1899879d908c812aebef47477a1939ba750f80d2ba7f5d8fb9388f264c7",
+      "transitive_closure_on_fit_and_target_sides": true
+    },
+    "user_waived_old_research_and_semantic_wait": true
+  },
+  "iteration": "small-ce-001",
+  "model_file": {
+    "bytes": 137576632,
+    "sha256": "e7ed9827b402fdd870a5c23e0a9d19494d3bd471a6f518d87d22223253bab65e"
+  },
+  "provenance": {
+    "actor": "Igorr112323",
+    "created_utc": "2026-12-06T22:28:24.977964+00:00",
+    "event": "workflow_dispatch",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov",
+    "run_attempt": "1",
+    "run_id": "47697645977",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47697645977",
+    "runner_sha": "28415a7ee5626c0d69ff1f6d17c0ab654a8f8bb8",
+    "sha": "28415a7ee5626c0d69ff1f6d17c0ab654a8f8bb8"
+  },
+  "recipe": {
+    "CPU": {
+      "cpu_cores": 2,
+      "interop_threads": 1,
+      "seed": 20261203,
+      "torch_threads": 2
+    },
+    "budget_note": "label-blind wall-time stop only after a committed batch; actual prefix is reported, not called a complete epoch",
+    "calibration_tokenFPR_budget": 0.35,
+    "effective_batch_size": 8,
+    "encoder_lr": 2e-05,
+    "gamma": 0.0,
+    "gold_replay_epochs": 3,
+    "gold_roles": "A=three folds; C=next fold; T=outer fold",
+    "gold_training_seconds": 1800,
+    "gold_weight": 8.0,
+    "learned_meta_head": false,
+    "lexical_blend": 0.5,
+    "lexical_parameters": {
+      "l2_regularization": 1.0,
+      "learning_rate": 0.05,
+      "max_iter": 120,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 10
+    },
+    "loss": "answer_only_pair_normalized_CE",
+    "max_grad_norm": 1.0,
+    "model": "small",
+    "outer_contract_tokenFPR_limit": 0.4,
+    "outer_folds": 5,
+    "positive_weight": "fit_local_weighted_token_ratio_clipped_1_to_20",
+    "pretrain_training_seconds": 7200,
+    "replay_worlds": 10,
+    "resamples": 20000,
+    "seed": 20261203,
+    "synthetic_epochs": 1,
+    "synthetic_replay_weight": 1.0,
+    "target_SpanF1": 0.5,
+    "token_head_lr": 0.001,
+    "weight_decay": 0.01,
+    "window": {
+      "answer_capacity": 253,
+      "answer_overlap": 32,
+      "context_capacity": 768,
+      "context_overlap": 128,
+      "max_length": 1024
+    }
+  },
+  "retained_train_pairs": 10008,
+  "schema": "v7-learning-pretrain-v1",
+  "semantic_review_completed": false,
+  "source_sha256": {
+    ".github/workflows/v7-pilot-log-diagnostic.yml": "41814a4f310202750c2ac333054478087f2b68e0f897f62c2d6fb62399c8cd23",
+    "LICENSE-V7": "5a701ac09b69872ed1f53d3f1c4a1a6e3df51562e8369bf550d86e8755073055",
+    "data/protected_fingerprints.json": "ba030d7d1e7284101de69d32352e5484cd6dfa656f020f7aafb48e759e02e75d",
+    "data/v7_engineering_pilot_002_plan.json": "6f431fb8a56b3331185b3751c46ad6ef2c5a526631ba94b3a85d08201b4356f0",
+    "data/v7_learning_generation_receipt.json": "1d744fb618a222323ff1128d84a36153456c6f2f8870983b7247fa5eab634706",
+    "docs/reports/v7-evidence/learning-generation-10k.json": "dc66cbd8e68fa239bcffa264c3039783961bf65811d587ba097985ef203932e4",
+    "requirements-ci.txt": "f24ebe76a695f781bda3af50a2392c195a81467e94c3d4bacd14599030b06dcf",
+    "requirements-stage1-modern.txt": "145acb1f9e142d6ccebfa1e580e3966668a4cac429ae31347d8e1159f2c3e90b",
+    "requirements-train-lexical.txt": "af84a747329a3f82dc50ff42cf2ed7db75e13470511d407f30f55542087d49b9",
+    "spanver/claim_evidence.py": "b4032b24afbb540cfc5b37e61bf231f0ce8694d63c48b4057534f111fdb3da95",
+    "spanver/claims.py": "475590ae26b3fc2d68ffef52204e3449db9327300a9cc92ae08d1401f05a92dd",
+    "spanver/evaluate.py": "08912fef0f40206f0d2a62b250d8bde55e6b4f9ef5bd6eb8f7fd41987c0f2a55",
+    "spanver/exact_forests.py": "1175c70de285f93eea9721e81afe604d4eb4d0b14e8262ef8c47d90f430e07b9",
+    "spanver/fresh_ranker.py": "10c6e770f44f1452982d5e2d979a83a5cd8b1c0ab3c293778cb27fdc2b80bb57",
+    "spanver/lexical_v6.py": "cc8f4413b10bdc66ac0a9d0a6f95e58c53a4cba8144f1400a321dcdf71fa7dd1",
+    "spanver/local_ranker.py": "29305a45ea9077255da044abb221b97a239867164341c604804a2653d2755062",
+    "spanver/module.py": "d3d50233903e14871163f0aad519334b45a6b9e39651ef5fabe558e343d02e56",
+    "spanver/precision.py": "4045d7c28d0ecb2ca811acd14372b040222f85a298ed178f6021e793d4ea2189",
+    "spanver/ranker.py": "2d3daceb62750c5a76ff1d57aee6e773f605dadb17ab418603ef2f70deb2ed84",
+    "spanver/v7_fit_engine.py": "55d6f6543fe56f1b4d1abe2298ec95678aa8bf4284464d637817da8d60589d67",
+    "spanver/v7_inputs.py": "4d866f43e8486b65fa76ea27ad58dd0441391f9c181d6b0e1e232780e714f71a",
+    "spanver/v7_streaming_mil.py": "32c2a59332b3c587ae5334593d2782bd1380e95b910056a659eb30ff4b3314c6",
+    "spanver/v7_synthetic.py": "6d124be2ec5b9e6d6a16280c156e6aaf667016a371a83e7348ff26886e12da2e",
+    "spanver/v7_token_labels.py": "5fb333dd71d598021f2efdbc492e0b425e5bd914b2c7b1718e0812b00e874ed2",
+    "spanver/v7_token_model.py": "02c19f2c543d9b05b72962be571f22c6c16e09cbe2a4386224b49813b9f676b4",
+    "spanver/v7_windows.py": "28f64e92f0e4a107311e5ede57e56781c9689baa234d4d93249fac854fdc38a3",
+    "tools/auto_v6_evidence.py": "37a9be94b9964011b3eb6e9d0bb6f4cc76c42c42325ee2e7a41fd845c4cf89e0",
+    "tools/bootstrap_v6.py": "b93973b2462aff90df38a366dc40547d4729aa2d7486ef4b54c70f5ea611c786",
+    "tools/levers_learning_v6.py": "4c2ae0c06347401d127681632fd4808a84d84fc53a4e007a1698bedffbbe8e67",
+    "tools/protocol_common.py": "fb2602caef09bfe72e4826c34d8463a5d613c940f4864ec94d73df78be4a0628",
+    "tools/stage1_evidence.py": "9c0c83202df5b7332881a2f9fa2b04018c2706abbd6208cb03494f5c473ef142",
+    "tools/train_detector_ranker.py": "e6dcf9f0f0d874773f0c63457b7cd6c9e140a1ac3c828e75b8d8c751ca265967",
+    "tools/v7_checkpoint.py": "b77593853ea19b54e36f45c211c472375201e1a01a380a4c8d1f9851817e7747",
+    "tools/v7_engineering_pilot.py": "0d4e65ad94346485c1b0f55bf87aa4c45eea139b764a7e4ccdf11e3ee8c0b3f9",
+    "tools/v7_learning.py": "5c203c656728bd3cfb60ea6e755c80ec617b286aabb04fd5e1b5402b85d15815",
+    "tools/v7_train.py": "1ca22fa7b1b73c4a9d7569555e6c561411be3f551bd7db6e009cca07d17c1c93",
+    "tools/v7_train_inputs.py": "1aafbb0072c1f4ee329d12455a5e527d3d3c915d5b076b27d28b9384d09c7526"
+  },
+  "training_performed": true,
+  "upstream": {
+    "loading": {
+      "error_msgs": [],
+      "mismatched_keys": [],
+      "missing_keys": [],
+      "unexpected_keys": [
+        "decoder.bias",
+        "head.dense.weight",
+        "head.norm.weight"
+      ]
+    },
+    "source": {
+      "files": {
+        "README.md": {
+          "bytes": 7900,
+          "sha256": "7f224f1a1327e9e1fa717a042f62c1ad937024b777a338398c541386ecdb8b20"
+        },
+        "config.json": {
+          "bytes": 2234,
+          "sha256": "d4f8f0dfbd06ed043f375bc6a6e02fb152498801061039d60b02a0ee7ac6f85b"
+        },
+        "model.safetensors": {
+          "bytes": 138366344,
+          "sha256": "158fd01b16ad1d8dfd9bb7c3cf5efd3ac1dd99ef52544e3d524cfbc2de29d230"
+        },
+        "special_tokens_map.json": {
+          "bytes": 837,
+          "sha256": "2ea3c1eb27baf06d75115d453c067c1832d7101a97243b298a4af8d59c916d62"
+        },
+        "tokenizer.json": {
+          "bytes": 4752657,
+          "sha256": "a648622822a938fca174540ec4bf7753541cb4130aaf52b120b186d33fae6ee6"
+        },
+        "tokenizer_config.json": {
+          "bytes": 19940,
+          "sha256": "3abfa4d377bae0c112d08dc02d7705657704da4484dbb661e9a35c5155b8febc"
+        }
+      },
+      "license": "apache-2.0",
+      "model_id": "deepvk/RuModernBERT-small",
+      "revision": "cdfe49388e1f5261c69e4b1c8c41fa9e60b9ebef",
+      "source_is_task_checkpoint": false
+    }
+  }
+}

@@ -1,0 +1,783 @@
+# SPDX-License-Identifier: MIT
+# ONE final independent continuation, explicit failures, no VAL/held.
+name: V7 wave6 final independent legal and self branches
+run-name: ${{ github.event_name == 'push' && 'V7 wave6 final registration only / no scientific IO' || 'V7 wave6 ONE final run / independent legal-self
+  / explicit terminal failures' }}
+'on':
+  workflow_dispatch: null
+  push:
+    branches:
+    - arena/a09b0669-smarty-chumkov
+    paths:
+    - .github/workflows/v7-wave6-finish.yml
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_ACCEPTANCE: '1'
+  SPANVER_V7_CYCLE: small-ce-001
+  GH_TOKEN: ${{ github.token }}
+  HF_HUB_OFFLINE: '0'
+  TRANSFORMERS_OFFLINE: '0'
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+  TORCHINDUCTOR_COMPILE_THREADS: '1'
+concurrency:
+  group: v7-wave6-one-final-independent-branches-001
+  cancel-in-progress: false
+jobs:
+  registration_only:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    steps:
+    - run: echo 'Register ONE final workflow only; no data, model or scientific IO on push.'
+  admit:
+    name: Authenticate accepted FULL5 and all old pins; new direct final authority
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Authored byte/QC/transport/closure and frozen mechanics regressions only
+      run: python -m pytest -q tests/test_v7_wave6_finish.py tests/test_v7_self_input_qc.py tests/test_v7_legal_python_archive.py tests/test_v7_wave6_common.py
+        tests/test_v7_wave6_recovery.py tests/test_v7_common_collect.py tests/test_v7_common_fit.py tests/test_v7_common_schedule.py tests/test_v7_common_artifacts.py
+        tests/test_v7_wave6_self_training.py tests/test_v7_legal_transport.py tests/test_v7_wave6_legal_metadata.py --junitxml=out/v7-next-common-wave/finish-authored-tests.xml
+    - name: Adopt actual original fitted heads; never train already-complete combinations
+      run: python tools/v7_wave6_finish.py --stage admit
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-admission
+        path: 'out/v7-next-common-wave/finish-public/
+
+          out/v7-next-common-wave/public-prepare/
+
+          out/v7-next-common-wave/finish-authored-tests.xml
+
+          out/v7-next-common-wave/local-failure/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-admit
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_source:
+    name: ONE alternative Python intake of exact original5 volumes; failure is terminal TECHNICAL FAIL
+    needs:
+    - admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - name: Release unused hosted toolchains, not repository/source data
+      run: 'sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+
+        df -h .'
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Approved original RusLawOD intake; both notices and six exclusions
+      run: python tools/v7_wave6_finish.py --stage legal-source
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-legal-catalog
+        path: out/v7-next-common-wave/uploads/v7-common-legal-catalog
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-legal_source-${{ strategy.job-index || 0 }}
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-legal-alternative-transport-evidence
+        path: 'out/v7-next-common-wave/legal-source/transport-access.jsonl
+
+          out/v7-next-common-wave/legal-source/alternative-reader-observation.json
+
+          out/v7-next-common-wave/legal-source/alternative-reader.json
+
+          out/v7-next-common-wave/legal-source/archive-listing.txt
+
+          out/v7-next-common-wave/legal-source/source-manifest.json
+
+          out/v7-next-common-wave/legal-source/manifest-seal.json
+
+          out/v7-next-common-wave/local-failure/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_packets:
+    name: Own-A legal8k+8k, eight types, strict TV and quota; no padding
+    needs:
+    - legal_source
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Own-A legal8k+8k, eight types, strict TV and quota; no padding
+      run: python tools/v7_wave6_finish.py --stage legal-packet --outer ${{ matrix.outer }} --node ${{ matrix.node }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-legal-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: out/v7-next-common-wave/uploads/v7-common-legal-packet-${{ matrix.outer }}-${{ matrix.node }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-legal_packets-${{ strategy.job-index || 0 }}
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  legal_fits:
+    name: Legal treatment and two matched controls, stateful own-A fit
+    needs:
+    - legal_packets
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+        lane:
+        - legal
+        - gold_repeat_control
+        - legal_clean_control
+    uses: ./.github/workflows/v7-wave6-finish-fit-node.yml
+    with:
+      outer: ${{ matrix.outer }}
+      node: ${{ matrix.node }}
+      lane: ${{ matrix.lane }}
+  legal_meta:
+    name: Only own-A inner OOF meta; C-only frozen policies; unchanged T
+    needs:
+    - legal_fits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        lane:
+        - legal
+        - gold_repeat_control
+        - legal_clean_control
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Only own-A inner OOF meta; C-only frozen policies; unchanged T
+      run: python tools/v7_wave6_finish.py --stage meta --outer ${{ matrix.outer }} --lane ${{ matrix.lane }}
+      id: science
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.science.outputs.artifact != ''
+      with:
+        name: ${{ steps.science.outputs.artifact }}
+        path: out/v7-next-common-wave/uploads/${{ steps.science.outputs.artifact }}/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-legal_meta-${{ strategy.job-index || 0 }}
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_admit:
+    name: Diagnose all16 old causes and exact shard6 bytes; explicit native-coverage QC only
+    needs:
+    - admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Tokenizer-only complete2605 input audit before either teacher; no blind retries
+      run: python tools/v7_wave6_finish.py --stage self-admit
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-self-input-QC
+        path: out/v7-next-common-wave/uploads/v7-finish-self-input-QC
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-self-native-diagnosis
+        path: 'out/v7-next-common-wave/original-self-failures/
+
+          out/v7-next-common-wave/self-input-QC/
+
+          out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-self-admit
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_labels:
+    name: Fixed original shard, admitted unchanged inputs only; saved small/base teachers, no refits
+    needs:
+    - self_admit
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Saved synthetic-only small+base teachers; confidence and exact-mask agreement
+      run: python tools/v7_wave6_finish.py --stage self-label --shard ${{ matrix.shard }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-self-labels-${{ matrix.shard }}
+        path: out/v7-next-common-wave/uploads/v7-common-self-labels-${{ matrix.shard }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-self-labels-${{ matrix.shard }}
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-self-label-partials-${{ matrix.shard }}
+        path: 'out/v7-next-common-wave/self-labels/
+
+          out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_packets:
+    name: Own-A-only pseudo sampling, weights and hard drift gates; no gold relabel
+    needs:
+    - self_labels
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Own-A-only pseudo sampling, weights and hard drift gates; no gold relabel
+      run: python tools/v7_wave6_finish.py --stage self-packet --outer ${{ matrix.outer }} --node ${{ matrix.node }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-self-packet-${{ matrix.outer }}-${{ matrix.node }}
+        path: out/v7-next-common-wave/uploads/v7-common-self-packet-${{ matrix.outer }}-${{ matrix.node }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-self_packets-${{ strategy.job-index || 0 }}
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  self_fits:
+    name: Weighted self-training, new student arm, no teacher refits
+    needs:
+    - self_packets
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        node:
+        - refit-A
+        - inner-0
+        - inner-1
+        - inner-2
+    uses: ./.github/workflows/v7-wave6-finish-fit-node.yml
+    with:
+      outer: ${{ matrix.outer }}
+      node: ${{ matrix.node }}
+      lane: self_training
+  self_meta:
+    name: Self-training own-A inner OOF meta and C-only policy
+    needs:
+    - self_fits
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Self-training own-A inner OOF meta and C-only policy
+      run: python tools/v7_wave6_finish.py --stage meta --outer ${{ matrix.outer }} --lane self_training
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-meta-self-training-${{ matrix.outer }}
+        path: out/v7-next-common-wave/uploads/v7-common-meta-self-training-${{ matrix.outer }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-common-context-${{ github.job }}-${{ strategy.job-index || 0 }}
+        path: 'out/v7-next-common-wave/local-failure/
+
+          out/v7-next-common-wave/meta-output/
+
+          out/v7-next-common-wave/combination-output/
+
+          out/v7-next-common-wave/private-access.jsonl'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-self_meta-${{ strategy.job-index || 0 }}
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  collect:
+    name: 'ALWAYS terminal raw collector: accepted FULL5 plus explicit FAILED branches, then one-line verdict'
+    if: always() && github.event_name == 'workflow_dispatch'
+    needs:
+    - admit
+    - legal_source
+    - legal_packets
+    - legal_fits
+    - legal_meta
+    - self_admit
+    - self_labels
+    - self_packets
+    - self_fits
+    - self_meta
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    outputs:
+      assemble: ${{ steps.verdict.outputs.assemble }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - id: verdict
+      name: Actual raw fits/matrices/policies, no synthetic missing metrics, no sibling veto
+      run: python tools/v7_wave6_finish.py --stage collect
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-wave6-terminal
+        path: out/v7-next-common-wave/uploads/v7-finish-wave6-terminal
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-raw-common-collector
+        path: out/v7-next-common-wave/uploads/v7-common-wave6-OOF
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-terminal-context
+        path: 'out/v7-next-common-wave/finish-terminal/
+
+          out/v7-next-common-wave/OOF/result.json
+
+          out/v7-next-common-wave/OOF/actual-raw-fit-audits.json
+
+          out/v7-next-common-wave/local-failure/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-collect
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  successor:
+    name: 'Automatic next wave: actual saved-prediction error audit and new-lever choice, no consultation'
+    if: needs.collect.result == 'success' && needs.collect.outputs.assemble != 'true'
+    needs:
+    - collect
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Exhaustive frozen-matcher FN/FP classification; no proven-ceiling claim or training replay
+      run: python tools/v7_wave6_finish.py --stage successor
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-automatic-next-error-analysis
+        path: out/v7-next-common-wave/uploads/v7-finish-automatic-next-error-analysis
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-automatic-next-native-context
+        path: 'out/v7-next-common-wave/wave7-error-navigation/
+
+          out/v7-next-common-wave/local-failure/'
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-successor
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+  assemble:
+    name: Automatic actual saved winner weight/head/IDF/policy assembly; VAL still CLOSED
+    if: needs.collect.result == 'success' && needs.collect.outputs.assemble == 'true'
+    needs:
+    - collect
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        outer:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        lfs: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.11.18
+    - name: Bind committed ONE-final-run plan
+      run: echo "SPANVER_FINISH_PLAN_SHA256=$(sha256sum data/v7_wave6_finish_plan.json | cut -d' ' -f1)" >> "$GITHUB_ENV"
+    - name: Check direct authority, immutable inventories and unique attempt before payload IO
+      run: python tools/v7_wave6_finish.py --stage guard
+    - run: python -m pip install -r requirements-v7-wave6-finish.txt
+    - name: Strict load and bundle actual complete winner without any fit or VAL inference
+      run: python tools/v7_wave6_finish.py --stage assemble --outer ${{ matrix.outer }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-assembled-winner-${{ matrix.outer }}
+        path: out/v7-next-common-wave/uploads/v7-finish-assembled-winner-${{ matrix.outer }}
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: v7-finish-assembly-native-context-${{ matrix.outer }}
+        path: out/v7-next-common-wave/local-failure/
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: v7-finish-status-assembly-${{ matrix.outer }}
+        path: out/v7-next-common-wave/local-failure/context.json
+        retention-days: 90
+        compression-level: 1
+        if-no-files-found: warn

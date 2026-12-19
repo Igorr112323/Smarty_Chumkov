@@ -1,0 +1,65 @@
+name: dashboard
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [ci, semantic, metrics, benchmarks, package, windows-exe, acceptance-control, clean-training, clean-encoder-training, model-head, source-mixture-calibration, model-delivery-verification]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dashboard-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EVIDENCE_SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.sha }}
+    steps:
+      # workflow_run always uses trusted default-branch code, never code from an artifact/PR.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download public evidence for the exact commit (no held text)
+        run: python tools/collect_ci.py --sha "$EVIDENCE_SHA" --out out/ci-evidence
+      - name: Generate STATUS.md, machine status and static HTML exclusively from Actions
+        run: python tools/build_dashboard.py --sha "$EVIDENCE_SHA" --reports out/ci-evidence --out out/dashboard
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-dashboard
+          path: out/dashboard/
+          if-no-files-found: error
+      - name: Summary
+        run: cat out/dashboard/STATUS.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && (github.event.workflow_run.head_branch == 'main' || github.ref == 'refs/heads/main')
+        with:
+          path: out/dashboard
+
+  publish-pages:
+    needs: render
+    if: github.event_name != 'pull_request' && (github.event.workflow_run.head_branch == 'main' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-22.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Deploy generated evidence, not hand-written measurements
+        id: deployment
+        uses: actions/deploy-pages@v4

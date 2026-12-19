@@ -1,0 +1,50 @@
+{
+  "schema": "v6-plaintext-curator-continuation-authorization-v1",
+  "authority": "curator_cancel_TRAIN_QC_transport_and_finish_V6",
+  "decision_base_sha": "fd2ae91f8e674bd455078c066e5579a5315bea6a",
+  "encrypted_transport_requirement_cancelled_for_TRAIN_packets_and_QC_evidence": true,
+  "retired_transport_layer_must_not_gate_or_be_reintroduced": true,
+  "historical_encrypted_blobs_and_all_FAILED_runs_must_be_preserved": true,
+  "deterministic_TRAIN_registry_packet_replay_authorized": true,
+  "restore_original_provenance_from_pinned_pipeline_authorized": true,
+  "require_all_original_complete_canonical_plaintext_SHA256_and_byte_lengths": true,
+  "any_SHA_mismatch_requires_STOP_and_report_without_source_substitution": true,
+  "ordinary_branch_files_or_CI_artifacts_authorized": true,
+  "curator_privacy_assessment": "Производные синтетические/MT-тексты из репозитория, персональных данных нет.",
+  "prefer_CI_artifacts_for_large_packets_and_raw_matrices": true,
+  "scientific_data_membership_weights_folds_learner_or_target_change_authorized": false,
+  "SELECT_repeat_authorized": false,
+  "held_access_authorized": false,
+  "intermediate_VAL_or_CONFIRM_authorized": false,
+  "sequential_order": [
+    "exact_TRAIN_plaintext_replay",
+    "no_fit_preflight",
+    "QC_ablation_label_only_and_training_effect_separate",
+    "silver250_prediction_blind_A_B_arbitration_ai_assisted",
+    "nested_cross_fitted_stacking",
+    "single_final_retrain_and_freeze",
+    "one_final_new_campaign_VAL_point_and_CI",
+    "mandatory_curator_report_tables_either_branch"
+  ],
+  "numerical_execution": "CI only with raw matrices; original completed SELECT and both failed QC preflights never repeated",
+  "product_promotion_requires_OOF_proven_increment": true,
+  "final_operating_point_rule": {
+    "applies_only_at_final_freeze_before_VAL": true,
+    "selection_data": "OOF only, never VAL",
+    "hard_tokenFPR_limit": 0.4,
+    "preferred_tokenFPR_margin": 0.38,
+    "maximum_absolute_F1_loss_for_margin": 0.005,
+    "rule": "Choose maximum-F1 feasible point under0.40; choose maximum-F1 point under0.38 if its F1 loss is at most0.005; otherwise retain best feasible point and explicitly disclose FPR about0.40 without margin.",
+    "changes_to_closed_SELECT_or_current_QC_numerical_grid": false
+  },
+  "final_curator_report": {
+    "required_after_final_VAL_in_both_branches": true,
+    "metrics": "fragment/token/answer F1 and FPR, point plus CI versus0.50/0.40, with raw count definitions",
+    "all_campaign_levers": "measured gains, null/negative results and unmeasured items separately; historical42/18mapped/24unmeasured retained",
+    "expected_held_range": "qualified forecast, not a held result",
+    "VAL_at_least_0_45": "held measurement plan only; held remains closed until later curator command",
+    "VAL_below_0_45": "Fund wording alternatives disclosing target0.50 and actualX[CI], technical/resource limits; evidence-based inventory of genuinely fully closed technical-spec items",
+    "fully_closed_items_must_match_actual_speed_delivery_interface_locality_CI_SHA_evidence": true,
+    "AI_is_not_human_and_hypotheses_are_not_results": true
+  }
+}

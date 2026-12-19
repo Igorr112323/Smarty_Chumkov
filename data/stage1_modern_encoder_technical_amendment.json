@@ -1,0 +1,27 @@
+{
+  "schema": "stage1-modern-encoder-pre-task-technical-amendment-v1",
+  "initial_plan_path": "data/stage1_modern_encoder_initial_plan.json",
+  "initial_plan_sha256": "c7f25bef15b518481baef86cd542862e4d010b1ba272371ec341d5f4db7d1141",
+  "amended_plan_sha256": "4c752efa8b0c5c29c34937fb704da08b4310ee40c410d34b19db91c0dd34cca0",
+  "failed_authored_run_id": 47669905938,
+  "failed_authored_head_sha": "417311fc95f7995e528acfc9591373c4290b8ecb",
+  "saved_failure_count": 2,
+  "saved_authored_tests": 30,
+  "diagnostic_run_id": 47670364522,
+  "diagnostic_head_sha": "78e1b11688eae839b1e450197feaf238c14a34d2",
+  "diagnostic_path": "docs/reports/stage1-evidence/modern-authored-failure-diagnostic.json",
+  "diagnostic_sha256": "eb42fb67e138c14c10f2f600335990ac591a8eb663556d81cf2598bbff71184a",
+  "defect": "Transformers4.53.3 ModernBertConfig.to_dict removes reference_compile; runtime remains explicit False/eager in a manifest-bound loader. Saved false flag was not round-trippable.",
+  "changed_scope": [
+    ".github/workflows/stage1-modern-encoder.yml",
+    "tests/test_stage1_modern_encoder.py",
+    "tools/stage1_evidence.py",
+    "tools/stage1_modern_encoder.py"
+  ],
+  "all_shared_scientific_parameters_identical_to_initial_plan": true,
+  "task_or_pretrained_exposure_before_amendment": false,
+  "task_fits_before_amendment": 0,
+  "candidates_replaced": false,
+  "VAL_or_held_opened": false,
+  "permissions_or_release_retry": false
+}

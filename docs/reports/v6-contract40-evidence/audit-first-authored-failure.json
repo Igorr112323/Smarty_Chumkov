@@ -1,0 +1,27 @@
+{
+  "schema": "v6-authored-JUnit-diagnostic-v1",
+  "provenance": {
+    "created_utc": "2026-12-05T18:50:02.588144+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47555986312",
+    "run_id": "47555986312",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "push",
+    "sha": "770e0efc4b0dd90e41d23b40765c18d55352478c",
+    "runner_sha": "770e0efc4b0dd90e41d23b40765c18d55352478c",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "source_run": 47555846351,
+  "tests": 17,
+  "failures": [
+    {
+      "test": "tests.test_contract40_existing_audit_v6::test_shapes_are_not_estimator_invocation_or_model_quality_counts",
+      "kind": "failure",
+      "message": "assert 'f1' not in '{\"relative_...lone\": true}'\n  \n  'f1' is contained here:\n    4ef7daf76df13f3aa288a9435046f9b50\"}, \"gate\": {\"rows\": 2, \"features\": 1, \"sha256\": \"b8d973ca914aa12678a6d94090e15a66b1ac6ae6f1b8e3a180e8192e4b14f88a\"}, \"head\": {\"rows\": 2, \"features\": 26, \"sha256\": \"e183fd97d41f3b52f71b1c2db7714e3ee4b7ba8adc4bde863ef89926bfd15787\"}}, \"serialized_models_present\": false, \"independent_refit_proof_present\": false, \"legacy_exported_head_width_from_completed_control\": 23, \"projected_head_matrix_wider_than_legacy_export_width\": true, \"completed_bundle\": false, \"estimator_invocation_count_not_recoverable_from_matrices_alone\": true}\n  ?           ++",
+      "trace": "tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_shapes_are_not_estimator_0')\n\n    def test_shapes_are_not_estimator_invocation_or_model_quality_counts(tmp_path):\n        folder = tmp_path / 'incomplete'\n        incomplete(folder)\n        result = a.audit_incomplete(folder, 23)\n        assert result['estimator_invocation_count_not_recoverable_from_matrices_alone'] is True\n>       assert 'f1' not in json.dumps(result).lower()\nE       assert 'f1' not in '{\"relative_...lone\": true}'\nE         \nE         'f1' is contained here:\nE           4ef7daf76df13f3aa288a9435046f9b50\"}, \"gate\": {\"rows\": 2, \"features\": 1, \"sha256\": \"b8d973ca914aa12678a6d94090e15a66b1ac6ae6f1b8e3a180e8192e4b14f88a\"}, \"head\": {\"rows\": 2, \"features\": 26, \"sha256\": \"e183fd97d41f3b52f71b1c2db7714e3ee4b7ba8adc4bde863ef89926bfd15787\"}}, \"serialized_models_present\": false, \"independent_refit_proof_present\": false, \"legacy_exported_head_width_from_completed_control\": 23, \"projected_head_matrix_wider_than_legacy_export_width\": true, \"completed_bundle\": false, \"estimator_invocation_count_not_recoverable_from_matrices_alone\": true}\nE         ?           ++\n\ntests/test_contract40_existing_audit_v6.py:124: AssertionError"
+    }
+  ],
+  "skipped": 0,
+  "test_or_corpus_execution_performed_by_this_tool": false,
+  "all_pass": false
+}

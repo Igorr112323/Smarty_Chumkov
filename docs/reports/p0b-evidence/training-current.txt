@@ -1,0 +1,17 @@
+SELECTED 5 whole files for v7-training-current; no global collection or deselection
+PYTEST -q -ra --tb=short --show-capture=no tests/test_v7_inputs.py tests/test_v7_train_inputs.py tests/test_v7_fit_engine.py tests/test_v7_checkpoint.py tests/test_v7_streaming_mil.py
+
+COLLECTED 167 cases in 5 selected files; DESELECTED 0
+........................................................................ [ 43%]
+........................................................................ [ 86%]
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+tests/test_v7_fit_engine.py: 24 warnings
+tests/test_v7_checkpoint.py: 2 warnings
+  /home/user/Smarty_Chumkov/.venv/modern/lib/python3.11/site-packages/torch/optim/lr_scheduler.py:243: UserWarning: The epoch parameter in `scheduler.step()` was not necessary and is being deprecated where possible. Please use `scheduler.step()` to step the scheduler. During the deprecation, if epoch is different from None, the closed form is used instead of the new chainable form, where available. Please open an issue if you are unable to replicate your use case: https://github.com/pytorch/pytorch/issues/new/choose.
+    warnings.warn(EPOCH_DEPRECATION_WARNING, UserWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/user/Smarty_Chumkov/out/v7-training-infrastructure-fixtures/unit.xml -
+167 passed, 26 warnings in 55.44s
+ACTUAL {"schema": "spanver-ci-execution-v1", "profile": "v7-training-current", "tested_source_sha": null, "trigger_source_sha": null, "run_url": null, "working_tree_base_sha": "d7726c0c3b3ffc5f9396a11c7f06108e5467c199", "working_tree_modified": true, "explicit_historical_source": false, "control_harness_sha256": "54811b41d96584ee0fc7a7fbf62370a600f1ccea9d34417f88543de17838a964", "registry_sha256": "13543d621df59c1f02cf50718fe649f6da6278d10dd1881724262a1283af5035", "github_sha_unmodified": null, "github_event_unmodified": null, "selection_sha256": "f230341e3312e15868398643097de37e8294525f2c7060461348fe724c892186", "pytest_exit_code": 0, "collection": {"collected": 167, "deselected": 0, "collection_errors": 0, "collected_files": ["tests/test_v7_checkpoint.py", "tests/test_v7_fit_engine.py", "tests/test_v7_inputs.py", "tests/test_v7_streaming_mil.py", "tests/test_v7_train_inputs.py"]}, "junit_present": true, "actual_counts": {"tests": 167, "failures": 0, "errors": 0, "skipped": 0, "passed": 167}, "all_pass": true, "imported_ml_modules": ["numpy", "torch", "transformers"], "scientific_or_acceptance_receipt": false, "quality_result": null}

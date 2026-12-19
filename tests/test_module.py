@@ -8,7 +8,7 @@ DOCUMENT = "Завод выпускает детали с 1990 года."
 
 def test_schema_and_ranges():
     result = verify(ANSWER, DOCUMENT)
-    assert set(result) == {"spans", "ai_share", "meta"}
+    assert set(result) == {"spans", "ai_share", "meta", "answer_risk"}
     assert 0.0 <= result["ai_share"] <= 1.0
     assert result["meta"]["answer_len"] == len(ANSWER)
     assert result["meta"]["doc_len"] == len(DOCUMENT)

@@ -1,0 +1,379 @@
+......FF................................................................ [ 29%]
+...............F........................................................ [ 59%]
+......F....................................F............................ [ 89%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+______ test_tiny_authored_modernbert_executes_new_curriculum_driver[0.0] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_tiny_authored_modernbert_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd99334b150>
+gamma = 0.0
+
+    @pytest.mark.parametrize("gamma", [0., 2.])
+    def test_tiny_authored_modernbert_executes_new_curriculum_driver(tmp_path, monkeypatch, gamma):
+        import torch
+>       from transformers import ModernBertConfig, ModernBertModel
+
+tests/test_v7_learning.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap>:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in <module>
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in <module>
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in <module>
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=14', '--write-fd=17']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+>           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError
+______ test_tiny_authored_modernbert_executes_new_curriculum_driver[2.0] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_tiny_authored_modernbert_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd8bd79d790>
+gamma = 2.0
+
+    @pytest.mark.parametrize("gamma", [0., 2.])
+    def test_tiny_authored_modernbert_executes_new_curriculum_driver(tmp_path, monkeypatch, gamma):
+        import torch
+>       from transformers import ModernBertConfig, ModernBertModel
+
+tests/test_v7_learning.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap>:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in <module>
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in <module>
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in <module>
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=18', '--write-fd=21']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+>           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError
+___ test_tiny_authored_nested_driver_executes_three_real_random_encoder_fits ___
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_tiny_authored_nested_driv0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd8bda09150>
+
+    def test_tiny_authored_nested_driver_executes_three_real_random_encoder_fits(tmp_path, monkeypatch):
+        """CI-only tiny RANDOM weights; authored lexical stub, never a real model.
+    
+        Executes the actual new nested orchestrator, optimizer/checkpoint/inference
+        and meta fit. No native snapshot/corpus may be provisioned by this test.
+        """
+        import torch
+        from safetensors.torch import save_file
+>       from transformers import ModernBertConfig, ModernBertModel
+
+tests/test_v7_stacking.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap>:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in <module>
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in <module>
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in <module>
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=15', '--write-fd=20']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+>           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError
+_ test_tiny_random_native_modernbert_resume_is_also_exact_not_only_authored_linear_model _
+
+    def test_tiny_random_native_modernbert_resume_is_also_exact_not_only_authored_linear_model():
+>       continuous = make_engine(native=True); advance(continuous); expected = continuous.snapshot()
+
+tests/test_v7_fit_engine.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/v7_authored_training.py:46: in make_engine
+    from transformers import ModernBertConfig, ModernBertModel
+<frozen importlib._bootstrap>:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in <module>
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in <module>
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in <module>
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=16', '--write-fd=23']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+>           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError
+_ test_tiny_authored_modernbert_driver_sections_use_one_schedule_and_exact_cursor _
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_tiny_authored_modernbert_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd8bd9f5610>
+
+    def test_tiny_authored_modernbert_driver_sections_use_one_schedule_and_exact_cursor(tmp_path,monkeypatch):
+        import torch
+>       from transformers import ModernBertConfig,ModernBertModel
+
+tests/test_v7_runtime_continuation.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap>:1231: in _handle_fromlist
+    ???
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2154: in __getattr__
+    module = self._get_module(self._class_to_module[name])
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2184: in _get_module
+    raise e
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/utils/import_utils.py:2182: in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:193: in <module>
+    class ModernBertEmbeddings(nn.Module):
+out/p0b-go3/modern-env/lib/python3.11/site-packages/transformers/models/modernbert/modeling_modernbert.py:205: in ModernBertEmbeddings
+    @torch.compile(dynamic=True)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2536: in fn
+    return compile(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2565: in compile
+    return torch._dynamo.optimize(
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:842: in optimize
+    return _optimize(rebuild_ctx, *args, **kwargs)
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:917: in _optimize
+    backend.get_compiler_config()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/__init__.py:2343: in get_compiler_config
+    from torch._inductor.compile_fx import get_patched_config_dict
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:31: in <module>
+    import torch._inductor.async_compile  # noqa: F401 required to warm up AsyncCompile pools
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:329: in <module>
+    AsyncCompile.warm_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:161: in warm_pool
+    cls.process_pool()
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/async_compile.py:148: in process_pool
+    pool = SubprocPool(get_compile_threads())
+out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py:113: in __init__
+    self.process = subprocess.Popen(
+/usr/lib/python3.11/subprocess.py:1024: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+/usr/lib/python3.11/subprocess.py:1772: in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+tests/isolation/unit_data_guard.py:81: in _audit
+    _check_python_child(*arguments)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+executable = '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python'
+argv = ['/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/bin/python', '/home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/...-packages/torch/_inductor/compile_worker/__main__.py', '--workers=2', '--parent=3180', '--read-fd=24', '--write-fd=27']
+cwd = None
+environment = {'E2B_EVENTS_ADDRESS': 'http://192.0.2.1', 'E2B_SANDBOX': 'true', 'E2B_SANDBOX_ID': 'ia7eq0yrr9e20zkty9k0f', 'E2B_TEMPLATE_ID': 'mn0k6lgvyo6q8utbj8jh', ...}
+
+    def _check_python_child(executable, argv, cwd, environment):
+        name = Path(os.fsdecode(executable)).name.lower()
+        if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
+            # Native processes are not instrumented by a Python audit hook.
+            return
+        env = os.environ if environment is None else environment
+        search = env.get("PYTHONPATH", "").split(os.pathsep)
+        if not search or search[0] != str(BOOTSTRAP):
+>           raise PermissionError("unit-data-guard: Python child must inherit the corpus guard PYTHONPATH")
+E           PermissionError: unit-data-guard: Python child must inherit the corpus guard PYTHONPATH
+
+tests/isolation/unit_data_guard.py:51: PermissionError
+=============================== warnings summary ===============================
+tests/test_v7_fit_engine.py: 23 warnings
+tests/test_v7_checkpoint.py: 2 warnings
+tests/test_v7_runtime_continuation.py: 3 warnings
+  /home/user/Smarty_Chumkov/out/p0b-go3/modern-env/lib/python3.11/site-packages/torch/optim/lr_scheduler.py:243: UserWarning: The epoch parameter in `scheduler.step()` was not necessary and is being deprecated where possible. Please use `scheduler.step()` to step the scheduler. During the deprecation, if epoch is different from None, the closed form is used instead of the new chainable form, where available. Please open an issue if you are unable to replicate your use case: https://github.com/pytorch/pytorch/issues/new/choose.
+    warnings.warn(EPOCH_DEPRECATION_WARNING, UserWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/user/Smarty_Chumkov/out/p0b-go3/wave2-authored-current.xml -
+=========================== short test summary info ============================
+FAILED tests/test_v7_learning.py::test_tiny_authored_modernbert_executes_new_curriculum_driver[0.0]
+FAILED tests/test_v7_learning.py::test_tiny_authored_modernbert_executes_new_curriculum_driver[2.0]
+FAILED tests/test_v7_stacking.py::test_tiny_authored_nested_driver_executes_three_real_random_encoder_fits
+FAILED tests/test_v7_fit_engine.py::test_tiny_random_native_modernbert_resume_is_also_exact_not_only_authored_linear_model
+FAILED tests/test_v7_runtime_continuation.py::test_tiny_authored_modernbert_driver_sections_use_one_schedule_and_exact_cursor
+5 failed, 237 passed, 28 warnings in 22.08s

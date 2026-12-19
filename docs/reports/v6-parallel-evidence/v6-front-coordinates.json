@@ -1,0 +1,992 @@
+{
+  "schema": "v6-front-coordinate-audit-v1",
+  "provenance": {
+    "created_utc": "2026-12-05T10:50:02.117632+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47511311367",
+    "run_id": "47511311367",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "8d33ca1ebbfeb411f9297d79db09de9cdd7191a6",
+    "runner_sha": "8d33ca1ebbfeb411f9297d79db09de9cdd7191a6",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "parent": {
+    "data_version": "data-v4.1.0",
+    "approved_data_manifest_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+    "data_freeze_run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47175887634",
+    "training_data_sha256": {
+      "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+      "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+    },
+    "registry_manifest_sha256": "3965da40932d5f49bfd77e974da10ba9d93d22c2fd5c8c5ba0a6ff13c850e107",
+    "training_split": "train",
+    "selection_split": "val",
+    "protected_data_used_for_selection": false
+  },
+  "source_corrections": [
+    {
+      "pair_id": "sber000107",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 0,
+        "end": 77,
+        "type": "contradiction"
+      },
+      "after": {
+        "start": 0,
+        "end": 76,
+        "type": "contradiction"
+      },
+      "independent_annotation_text_sha256": "e44841d8dec3ddbbb36da39d90b43627897dc34a97d488aab5d9d5abad9009e6",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "sber000271",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 337,
+        "end": 434,
+        "type": "contradiction"
+      },
+      "after": {
+        "start": 337,
+        "end": 433,
+        "type": "contradiction"
+      },
+      "independent_annotation_text_sha256": "9f1b852266fab6a0723739a4b58b9e277fd26c9c95df92257dedcb9fbff5d0f8",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "sber000596",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 0,
+        "end": 81,
+        "type": "scope"
+      },
+      "after": {
+        "start": 0,
+        "end": 80,
+        "type": "scope"
+      },
+      "independent_annotation_text_sha256": "6b3adf5804668497bc8f20dc7f7a41f951c990247b72dfde5ce3c7eaa0a646d5",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "sber000604",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 312,
+        "end": 332,
+        "type": "unsupported_addition"
+      },
+      "after": {
+        "start": 312,
+        "end": 331,
+        "type": "unsupported_addition"
+      },
+      "independent_annotation_text_sha256": "48afdf6733dc0312e14bb3db648c5d256076305f08c5d10ab9b14337db046569",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "rusci000067",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 296,
+        "end": 345,
+        "type": "unsupported_addition"
+      },
+      "after": {
+        "start": 296,
+        "end": 344,
+        "type": "unsupported_addition"
+      },
+      "independent_annotation_text_sha256": "7a1113307c92c000c54323b8181f4d2996f44d135bbaa8ef124a70f88e963469",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "rusci000195",
+      "span_index": 1,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 934,
+        "end": 1003,
+        "type": "unsupported_addition"
+      },
+      "after": {
+        "start": 934,
+        "end": 1002,
+        "type": "unsupported_addition"
+      },
+      "independent_annotation_text_sha256": "ab4e1ede1feef3650342e97cabd58a4d40917397d3a7e9a895675091ab24982d",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "rusci000230",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 262,
+        "end": 323,
+        "type": "unsupported_addition"
+      },
+      "after": {
+        "start": 262,
+        "end": 322,
+        "type": "unsupported_addition"
+      },
+      "independent_annotation_text_sha256": "7207b3cbcbbc63a4444d689417142f1c0cd9c0c5cb5717c95e8331e1cd6c37ae",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "rusci000275",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 0,
+        "end": 87,
+        "type": "unsupported_addition"
+      },
+      "after": {
+        "start": 0,
+        "end": 86,
+        "type": "unsupported_addition"
+      },
+      "independent_annotation_text_sha256": "6386410044cab7c99484e807f276c2efc4de0c94a0436a8a4abe82fe770aa6f4",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "rusci000334",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 1017,
+        "end": 1073,
+        "type": "unsupported_addition"
+      },
+      "after": {
+        "start": 1017,
+        "end": 1072,
+        "type": "unsupported_addition"
+      },
+      "independent_annotation_text_sha256": "5d6e0fe2eb7dd9be4af0ccc59c5c4d88f4b4553abb5b5f9bb8c27df25afc7d50",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "sber000122",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 66,
+        "end": 115,
+        "type": "contradiction"
+      },
+      "after": {
+        "start": 66,
+        "end": 114,
+        "type": "contradiction"
+      },
+      "independent_annotation_text_sha256": "020db96370c3939271c27d080d4aa585d2b9c88622e8816b48650795ad425d2d",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "sber000376",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 171,
+        "end": 207,
+        "type": "contradiction"
+      },
+      "after": {
+        "start": 171,
+        "end": 206,
+        "type": "contradiction"
+      },
+      "independent_annotation_text_sha256": "634dbf5877b5e4146bb5924d4aece838def6e1470dc5368eb77697bc1d8324b9",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "sber000446",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 165,
+        "end": 235,
+        "type": "unsupported_addition"
+      },
+      "after": {
+        "start": 165,
+        "end": 234,
+        "type": "unsupported_addition"
+      },
+      "independent_annotation_text_sha256": "469a78c87de21e04242ccd77af2567b942b72838357ff7b4331dde8319a6b57f",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "rusci000085",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 0,
+        "end": 103,
+        "type": "entity"
+      },
+      "after": {
+        "start": 0,
+        "end": 102,
+        "type": "entity"
+      },
+      "independent_annotation_text_sha256": "c795af2f134c1ecd1d00ba753eb3258cca687fc2315de5e6ba62a53eb6c058b1",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    },
+    {
+      "pair_id": "rusci000134",
+      "span_index": 0,
+      "reason": "exclusive_only_needs_one_minus_one",
+      "before": {
+        "start": 141,
+        "end": 185,
+        "type": "unsupported_addition"
+      },
+      "after": {
+        "start": 141,
+        "end": 184,
+        "type": "unsupported_addition"
+      },
+      "independent_annotation_text_sha256": "ac21bfd03b314ef8dece38e4a401bcc894cfde5948217d6277847fff28a0b608",
+      "answer_text_changed": false,
+      "semantic_label_changed": false,
+      "source": "artifacts/gold_v3.jsonl",
+      "source_sha256": "cba82c37407733533f019b216981b26229bd9bbad8fdc7c989e58dcd013b3e8b"
+    }
+  ],
+  "normalized_label_changes": [
+    {
+      "pair_id": "sber000271",
+      "split": "train",
+      "before": [
+        [
+          337,
+          434,
+          "contradiction"
+        ]
+      ],
+      "after": [
+        [
+          337,
+          433,
+          "contradiction"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "sber000596",
+      "split": "train",
+      "before": [
+        [
+          0,
+          81,
+          "scope"
+        ]
+      ],
+      "after": [
+        [
+          0,
+          80,
+          "scope"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "sber000604",
+      "split": "train",
+      "before": [
+        [
+          312,
+          332,
+          "unsupported_addition"
+        ]
+      ],
+      "after": [
+        [
+          312,
+          331,
+          "unsupported_addition"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "rusci000067",
+      "split": "train",
+      "before": [
+        [
+          296,
+          345,
+          "unsupported_addition"
+        ]
+      ],
+      "after": [
+        [
+          296,
+          344,
+          "unsupported_addition"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "rusci000230",
+      "split": "train",
+      "before": [
+        [
+          262,
+          323,
+          "unsupported_addition"
+        ]
+      ],
+      "after": [
+        [
+          262,
+          322,
+          "unsupported_addition"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "rusci000275",
+      "split": "train",
+      "before": [
+        [
+          0,
+          87,
+          "unsupported_addition"
+        ],
+        [
+          282,
+          516,
+          "unsupported_addition"
+        ]
+      ],
+      "after": [
+        [
+          0,
+          86,
+          "unsupported_addition"
+        ],
+        [
+          282,
+          516,
+          "unsupported_addition"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "rusci000334",
+      "split": "train",
+      "before": [
+        [
+          1017,
+          1073,
+          "unsupported_addition"
+        ]
+      ],
+      "after": [
+        [
+          1017,
+          1072,
+          "unsupported_addition"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "sber000122",
+      "split": "val",
+      "before": [
+        [
+          66,
+          115,
+          "contradiction"
+        ],
+        [
+          117,
+          261,
+          "contradiction"
+        ]
+      ],
+      "after": [
+        [
+          66,
+          114,
+          "contradiction"
+        ],
+        [
+          117,
+          261,
+          "contradiction"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "sber000376",
+      "split": "val",
+      "before": [
+        [
+          171,
+          207,
+          "contradiction"
+        ]
+      ],
+      "after": [
+        [
+          171,
+          206,
+          "contradiction"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "sber000446",
+      "split": "val",
+      "before": [
+        [
+          165,
+          235,
+          "unsupported_addition"
+        ]
+      ],
+      "after": [
+        [
+          165,
+          234,
+          "unsupported_addition"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "rusci000085",
+      "split": "val",
+      "before": [
+        [
+          0,
+          103,
+          "entity"
+        ]
+      ],
+      "after": [
+        [
+          0,
+          102,
+          "entity"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    },
+    {
+      "pair_id": "rusci000134",
+      "split": "val",
+      "before": [
+        [
+          141,
+          185,
+          "unsupported_addition"
+        ]
+      ],
+      "after": [
+        [
+          141,
+          184,
+          "unsupported_addition"
+        ]
+      ],
+      "reason": "independent raw supplied-text one-character endpoint evidence before uniform C1U/P1 rebuild"
+    }
+  ],
+  "changed_train_pairs": 7,
+  "changed_val_pairs": 5,
+  "conventions": [
+    {
+      "dataset": "artifacts/gold_v3.jsonl:active_SOURCE_before_C1U",
+      "pairs": 699,
+      "spans": 289,
+      "actual_slice_evidence": {
+        "inclusive_exact": 208,
+        "neither_exact_one_character_convention": 67,
+        "exclusive_only_needs_one_minus_one": 14
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 289
+      },
+      "minus_one_lineage": "source history: C1 conversion uses inclusive inputs; no universal -1 in C1U repair; mixed old endpoints require per-span evidence",
+      "lineage": "pinned raw derivative; protected-overlap annotations excluded; approved VAL coordinate audit is not mining",
+      "off_by_one_with_independent_supplied_text": true,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "artifacts/mfava_train_v3.jsonl:active_SOURCE_before_C1U",
+      "pairs": 2,
+      "spans": 5,
+      "actual_slice_evidence": {
+        "neither_exact_one_character_convention": 1,
+        "inclusive_exact": 4
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 5
+      },
+      "minus_one_lineage": "source history: C1 conversion uses inclusive inputs; no universal -1 in C1U repair; mixed old endpoints require per-span evidence",
+      "lineage": "pinned raw derivative; protected-overlap annotations excluded; approved VAL coordinate audit is not mining",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "artifacts/ru_clause_gen_v19.jsonl:active_SOURCE_before_C1U",
+      "pairs": 1638,
+      "spans": 1332,
+      "actual_slice_evidence": {
+        "inclusive_exact": 1332
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 1332
+      },
+      "minus_one_lineage": "source history: C1 conversion uses inclusive inputs; no universal -1 in C1U repair; mixed old endpoints require per-span evidence",
+      "lineage": "pinned raw derivative; protected-overlap annotations excluded; approved VAL coordinate audit is not mining",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "approved_parent_TRAIN_before",
+      "pairs": 2584,
+      "spans": 1940,
+      "actual_slice_evidence": {
+        "inclusive_exact": 1940
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 1940
+      },
+      "minus_one_lineage": "regenerated synthesis: start+len(text)-1 CREATES inclusive last-character index; not conversion of archived512; no second -1",
+      "lineage": "approved parent/C1U+P1 or exact controlled endpoint repair proposal",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "approved_parent_VAL_before",
+      "pairs": 150,
+      "spans": 49,
+      "actual_slice_evidence": {
+        "inclusive_exact": 49
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 49
+      },
+      "minus_one_lineage": "regenerated synthesis: start+len(text)-1 CREATES inclusive last-character index; not conversion of archived512; no second -1",
+      "lineage": "approved parent/C1U+P1 or exact controlled endpoint repair proposal",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "coordinate_corrected_TRAIN",
+      "pairs": 2584,
+      "spans": 1940,
+      "actual_slice_evidence": {
+        "inclusive_exact": 1940
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 1940
+      },
+      "minus_one_lineage": "regenerated synthesis: start+len(text)-1 CREATES inclusive last-character index; not conversion of archived512; no second -1",
+      "lineage": "approved parent/C1U+P1 or exact controlled endpoint repair proposal",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "coordinate_corrected_VAL",
+      "pairs": 150,
+      "spans": 49,
+      "actual_slice_evidence": {
+        "inclusive_exact": 49
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 49
+      },
+      "minus_one_lineage": "regenerated synthesis: start+len(text)-1 CREATES inclusive last-character index; not conversion of archived512; no second -1",
+      "lineage": "approved parent/C1U+P1 or exact controlled endpoint repair proposal",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "CURRENT_regenerated_rushallu_style",
+      "pairs": 395,
+      "spans": 395,
+      "actual_slice_evidence": {
+        "inclusive_exact": 395
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 395
+      },
+      "minus_one_lineage": "regenerated synthesis: start+len(text)-1 CREATES inclusive last-character index; not conversion of archived512; no second -1",
+      "lineage": "approved parent/C1U+P1 or exact controlled endpoint repair proposal",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "CURRENT_head_microclaims_400_units",
+      "pairs": 2001,
+      "spans": 1601,
+      "actual_slice_evidence": {
+        "inclusive_exact": 1601
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 1601
+      },
+      "minus_one_lineage": "len(answer)-1 at new span creation; no imported endpoint conversion",
+      "lineage": "unchanged original 2001 baseline synthetic pairs, generated from approved TRAIN documents",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "ARCHIVED_rushallu_style_v26_NOT_TRAIN",
+      "pairs": 512,
+      "spans": 512,
+      "actual_slice_evidence": {
+        "exclusive_only_needs_one_minus_one": 512
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 512
+      },
+      "minus_one_lineage": "archived payload still EXCLUSIVE; metadata corrected previously, bytes not converted; no connection to current regenerated data",
+      "lineage": "historical512 artifact; never used by approved parent; current generator reconstructs different safe TRAIN rows",
+      "off_by_one_with_independent_supplied_text": true,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    },
+    {
+      "dataset": "artifacts/mfava_train_extra.jsonl:unprotected_archival_NOT_admitted",
+      "pairs": 2,
+      "spans": 5,
+      "actual_slice_evidence": {
+        "inclusive_exact": 5
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 5
+      },
+      "minus_one_lineage": "start+len(text)-1 construction in legacy converter; no second conversion in this audit",
+      "lineage": "legacy NBSP/ZWSP normalization, partial-tag/short-span filtering and first find; supplied span.text is a prior derived string, not new human review",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries",
+      "protected_annotation_rows_not_inspected": 46
+    },
+    {
+      "dataset": "artifacts/mfava_train_v2.jsonl:unprotected_archival_NOT_admitted",
+      "pairs": 2,
+      "spans": 5,
+      "actual_slice_evidence": {
+        "inclusive_exact": 5
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 5
+      },
+      "minus_one_lineage": "start+len(text)-1 construction in legacy converter; no second conversion in this audit",
+      "lineage": "legacy NBSP/ZWSP normalization, partial-tag/short-span filtering and first find; supplied span.text is a prior derived string, not new human review",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries",
+      "protected_annotation_rows_not_inspected": 148
+    },
+    {
+      "dataset": "CURRENT_v26_before_C1U_independent_donor_clause",
+      "pairs": 395,
+      "spans": 395,
+      "actual_slice_evidence": {
+        "inclusive_exact": 395
+      },
+      "original_pre_C1_supplied_fields": {
+        "pre_C1_fields_unavailable": 395
+      },
+      "minus_one_lineage": "start+len(clause)-1 constructs inclusive end ONCE; archived end is never read",
+      "lineage": "pinned current generate() reads approved gold TRAIN document pool; span.text is the inserted donor clause, not an offset-derived repaired slice",
+      "off_by_one_with_independent_supplied_text": false,
+      "limit": "inclusive equality of a reconstructed C1U slice alone is not independent evidence of original human semantic boundaries"
+    }
+  ],
+  "outputs": {
+    "train.jsonl": {
+      "sha256": "46edbdea2748296f37c3d72ea3a4b1cf0de1a80c65dc634164c7181621a9a7fb",
+      "bytes": 12638932,
+      "pairs": 2584,
+      "spans": 1940,
+      "coordinate_convention": "unicode_character_end_inclusive",
+      "role": "train"
+    },
+    "val.jsonl": {
+      "sha256": "1385f00a8cdc7f7a9b0a62936a2e9c51583c881971dfc817e13fc58c41140845",
+      "bytes": 638107,
+      "pairs": 150,
+      "spans": 49,
+      "coordinate_convention": "unicode_character_end_inclusive",
+      "role": "val_reference_never_training_or_mining"
+    },
+    "synthetic6000.jsonl": {
+      "sha256": "a9876bfa237094591296524753600aa91ff7bb5bb8c140f6b6a4056b11f1ff5b",
+      "bytes": 16334500,
+      "pairs": 6000,
+      "spans": 6500,
+      "coordinate_convention": "unicode_character_end_inclusive",
+      "role": "train"
+    },
+    "rufactsweak.jsonl": {
+      "sha256": "dbfe5120d294b3d13bfd8c5efa5c173150b21c8a13925de948b165ca58912a7c",
+      "bytes": 1229865,
+      "pairs": 1000,
+      "spans": 0,
+      "coordinate_convention": "unicode_character_end_inclusive",
+      "role": "weak_candidate_TRAIN_not_boundaries"
+    }
+  },
+  "output_QC": {
+    "train.jsonl": {
+      "check": {
+        "pairs": 2584,
+        "spans": 1940,
+        "errors": {},
+        "examples": [],
+        "normalized_input_repeats": 0,
+        "repeated_pair_ids": [],
+        "evaluation_membership_preserved": false,
+        "ok": true
+      },
+      "prohibited_overlaps": 0,
+      "all_pass": true
+    },
+    "val.jsonl": {
+      "check": {
+        "pairs": 150,
+        "spans": 49,
+        "errors": {},
+        "examples": [],
+        "normalized_input_repeats": 1,
+        "repeated_pair_ids": [
+          "sber000463"
+        ],
+        "evaluation_membership_preserved": true,
+        "ok": true
+      },
+      "prohibited_overlaps": 0,
+      "all_pass": true
+    },
+    "synthetic6000.jsonl": {
+      "check": {
+        "pairs": 6000,
+        "spans": 6500,
+        "errors": {},
+        "examples": [],
+        "normalized_input_repeats": 0,
+        "repeated_pair_ids": [],
+        "evaluation_membership_preserved": false,
+        "ok": true
+      },
+      "prohibited_overlaps": 0,
+      "all_pass": true
+    },
+    "rufactsweak.jsonl": {
+      "check": {
+        "pairs": 1000,
+        "spans": 500,
+        "source_convention": "unicode_character_end_inclusive",
+        "output_convention": "unicode_character_end_inclusive",
+        "errors": {},
+        "span_length_characters": {
+          "count": 500,
+          "min": 1,
+          "median": 2.0,
+          "p90": 8,
+          "max": 15,
+          "mean": 3.518
+        },
+        "spans_per_pair": {
+          "count": 1000,
+          "min": 0,
+          "median": 0.5,
+          "p90": 1,
+          "max": 1,
+          "mean": 0.5
+        },
+        "original_annotation_text_present": 500,
+        "original_annotation_text_missing": 0,
+        "duplicate_pair_ids": 0,
+        "duplicate_normalized_inputs": 0,
+        "duplicate_spans": 0,
+        "overlapping_or_nested_spans": 0,
+        "coordinate_text_ok": true,
+        "deduplicated_admission_ok": true
+      },
+      "prohibited_overlaps": 0,
+      "all_pass": true
+    }
+  },
+  "known_contamination_regressions": {
+    "v19_historical_held_union_documents": 21,
+    "v19_exact_current_held3": null,
+    "current_held3_note": "union-only opaque fingerprints do not establish exact current3; no held opened",
+    "mfava_v2_held_union_pair_id_hits": 102
+  },
+  "synthetic": {
+    "schema": "v6-front-synthetic-manifest-v1",
+    "pairs": 6000,
+    "spans": 6500,
+    "coordinate_convention": "unicode_character_end_inclusive",
+    "sha256_canonical_rows": "ddb4e71ffd7f67d6adf08a63bc10425db09986791402f49eca31a62c13e67948",
+    "domains": {
+      "legal": 1500,
+      "corporate": 1500,
+      "educational": 1500,
+      "science_technology": 1500
+    },
+    "styles": {
+      "paragraph": 1200,
+      "bullets": 1200,
+      "numbered": 1200,
+      "briefing": 1200,
+      "question_answer": 1200
+    },
+    "regimes": {
+      "clean": 1500,
+      "easy_single": 1500,
+      "near_boundary_single": 1500,
+      "multi_error": 1500
+    },
+    "types": {
+      "number": 1300,
+      "entity": 1300,
+      "contradiction": 1300,
+      "unsupported_addition": 1300,
+      "omission": 1300
+    },
+    "source_role": "explicitly synthetic TRAIN, never human gold or independent evaluation",
+    "VAL_or_held_or_model_predictions_read": false,
+    "qc": {
+      "pairs": 6000,
+      "spans": 6500,
+      "source_convention": "unicode_character_end_inclusive",
+      "output_convention": "unicode_character_end_inclusive",
+      "errors": {},
+      "span_length_characters": {
+        "count": 6500,
+        "min": 52,
+        "median": 79.0,
+        "p90": 105,
+        "max": 112,
+        "mean": 81.95907692307692
+      },
+      "spans_per_pair": {
+        "count": 6000,
+        "min": 0,
+        "median": 1.0,
+        "p90": 2,
+        "max": 3,
+        "mean": 1.0833333333333333
+      },
+      "original_annotation_text_present": 6500,
+      "original_annotation_text_missing": 0,
+      "duplicate_pair_ids": 0,
+      "duplicate_normalized_inputs": 0,
+      "duplicate_spans": 0,
+      "overlapping_or_nested_spans": 0,
+      "coordinate_text_ok": true,
+      "deduplicated_admission_ok": true
+    }
+  },
+  "rufacts": {
+    "selected_pairs": 1000,
+    "labels": {
+      "1": 500,
+      "0": 500
+    },
+    "with_claim_units": 500,
+    "claim_units": 500,
+    "quarantined_records": 2096,
+    "boundary_gold": false,
+    "supervision": "label0 supports negative candidates; label1 only containing-fact-unit candidates or whole-answer classification; no IoU against tiny units"
+  },
+  "protected_combined_gold_sources": [
+    {
+      "path": "artifacts/gold.jsonl",
+      "opened": false,
+      "status": "metadata-only: contains held; no per-span claim without opening it"
+    },
+    {
+      "path": "artifacts/gold1200.jsonl",
+      "opened": false,
+      "status": "metadata-only: contains held; no per-span claim without opening it"
+    },
+    {
+      "path": "artifacts/gold1200_v2.jsonl",
+      "opened": false,
+      "status": "metadata-only: contains held; no per-span claim without opening it"
+    },
+    {
+      "path": "artifacts/gold1200_v3.jsonl",
+      "opened": false,
+      "status": "metadata-only: contains held; no per-span claim without opening it"
+    }
+  ],
+  "original_human_semantics_reviewed": false,
+  "AB_review_performed": false,
+  "source_text_or_membership_changed": false,
+  "current_microclaims_unchanged": true,
+  "inference_or_training_performed": false,
+  "protected_files_opened": [],
+  "all_pass": true,
+  "limit": "Exact endpoint fixes only. Unmatched independently supplied legacy strings remain disclosed; C1U slice equality is not a new human semantic boundary certification."
+}

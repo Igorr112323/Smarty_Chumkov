@@ -1,0 +1,143 @@
+name: v7-engineering-pilot-002
+run-name: V7 corpus-free engineering / ${{ inputs.stage || 'fixtures' }} / v7-pilot-002
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v7-engineering-pilot-002.yml]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Separate corpus-free technical continuation; NEVER task data or quality'
+        type: choice
+        options: [fixtures, pilot]
+        default: fixtures
+      pilot_plan_sha256:
+        description: 'Sole continuation requires exact source-bound plan SHA; fixtures empty'
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  SPANVER_V7_PILOT_002_STAGE: ${{ inputs.stage || 'fixtures' }}
+  SPANVER_V7_PILOT_002_PLAN_SHA256: ${{ inputs.pilot_plan_sha256 }}
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  NUMEXPR_NUM_THREADS: '2'
+  TOKENIZERS_PARALLELISM: 'false'
+concurrency:
+  group: v7-engineering-002-${{ inputs.stage || 'fixtures' }}
+  cancel-in-progress: false
+jobs:
+  fixtures:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      SPANVER_V7_PILOT_002_STAGE: fixtures
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Exact-source corpus-free fixture scope before dependencies
+        run: python tools/v7_engineering_pilot_002.py --stage guard
+      - run: python -m pip install -r requirements-v7-engineering.txt
+      - name: Authored scope, early-report regression and tiny native ONNX/int8 only
+        run: |
+          mkdir -p out/v7-pilot-002-fixtures
+          python -m pytest -q tests/test_v7_engineering_pilot_002.py --junitxml=out/v7-pilot-002-fixtures/unit.xml
+      - name: Actual JUnit outcome, never task or speed acceptance
+        if: always()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from tools.protocol_common import provenance, write_json, sha256
+          from tools.v7_pilot_002_evidence import publish
+          source=Path('out/v7-pilot-002-fixtures/unit.xml')
+          cases=list(ET.parse(source).getroot().iter('testcase')) if source.is_file() else []
+          counts={'tests':len(cases), **{k:sum(c.find(t) is not None for c in cases) for k,t in [('failures','failure'),('errors','error'),('skipped','skipped')]}}
+          diagnostics=[{'testcase':c.attrib['name'],'kind':t,'authored_diagnostic':(c.find(t).text or '')[:18000]}
+                       for c in cases for t in ('failure','error') if c.find(t) is not None]
+          report={'schema':'v7-engineering-pilot-002-fixtures-v1','provenance':provenance(),**counts,
+                  'plan_sha256':sha256('data/v7_engineering_pilot_002_plan.json'),
+                  **{k:False for k in ('corpora_opened','pretrained_models_opened','task_training_performed','task_quality_measured',
+                     'VAL_or_held_opened','contract_speed_gate_measured','runtime_promoted','pilot_weights_used_for_task')},
+                  'authored_failure_diagnostics':diagnostics,
+                  'all_pass':bool(cases) and not any(counts[k] for k in ('failures','errors','skipped'))}
+          write_json('out/v7-pilot-002-fixtures/fixtures.json',report)
+          publish(report)
+          if not report['all_pass']: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-engineering-002-authored-fixtures
+          path: out/v7-pilot-002-fixtures/
+          if-no-files-found: error
+          retention-days: 90
+  model:
+    if: github.event_name == 'workflow_dispatch' && inputs.stage == 'pilot'
+    needs: fixtures
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: {slot: [small, base]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Separate first-attempt sole-dispatch guard before dependencies or models
+        run: python tools/v7_engineering_pilot_002.py --stage guard
+      - run: python -m pip install -r requirements-v7-engineering.txt
+      - name: Same fixed two-core full backward and native ONNX/int8 recipe; preserve every failure
+        shell: bash
+        run: |
+          mkdir -p out/v7-pilot-002-logs
+          python tools/v7_engineering_pilot_002.py --stage pilot --slot ${{ matrix.slot }} 2>&1 | tee out/v7-pilot-002-logs/${{ matrix.slot }}.log
+      - name: Preserve source-bound terminal or bounded early failure; never retry the pilot
+        if: always()
+        env:
+          V7_PILOT_SLOT: ${{ matrix.slot }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from tools.protocol_common import provenance, write_json, sha256
+          from tools.v7_pilot_002_evidence import publish
+          slot=os.environ['V7_PILOT_SLOT']
+          path=Path('out/v7-engineering-pilot/continuation-002')/slot/'report.json'
+          if path.is_file():
+              report=json.loads(path.read_text())
+          else:
+              log=Path('out/v7-pilot-002-logs')/(slot+'.log')
+              report={'schema':'v7-engineering-pilot-002-model-v1','registration':'v7-pilot-002','slot':slot,
+                      'provenance':provenance(),'plan_sha256':sha256('data/v7_engineering_pilot_002_plan.json'),
+                      'all_pass':False,'execution_complete':False,
+                      **{k:False for k in ('corpora_opened','task_training_performed','task_quality_measured',
+                         'VAL_or_held_opened','contract_speed_gate_measured','runtime_promoted','pilot_weights_used_for_task')},
+                      'failure':{'phase':'no terminal report; original bounded corpus-free command output below',
+                                 'no_completed_work_inferred':True,'early_command_output':log.read_text()[-20000:] if log.is_file() else 'model command not started'}}
+              write_json(path,report)
+          publish(report)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v7-engineering-002-${{ matrix.slot }}-raw-exports-and-reports
+          path: |
+            out/v7-engineering-pilot/continuation-002/${{ matrix.slot }}/*.json
+            out/v7-engineering-pilot/continuation-002/${{ matrix.slot }}/exports/
+            out/v7-pilot-002-logs/${{ matrix.slot }}.log
+          if-no-files-found: error
+          retention-days: 90

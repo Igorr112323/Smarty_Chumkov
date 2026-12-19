@@ -1,0 +1,400 @@
+{
+  "scope": "Lexical two-stage candidate retraining only. Does not close M16/M17/M19, prove transformer/encoder retraining, or authorize held inference.",
+  "provenance": {
+    "created_utc": "2026-12-03T19:23:06.937251+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47183317602",
+    "run_id": "47183317602",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "fee064cea646379b1958ac7e92b5d76d109c51c0",
+    "runner_sha": "fee064cea646379b1958ac7e92b5d76d109c51c0",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "all_pass": true,
+  "runtime_promoted": false,
+  "complete_runtime_provenance": false,
+  "held_inference_authorized": false,
+  "errors": [],
+  "deterministic": true,
+  "report_sha256": {
+    "first": "60af847a50c9843e51ff59b61c90581dacda395adc099a5932be674f28173df0",
+    "second": "0eea716cc30b1d1e46840428d3eca63dd6be4afc0cacf56a4950d460dbb95ae9"
+  },
+  "weights_sha256": "fcf9262fb053aa65b9177fb20233190de5c8b7870a8df81eba0d4542fb836cfe",
+  "data_version": "data-v4.1.0",
+  "approved_data_manifest_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+  "training_data_sha256": {
+    "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+    "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+  },
+  "data_freeze_run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47175887634",
+  "protected_data_used_for_selection": false,
+  "versions": {
+    "python": "3.11.18",
+    "numpy": "1.26.4",
+    "scipy": "1.14.1",
+    "scikit_learn": "1.5.2"
+  },
+  "seed": 0,
+  "train_pairs": 2584,
+  "val_pairs": 150,
+  "train_sources": {
+    "gold_v3": 549,
+    "mfava_train_v3": 2,
+    "ru_clause_gen_v19": 1638,
+    "rushallu_style_v26_regenerated": 395
+  },
+  "candidate_rows": 33477,
+  "positive_candidates": 4415,
+  "selection": {
+    "split": "val",
+    "constraint": "token_level.fpr <= max_token_fpr",
+    "max_token_fpr": 0.35,
+    "objective": "span F1, token F1, pair-existence F1, then lower token/pair FPR; first grid item breaks exact ties",
+    "abstain_baseline_in_grid": true
+  },
+  "config": {
+    "gate": 0.6,
+    "threshold": 0.7,
+    "max_spans": 1,
+    "nms_iou": 0.1
+  },
+  "val": {
+    "protocol_version": "1.0.0",
+    "formulas": {
+      "precision": "TP/(TP+FP)",
+      "recall": "TP/(TP+FN)",
+      "f1": "2*TP/(2*TP+FP+FN)",
+      "fpr": "FP/(FP+TN)",
+      "zero_denominator": 0
+    },
+    "n_pairs": 150,
+    "n_pairs_with_spans": 46,
+    "n_neg_pairs": 104,
+    "span_level": {
+      "tp": 15,
+      "fp": 25,
+      "fn": 34,
+      "tn": null,
+      "precision": 0.375,
+      "recall": 0.30612244897959184,
+      "f1": 0.33707865168539325,
+      "fpr": null,
+      "denominators": {
+        "precision": 40,
+        "recall": 49,
+        "f1": 89,
+        "fpr": null
+      }
+    },
+    "token_level": {
+      "tp": 1094,
+      "fp": 1104,
+      "fn": 425,
+      "tn": 2341,
+      "precision": 0.49772520473157417,
+      "recall": 0.7202106649111257,
+      "f1": 0.5886467581382836,
+      "fpr": 0.3204644412191582,
+      "denominators": {
+        "precision": 2198,
+        "recall": 1519,
+        "f1": 3717,
+        "fpr": 3445
+      }
+    },
+    "pair_existence": {
+      "tp": 30,
+      "fp": 10,
+      "fn": 16,
+      "tn": 94,
+      "precision": 0.75,
+      "recall": 0.6521739130434783,
+      "f1": 0.6976744186046512,
+      "fpr": 0.09615384615384616,
+      "denominators": {
+        "precision": 40,
+        "recall": 46,
+        "f1": 86,
+        "fpr": 104
+      }
+    },
+    "fragment_candidate_level": {
+      "tp": 15,
+      "fp": 25,
+      "fn": 70,
+      "tn": 1264,
+      "precision": 0.375,
+      "recall": 0.17647058823529413,
+      "f1": 0.24,
+      "fpr": 0.019394879751745538,
+      "denominators": {
+        "precision": 40,
+        "recall": 85,
+        "f1": 125,
+        "fpr": 1289
+      },
+      "universe_version": "audit-candidates-v1",
+      "out_of_universe_predictions": 0,
+      "candidate_universe_size": 1374
+    },
+    "legacy_pair_level": {
+      "tp": 15,
+      "fp": 10,
+      "fn": 31,
+      "tn": 94,
+      "precision": 0.6,
+      "recall": 0.32608695652173914,
+      "f1": 0.4225352112676056,
+      "fpr": 0.09615384615384616,
+      "denominators": {
+        "precision": 25,
+        "recall": 46,
+        "f1": 71,
+        "fpr": 104
+      }
+    },
+    "pair_level": {
+      "tp": 15,
+      "fp": 10,
+      "fn": 31,
+      "tn": 94,
+      "precision": 0.6,
+      "recall": 0.32608695652173914,
+      "f1": 0.4225352112676056,
+      "fpr": 0.09615384615384616,
+      "denominators": {
+        "precision": 25,
+        "recall": 46,
+        "f1": 71,
+        "fpr": 104
+      }
+    },
+    "fpr": 0.09615384615384616,
+    "type_accuracy": 0.8666666666666667,
+    "type_correct": 13,
+    "iou_threshold": 0.5,
+    "tokenization": {
+      "pattern": "\\S+",
+      "coverage": "either token endpoint inside inclusive span"
+    },
+    "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+  },
+  "val_target_status": {
+    "targets": {
+      "span_f1_min": 0.55,
+      "token_f1_min": 0.58,
+      "pair_f1_min": 0.65,
+      "token_fpr_max": 0.35,
+      "pair_fpr_max": 0.3,
+      "fragment_fpr_max": 0.2
+    },
+    "checks": {
+      "M1_span_f1": false,
+      "M2_token_f1": true,
+      "M3_pair_f1": true,
+      "M4_token_fpr": true,
+      "M5_pair_fpr": true,
+      "M6_fragment_fpr": true
+    },
+    "all_pass": false
+  },
+  "grid": [
+    {
+      "gate": 0.4,
+      "threshold": 0.5,
+      "max_spans": 1,
+      "span_f1": 0.33663366336633666,
+      "token_f1": 0.5807223152355896,
+      "pair_f1": 0.6938775510204082,
+      "token_fpr": 0.42031930333817125,
+      "pair_fpr": 0.17307692307692307
+    },
+    {
+      "gate": 0.4,
+      "threshold": 0.5,
+      "max_spans": 2,
+      "span_f1": 0.3238095238095238,
+      "token_f1": 0.5793366738248628,
+      "pair_f1": 0.6938775510204082,
+      "token_fpr": 0.42322206095791004,
+      "pair_fpr": 0.17307692307692307
+    },
+    {
+      "gate": 0.4,
+      "threshold": 0.6,
+      "max_spans": 1,
+      "span_f1": 0.3617021276595745,
+      "token_f1": 0.6032064128256514,
+      "pair_f1": 0.7252747252747253,
+      "token_fpr": 0.3683599419448476,
+      "pair_fpr": 0.11538461538461539
+    },
+    {
+      "gate": 0.4,
+      "threshold": 0.6,
+      "max_spans": 2,
+      "span_f1": 0.35789473684210527,
+      "token_f1": 0.6032064128256514,
+      "pair_f1": 0.7252747252747253,
+      "token_fpr": 0.3683599419448476,
+      "pair_fpr": 0.11538461538461539
+    },
+    {
+      "gate": 0.4,
+      "threshold": 0.7,
+      "max_spans": 1,
+      "span_f1": 0.3333333333333333,
+      "token_f1": 0.5757894736842105,
+      "pair_f1": 0.6896551724137931,
+      "token_fpr": 0.34455732946298984,
+      "pair_fpr": 0.10576923076923077
+    },
+    {
+      "gate": 0.4,
+      "threshold": 0.7,
+      "max_spans": 2,
+      "span_f1": 0.3333333333333333,
+      "token_f1": 0.5757894736842105,
+      "pair_f1": 0.6896551724137931,
+      "token_fpr": 0.34455732946298984,
+      "pair_fpr": 0.10576923076923077
+    },
+    {
+      "gate": 0.5,
+      "threshold": 0.5,
+      "max_spans": 1,
+      "span_f1": 0.3434343434343434,
+      "token_f1": 0.5843561973525873,
+      "pair_f1": 0.7083333333333334,
+      "token_fpr": 0.4127721335268505,
+      "pair_fpr": 0.15384615384615385
+    },
+    {
+      "gate": 0.5,
+      "threshold": 0.5,
+      "max_spans": 2,
+      "span_f1": 0.3300970873786408,
+      "token_f1": 0.5829531812725091,
+      "pair_f1": 0.7083333333333334,
+      "token_fpr": 0.4156748911465893,
+      "pair_fpr": 0.15384615384615385
+    },
+    {
+      "gate": 0.5,
+      "threshold": 0.6,
+      "max_spans": 1,
+      "span_f1": 0.3617021276595745,
+      "token_f1": 0.6032064128256514,
+      "pair_f1": 0.7252747252747253,
+      "token_fpr": 0.3683599419448476,
+      "pair_fpr": 0.11538461538461539
+    },
+    {
+      "gate": 0.5,
+      "threshold": 0.6,
+      "max_spans": 2,
+      "span_f1": 0.35789473684210527,
+      "token_f1": 0.6032064128256514,
+      "pair_f1": 0.7252747252747253,
+      "token_fpr": 0.3683599419448476,
+      "pair_fpr": 0.11538461538461539
+    },
+    {
+      "gate": 0.5,
+      "threshold": 0.7,
+      "max_spans": 1,
+      "span_f1": 0.3333333333333333,
+      "token_f1": 0.5757894736842105,
+      "pair_f1": 0.6896551724137931,
+      "token_fpr": 0.34455732946298984,
+      "pair_fpr": 0.10576923076923077
+    },
+    {
+      "gate": 0.5,
+      "threshold": 0.7,
+      "max_spans": 2,
+      "span_f1": 0.3333333333333333,
+      "token_f1": 0.5757894736842105,
+      "pair_f1": 0.6896551724137931,
+      "token_fpr": 0.34455732946298984,
+      "pair_fpr": 0.10576923076923077
+    },
+    {
+      "gate": 0.6,
+      "threshold": 0.5,
+      "max_spans": 1,
+      "span_f1": 0.3125,
+      "token_f1": 0.5612886987163352,
+      "pair_f1": 0.6881720430107527,
+      "token_fpr": 0.3886792452830189,
+      "pair_fpr": 0.14423076923076922
+    },
+    {
+      "gate": 0.6,
+      "threshold": 0.5,
+      "max_spans": 2,
+      "span_f1": 0.3,
+      "token_f1": 0.5598794878232488,
+      "pair_f1": 0.6881720430107527,
+      "token_fpr": 0.39158200290275763,
+      "pair_fpr": 0.14423076923076922
+    },
+    {
+      "gate": 0.6,
+      "threshold": 0.6,
+      "max_spans": 1,
+      "span_f1": 0.32967032967032966,
+      "token_f1": 0.5800524934383202,
+      "pair_f1": 0.7045454545454546,
+      "token_fpr": 0.34426705370101596,
+      "pair_fpr": 0.10576923076923077
+    },
+    {
+      "gate": 0.6,
+      "threshold": 0.6,
+      "max_spans": 2,
+      "span_f1": 0.32608695652173914,
+      "token_f1": 0.5800524934383202,
+      "pair_f1": 0.7045454545454546,
+      "token_fpr": 0.34426705370101596,
+      "pair_fpr": 0.10576923076923077
+    },
+    {
+      "gate": 0.6,
+      "threshold": 0.7,
+      "max_spans": 1,
+      "span_f1": 0.33707865168539325,
+      "token_f1": 0.5886467581382836,
+      "pair_f1": 0.6976744186046512,
+      "token_fpr": 0.3204644412191582,
+      "pair_fpr": 0.09615384615384616
+    },
+    {
+      "gate": 0.6,
+      "threshold": 0.7,
+      "max_spans": 2,
+      "span_f1": 0.33707865168539325,
+      "token_f1": 0.5886467581382836,
+      "pair_f1": 0.6976744186046512,
+      "token_fpr": 0.3204644412191582,
+      "pair_fpr": 0.09615384615384616
+    },
+    {
+      "gate": 1.0,
+      "threshold": 1.0,
+      "max_spans": 1,
+      "span_f1": 0.0,
+      "token_f1": 0.0,
+      "pair_f1": 0.0,
+      "token_fpr": 0.0,
+      "pair_fpr": 0.0
+    }
+  ],
+  "initialization": "fresh fits; no legacy model/checkpoint loaded",
+  "question_mode": "document_plus_answer",
+  "original_report_sha256": "70ff31afc277ba807571a70703417944d054a8235a032c0ec59501e57fd29f3d",
+  "source_manifests_sha256": "7a929e3c1ab23b69c22613996b346abeb0ee34df79a802b3f9703aba7597aa21",
+  "evidence_note": "Compact Check copy; full SHA manifests are in the CI artifact."
+}

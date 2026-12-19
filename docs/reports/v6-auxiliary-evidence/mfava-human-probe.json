@@ -1,0 +1,538 @@
+{
+  "schema": "mfava-human-probe-v6-v1",
+  "provenance": {
+    "created_utc": "2026-12-05T09:28:04.213931+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47504236560",
+    "run_id": "47504236560",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "9ae42b35c4830615fa1b17c2c2f0d972a3e01846",
+    "runner_sha": "9ae42b35c4830615fa1b17c2c2f0d972a3e01846",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  },
+  "data": {
+    "data_version": "data-v4.1.0",
+    "approved_data_manifest_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+    "data_freeze_run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47175887634",
+    "auxiliary_version": "v6-auxiliary-research-1",
+    "auxiliary_manifest_sha256": "9e0472adced9776259594487e91cbdf11382bb0a6d4930a3983f375367cbd010",
+    "auxiliary_approval_sha256": "27faa8d6ac06440ce184578cd8e44682f7061ed95debd3685c3b5765b408dab7",
+    "auxiliary_data_sha256": {
+      "mfava_probe.jsonl": "1bd382d7f9900eacb831e2657c8867a58cce75470e2a9fe170ef1caa091c8e3f",
+      "mfava_paired_human.jsonl": "8c553e16e80a781475a78fe8488c68243627ce941ba26af345376548c776ae97",
+      "mfava_paired_our_gold.jsonl": "a03352020a53b23a889212e786c61d101a564ba834ab76c2472c642c97385fa6"
+    },
+    "auxiliary_source_run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47502932121",
+    "purpose": "frozen_mfava_diagnostic",
+    "final_campaign_training_authorized": false,
+    "probe_lock": {
+      "schema": "v6-mfava-probe-lock-v1",
+      "created_before_any_probe_inference": true,
+      "parent_registry": {
+        "data_version": "data-v4.1.0",
+        "approved_data_manifest_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+        "data_freeze_run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47175887634",
+        "training_data_sha256": {
+          "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+          "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+        },
+        "registry_manifest_sha256": "1dc4eed0b1db40bd2e1d8f6ce6048fbb6ed068445ec190d76fc0a3f0a62f7924",
+        "training_split": "train",
+        "selection_split": "val",
+        "protected_data_used_for_selection": false
+      },
+      "input_source_sha256": "21464872b18b803959525063753fb8e92937b1dee0099a6e1bbdd7832c411b21",
+      "head_sha256": "8a57d1a10d3ffc7449f7a96cd8864f099d0494d099e45825cfb46afc7c5b99fe",
+      "evaluator_sha256": "08912fef0f40206f0d2a62b250d8bde55e6b4f9ef5bd6eb8f7fd41987c0f2a55",
+      "candidate_universe_sha256": "9f76ad09661f1ab64a1806ec4a75764d0777e81c9241c5307c58fdeee457d645",
+      "adapter_sha256": "21bd5966e8762053866644a09bbbeb4975709367fc9f281835825420136e2792",
+      "cohorts": {
+        "mfava_human_train_ready.jsonl": {
+          "sha256": "d9c5ce84a3a5c01b28f2ea9c35fd92b13793abc53f9cb53f8c37980543b470ac",
+          "bytes": 75630,
+          "pairs": 4,
+          "spans": 12,
+          "role": "diagnostic_or_future_human_augmentation_not_this_experiment",
+          "coordinate_convention": "unicode_character_end_inclusive"
+        },
+        "mfava_probe.jsonl": {
+          "sha256": "1bd382d7f9900eacb831e2657c8867a58cce75470e2a9fe170ef1caa091c8e3f",
+          "bytes": 37733,
+          "pairs": 2,
+          "spans": 6,
+          "role": "diagnostic_or_future_human_augmentation_not_this_experiment",
+          "coordinate_convention": "unicode_character_end_inclusive"
+        },
+        "mfava_paired_human.jsonl": {
+          "sha256": "8c553e16e80a781475a78fe8488c68243627ce941ba26af345376548c776ae97",
+          "bytes": 37897,
+          "pairs": 2,
+          "spans": 6,
+          "role": "diagnostic_or_future_human_augmentation_not_this_experiment",
+          "coordinate_convention": "unicode_character_end_inclusive"
+        },
+        "mfava_paired_our_gold.jsonl": {
+          "sha256": "a03352020a53b23a889212e786c61d101a564ba834ab76c2472c642c97385fa6",
+          "bytes": 37858,
+          "pairs": 2,
+          "spans": 5,
+          "role": "diagnostic_or_future_human_augmentation_not_this_experiment",
+          "coordinate_convention": "unicode_character_end_inclusive"
+        }
+      },
+      "outside_all_gold1200_pair_ids": [
+        "mfava000948",
+        "mfava000970"
+      ],
+      "paired_historical_training_pair_ids": [
+        "mfava000925",
+        "mfava000940"
+      ],
+      "independent_probe_pairs": 0,
+      "independence_limitation": "legacy v19 harvested this source pool; complete historical per-example donor nonexposure cannot be established. All reported model-human results are exposure-qualified diagnostics, never fresh independent evaluation.",
+      "type_accuracy_comparable": false,
+      "gold_review_AB_agreement": null,
+      "provenance": {
+        "created_utc": "2026-12-05T09:12:20.542440+00:00",
+        "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47502932121",
+        "run_id": "47502932121",
+        "run_attempt": "1",
+        "actor": "Igorr112323",
+        "event": "workflow_dispatch",
+        "sha": "2ff5ed46cbf53374118c49f65cedc9786efcad14",
+        "runner_sha": "2ff5ed46cbf53374118c49f65cedc9786efcad14",
+        "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+      }
+    }
+  },
+  "scope": "unchanged ensemble versus original Russian human boundaries; exposure-qualified diagnostic, NOT independent gold review",
+  "cohorts": {
+    "outside_all_gold1200_model_vs_original_human": {
+      "measured": true,
+      "n_pairs": 2,
+      "raw": {
+        "protocol_version": "1.0.0",
+        "formulas": {
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "zero_denominator": 0
+        },
+        "n_pairs": 2,
+        "n_pairs_with_spans": 2,
+        "n_neg_pairs": 0,
+        "span_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "tn": null,
+          "precision": 1.0,
+          "recall": 0.16666666666666666,
+          "f1": 0.2857142857142857,
+          "fpr": null,
+          "denominators": {
+            "precision": 1,
+            "recall": 6,
+            "f1": 7,
+            "fpr": null
+          }
+        },
+        "token_level": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 24,
+          "tn": 174,
+          "precision": 1.0,
+          "recall": 0.4146341463414634,
+          "f1": 0.5862068965517241,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 17,
+            "recall": 41,
+            "f1": 58,
+            "fpr": 174
+          }
+        },
+        "pair_existence": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 2,
+            "f1": 3,
+            "fpr": 0
+          }
+        },
+        "fragment_candidate_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "tn": 52,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333333333333333,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 5,
+            "f1": 6,
+            "fpr": 52
+          },
+          "universe_version": "audit-candidates-v1",
+          "out_of_universe_predictions": 0,
+          "candidate_universe_size": 57
+        },
+        "legacy_pair_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 2,
+            "f1": 3,
+            "fpr": 0
+          }
+        },
+        "pair_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 2,
+            "f1": 3,
+            "fpr": 0
+          }
+        },
+        "fpr": 0.0,
+        "type_accuracy": null,
+        "type_correct": null,
+        "iou_threshold": 0.5,
+        "tokenization": {
+          "pattern": "\\S+",
+          "coverage": "either token endpoint inside inclusive span"
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "type_metric_note": "not comparable: original MFAVA-six ontology retained, no fitted crosswalk"
+      }
+    },
+    "historically_trained_same_inputs_model_vs_original_human": {
+      "measured": true,
+      "n_pairs": 2,
+      "raw": {
+        "protocol_version": "1.0.0",
+        "formulas": {
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "zero_denominator": 0
+        },
+        "n_pairs": 2,
+        "n_pairs_with_spans": 2,
+        "n_neg_pairs": 0,
+        "span_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "tn": null,
+          "precision": 1.0,
+          "recall": 0.16666666666666666,
+          "f1": 0.2857142857142857,
+          "fpr": null,
+          "denominators": {
+            "precision": 1,
+            "recall": 6,
+            "f1": 7,
+            "fpr": null
+          }
+        },
+        "token_level": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 48,
+          "tn": 182,
+          "precision": 0.8461538461538461,
+          "recall": 0.1864406779661017,
+          "f1": 0.3055555555555556,
+          "fpr": 0.010869565217391304,
+          "denominators": {
+            "precision": 13,
+            "recall": 59,
+            "f1": 72,
+            "fpr": 184
+          }
+        },
+        "pair_existence": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 2,
+            "f1": 3,
+            "fpr": 0
+          }
+        },
+        "fragment_candidate_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 9,
+          "tn": 57,
+          "precision": 1.0,
+          "recall": 0.1,
+          "f1": 0.18181818181818182,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 10,
+            "f1": 11,
+            "fpr": 57
+          },
+          "universe_version": "audit-candidates-v1",
+          "out_of_universe_predictions": 0,
+          "candidate_universe_size": 67
+        },
+        "legacy_pair_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 2,
+            "f1": 3,
+            "fpr": 0
+          }
+        },
+        "pair_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 2,
+            "f1": 3,
+            "fpr": 0
+          }
+        },
+        "fpr": 0.0,
+        "type_accuracy": null,
+        "type_correct": null,
+        "iou_threshold": 0.5,
+        "tokenization": {
+          "pattern": "\\S+",
+          "coverage": "either token endpoint inside inclusive span"
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+        "type_metric_note": "not comparable: original MFAVA-six ontology retained, no fitted crosswalk"
+      }
+    },
+    "historically_trained_same_inputs_model_vs_our_approved_C1_gold": {
+      "measured": true,
+      "n_pairs": 2,
+      "raw": {
+        "protocol_version": "1.0.0",
+        "formulas": {
+          "precision": "TP/(TP+FP)",
+          "recall": "TP/(TP+FN)",
+          "f1": "2*TP/(2*TP+FP+FN)",
+          "fpr": "FP/(FP+TN)",
+          "zero_denominator": 0
+        },
+        "n_pairs": 2,
+        "n_pairs_with_spans": 2,
+        "n_neg_pairs": 0,
+        "span_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "tn": null,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333333333333333,
+          "fpr": null,
+          "denominators": {
+            "precision": 1,
+            "recall": 5,
+            "f1": 6,
+            "fpr": null
+          }
+        },
+        "token_level": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 51,
+          "tn": 179,
+          "precision": 0.8461538461538461,
+          "recall": 0.1774193548387097,
+          "f1": 0.29333333333333333,
+          "fpr": 0.011049723756906077,
+          "denominators": {
+            "precision": 13,
+            "recall": 62,
+            "f1": 75,
+            "fpr": 181
+          }
+        },
+        "pair_existence": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 2,
+            "f1": 3,
+            "fpr": 0
+          }
+        },
+        "fragment_candidate_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 10,
+          "tn": 56,
+          "precision": 1.0,
+          "recall": 0.09090909090909091,
+          "f1": 0.16666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 11,
+            "f1": 12,
+            "fpr": 56
+          },
+          "universe_version": "audit-candidates-v1",
+          "out_of_universe_predictions": 0,
+          "candidate_universe_size": 67
+        },
+        "legacy_pair_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 2,
+            "f1": 3,
+            "fpr": 0
+          }
+        },
+        "pair_level": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "fpr": 0.0,
+          "denominators": {
+            "precision": 1,
+            "recall": 2,
+            "f1": 3,
+            "fpr": 0
+          }
+        },
+        "fpr": 0.0,
+        "type_accuracy": 1.0,
+        "type_correct": 1,
+        "iou_threshold": 0.5,
+        "tokenization": {
+          "pattern": "\\S+",
+          "coverage": "either token endpoint inside inclusive span"
+        },
+        "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+      }
+    }
+  },
+  "probe_frozen_before_inference": true,
+  "head_sha256": "8a57d1a10d3ffc7449f7a96cd8864f099d0494d099e45825cfb46afc7c5b99fe",
+  "encoder_sha256": "0c9bc782f0395f436c3de02adf16e91db3d2ae4240831b1bcf59af3f62862cf0",
+  "policy": {
+    "alpha": 0.1,
+    "margin": 0.01,
+    "thresholds": {
+      "number": 0.3057979947330251,
+      "entity": 0.6,
+      "unsupported_addition": 0.27529769182090946,
+      "contradiction": 0.28985054905785473,
+      "scope": 0.28985054905785473
+    },
+    "gate": 0.0029193536361599454,
+    "nms_iou": 0.1,
+    "max_spans": 0,
+    "secondary_threshold": 0.0,
+    "decoder": "structured-independent-v4",
+    "primary_length_power": 0.1,
+    "split_coverage": 0.8,
+    "secondary_strength": 1.0,
+    "split_min_alignment": 0.5,
+    "minimum_novel_words": 2.0,
+    "split_risk_drop": 1.0,
+    "addition_support_cutoff": 0.9,
+    "minimum_content_words": 2,
+    "allow_unaligned_units": true,
+    "novel_unit_strength": 0.7423880802010312,
+    "unaligned_unit_scope": "sentence",
+    "secondary_strength_by_type": {
+      "number": 0.0,
+      "entity": 0.0,
+      "unsupported_addition": 0.0,
+      "contradiction": 1.0,
+      "scope": 1.0
+    }
+  },
+  "independent_probe_pairs": 0,
+  "independence_limitation": "legacy v19 harvested this source pool; complete historical per-example donor nonexposure cannot be established. All reported model-human results are exposure-qualified diagnostics, never fresh independent evaluation.",
+  "original_human_vs_our_gold_scope": "paired historical TRAIN inputs only; outside-all-gold cohort has no existing approved our-gold labels, so no fabricated same-cohort reference",
+  "gold_review_AB_agreement": null,
+  "gold_review_completed": false,
+  "gold_changes": null,
+  "training_performed": false,
+  "probe_results_used_for_tuning": false,
+  "protected_files_opened": [],
+  "protected_overlap_inference": false,
+  "runtime_promoted": false,
+  "all_pass": true
+}

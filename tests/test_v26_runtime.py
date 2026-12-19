@@ -77,12 +77,13 @@ def test_question_features_are_fifteen_and_deterministic():
     assert len(question_features("", "", "", "", 0)) == 15
 
 
-def test_question_switch_uses_v26_and_legacy_stays_without_question():
+def test_query_does_not_reactivate_legacy_v26_after_clean_ranker_replacement():
     legacy = verify(ANSWER, DOCUMENT)
     with_question = verify(ANSWER, DOCUMENT, question="Когда основана Москва?")
     assert isinstance(legacy["spans"], list) and isinstance(with_question["spans"], list)
     assert with_question["ai_share"] is not None
-    # без вопроса поведение прежнее: вопрос не влияет на legacy-ветку
+    assert with_question['spans'] == legacy['spans']
+    # Чистый ranker имеет один document+answer path, с вопросом и без него.
     assert verify(ANSWER, DOCUMENT)["spans"] == legacy["spans"]
     # повторный вызов с вопросом детерминирован
     again = verify(ANSWER, DOCUMENT, question="Когда основана Москва?")

@@ -1,0 +1,137 @@
+name: v6-QC-preflight-path-only-completion
+run-name: V6 QC OOF ablation / ${{ inputs.stage || 'fixtures' }}
+on:
+  push:
+    branches: [arena/a09b0669-smarty-chumkov]
+    paths: [.github/workflows/v6-qc-preflight-completion.yml]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Separate verified-path no-fit completion; registered OOF ONLY after success receipt; no VAL/held'
+        type: choice
+        options: [fixtures, preflight, select]
+        default: fixtures
+permissions:
+  contents: read
+  actions: read
+  issues: write
+env:
+  SPANVER_SOURCE_SHA: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+concurrency:
+  group: v6-QC-path-only-completion-${{ inputs.stage || 'fixtures' }}
+  cancel-in-progress: false
+jobs:
+  authored-QC-scope-key-transport-matched-ablation-fixtures:
+    if: github.event_name == 'push' || inputs.stage == 'fixtures'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Strict previous SELECT closure plus new pinned QC scope, no corpus
+        run: python -c 'from tools.complete_qc_preflight_v6 import check_plan; check_plan("fixtures")'
+      - name: Authored positive/refusal/strict-missing-receipt/no-fit/no-repeat/forward-only-key regressions
+        run: |
+          python -m pip install -r requirements-train-lexical.txt -r requirements-auto-v6.txt pytest==8.3.5 PyYAML==6.0.2
+          python -m pytest -q tests/test_qc_ablation_v6.py tests/test_qc_train_transport_v6.py tests/test_label_qc_auto_v6.py tests/test_contract40_completion_v6.py tests/test_qc_preflight_diagnosis_v6.py tests/test_qc_preflight_completion_v6.py --junitxml=out/v6-qc-fixtures/unit.xml
+      - name: Publish actual authored JUnit status, never corpus quality
+        if: always()
+        run: |
+          python - <<'PY'
+          from tools.authored_failure_v6 import summarize
+          from tools.protocol_common import write_json,sha256
+          d=summarize('out/v6-qc-fixtures/unit.xml')
+          d.update(schema='v6-isolated-QC-authored-fixtures-v1',plan_sha256=sha256('data/v6_qc_ablation_plan.json'),
+                   completion_plan_sha256=sha256('data/v6_qc_preflight_completion_plan.json'),
+                   corpus_opened=False,model_fits_performed=False,VAL_inference_performed=False,held_opened=False)
+          d['all_pass']=d['all_pass'] and d['skipped']==0
+          write_json('out/v6-qc-fixtures/v6-qc-fixtures.json',d)
+          PY
+          python tools/complete_qc_preflight_v6.py --mode publish --out out/v6-qc-fixtures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-path-completion-authored-fixtures
+          path: out/v6-qc-fixtures/
+          retention-days: 90
+          if-no-files-found: error
+
+  isolated-QC-TRAIN-only:
+    name: isolated-QC-TRAIN-only-${{ inputs.stage }}
+    if: github.event_name == 'workflow_dispatch' && inputs.stage != 'fixtures'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: requirements-train-head.txt}
+      - name: Original FAIL preserved; successful separate prerequisites and one-shot guards BEFORE artifact access
+        run: python tools/complete_qc_preflight_v6.py --mode guard --stage '${{ inputs.stage }}'
+      - name: Exact CPU numerical and vetted private transport dependencies
+        run: python -m pip install -r requirements-train-head.txt -r requirements-auto-v6.txt pytest==8.3.5 PyYAML==6.0.2
+      - name: Recheck authored-only guards, not study models, before source artifacts
+        run: python -m pytest -q tests/test_qc_ablation_v6.py tests/test_qc_train_transport_v6.py tests/test_qc_preflight_diagnosis_v6.py tests/test_qc_preflight_completion_v6.py --junitxml=out/v6-qc-guard-tests/unit.xml
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47545219874'
+          artifact-ids: '15946694085'
+          merge-multiple: true
+          path: out/original-select
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47511311367'
+          name: v6-front-preparation
+          path: out/front-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47520037661'
+          name: v6-next-preparation
+          path: out/next-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47240687476'
+          name: model-head-candidate
+          path: out/feature-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47551713243'
+          artifact-ids: '15945932359'
+          merge-multiple: true
+          path: out/qc-source
+      - name: Run-bound four TRAIN-key forwarding, then ONLY registered preflight or matched OOF stage
+        run: python tools/complete_qc_preflight_v6.py --mode '${{ inputs.stage }}' --qc-source out/qc-source/v6-auto-public
+      - name: Public aggregates only; all private numerical matrices/models/predictions stay ciphertext
+        if: always()
+        run: python tools/complete_qc_preflight_v6.py --mode publish --out out/v6-qc-public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-path-completion-${{ inputs.stage }}-public-and-ciphertext
+          path: out/v6-qc-public/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-QC-path-completion-${{ inputs.stage }}-authored-guards
+          path: out/v6-qc-guard-tests/
+          retention-days: 90
+          if-no-files-found: warn

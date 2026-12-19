@@ -1,0 +1,118 @@
+{
+  "schema": "v7-integrity-plan-v1",
+  "registration": "v7-integrity-001",
+  "scope": "Authored exact-MIL gradient mechanics and one new fixed comparison of already-exported corpus-free pilot002 ONNX graphs. No task/contract acceptance.",
+  "parent_run_id": 47683498608,
+  "parent_head_sha": "c4ab23513bffb69b7750f87be5535b3f453f3f57",
+  "parent_plan_sha256": "6f431fb8a56b3331185b3751c46ad6ef2c5a526631ba94b3a85d08201b4356f0",
+  "parent_artifacts": {
+    "small": {
+      "id": 16002162052,
+      "name": "v7-engineering-002-small-raw-exports-and-reports",
+      "digest": "sha256:4be2d47fb638ab7f2ebe0948b999b885f92a600e56932ce1dfa9c87bf92c6287",
+      "size_in_bytes": 214027194
+    },
+    "base": {
+      "id": 16002595182,
+      "name": "v7-engineering-002-base-raw-exports-and-reports",
+      "digest": "sha256:2e6feb0c578551f60d2f10946d1dfb8333557eceb6cac38d422c5187316542d0",
+      "size_in_bytes": 798040503
+    }
+  },
+  "recipe": {
+    "seed": 20261203,
+    "cpu_cores": 2,
+    "torch_threads": 2,
+    "interop_threads": 1,
+    "shapes": [
+      [
+        1,
+        64
+      ],
+      [
+        2,
+        128
+      ],
+      [
+        1,
+        256
+      ]
+    ],
+    "ort_intra_threads": 2,
+    "ort_inter_threads": 1,
+    "warmups": 1,
+    "repeats": 3,
+    "onnx_op_types": [
+      "MatMul"
+    ],
+    "per_channel": true,
+    "variants": [
+      "stored_parent_QInt8",
+      "QInt8_reduce_range",
+      "QUInt8_full_range"
+    ],
+    "standalone_weight_budget_bytes": 530000000,
+    "task_quality_preservation_measured": false,
+    "runtime_candidate_selected": false
+  },
+  "authored_streaming_fixtures_authorized": true,
+  "existing_corpus_free_ONNX_comparison_authorized": true,
+  "corpus_inputs_authorized": false,
+  "pretrained_download_authorized": false,
+  "task_training_authorized": false,
+  "OOF_authorized": false,
+  "calibration_authorized": false,
+  "VAL_authorized": false,
+  "held_authorized": false,
+  "contract_speed_acceptance_authorized": false,
+  "runtime_promotion_authorized": false,
+  "release_authorized": false,
+  "favorable_retry_authorized": false,
+  "pilot_weights_for_task_initialization_authorized": false,
+  "prior_controller_terminal_before_replacement": true,
+  "prior_scientific_plans_repinned": false,
+  "prior_controller_source_sha256_at_c4ab235": "8e4755933d334d733e7f9406b574a1dd566080506793258fff267fe12758fc9f",
+  "scientific_reason": "002 stored int8 all-position probability deltas large and not partitioned; full-window graph memory needs objective-preserving mechanism before curriculum.",
+  "same_pilot_optimizer_or_exporter_workload_repeated": false,
+  "streaming_scope": "stateless full-trainable CPU fp32, full first-pass coverage, first-tie winner replay with exact RNG; authored equivalence only",
+  "artifact_consumption": "live API source metadata authenticated; only actual SHA/bytes-pinned fp32 ONNX, storedQInt8 ONNX, config consumed; other source files not deserialized",
+  "raw_artifact_policy": "All fixed candidate graphs/new raw fabricated matrices, outcomes including negatives and command logs retained in CI90days; aggregate-only local transport",
+  "files_sha256": {
+    ".github/workflows/v7-pilot-log-diagnostic.yml": "6efbfe2640746d7290cd5447c99ed6b6a96e2b94293fd1768cfc793ef3d07bf6",
+    "data/v7_engineering_002_fixtures_receipt.json": "f9681f57b1ffa0bb3f5e363a3db27dbd31dd68dc79ee7eacef423c2fff2f6017",
+    "data/v7_engineering_002_pilot_receipt.json": "2d453a973ba0de7f27698ccd8f0bbd0059a6fa822ca758b937575ef24bd8e6aa",
+    "data/v7_engineering_pilot_002_initial_plan.json": "15c0432f15ec8ba7ae275c9075fa2cb65007244990020f04a90fd665b8765120",
+    "data/v7_engineering_pilot_002_plan.json": "6f431fb8a56b3331185b3751c46ad6ef2c5a526631ba94b3a85d08201b4356f0",
+    "data/v7_manual_controller_PR_scope_receipt.json": "36965939198cd0f984286d7f2feb5acb14185ed22cb5ff4ba903a93686fe99cd",
+    "data/v7_window_mechanics_fixtures_receipt.json": "0886d324e4464324b8922826bc81dae3bf12b9fdb2d18497b8d9f61b906870f1",
+    "data/v7_window_mechanics_initial_plan.json": "632da6a1bb1f9fe185d163d464549640133346f72654932b795a87a88a10fdff",
+    "data/v7_window_mechanics_plan.json": "84b42b3966da3b52d45085ce99b08c008f60a9696d1d4419884bd036d4bca549",
+    "docs/protocol.md": "138f0fd9e036f61ee6764c583d80f39cb94509ed0d767730d334cf300ce2dd7a",
+    "docs/protocol/v7-integrity.md": "6e1526cfadbd8dde8e61f8bf94c1a68e5fc9fdbfc407c9e500035ede1ab563f8",
+    "docs/reports/v7-engineering-002.md": "3c5631095803814d16a864456c5108ef8d367ade4b1115eac8f19ca458efbb0f",
+    "docs/reports/v7-evidence/engineering-002-fixtures.json": "06be711b1c00ee296ad22a91deb822115270a8603c3e3d119708bc31e87e78d3",
+    "docs/reports/v7-evidence/engineering-pilot-002-base.json": "0738e1b37e2616bd9a3f212edb90fd857b5664192cffc9e3819de0fc61f5591f",
+    "docs/reports/v7-evidence/engineering-pilot-002-small.json": "c196cd09541336f255643912aa65d1e52d8b0352c409af3de6b3a53d0422e09c",
+    "docs/reports/v7-evidence/window-mechanics-fixtures.json": "e5b33e2e5fe9ae26cc4c42377a70eefbe59319b882b5048549a43c4f17ecf768",
+    "requirements-ci.txt": "f24ebe76a695f781bda3af50a2392c195a81467e94c3d4bacd14599030b06dcf",
+    "requirements-stage1-modern.txt": "145acb1f9e142d6ccebfa1e580e3966668a4cac429ae31347d8e1159f2c3e90b",
+    "requirements-train-lexical.txt": "af84a747329a3f82dc50ff42cf2ed7db75e13470511d407f30f55542087d49b9",
+    "requirements-v7-engineering.txt": "fca22d2984b78bbd34dbbe6d59921978d431718a88a001c8e5217a509f6d9808",
+    "spanver/v7_streaming_mil.py": "32c2a59332b3c587ae5334593d2782bd1380e95b910056a659eb30ff4b3314c6",
+    "spanver/v7_synthetic.py": "6d124be2ec5b9e6d6a16280c156e6aaf667016a371a83e7348ff26886e12da2e",
+    "spanver/v7_token_model.py": "02c19f2c543d9b05b72962be571f22c6c16e09cbe2a4386224b49813b9f676b4",
+    "spanver/v7_windows.py": "28f64e92f0e4a107311e5ede57e56781c9689baa234d4d93249fac854fdc38a3",
+    "tests/conftest.py": "cc3172ce2f588126d87cb4343e3e7441299613df726d4f9bc1b5c8321ea0bfd7",
+    "tests/isolation/sitecustomize.py": "1f6a70926181692aae1c2ac72bf045cb06e003c792e106151934b59b42d1bca9",
+    "tests/isolation/unit_data_guard.py": "228a33f9488ca44f6e6eea50dfa364eeb9a0c73a604afa5b315455cb21e39c93",
+    "tests/test_v7_integrity.py": "8a47931b863c35872dd253f8277482cbd936fc0c8437f172668649208891a434",
+    "tests/test_v7_streaming_mil.py": "c22d3ac969c6da567e09e11813ec7bd738e65a248db0f481f67ab118a3ba7430",
+    "tools/auto_v6_evidence.py": "37a9be94b9964011b3eb6e9d0bb6f4cc76c42c42325ee2e7a41fd845c4cf89e0",
+    "tools/protocol_common.py": "fb2602caef09bfe72e4826c34d8463a5d613c940f4864ec94d73df78be4a0628",
+    "tools/stage1_evidence.py": "9c0c83202df5b7332881a2f9fa2b04018c2706abbd6208cb03494f5c473ef142",
+    "tools/v7_engineering_pilot.py": "0d4e65ad94346485c1b0f55bf87aa4c45eea139b764a7e4ccdf11e3ee8c0b3f9",
+    "tools/v7_integrity.py": "f1d3267908326fb8a8a790a502e8d0ee546a010b2bb7033ed25aea3c988b239a",
+    "tools/v7_prepare_synthetic.py": "005b78dc903ce167404270be155fbf0b0a63b9d8e9d6589bc876c3b3e1f7869e",
+    "tools/v7_quantization_diagnostic.py": "0f802ac2742c2023355d10777d26690dc9050cfe79e028fa3930c1addaf68c39"
+  }
+}

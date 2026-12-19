@@ -1,0 +1,59 @@
+{
+  "schema": "v6-QC-transport-feasibility-authored-incident-v1",
+  "source_run": 47631032568,
+  "source_head_sha": "7acdbf36ba78fdb9f60d600e4bf2e359f1a943f9",
+  "source_job_id": 146023377910,
+  "source_conclusion": "failure",
+  "source_run_attempt": 1,
+  "source_artifact_id": 15980340032,
+  "source_artifact_digest": "sha256:6582e5b36d9a62eb6cdd4cd780b0b97bdf84369624b0c1fd2e9333be5148135c",
+  "source_tests": 59,
+  "source_failures": 1,
+  "source_errors": 0,
+  "source_skipped": 0,
+  "source_failed_test": "test_failed_ambiguous_or_forged_public_evidence_cannot_be_fetched[artifact-head]",
+  "source_metadata_audit_step_was_skipped": true,
+  "saved_JUnit_diagnostic_run": 47631239538,
+  "saved_JUnit_diagnostic_head_sha": "3743ce9e23cf4807057b820cb7f16e48df0edfb0",
+  "saved_JUnit_diagnostic_job_id": 146024028422,
+  "saved_JUnit_diagnostic_conclusion": "success",
+  "saved_JUnit_diagnostic_artifact_id": 15979404623,
+  "saved_JUnit_diagnostic_artifact_digest": "sha256:4e63617e0a321c551187016c66ee2659c02e047e0d65837d9fe9c49a09c8fb71",
+  "original_JUnit_reexecuted_by_diagnostic": false,
+  "diagnostic_report_path": "docs/reports/v6-qc-evidence/transport-feasibility-authored-failure.json",
+  "diagnostic_report_sha256": "ce18107aa65fce5ecd35a86dea99ea30cd7f48dfc0cce1df60c932bf53d02ce6",
+  "initial_audit_plan_path": "docs/reports/v6-qc-evidence/transport-feasibility-initial-plan.json",
+  "initial_audit_plan_sha256": "c4ccd8230db16d69b1ef031ccb3893edc124d2b5d532db7c38cdc050c20fe705",
+  "audit_script_before_sha256": "824a6c2409a788b7735ad7edf1fda99f864f4e435a8436c5ba57899177593132",
+  "audit_script_after_sha256": "6ac85d25bbd58e1e7f48db38326c189ae447f83ff808ed8f7b0e92d2fa355739",
+  "corrections": [
+    {
+      "rule": "Authenticate exact artifact run/head and digest before accepting any audit report",
+      "before": "Public-evidence fetch checked run ID/name/expiry but omitted artifact.workflow_run.head_sha comparison; authored wrong-head refusal failed.",
+      "after": "Require artifact workflow_run.head_sha to equal verified run.head_sha and require GitHub SHA256 digest format; apply source head check to retained prerequisite artifact metadata too.",
+      "reason": "A matching run ID/name or a framed SHA is not by itself the complete registered CI-source binding.",
+      "regression": "Preserve original artifact-head refusal; add retained-source artifact-head and invalid artifact-digest refusals."
+    },
+    {
+      "rule": "Classify only the actually observed Secrets metadata error",
+      "before": "Any403 was labelled Resource not accessible by integration.",
+      "after": "Use that classification only for the exact parsed API message/status; otherwise no-permission-inference generic error, never raw stderr.",
+      "reason": "Other403 causes must not be silently assigned this integration-scope diagnosis.",
+      "regression": "New other403 refusal/classification fixture; existing observed403/no-secret-output fixture retained."
+    },
+    {
+      "rule": "Retain authored failure evidence without corpus or test rerun",
+      "before": "Failed authored step skipped the public audit publisher; redirected logs inaccessible in this environment.",
+      "after": "One saved original JUnit-only export; future audit workflow publishes authored status even on failure.",
+      "reason": "Preserve genuine failed evidence, independently of unavailable log redirect hosts.",
+      "regression": "Workflow remains metadata-only with no secret consumption or source download/recovery entrypoint."
+    }
+  ],
+  "recovery_execution_authorized": false,
+  "source_datasets_or_packets_opened": false,
+  "key_or_secret_read_generated_or_written": false,
+  "preflight_or_model_operations_performed": false,
+  "old_numerical_QC_plans_or_sources_modified": false,
+  "original_failed_run_retried": false,
+  "new_authored_audit_run_is_not_a_QC_corpus_retry": true
+}

@@ -1,0 +1,4853 @@
+{
+  "schema": "v6-historical-rebaseline-inventory-v1",
+  "scope": "complete significant retained dossier families, PhaseS13, CT10 and head registry; recoverability is explicit, never a fabricated all-complete claim",
+  "rows": [
+    {
+      "historical_id": "PhaseS/original_reference",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/original_reference/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4369747899159664,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 44,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 1028,
+        "fn": 434,
+        "tn": 2417
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.4369747899159664,
+          "CI95_percentile": [
+            0.3177570093457944,
+            0.5483942335141301
+          ],
+          "delta_vs_control": 0.0,
+          "paired_delta_CI95_percentile": [
+            0.0,
+            0.0
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            0.0,
+            0.0
+          ],
+          "centered_bootstrap_p_two_sided": 1.0,
+          "paired_delta_bootstrap_SE": 0.0,
+          "approx_MDE_alpha05_power80": null,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0
+        },
+        "tokenFPR": {
+          "point": 0.2984034833091437,
+          "CI95_percentile": [
+            0.2203944560228388,
+            0.38490782590945455
+          ],
+          "delta_vs_control": 0.0,
+          "paired_delta_CI95_percentile": [
+            0.0,
+            0.0
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            0.0,
+            0.0
+          ],
+          "centered_bootstrap_p_two_sided": 1.0,
+          "paired_delta_bootstrap_SE": 0.0,
+          "approx_MDE_alpha05_power80": null,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "common_control",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "common_control",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 80,
+            "fp": 161,
+            "fn": 133,
+            "tn": null,
+            "precision": 0.33195020746887965,
+            "recall": 0.3755868544600939,
+            "f1": 0.3524229074889868,
+            "fpr": null,
+            "denominators": {
+              "precision": 241,
+              "recall": 213,
+              "f1": 454,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4247,
+            "fp": 5083,
+            "fn": 3251,
+            "tn": 8255,
+            "precision": 0.4551982851018221,
+            "recall": 0.5664177113897039,
+            "f1": 0.5047539814594723,
+            "fpr": 0.3810916179337232,
+            "denominators": {
+              "precision": 9330,
+              "recall": 7498,
+              "f1": 16828,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 121,
+            "fp": 115,
+            "fn": 74,
+            "tn": 241,
+            "precision": 0.5127118644067796,
+            "recall": 0.6205128205128205,
+            "f1": 0.5614849187935035,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 236,
+              "recall": 195,
+              "f1": 431,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 79,
+            "fp": 161,
+            "fn": 333,
+            "tn": 5181,
+            "precision": 0.32916666666666666,
+            "recall": 0.19174757281553398,
+            "f1": 0.24233128834355827,
+            "fpr": 0.030138524897042305,
+            "denominators": {
+              "precision": 240,
+              "recall": 412,
+              "f1": 652,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 1,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 80,
+            "fp": 115,
+            "fn": 115,
+            "tn": 241,
+            "precision": 0.41025641025641024,
+            "recall": 0.41025641025641024,
+            "f1": 0.41025641025641024,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 195,
+              "recall": 195,
+              "f1": 390,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 80,
+            "fp": 115,
+            "fn": 115,
+            "tn": 241,
+            "precision": 0.41025641025641024,
+            "recall": 0.41025641025641024,
+            "f1": 0.41025641025641024,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 195,
+              "recall": 195,
+              "f1": 390,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.32303370786516855,
+          "type_accuracy": 0.5875,
+          "type_correct": 47,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3524229074889868,
+            "CI95_percentile": [
+              0.29121927910340206,
+              0.4132231404958678
+            ],
+            "bootstrap_SE": 0.031036117768672385,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12296633419696584,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.3810916179337232,
+            "CI95_percentile": [
+              0.325027129381207,
+              0.43693834690387173
+            ],
+            "bootstrap_SE": 0.028563689577035204,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.11317047527037875,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "PhaseS/coordinate_control",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/coordinate_control/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4369747899159664,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 44,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 1028,
+        "fn": 434,
+        "tn": 2417
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.4369747899159664,
+          "CI95_percentile": [
+            0.3177570093457944,
+            0.5483942335141301
+          ],
+          "delta_vs_control": 0.0,
+          "paired_delta_CI95_percentile": [
+            0.0,
+            0.0
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            0.0,
+            0.0
+          ],
+          "centered_bootstrap_p_two_sided": 1.0,
+          "paired_delta_bootstrap_SE": 0.0,
+          "approx_MDE_alpha05_power80": null,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0
+        },
+        "tokenFPR": {
+          "point": 0.2984034833091437,
+          "CI95_percentile": [
+            0.2203944560228388,
+            0.38490782590945455
+          ],
+          "delta_vs_control": 0.0,
+          "paired_delta_CI95_percentile": [
+            0.0,
+            0.0
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            0.0,
+            0.0
+          ],
+          "centered_bootstrap_p_two_sided": 1.0,
+          "paired_delta_bootstrap_SE": 0.0,
+          "approx_MDE_alpha05_power80": null,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "common_control",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "common_control",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 80,
+            "fp": 161,
+            "fn": 133,
+            "tn": null,
+            "precision": 0.33195020746887965,
+            "recall": 0.3755868544600939,
+            "f1": 0.3524229074889868,
+            "fpr": null,
+            "denominators": {
+              "precision": 241,
+              "recall": 213,
+              "f1": 454,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4247,
+            "fp": 5083,
+            "fn": 3251,
+            "tn": 8255,
+            "precision": 0.4551982851018221,
+            "recall": 0.5664177113897039,
+            "f1": 0.5047539814594723,
+            "fpr": 0.3810916179337232,
+            "denominators": {
+              "precision": 9330,
+              "recall": 7498,
+              "f1": 16828,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 121,
+            "fp": 115,
+            "fn": 74,
+            "tn": 241,
+            "precision": 0.5127118644067796,
+            "recall": 0.6205128205128205,
+            "f1": 0.5614849187935035,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 236,
+              "recall": 195,
+              "f1": 431,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 79,
+            "fp": 161,
+            "fn": 333,
+            "tn": 5181,
+            "precision": 0.32916666666666666,
+            "recall": 0.19174757281553398,
+            "f1": 0.24233128834355827,
+            "fpr": 0.030138524897042305,
+            "denominators": {
+              "precision": 240,
+              "recall": 412,
+              "f1": 652,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 1,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 80,
+            "fp": 115,
+            "fn": 115,
+            "tn": 241,
+            "precision": 0.41025641025641024,
+            "recall": 0.41025641025641024,
+            "f1": 0.41025641025641024,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 195,
+              "recall": 195,
+              "f1": 390,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 80,
+            "fp": 115,
+            "fn": 115,
+            "tn": 241,
+            "precision": 0.41025641025641024,
+            "recall": 0.41025641025641024,
+            "f1": 0.41025641025641024,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 195,
+              "recall": 195,
+              "f1": 390,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.32303370786516855,
+          "type_accuracy": 0.5875,
+          "type_correct": 47,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3524229074889868,
+            "CI95_percentile": [
+              0.29121927910340206,
+              0.4132231404958678
+            ],
+            "bootstrap_SE": 0.031036117768672385,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12296633419696584,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.3810916179337232,
+            "CI95_percentile": [
+              0.325027129381207,
+              0.43693834690387173
+            ],
+            "bootstrap_SE": 0.028563689577035204,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.11317047527037875,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "PhaseS/plus_synthetic6000",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/plus_synthetic6000/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.3652173913043478,
+      "historical_tokenFPR": 0.25689404934687954,
+      "historical_span_counts": {
+        "tp": 21,
+        "fp": 45,
+        "fn": 28
+      },
+      "historical_token_counts": {
+        "tp": 894,
+        "fp": 885,
+        "fn": 625,
+        "tn": 2560
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.3652173913043478,
+          "CI95_percentile": [
+            0.24742268041237114,
+            0.4807692307692308
+          ],
+          "delta_vs_control": -0.07175739861161856,
+          "paired_delta_CI95_percentile": [
+            -0.14061909690138255,
+            -0.010694888727163598
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.17297578629782567,
+            0.010931887291512229
+          ],
+          "centered_bootstrap_p_two_sided": 0.031248437578121093,
+          "paired_delta_bootstrap_SE": 0.03321403885873447,
+          "approx_MDE_alpha05_power80": 0.0930519603004602,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.34373281335933203,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.25689404934687954,
+          "CI95_percentile": [
+            0.18753488773472446,
+            0.3341380356182394
+          ],
+          "delta_vs_control": -0.04150943396226414,
+          "paired_delta_CI95_percentile": [
+            -0.10528137433151015,
+            0.016313575855509105
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.13603014614198788,
+            0.03724006166943555
+          ],
+          "centered_bootstrap_p_two_sided": 0.17639118044097796,
+          "paired_delta_bootstrap_SE": 0.03100756974304859,
+          "approx_MDE_alpha05_power80": 0.08687034904173187,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "6000 is outside the newly authorized fixed800 recipe. synthetic800_gold_w1 is a separately reported sequential alternative, NOT an exact rebaseline of6000 simultaneous mixing.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "PhaseS/plus_TRAIN_OOF_mining",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/plus_TRAIN_OOF_mining/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.3826086956521739,
+      "historical_tokenFPR": 0.3439767779390421,
+      "historical_span_counts": {
+        "tp": 22,
+        "fp": 44,
+        "fn": 27
+      },
+      "historical_token_counts": {
+        "tp": 1067,
+        "fp": 1185,
+        "fn": 452,
+        "tn": 2260
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.3826086956521739,
+          "CI95_percentile": [
+            0.2641509433962264,
+            0.5
+          ],
+          "delta_vs_control": -0.054366094263792464,
+          "paired_delta_CI95_percentile": [
+            -0.12455763602820609,
+            0.005185425685425661
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.16192398995070809,
+            0.026646207960811966
+          ],
+          "centered_bootstrap_p_two_sided": 0.10219489025548723,
+          "paired_delta_bootstrap_SE": 0.03340930518859423,
+          "approx_MDE_alpha05_power80": 0.0935990155637905,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.919754012299385,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.3439767779390421,
+          "CI95_percentile": [
+            0.25536328366942146,
+            0.43782619325592037
+          ],
+          "delta_vs_control": 0.0455732946298984,
+          "paired_delta_CI95_percentile": [
+            -0.025181592601571757,
+            0.12861542755735064
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.05123638253935818,
+            0.17589762299750608
+          ],
+          "centered_bootstrap_p_two_sided": 0.25403729813509324,
+          "paired_delta_bootstrap_SE": 0.039688231952512816,
+          "approx_MDE_alpha05_power80": 0.1111899639711987,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "No retrospective reuse of full-TRAIN mined weights. Honest additional nested fold-local mining refits are not implemented in this registration; missing, not zero or a negative result.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "PhaseS/lexical_context_compatibility",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/lexical_context_compatibility/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.375,
+      "historical_tokenFPR": 0.20551523947750364,
+      "historical_span_counts": {
+        "tp": 18,
+        "fp": 29,
+        "fn": 31
+      },
+      "historical_token_counts": {
+        "tp": 888,
+        "fp": 708,
+        "fn": 631,
+        "tn": 2737
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.375,
+          "CI95_percentile": [
+            0.2465753424657534,
+            0.5
+          ],
+          "delta_vs_control": -0.06197478991596639,
+          "paired_delta_CI95_percentile": [
+            -0.15544829482948297,
+            0.025808067326092643
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.20498499531070352,
+            0.061236380756598284
+          ],
+          "centered_bootstrap_p_two_sided": 0.18054097295135244,
+          "paired_delta_bootstrap_SE": 0.046270351892858455,
+          "approx_MDE_alpha05_power80": 0.12963033389991765,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.20551523947750364,
+          "CI95_percentile": [
+            0.13040693108683651,
+            0.28928340281346965
+          ],
+          "delta_vs_control": -0.09288824383164004,
+          "paired_delta_CI95_percentile": [
+            -0.18486658992141064,
+            0.004348175288580521
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.22382465362312232,
+            0.05372416223686178
+          ],
+          "centered_bootstrap_p_two_sided": 0.053897305134743265,
+          "paired_delta_bootstrap_SE": 0.047513041328984616,
+          "approx_MDE_alpha05_power80": 0.13311183425487386,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.4850757462126894,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "lexical_context_compatibility",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "lexical_context_compatibility",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 85,
+            "fp": 169,
+            "fn": 128,
+            "tn": null,
+            "precision": 0.3346456692913386,
+            "recall": 0.39906103286384975,
+            "f1": 0.3640256959314775,
+            "fpr": null,
+            "denominators": {
+              "precision": 254,
+              "recall": 213,
+              "f1": 467,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4814,
+            "fp": 5817,
+            "fn": 2684,
+            "tn": 7521,
+            "precision": 0.45282663907440507,
+            "recall": 0.6420378767671379,
+            "f1": 0.5310827955209885,
+            "fpr": 0.43612235717498876,
+            "denominators": {
+              "precision": 10631,
+              "recall": 7498,
+              "f1": 18129,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 131,
+            "fp": 118,
+            "fn": 64,
+            "tn": 238,
+            "precision": 0.5261044176706827,
+            "recall": 0.6717948717948717,
+            "f1": 0.5900900900900901,
+            "fpr": 0.33146067415730335,
+            "denominators": {
+              "precision": 249,
+              "recall": 195,
+              "f1": 444,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 83,
+            "fp": 169,
+            "fn": 329,
+            "tn": 5173,
+            "precision": 0.32936507936507936,
+            "recall": 0.20145631067961164,
+            "f1": 0.25,
+            "fpr": 0.03163609135155372,
+            "denominators": {
+              "precision": 252,
+              "recall": 412,
+              "f1": 664,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 2,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 85,
+            "fp": 118,
+            "fn": 110,
+            "tn": 238,
+            "precision": 0.4187192118226601,
+            "recall": 0.4358974358974359,
+            "f1": 0.4271356783919598,
+            "fpr": 0.33146067415730335,
+            "denominators": {
+              "precision": 203,
+              "recall": 195,
+              "f1": 398,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 85,
+            "fp": 118,
+            "fn": 110,
+            "tn": 238,
+            "precision": 0.4187192118226601,
+            "recall": 0.4358974358974359,
+            "f1": 0.4271356783919598,
+            "fpr": 0.33146067415730335,
+            "denominators": {
+              "precision": 203,
+              "recall": 195,
+              "f1": 398,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.33146067415730335,
+          "type_accuracy": 0.5647058823529412,
+          "type_correct": 48,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3640256959314775,
+            "CI95_percentile": [
+              0.3021861635939757,
+              0.4248927038626609
+            ],
+            "bootstrap_SE": 0.03120127489191133,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12362069329440777,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.43612235717498876,
+            "CI95_percentile": [
+              0.37718344254018893,
+              0.4936391008648784
+            ],
+            "bootstrap_SE": 0.029984724109179208,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.11880067066039075,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "PhaseS/lexical_fuzzy_entities",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/lexical_fuzzy_entities/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.40963855421686746,
+      "historical_tokenFPR": 0.15529753265602322,
+      "historical_span_counts": {
+        "tp": 17,
+        "fp": 17,
+        "fn": 32
+      },
+      "historical_token_counts": {
+        "tp": 814,
+        "fp": 535,
+        "fn": 705,
+        "tn": 2910
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.40963855421686746,
+          "CI95_percentile": [
+            0.26666666666666666,
+            0.5411764705882353
+          ],
+          "delta_vs_control": -0.027336235699098932,
+          "paired_delta_CI95_percentile": [
+            -0.14771005005775895,
+            0.08661885124742855
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.208227950693001,
+            0.14389053000243757
+          ],
+          "centered_bootstrap_p_two_sided": 0.6426678666066696,
+          "paired_delta_bootstrap_SE": 0.05973262360778781,
+          "approx_MDE_alpha05_power80": 0.16734603533868406,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.15529753265602322,
+          "CI95_percentile": [
+            0.08284871869263793,
+            0.23719102703136918
+          ],
+          "delta_vs_control": -0.14310595065312046,
+          "paired_delta_CI95_percentile": [
+            -0.24540157468337942,
+            -0.036878588490070176
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.2881237481356314,
+            0.014942809561897743
+          ],
+          "centered_bootstrap_p_two_sided": 0.00759962001899905,
+          "paired_delta_bootstrap_SE": 0.05274038005086133,
+          "approx_MDE_alpha05_power80": 0.1477566691481532,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.08359582020898955,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "lexical_fuzzy_entities",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "lexical_fuzzy_entities",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 82,
+            "fp": 145,
+            "fn": 131,
+            "tn": null,
+            "precision": 0.36123348017621143,
+            "recall": 0.38497652582159625,
+            "f1": 0.37272727272727274,
+            "fpr": null,
+            "denominators": {
+              "precision": 227,
+              "recall": 213,
+              "f1": 440,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4301,
+            "fp": 5319,
+            "fn": 3197,
+            "tn": 8019,
+            "precision": 0.4470893970893971,
+            "recall": 0.5736196319018405,
+            "f1": 0.5025119756980956,
+            "fpr": 0.39878542510121456,
+            "denominators": {
+              "precision": 9620,
+              "recall": 7498,
+              "f1": 17118,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 116,
+            "fp": 108,
+            "fn": 79,
+            "tn": 248,
+            "precision": 0.5178571428571429,
+            "recall": 0.5948717948717949,
+            "f1": 0.5536992840095465,
+            "fpr": 0.30337078651685395,
+            "denominators": {
+              "precision": 224,
+              "recall": 195,
+              "f1": 419,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 81,
+            "fp": 144,
+            "fn": 331,
+            "tn": 5198,
+            "precision": 0.36,
+            "recall": 0.1966019417475728,
+            "f1": 0.2543171114599686,
+            "fpr": 0.026956196181205542,
+            "denominators": {
+              "precision": 225,
+              "recall": 412,
+              "f1": 637,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 2,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 82,
+            "fp": 108,
+            "fn": 113,
+            "tn": 248,
+            "precision": 0.43157894736842106,
+            "recall": 0.4205128205128205,
+            "f1": 0.42597402597402595,
+            "fpr": 0.30337078651685395,
+            "denominators": {
+              "precision": 190,
+              "recall": 195,
+              "f1": 385,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 82,
+            "fp": 108,
+            "fn": 113,
+            "tn": 248,
+            "precision": 0.43157894736842106,
+            "recall": 0.4205128205128205,
+            "f1": 0.42597402597402595,
+            "fpr": 0.30337078651685395,
+            "denominators": {
+              "precision": 190,
+              "recall": 195,
+              "f1": 385,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.30337078651685395,
+          "type_accuracy": 0.6463414634146342,
+          "type_correct": 53,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.37272727272727274,
+            "CI95_percentile": [
+              0.3097949886104784,
+              0.4349682560930135
+            ],
+            "bootstrap_SE": 0.03184018850061834,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12615209444827755,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.39878542510121456,
+            "CI95_percentile": [
+              0.3365113026238273,
+              0.45898862796174433
+            ],
+            "bootstrap_SE": 0.031279986973482214,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12393255369524546,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "PhaseS/lexical_phrase_coverage",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/lexical_phrase_coverage/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4098360655737705,
+      "historical_tokenFPR": 0.2833091436865022,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 48,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1053,
+        "fp": 976,
+        "fn": 466,
+        "tn": 2469
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.4098360655737705,
+          "CI95_percentile": [
+            0.2926829268292683,
+            0.5217391304347826
+          ],
+          "delta_vs_control": -0.027138724342195886,
+          "paired_delta_CI95_percentile": [
+            -0.06936592818945758,
+            0.0034285714285714475
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.0927125994793128,
+            0.012710645235383806
+          ],
+          "centered_bootstrap_p_two_sided": 0.14524273786310685,
+          "paired_delta_bootstrap_SE": 0.018675798999588187,
+          "approx_MDE_alpha05_power80": 0.052321842413695224,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.2833091436865022,
+          "CI95_percentile": [
+            0.21070041220684851,
+            0.36505094869189886
+          ],
+          "delta_vs_control": -0.015094339622641506,
+          "paired_delta_CI95_percentile": [
+            -0.06604534201850222,
+            0.027275404006092734
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.0937782071302738,
+            0.04388892056576196
+          ],
+          "centered_bootstrap_p_two_sided": 0.5242237888105594,
+          "paired_delta_bootstrap_SE": 0.023859334403750182,
+          "approx_MDE_alpha05_power80": 0.0668439585795607,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "lexical_phrase_coverage",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "lexical_phrase_coverage",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 69,
+            "fp": 121,
+            "fn": 144,
+            "tn": null,
+            "precision": 0.3631578947368421,
+            "recall": 0.323943661971831,
+            "f1": 0.3424317617866005,
+            "fpr": null,
+            "denominators": {
+              "precision": 190,
+              "recall": 213,
+              "f1": 403,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 3582,
+            "fp": 4664,
+            "fn": 3916,
+            "tn": 8674,
+            "precision": 0.43439243269463984,
+            "recall": 0.4777273939717258,
+            "f1": 0.45503048780487804,
+            "fpr": 0.3496776128355076,
+            "denominators": {
+              "precision": 8246,
+              "recall": 7498,
+              "f1": 15744,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 96,
+            "fp": 93,
+            "fn": 99,
+            "tn": 263,
+            "precision": 0.5079365079365079,
+            "recall": 0.49230769230769234,
+            "f1": 0.5,
+            "fpr": 0.2612359550561798,
+            "denominators": {
+              "precision": 189,
+              "recall": 195,
+              "f1": 384,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 69,
+            "fp": 120,
+            "fn": 343,
+            "tn": 5222,
+            "precision": 0.36507936507936506,
+            "recall": 0.16747572815533981,
+            "f1": 0.22961730449251247,
+            "fpr": 0.022463496817671284,
+            "denominators": {
+              "precision": 189,
+              "recall": 412,
+              "f1": 601,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 1,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 69,
+            "fp": 93,
+            "fn": 126,
+            "tn": 263,
+            "precision": 0.42592592592592593,
+            "recall": 0.35384615384615387,
+            "f1": 0.3865546218487395,
+            "fpr": 0.2612359550561798,
+            "denominators": {
+              "precision": 162,
+              "recall": 195,
+              "f1": 357,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 69,
+            "fp": 93,
+            "fn": 126,
+            "tn": 263,
+            "precision": 0.42592592592592593,
+            "recall": 0.35384615384615387,
+            "f1": 0.3865546218487395,
+            "fpr": 0.2612359550561798,
+            "denominators": {
+              "precision": 162,
+              "recall": 195,
+              "f1": 357,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.2612359550561798,
+          "type_accuracy": 0.6231884057971014,
+          "type_correct": 43,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3424317617866005,
+            "CI95_percentile": [
+              0.2793017456359102,
+              0.40409339676397693
+            ],
+            "bootstrap_SE": 0.031815336281820296,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.1260536289679931,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.3496776128355076,
+            "CI95_percentile": [
+              0.2868244617707119,
+              0.4113760223978717
+            ],
+            "bootstrap_SE": 0.03176296327308465,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12584612502232925,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "PhaseS/lexical_idf_overlap",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/lexical_idf_overlap/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.35051546391752575,
+      "historical_tokenFPR": 0.24238026124818576,
+      "historical_span_counts": {
+        "tp": 17,
+        "fp": 31,
+        "fn": 32
+      },
+      "historical_token_counts": {
+        "tp": 914,
+        "fp": 835,
+        "fn": 605,
+        "tn": 2610
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.35051546391752575,
+          "CI95_percentile": [
+            0.2222222222222222,
+            0.4752475247524752
+          ],
+          "delta_vs_control": -0.08645932599844064,
+          "paired_delta_CI95_percentile": [
+            -0.19703529876615358,
+            0.019607843137254888
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.24556651331173315,
+            0.07141570937357261
+          ],
+          "centered_bootstrap_p_two_sided": 0.11889405529723514,
+          "paired_delta_bootstrap_SE": 0.05536535139619661,
+          "approx_MDE_alpha05_power80": 0.15511075006721461,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.24238026124818576,
+          "CI95_percentile": [
+            0.15717216466465558,
+            0.3325798640066713
+          ],
+          "delta_vs_control": -0.05602322206095792,
+          "paired_delta_CI95_percentile": [
+            -0.14529329145600922,
+            0.03803871611301029
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.18211144667504398,
+            0.08575000515169164
+          ],
+          "centered_bootstrap_p_two_sided": 0.22693865306734665,
+          "paired_delta_bootstrap_SE": 0.0466093519258328,
+          "approx_MDE_alpha05_power80": 0.1305800713812384,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "lexical_idf_overlap",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "lexical_idf_overlap",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 75,
+            "fp": 117,
+            "fn": 138,
+            "tn": null,
+            "precision": 0.390625,
+            "recall": 0.352112676056338,
+            "f1": 0.37037037037037035,
+            "fpr": null,
+            "denominators": {
+              "precision": 192,
+              "recall": 213,
+              "f1": 405,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4144,
+            "fp": 4967,
+            "fn": 3354,
+            "tn": 8371,
+            "precision": 0.45483481505872025,
+            "recall": 0.5526807148572953,
+            "f1": 0.4990065627069661,
+            "fpr": 0.3723946618683461,
+            "denominators": {
+              "precision": 9111,
+              "recall": 7498,
+              "f1": 16609,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 97,
+            "fp": 92,
+            "fn": 98,
+            "tn": 264,
+            "precision": 0.5132275132275133,
+            "recall": 0.49743589743589745,
+            "f1": 0.5052083333333334,
+            "fpr": 0.25842696629213485,
+            "denominators": {
+              "precision": 189,
+              "recall": 195,
+              "f1": 384,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 74,
+            "fp": 117,
+            "fn": 338,
+            "tn": 5225,
+            "precision": 0.387434554973822,
+            "recall": 0.1796116504854369,
+            "f1": 0.24543946932006633,
+            "fpr": 0.021901909397229503,
+            "denominators": {
+              "precision": 191,
+              "recall": 412,
+              "f1": 603,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 1,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 75,
+            "fp": 92,
+            "fn": 120,
+            "tn": 264,
+            "precision": 0.4491017964071856,
+            "recall": 0.38461538461538464,
+            "f1": 0.4143646408839779,
+            "fpr": 0.25842696629213485,
+            "denominators": {
+              "precision": 167,
+              "recall": 195,
+              "f1": 362,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 75,
+            "fp": 92,
+            "fn": 120,
+            "tn": 264,
+            "precision": 0.4491017964071856,
+            "recall": 0.38461538461538464,
+            "f1": 0.4143646408839779,
+            "fpr": 0.25842696629213485,
+            "denominators": {
+              "precision": 167,
+              "recall": 195,
+              "f1": 362,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.25842696629213485,
+          "type_accuracy": 0.6,
+          "type_correct": 45,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.37037037037037035,
+            "CI95_percentile": [
+              0.30660291282192537,
+              0.4326923076923077
+            ],
+            "bootstrap_SE": 0.0321293406988309,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.1272977269692072,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.3723946618683461,
+            "CI95_percentile": [
+              0.30835532683900985,
+              0.4356344348821693
+            ],
+            "bootstrap_SE": 0.03239620611171726,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.1283550583594018,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "PhaseS/lexical_all_four",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/lexical_all_four/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.37735849056603776,
+      "historical_tokenFPR": 0.21567489114658925,
+      "historical_span_counts": {
+        "tp": 20,
+        "fp": 37,
+        "fn": 29
+      },
+      "historical_token_counts": {
+        "tp": 1009,
+        "fp": 743,
+        "fn": 510,
+        "tn": 2702
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.37735849056603776,
+          "CI95_percentile": [
+            0.2524271844660194,
+            0.5
+          ],
+          "delta_vs_control": -0.059616299349928625,
+          "paired_delta_CI95_percentile": [
+            -0.1379017285833793,
+            0.013008908241391897
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.17493979881386246,
+            0.04289396170839471
+          ],
+          "centered_bootstrap_p_two_sided": 0.12009399530023498,
+          "paired_delta_bootstrap_SE": 0.03840544336453185,
+          "approx_MDE_alpha05_power80": 0.10759612242514721,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.21567489114658925,
+          "CI95_percentile": [
+            0.14751119224379852,
+            0.29154469090677165
+          ],
+          "delta_vs_control": -0.08272859216255443,
+          "paired_delta_CI95_percentile": [
+            -0.16081649241757295,
+            -0.010686397617537625
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.19857330274611307,
+            0.021305343786006067
+          ],
+          "centered_bootstrap_p_two_sided": 0.03134843257837108,
+          "paired_delta_bootstrap_SE": 0.03783113101653539,
+          "approx_MDE_alpha05_power80": 0.10598713744042058,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.3134843257837108,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "lexical_all_four",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "lexical_all_four",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 83,
+            "fp": 135,
+            "fn": 130,
+            "tn": null,
+            "precision": 0.38073394495412843,
+            "recall": 0.38967136150234744,
+            "f1": 0.3851508120649652,
+            "fpr": null,
+            "denominators": {
+              "precision": 218,
+              "recall": 213,
+              "f1": 431,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4624,
+            "fp": 5523,
+            "fn": 2874,
+            "tn": 7815,
+            "precision": 0.45570119247068097,
+            "recall": 0.616697786076287,
+            "f1": 0.5241144800226694,
+            "fpr": 0.41408007197480884,
+            "denominators": {
+              "precision": 10147,
+              "recall": 7498,
+              "f1": 17645,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 115,
+            "fp": 101,
+            "fn": 80,
+            "tn": 255,
+            "precision": 0.5324074074074074,
+            "recall": 0.5897435897435898,
+            "f1": 0.559610705596107,
+            "fpr": 0.28370786516853935,
+            "denominators": {
+              "precision": 216,
+              "recall": 195,
+              "f1": 411,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 81,
+            "fp": 135,
+            "fn": 331,
+            "tn": 5207,
+            "precision": 0.375,
+            "recall": 0.1966019417475728,
+            "f1": 0.25796178343949044,
+            "fpr": 0.025271433919880196,
+            "denominators": {
+              "precision": 216,
+              "recall": 412,
+              "f1": 628,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 2,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 83,
+            "fp": 101,
+            "fn": 112,
+            "tn": 255,
+            "precision": 0.45108695652173914,
+            "recall": 0.4256410256410256,
+            "f1": 0.43799472295514513,
+            "fpr": 0.28370786516853935,
+            "denominators": {
+              "precision": 184,
+              "recall": 195,
+              "f1": 379,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 83,
+            "fp": 101,
+            "fn": 112,
+            "tn": 255,
+            "precision": 0.45108695652173914,
+            "recall": 0.4256410256410256,
+            "f1": 0.43799472295514513,
+            "fpr": 0.28370786516853935,
+            "denominators": {
+              "precision": 184,
+              "recall": 195,
+              "f1": 379,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.28370786516853935,
+          "type_accuracy": 0.6024096385542169,
+          "type_correct": 50,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3851508120649652,
+            "CI95_percentile": [
+              0.3212416323134526,
+              0.44789356984478934
+            ],
+            "bootstrap_SE": 0.03224250023756373,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12774606956672888,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.41408007197480884,
+            "CI95_percentile": [
+              0.35135135135135137,
+              0.4736528667560992
+            ],
+            "bootstrap_SE": 0.03132191414834279,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12409867083123095,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "PhaseS/RuFacts_weak_0.1",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/RuFacts_weak_0.1/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.3937007874015748,
+      "historical_tokenFPR": 0.3300435413642961,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 53,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1164,
+        "fp": 1137,
+        "fn": 355,
+        "tn": 2308
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.3937007874015748,
+          "CI95_percentile": [
+            0.27906976744186046,
+            0.5066666666666667
+          ],
+          "delta_vs_control": -0.04327400251439156,
+          "paired_delta_CI95_percentile": [
+            -0.10655779390054944,
+            0.019556862745097974
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.14024378062372506,
+            0.048206954382588194
+          ],
+          "centered_bootstrap_p_two_sided": 0.1768411579421029,
+          "paired_delta_bootstrap_SE": 0.0322671170535159,
+          "approx_MDE_alpha05_power80": 0.09039907816825102,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.3300435413642961,
+          "CI95_percentile": [
+            0.24883208575828913,
+            0.41940078916181855
+          ],
+          "delta_vs_control": 0.03164005805515241,
+          "paired_delta_CI95_percentile": [
+            -0.013057890703866062,
+            0.08057640386049027
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.03010649740752006,
+            0.10658866040723983
+          ],
+          "centered_bootstrap_p_two_sided": 0.17904104794760262,
+          "paired_delta_bootstrap_SE": 0.02374025523225484,
+          "approx_MDE_alpha05_power80": 0.0665103481329142,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Historical simultaneous weak+gold final mixture is not the newly required sequential RuFacts→gold-only recipe. Exact old mixture is not refit; new RuFacts factorial is separate.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "PhaseS/RuFacts_weak_0.2",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/RuFacts_weak_0.2/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.3875968992248062,
+      "historical_tokenFPR": 0.33875181422351236,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 55,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1143,
+        "fp": 1167,
+        "fn": 376,
+        "tn": 2278
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.3875968992248062,
+          "CI95_percentile": [
+            0.2748091603053435,
+            0.4966442953020134
+          ],
+          "delta_vs_control": -0.049377890691160164,
+          "paired_delta_CI95_percentile": [
+            -0.10387543415893229,
+            0.00120345736135205
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.1314597542987408,
+            0.0234294268980048
+          ],
+          "centered_bootstrap_p_two_sided": 0.06379681015949203,
+          "paired_delta_bootstrap_SE": 0.026483918248379135,
+          "approx_MDE_alpha05_power80": 0.07419695388237128,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.6379681015949202,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.33875181422351236,
+          "CI95_percentile": [
+            0.2596236437133887,
+            0.4244357415514195
+          ],
+          "delta_vs_control": 0.04034833091436868,
+          "paired_delta_CI95_percentile": [
+            -0.0038884805112752827,
+            0.09042169765374926
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.021390495634656875,
+            0.11597443955725843
+          ],
+          "centered_bootstrap_p_two_sided": 0.09139543022848858,
+          "paired_delta_bootstrap_SE": 0.024032757009677216,
+          "approx_MDE_alpha05_power80": 0.06732981678881252,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.7311634418279086,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Historical simultaneous weak+gold final mixture is not the newly required sequential RuFacts→gold-only recipe. Exact old mixture is not refit; new RuFacts factorial is separate.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "PhaseS/RuFacts_weak_0.3",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/RuFacts_weak_0.3/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.38181818181818183,
+      "historical_tokenFPR": 0.30014513788098696,
+      "historical_span_counts": {
+        "tp": 21,
+        "fp": 40,
+        "fn": 28
+      },
+      "historical_token_counts": {
+        "tp": 984,
+        "fp": 1034,
+        "fn": 535,
+        "tn": 2411
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.38181818181818183,
+          "CI95_percentile": [
+            0.2608695652173913,
+            0.5
+          ],
+          "delta_vs_control": -0.055156608097784554,
+          "paired_delta_CI95_percentile": [
+            -0.12910301605953778,
+            0.009790489059550864
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.1641258696848861,
+            0.033801662334270996
+          ],
+          "centered_bootstrap_p_two_sided": 0.11839408029598521,
+          "paired_delta_bootstrap_SE": 0.03536261901654547,
+          "approx_MDE_alpha05_power80": 0.09907139071051435,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.30014513788098696,
+          "CI95_percentile": [
+            0.21305488007370194,
+            0.39277182675861466
+          ],
+          "delta_vs_control": 0.0017416545718432763,
+          "paired_delta_CI95_percentile": [
+            -0.09233145810070667,
+            0.1002670728455452
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.13688846228979146,
+            0.15141590786999617
+          ],
+          "centered_bootstrap_p_two_sided": 0.9731513424328784,
+          "paired_delta_bootstrap_SE": 0.049168189054490816,
+          "approx_MDE_alpha05_power80": 0.1377488716564453,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Historical simultaneous weak+gold final mixture is not the newly required sequential RuFacts→gold-only recipe. Exact old mixture is not refit; new RuFacts factorial is separate.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "PhaseS/combined_without_RuFacts",
+      "source_path": "docs/reports/v6-parallel-evidence/v6-front-study.json",
+      "source_json_path": "/arms/combined_without_RuFacts/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.3826086956521739,
+      "historical_tokenFPR": 0.30827285921625547,
+      "historical_span_counts": {
+        "tp": 22,
+        "fp": 44,
+        "fn": 27
+      },
+      "historical_token_counts": {
+        "tp": 977,
+        "fp": 1062,
+        "fn": 542,
+        "tn": 2383
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.3826086956521739,
+          "CI95_percentile": [
+            0.26229508196721313,
+            0.5038167938931297
+          ],
+          "delta_vs_control": -0.054366094263792464,
+          "paired_delta_CI95_percentile": [
+            -0.13352122936998048,
+            0.020238367545908433
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.1722839908500432,
+            0.05113852545244649
+          ],
+          "centered_bootstrap_p_two_sided": 0.16689165541722914,
+          "paired_delta_bootstrap_SE": 0.039073417461583354,
+          "approx_MDE_alpha05_power80": 0.10946750878152907,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 0.9471526423678817,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        },
+        "tokenFPR": {
+          "point": 0.30827285921625547,
+          "CI95_percentile": [
+            0.22289227509974263,
+            0.3981873690207065
+          ],
+          "delta_vs_control": 0.009869375907111788,
+          "paired_delta_CI95_percentile": [
+            -0.08106614267328553,
+            0.10477211843626806
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.12084097924348615,
+            0.1536230073615627
+          ],
+          "centered_bootstrap_p_two_sided": 0.8393580320983951,
+          "paired_delta_bootstrap_SE": 0.04757987186770804,
+          "approx_MDE_alpha05_power80": 0.1332990657042799,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family11": 1.0,
+          "Holm_reject_two_sided_05": false,
+          "interpretation": "not_distinguishable_from_zero_NOT_equivalence"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Historical6000+mining adaptive combination is outside fixed800/sequential scope; not silently replaced with a favorable new combination.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "CT/fresh_common_control",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/fresh_common_control/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4369747899159664,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 44,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 1028,
+        "fn": 434,
+        "tn": 2417
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.4369747899159664,
+          "CI95_percentile": [
+            0.3177570093457944,
+            0.5483942335141301
+          ],
+          "bootstrap_SE": 0.0591195539391013,
+          "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.23423402635071428,
+          "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+        },
+        "tokenFPR": {
+          "point": 0.2984034833091437,
+          "CI95_percentile": [
+            0.2203944560228388,
+            0.38490782590945455
+          ],
+          "bootstrap_SE": 0.04195122159922504,
+          "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.16621241012135599,
+          "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "common_control",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "common_control",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 80,
+            "fp": 161,
+            "fn": 133,
+            "tn": null,
+            "precision": 0.33195020746887965,
+            "recall": 0.3755868544600939,
+            "f1": 0.3524229074889868,
+            "fpr": null,
+            "denominators": {
+              "precision": 241,
+              "recall": 213,
+              "f1": 454,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4247,
+            "fp": 5083,
+            "fn": 3251,
+            "tn": 8255,
+            "precision": 0.4551982851018221,
+            "recall": 0.5664177113897039,
+            "f1": 0.5047539814594723,
+            "fpr": 0.3810916179337232,
+            "denominators": {
+              "precision": 9330,
+              "recall": 7498,
+              "f1": 16828,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 121,
+            "fp": 115,
+            "fn": 74,
+            "tn": 241,
+            "precision": 0.5127118644067796,
+            "recall": 0.6205128205128205,
+            "f1": 0.5614849187935035,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 236,
+              "recall": 195,
+              "f1": 431,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 79,
+            "fp": 161,
+            "fn": 333,
+            "tn": 5181,
+            "precision": 0.32916666666666666,
+            "recall": 0.19174757281553398,
+            "f1": 0.24233128834355827,
+            "fpr": 0.030138524897042305,
+            "denominators": {
+              "precision": 240,
+              "recall": 412,
+              "f1": 652,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 1,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 80,
+            "fp": 115,
+            "fn": 115,
+            "tn": 241,
+            "precision": 0.41025641025641024,
+            "recall": 0.41025641025641024,
+            "f1": 0.41025641025641024,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 195,
+              "recall": 195,
+              "f1": 390,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 80,
+            "fp": 115,
+            "fn": 115,
+            "tn": 241,
+            "precision": 0.41025641025641024,
+            "recall": 0.41025641025641024,
+            "f1": 0.41025641025641024,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 195,
+              "recall": 195,
+              "f1": 390,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.32303370786516855,
+          "type_accuracy": 0.5875,
+          "type_correct": 47,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3524229074889868,
+            "CI95_percentile": [
+              0.29121927910340206,
+              0.4132231404958678
+            ],
+            "bootstrap_SE": 0.031036117768672385,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12296633419696584,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.3810916179337232,
+            "CI95_percentile": [
+              0.325027129381207,
+              0.43693834690387173
+            ],
+            "bootstrap_SE": 0.028563689577035204,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.11317047527037875,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "CT/matched_gold_only_HGB",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/matched_gold_only_HGB/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4,
+      "historical_tokenFPR": 0.19912917271407837,
+      "historical_span_counts": {
+        "tp": 21,
+        "fp": 35,
+        "fn": 28
+      },
+      "historical_token_counts": {
+        "tp": 1041,
+        "fp": 686,
+        "fn": 478,
+        "tn": 2759
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.4,
+          "CI95_percentile": [
+            0.27450980392156865,
+            0.5208333333333334
+          ],
+          "delta_vs_control": -0.036974789915966366,
+          "paired_delta_CI95_percentile": [
+            -0.15824934094060514,
+            0.0849201743904932
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.22372964389621028,
+            0.14484541713344234
+          ],
+          "centered_bootstrap_p_two_sided": 0.552222388880556,
+          "paired_delta_bootstrap_SE": 0.06201389128545059,
+          "approx_MDE_alpha05_power80": 0.173737201142983,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        },
+        "tokenFPR": {
+          "point": 0.19912917271407837,
+          "CI95_percentile": [
+            0.13542618644392465,
+            0.27221364118593216
+          ],
+          "delta_vs_control": -0.09927431059506531,
+          "paired_delta_CI95_percentile": [
+            -0.19070905149236028,
+            -0.010736489128432397
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.23949592723523347,
+            0.03147256791789345
+          ],
+          "centered_bootstrap_p_two_sided": 0.031248437578121093,
+          "paired_delta_bootstrap_SE": 0.04567317377634176,
+          "approx_MDE_alpha05_power80": 0.12795728851610394,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 0.4374781260936953
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "gold_hgb_w1",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "New weight1 vs old gold×4; explicit weight4 GBT factorial is separate. Conservative OOF protocol, not exact historical model.",
+      "honest_rebaseline_result": {
+        "arm": "gold_hgb_w1",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 82,
+            "fp": 141,
+            "fn": 131,
+            "tn": null,
+            "precision": 0.36771300448430494,
+            "recall": 0.38497652582159625,
+            "f1": 0.3761467889908257,
+            "fpr": null,
+            "denominators": {
+              "precision": 223,
+              "recall": 213,
+              "f1": 436,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4786,
+            "fp": 6118,
+            "fn": 2712,
+            "tn": 7220,
+            "precision": 0.43892149669845926,
+            "recall": 0.6383035476126967,
+            "f1": 0.5201608520812955,
+            "fpr": 0.4586894586894587,
+            "denominators": {
+              "precision": 10904,
+              "recall": 7498,
+              "f1": 18402,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 117,
+            "fp": 106,
+            "fn": 78,
+            "tn": 250,
+            "precision": 0.5246636771300448,
+            "recall": 0.6,
+            "f1": 0.5598086124401914,
+            "fpr": 0.29775280898876405,
+            "denominators": {
+              "precision": 223,
+              "recall": 195,
+              "f1": 418,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 80,
+            "fp": 141,
+            "fn": 332,
+            "tn": 5201,
+            "precision": 0.36199095022624433,
+            "recall": 0.1941747572815534,
+            "f1": 0.2527646129541864,
+            "fpr": 0.026394608760763758,
+            "denominators": {
+              "precision": 221,
+              "recall": 412,
+              "f1": 633,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 2,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 82,
+            "fp": 106,
+            "fn": 113,
+            "tn": 250,
+            "precision": 0.43617021276595747,
+            "recall": 0.4205128205128205,
+            "f1": 0.4281984334203655,
+            "fpr": 0.29775280898876405,
+            "denominators": {
+              "precision": 188,
+              "recall": 195,
+              "f1": 383,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 82,
+            "fp": 106,
+            "fn": 113,
+            "tn": 250,
+            "precision": 0.43617021276595747,
+            "recall": 0.4205128205128205,
+            "f1": 0.4281984334203655,
+            "fpr": 0.29775280898876405,
+            "denominators": {
+              "precision": 188,
+              "recall": 195,
+              "f1": 383,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.29775280898876405,
+          "type_accuracy": 0.6097560975609756,
+          "type_correct": 50,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3761467889908257,
+            "CI95_percentile": [
+              0.31263383297644537,
+              0.4383561643835616
+            ],
+            "bootstrap_SE": 0.031903356264517256,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12640236764365476,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.4586894586894587,
+            "CI95_percentile": [
+              0.3968494375525575,
+              0.5174343053911916
+            ],
+            "bootstrap_SE": 0.03084069886643095,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12219207672634624,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "CT/matched_gold_only_GBT",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/matched_gold_only_GBT/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.3448275862068966,
+      "historical_tokenFPR": 0.31407837445573294,
+      "historical_span_counts": {
+        "tp": 20,
+        "fp": 47,
+        "fn": 29
+      },
+      "historical_token_counts": {
+        "tp": 1048,
+        "fp": 1082,
+        "fn": 471,
+        "tn": 2363
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.3448275862068966,
+          "CI95_percentile": [
+            0.22764227642276422,
+            0.46017699115044247
+          ],
+          "delta_vs_control": -0.09214720370906981,
+          "paired_delta_CI95_percentile": [
+            -0.21227880127221582,
+            0.029851856209396857
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.27255482925678254,
+            0.0904930144922549
+          ],
+          "centered_bootstrap_p_two_sided": 0.13624318784060796,
+          "paired_delta_bootstrap_SE": 0.06149601866834001,
+          "approx_MDE_alpha05_power80": 0.1722863368740205,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        },
+        "tokenFPR": {
+          "point": 0.31407837445573294,
+          "CI95_percentile": [
+            0.22414715338200927,
+            0.4096287612845318
+          ],
+          "delta_vs_control": 0.015674891146589265,
+          "paired_delta_CI95_percentile": [
+            -0.09064293630399267,
+            0.1233790801109677
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.14167678521014926,
+            0.17942561885805072
+          ],
+          "centered_bootstrap_p_two_sided": 0.7710114494275286,
+          "paired_delta_bootstrap_SE": 0.05446363361533252,
+          "approx_MDE_alpha05_power80": 0.15258451086143615,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "gold_gbt_w4",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "gold_gbt_w4",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 93,
+            "fp": 181,
+            "fn": 120,
+            "tn": null,
+            "precision": 0.33941605839416056,
+            "recall": 0.43661971830985913,
+            "f1": 0.38193018480492813,
+            "fpr": null,
+            "denominators": {
+              "precision": 274,
+              "recall": 213,
+              "f1": 487,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 5254,
+            "fp": 6608,
+            "fn": 2244,
+            "tn": 6730,
+            "precision": 0.4429269937615916,
+            "recall": 0.7007201920512136,
+            "f1": 0.5427685950413224,
+            "fpr": 0.4954266006897586,
+            "denominators": {
+              "precision": 11862,
+              "recall": 7498,
+              "f1": 19360,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 134,
+            "fp": 140,
+            "fn": 61,
+            "tn": 216,
+            "precision": 0.48905109489051096,
+            "recall": 0.6871794871794872,
+            "f1": 0.5714285714285714,
+            "fpr": 0.39325842696629215,
+            "denominators": {
+              "precision": 274,
+              "recall": 195,
+              "f1": 469,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 89,
+            "fp": 181,
+            "fn": 323,
+            "tn": 5161,
+            "precision": 0.3296296296296296,
+            "recall": 0.21601941747572814,
+            "f1": 0.26099706744868034,
+            "fpr": 0.03388244103332085,
+            "denominators": {
+              "precision": 270,
+              "recall": 412,
+              "f1": 682,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 4,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 93,
+            "fp": 140,
+            "fn": 102,
+            "tn": 216,
+            "precision": 0.39914163090128757,
+            "recall": 0.47692307692307695,
+            "f1": 0.43457943925233644,
+            "fpr": 0.39325842696629215,
+            "denominators": {
+              "precision": 233,
+              "recall": 195,
+              "f1": 428,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 93,
+            "fp": 140,
+            "fn": 102,
+            "tn": 216,
+            "precision": 0.39914163090128757,
+            "recall": 0.47692307692307695,
+            "f1": 0.43457943925233644,
+            "fpr": 0.39325842696629215,
+            "denominators": {
+              "precision": 233,
+              "recall": 195,
+              "f1": 428,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.39325842696629215,
+          "type_accuracy": 0.5913978494623656,
+          "type_correct": 55,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.38193018480492813,
+            "CI95_percentile": [
+              0.3224400871459695,
+              0.4407501378929949
+            ],
+            "bootstrap_SE": 0.030264499459914298,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.11990915173830735,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.4954266006897586,
+            "CI95_percentile": [
+              0.4362360301408116,
+              0.5530102647021384
+            ],
+            "bootstrap_SE": 0.02964977737294653,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.11747359835667162,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "CT/curriculum_synthetic6000",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/curriculum_synthetic6000/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.40384615384615385,
+      "historical_tokenFPR": 0.33584905660377357,
+      "historical_span_counts": {
+        "tp": 21,
+        "fp": 34,
+        "fn": 28
+      },
+      "historical_token_counts": {
+        "tp": 1007,
+        "fp": 1157,
+        "fn": 512,
+        "tn": 2288
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.40384615384615385,
+          "CI95_percentile": [
+            0.2777777777777778,
+            0.5233644859813084
+          ],
+          "delta_vs_control": -0.033128636069812534,
+          "paired_delta_CI95_percentile": [
+            -0.13270653548296057,
+            0.06273367599466965
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.18448041825985903,
+            0.11017501621957018
+          ],
+          "centered_bootstrap_p_two_sided": 0.5056247187640618,
+          "paired_delta_bootstrap_SE": 0.049619634448574784,
+          "approx_MDE_alpha05_power80": 0.13901363439929615,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        },
+        "tokenFPR": {
+          "point": 0.33584905660377357,
+          "CI95_percentile": [
+            0.22996806546111437,
+            0.44091428711075387
+          ],
+          "delta_vs_control": 0.037445573294629886,
+          "paired_delta_CI95_percentile": [
+            -0.09216103699679454,
+            0.16382312146888764
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.15242959112991028,
+            0.23077628639031836
+          ],
+          "centered_bootstrap_p_two_sided": 0.5752212389380531,
+          "paired_delta_bootstrap_SE": 0.06587609968635767,
+          "approx_MDE_alpha05_power80": 0.184557507108236,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "6000 expressly replaced by fixed800 for NEW recipes, not an exact historical rebaseline. No old-study rerun.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "CT/curriculum_MT750",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/curriculum_MT750/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.37254901960784315,
+      "historical_tokenFPR": 0.3230769230769231,
+      "historical_span_counts": {
+        "tp": 19,
+        "fp": 34,
+        "fn": 30
+      },
+      "historical_token_counts": {
+        "tp": 928,
+        "fp": 1113,
+        "fn": 591,
+        "tn": 2332
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.37254901960784315,
+          "CI95_percentile": [
+            0.24742268041237114,
+            0.4915254237288136
+          ],
+          "delta_vs_control": -0.06442577030812324,
+          "paired_delta_CI95_percentile": [
+            -0.17253296112967598,
+            0.04163455204216066
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.22661525873897004,
+            0.09190652659412332
+          ],
+          "centered_bootstrap_p_two_sided": 0.23473826308684564,
+          "paired_delta_bootstrap_SE": 0.05441978362224124,
+          "approx_MDE_alpha05_power80": 0.15246166136897726,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        },
+        "tokenFPR": {
+          "point": 0.3230769230769231,
+          "CI95_percentile": [
+            0.22185623820329642,
+            0.42598989389427433
+          ],
+          "delta_vs_control": 0.024673439767779415,
+          "paired_delta_CI95_percentile": [
+            -0.09968619626801725,
+            0.1478894742177849
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.15329139578359022,
+            0.21121405426703752
+          ],
+          "centered_bootstrap_p_two_sided": 0.6942652867356632,
+          "paired_delta_bootstrap_SE": 0.06285939755128686,
+          "approx_MDE_alpha05_power80": 0.17610595899917178,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "MT750_gold_w4",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "MT750_gold_w4",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 97,
+            "fp": 177,
+            "fn": 116,
+            "tn": null,
+            "precision": 0.354014598540146,
+            "recall": 0.45539906103286387,
+            "f1": 0.39835728952772076,
+            "fpr": null,
+            "denominators": {
+              "precision": 274,
+              "recall": 213,
+              "f1": 487,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 5416,
+            "fp": 7038,
+            "fn": 2082,
+            "tn": 6300,
+            "precision": 0.4348803597237835,
+            "recall": 0.7223259535876234,
+            "f1": 0.5429029671210907,
+            "fpr": 0.5276653171390013,
+            "denominators": {
+              "precision": 12454,
+              "recall": 7498,
+              "f1": 19952,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 136,
+            "fp": 136,
+            "fn": 59,
+            "tn": 220,
+            "precision": 0.5,
+            "recall": 0.6974358974358974,
+            "f1": 0.582441113490364,
+            "fpr": 0.38202247191011235,
+            "denominators": {
+              "precision": 272,
+              "recall": 195,
+              "f1": 467,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 95,
+            "fp": 176,
+            "fn": 317,
+            "tn": 5166,
+            "precision": 0.3505535055350554,
+            "recall": 0.23058252427184467,
+            "f1": 0.2781844802342606,
+            "fpr": 0.03294646199925122,
+            "denominators": {
+              "precision": 271,
+              "recall": 412,
+              "f1": 683,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 3,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 97,
+            "fp": 136,
+            "fn": 98,
+            "tn": 220,
+            "precision": 0.41630901287553645,
+            "recall": 0.49743589743589745,
+            "f1": 0.4532710280373832,
+            "fpr": 0.38202247191011235,
+            "denominators": {
+              "precision": 233,
+              "recall": 195,
+              "f1": 428,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 97,
+            "fp": 136,
+            "fn": 98,
+            "tn": 220,
+            "precision": 0.41630901287553645,
+            "recall": 0.49743589743589745,
+            "f1": 0.4532710280373832,
+            "fpr": 0.38202247191011235,
+            "denominators": {
+              "precision": 233,
+              "recall": 195,
+              "f1": 428,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.38202247191011235,
+          "type_accuracy": 0.5876288659793815,
+          "type_correct": 57,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.39835728952772076,
+            "CI95_percentile": [
+              0.3385298501642214,
+              0.45805058219606853
+            ],
+            "bootstrap_SE": 0.0303753845210656,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12034848276510043,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.5276653171390013,
+            "CI95_percentile": [
+              0.46534649857376964,
+              0.5859966598708966
+            ],
+            "bootstrap_SE": 0.03057638022891212,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12114483576154893,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "CT/curriculum_RuFacts",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/curriculum_RuFacts/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4444444444444444,
+      "historical_tokenFPR": 0.30217706821480406,
+      "historical_span_counts": {
+        "tp": 24,
+        "fp": 35,
+        "fn": 25
+      },
+      "historical_token_counts": {
+        "tp": 1134,
+        "fp": 1041,
+        "fn": 385,
+        "tn": 2404
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.4444444444444444,
+          "CI95_percentile": [
+            0.32142857142857145,
+            0.5607476635514018
+          ],
+          "delta_vs_control": 0.007469654528478031,
+          "paired_delta_CI95_percentile": [
+            -0.10523167098602469,
+            0.12280339592839583
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.16595485139652344,
+            0.17913049074598442
+          ],
+          "centered_bootstrap_p_two_sided": 0.8985050747462627,
+          "paired_delta_bootstrap_SE": 0.058172743554906814,
+          "approx_MDE_alpha05_power80": 0.1629758984405034,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        },
+        "tokenFPR": {
+          "point": 0.30217706821480406,
+          "CI95_percentile": [
+            0.21054012616847323,
+            0.40166973494053887
+          ],
+          "delta_vs_control": 0.0037735849056603765,
+          "paired_delta_CI95_percentile": [
+            -0.09621103455819383,
+            0.10159365491371786
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.14614567793424388,
+            0.1508664848802923
+          ],
+          "centered_bootstrap_p_two_sided": 0.9403029848507575,
+          "paired_delta_bootstrap_SE": 0.05041859270889929,
+          "approx_MDE_alpha05_power80": 0.14125198405131054,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "rufacts_gold_w4",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "rufacts_gold_w4",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 93,
+            "fp": 218,
+            "fn": 120,
+            "tn": null,
+            "precision": 0.2990353697749196,
+            "recall": 0.43661971830985913,
+            "f1": 0.3549618320610687,
+            "fpr": null,
+            "denominators": {
+              "precision": 311,
+              "recall": 213,
+              "f1": 524,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 5050,
+            "fp": 7488,
+            "fn": 2448,
+            "tn": 5850,
+            "precision": 0.4027755622906365,
+            "recall": 0.6735129367831422,
+            "f1": 0.5040926332601318,
+            "fpr": 0.5614035087719298,
+            "denominators": {
+              "precision": 12538,
+              "recall": 7498,
+              "f1": 20036,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 141,
+            "fp": 164,
+            "fn": 54,
+            "tn": 192,
+            "precision": 0.46229508196721314,
+            "recall": 0.7230769230769231,
+            "f1": 0.564,
+            "fpr": 0.4606741573033708,
+            "denominators": {
+              "precision": 305,
+              "recall": 195,
+              "f1": 500,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 89,
+            "fp": 214,
+            "fn": 323,
+            "tn": 5128,
+            "precision": 0.29372937293729373,
+            "recall": 0.21601941747572814,
+            "f1": 0.24895104895104894,
+            "fpr": 0.040059902658180456,
+            "denominators": {
+              "precision": 303,
+              "recall": 412,
+              "f1": 715,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 8,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 93,
+            "fp": 164,
+            "fn": 102,
+            "tn": 192,
+            "precision": 0.36186770428015563,
+            "recall": 0.47692307692307695,
+            "f1": 0.41150442477876104,
+            "fpr": 0.4606741573033708,
+            "denominators": {
+              "precision": 257,
+              "recall": 195,
+              "f1": 452,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 93,
+            "fp": 164,
+            "fn": 102,
+            "tn": 192,
+            "precision": 0.36186770428015563,
+            "recall": 0.47692307692307695,
+            "f1": 0.41150442477876104,
+            "fpr": 0.4606741573033708,
+            "denominators": {
+              "precision": 257,
+              "recall": 195,
+              "f1": 452,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.4606741573033708,
+          "type_accuracy": 0.6021505376344086,
+          "type_correct": 56,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3549618320610687,
+            "CI95_percentile": [
+              0.2984480495123781,
+              0.41064894214839825
+            ],
+            "bootstrap_SE": 0.028590297877009698,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.11327589841419668,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.5614035087719298,
+            "CI95_percentile": [
+              0.5032333093483775,
+              0.6176785844114167
+            ],
+            "bootstrap_SE": 0.029229520726274556,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.11580852479146801,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "CT/curriculum_all_sources",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/curriculum_all_sources/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.38095238095238093,
+      "historical_tokenFPR": 0.3335268505079826,
+      "historical_span_counts": {
+        "tp": 20,
+        "fp": 36,
+        "fn": 29
+      },
+      "historical_token_counts": {
+        "tp": 986,
+        "fp": 1149,
+        "fn": 533,
+        "tn": 2296
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.38095238095238093,
+          "CI95_percentile": [
+            0.2558139534883721,
+            0.503823000062061
+          ],
+          "delta_vs_control": -0.05602240896358546,
+          "paired_delta_CI95_percentile": [
+            -0.16674911530051711,
+            0.05329355849934253
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.22400305183685834,
+            0.10773509927987616
+          ],
+          "centered_bootstrap_p_two_sided": 0.31093445327733615,
+          "paired_delta_bootstrap_SE": 0.05566994986733936,
+          "approx_MDE_alpha05_power80": 0.15596410864142796,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        },
+        "tokenFPR": {
+          "point": 0.3335268505079826,
+          "CI95_percentile": [
+            0.22960325289743144,
+            0.43865812004478755
+          ],
+          "delta_vs_control": 0.035123367198838906,
+          "paired_delta_CI95_percentile": [
+            -0.09058988654665076,
+            0.1611844780818506
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.14681805348614393,
+            0.2271844817216524
+          ],
+          "centered_bootstrap_p_two_sided": 0.5831208439578021,
+          "paired_delta_bootstrap_SE": 0.0641054199281929,
+          "approx_MDE_alpha05_power80": 0.17959679687174973,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "all_sources800_gold_w4",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "New all_sources800 uses fixed800 instead of6000; conservative parent/context and honest thresholds. Recipe-family comparison, not exact historical rebaseline.",
+      "honest_rebaseline_result": {
+        "arm": "all_sources800_gold_w4",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 87,
+            "fp": 159,
+            "fn": 126,
+            "tn": null,
+            "precision": 0.35365853658536583,
+            "recall": 0.4084507042253521,
+            "f1": 0.3790849673202614,
+            "fpr": null,
+            "denominators": {
+              "precision": 246,
+              "recall": 213,
+              "f1": 459,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4974,
+            "fp": 6081,
+            "fn": 2524,
+            "tn": 7257,
+            "precision": 0.44993215739484393,
+            "recall": 0.6633769005068018,
+            "f1": 0.5361936075028297,
+            "fpr": 0.4559154295996401,
+            "denominators": {
+              "precision": 11055,
+              "recall": 7498,
+              "f1": 18553,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 121,
+            "fp": 115,
+            "fn": 74,
+            "tn": 241,
+            "precision": 0.5127118644067796,
+            "recall": 0.6205128205128205,
+            "f1": 0.5614849187935035,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 236,
+              "recall": 195,
+              "f1": 431,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 84,
+            "fp": 152,
+            "fn": 328,
+            "tn": 5190,
+            "precision": 0.3559322033898305,
+            "recall": 0.20388349514563106,
+            "f1": 0.25925925925925924,
+            "fpr": 0.02845376263571696,
+            "denominators": {
+              "precision": 236,
+              "recall": 412,
+              "f1": 648,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 10,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 87,
+            "fp": 115,
+            "fn": 108,
+            "tn": 241,
+            "precision": 0.4306930693069307,
+            "recall": 0.4461538461538462,
+            "f1": 0.43828715365239296,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 202,
+              "recall": 195,
+              "f1": 397,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 87,
+            "fp": 115,
+            "fn": 108,
+            "tn": 241,
+            "precision": 0.4306930693069307,
+            "recall": 0.4461538461538462,
+            "f1": 0.43828715365239296,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 202,
+              "recall": 195,
+              "f1": 397,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.32303370786516855,
+          "type_accuracy": 0.6206896551724138,
+          "type_correct": 54,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3790849673202614,
+            "CI95_percentile": [
+              0.3183856502242152,
+              0.44000196463654206
+            ],
+            "bootstrap_SE": 0.03126102133941485,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12385741109801834,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.4559154295996401,
+            "CI95_percentile": [
+              0.3912422036818877,
+              0.5176384362238701
+            ],
+            "bootstrap_SE": 0.03229846213336652,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.1279677928258321,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "CT/gold_heavy_filtered800",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/gold_heavy_filtered800/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.36363636363636365,
+      "historical_tokenFPR": 0.3262699564586357,
+      "historical_span_counts": {
+        "tp": 18,
+        "fp": 32,
+        "fn": 31
+      },
+      "historical_token_counts": {
+        "tp": 893,
+        "fp": 1124,
+        "fn": 626,
+        "tn": 2321
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.36363636363636365,
+          "CI95_percentile": [
+            0.23655913978494625,
+            0.48695652173913045
+          ],
+          "delta_vs_control": -0.07333842627960274,
+          "paired_delta_CI95_percentile": [
+            -0.17505901076611016,
+            0.023330872667155868
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.22817257562501655,
+            0.07176520572450783
+          ],
+          "centered_bootstrap_p_two_sided": 0.14764261786910654,
+          "paired_delta_bootstrap_SE": 0.05073364160781392,
+          "approx_MDE_alpha05_power80": 0.14213462038949254,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        },
+        "tokenFPR": {
+          "point": 0.3262699564586357,
+          "CI95_percentile": [
+            0.22059814074640083,
+            0.430712412981147
+          ],
+          "delta_vs_control": 0.027866473149492033,
+          "paired_delta_CI95_percentile": [
+            -0.09593996113164267,
+            0.15065153583683114
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.15284340590037337,
+            0.2157095228668107
+          ],
+          "centered_bootstrap_p_two_sided": 0.6568671566421679,
+          "paired_delta_bootstrap_SE": 0.06293240527850964,
+          "approx_MDE_alpha05_power80": 0.17631049636856716,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "synthetic800_gold_w4",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "Old final gold+synthetic mixture is disallowed now. New800 is pretraining only and followed by gold-only; not a matched simultaneous-mixture refit.",
+      "honest_rebaseline_result": {
+        "arm": "synthetic800_gold_w4",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 88,
+            "fp": 151,
+            "fn": 125,
+            "tn": null,
+            "precision": 0.3682008368200837,
+            "recall": 0.4131455399061033,
+            "f1": 0.3893805309734513,
+            "fpr": null,
+            "denominators": {
+              "precision": 239,
+              "recall": 213,
+              "f1": 452,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4935,
+            "fp": 5849,
+            "fn": 2563,
+            "tn": 7489,
+            "precision": 0.45762240356083084,
+            "recall": 0.6581755134702587,
+            "f1": 0.5398752871677059,
+            "fpr": 0.4385215174688859,
+            "denominators": {
+              "precision": 10784,
+              "recall": 7498,
+              "f1": 18282,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 121,
+            "fp": 118,
+            "fn": 74,
+            "tn": 238,
+            "precision": 0.5062761506276151,
+            "recall": 0.6205128205128205,
+            "f1": 0.5576036866359447,
+            "fpr": 0.33146067415730335,
+            "denominators": {
+              "precision": 239,
+              "recall": 195,
+              "f1": 434,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 87,
+            "fp": 151,
+            "fn": 325,
+            "tn": 5191,
+            "precision": 0.36554621848739494,
+            "recall": 0.2111650485436893,
+            "f1": 0.2676923076923077,
+            "fpr": 0.028266566828903033,
+            "denominators": {
+              "precision": 238,
+              "recall": 412,
+              "f1": 650,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 1,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 88,
+            "fp": 118,
+            "fn": 107,
+            "tn": 238,
+            "precision": 0.42718446601941745,
+            "recall": 0.4512820512820513,
+            "f1": 0.4389027431421446,
+            "fpr": 0.33146067415730335,
+            "denominators": {
+              "precision": 206,
+              "recall": 195,
+              "f1": 401,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 88,
+            "fp": 118,
+            "fn": 107,
+            "tn": 238,
+            "precision": 0.42718446601941745,
+            "recall": 0.4512820512820513,
+            "f1": 0.4389027431421446,
+            "fpr": 0.33146067415730335,
+            "denominators": {
+              "precision": 206,
+              "recall": 195,
+              "f1": 401,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.33146067415730335,
+          "type_accuracy": 0.5681818181818182,
+          "type_correct": 50,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3893805309734513,
+            "CI95_percentile": [
+              0.32801822323462415,
+              0.44924406047516197
+            ],
+            "bootstrap_SE": 0.031082116003326797,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12314858103392992,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.4385215174688859,
+            "CI95_percentile": [
+              0.3762680157645864,
+              0.4996350716617425
+            ],
+            "bootstrap_SE": 0.031433701648044834,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.1245415773554896,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "CT/common_union_features",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/common_union_features/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.41379310344827586,
+      "historical_tokenFPR": 0.20783744557329464,
+      "historical_span_counts": {
+        "tp": 18,
+        "fp": 20,
+        "fn": 31
+      },
+      "historical_token_counts": {
+        "tp": 901,
+        "fp": 716,
+        "fn": 618,
+        "tn": 2729
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.41379310344827586,
+          "CI95_percentile": [
+            0.27586206896551724,
+            0.5454545454545454
+          ],
+          "delta_vs_control": -0.023181686467690532,
+          "paired_delta_CI95_percentile": [
+            -0.1352584586466165,
+            0.08580451589523688
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.19495427999079035,
+            0.14090048860317167
+          ],
+          "centered_bootstrap_p_two_sided": 0.6837158142092895,
+          "paired_delta_bootstrap_SE": 0.056624958848366436,
+          "approx_MDE_alpha05_power80": 0.15863964768583855,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        },
+        "tokenFPR": {
+          "point": 0.20783744557329464,
+          "CI95_percentile": [
+            0.11603880247156916,
+            0.30270544772149005
+          ],
+          "delta_vs_control": -0.09056603773584904,
+          "paired_delta_CI95_percentile": [
+            -0.20790125915099644,
+            0.02981877803705932
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.26443334046154926,
+            0.09465170410345886
+          ],
+          "centered_bootstrap_p_two_sided": 0.13564321783910804,
+          "paired_delta_bootstrap_SE": 0.06078700063842026,
+          "approx_MDE_alpha05_power80": 0.17029996244202178,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 1.0
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": "common_union_features",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "common_union_features",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 73,
+            "fp": 118,
+            "fn": 140,
+            "tn": null,
+            "precision": 0.38219895287958117,
+            "recall": 0.3427230046948357,
+            "f1": 0.3613861386138614,
+            "fpr": null,
+            "denominators": {
+              "precision": 191,
+              "recall": 213,
+              "f1": 404,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 3858,
+            "fp": 4824,
+            "fn": 3640,
+            "tn": 8514,
+            "precision": 0.4443676572218383,
+            "recall": 0.5145372099226461,
+            "f1": 0.476885043263288,
+            "fpr": 0.3616734143049933,
+            "denominators": {
+              "precision": 8682,
+              "recall": 7498,
+              "f1": 16180,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 97,
+            "fp": 91,
+            "fn": 98,
+            "tn": 265,
+            "precision": 0.5159574468085106,
+            "recall": 0.49743589743589745,
+            "f1": 0.5065274151436031,
+            "fpr": 0.2556179775280899,
+            "denominators": {
+              "precision": 188,
+              "recall": 195,
+              "f1": 383,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 72,
+            "fp": 118,
+            "fn": 340,
+            "tn": 5224,
+            "precision": 0.37894736842105264,
+            "recall": 0.17475728155339806,
+            "f1": 0.23920265780730898,
+            "fpr": 0.02208910520404343,
+            "denominators": {
+              "precision": 190,
+              "recall": 412,
+              "f1": 602,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 1,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 73,
+            "fp": 91,
+            "fn": 122,
+            "tn": 265,
+            "precision": 0.4451219512195122,
+            "recall": 0.37435897435897436,
+            "f1": 0.40668523676880225,
+            "fpr": 0.2556179775280899,
+            "denominators": {
+              "precision": 164,
+              "recall": 195,
+              "f1": 359,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 73,
+            "fp": 91,
+            "fn": 122,
+            "tn": 265,
+            "precision": 0.4451219512195122,
+            "recall": 0.37435897435897436,
+            "f1": 0.40668523676880225,
+            "fpr": 0.2556179775280899,
+            "denominators": {
+              "precision": 164,
+              "recall": 195,
+              "f1": 359,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.2556179775280899,
+          "type_accuracy": 0.6164383561643836,
+          "type_correct": 45,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3613861386138614,
+            "CI95_percentile": [
+              0.2978697006493849,
+              0.424390243902439
+            ],
+            "bootstrap_SE": 0.032118434757512554,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12725451719552092,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.3616734143049933,
+            "CI95_percentile": [
+              0.2994624097833378,
+              0.4226955608387565
+            ],
+            "bootstrap_SE": 0.031578741018535396,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.1251162291156225,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "CT/separate_type_scorers",
+      "source_path": "docs/reports/v6-next-evidence/v6-next-experiment.json",
+      "source_json_path": "/arms/separate_type_scorers/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.34615384615384615,
+      "historical_tokenFPR": 0.2034833091436865,
+      "historical_span_counts": {
+        "tp": 18,
+        "fp": 37,
+        "fn": 31
+      },
+      "historical_token_counts": {
+        "tp": 817,
+        "fp": 701,
+        "fn": 702,
+        "tn": 2744
+      },
+      "historical_CI": {
+        "SpanF1": {
+          "point": 0.34615384615384615,
+          "CI95_percentile": [
+            0.2222222222222222,
+            0.46808510638297873
+          ],
+          "delta_vs_control": -0.09082094376212024,
+          "paired_delta_CI95_percentile": [
+            -0.1890892699533476,
+            0.004552354478376654
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.23787412698412697,
+            0.04937325660335443
+          ],
+          "centered_bootstrap_p_two_sided": 0.06524673766311684,
+          "paired_delta_bootstrap_SE": 0.049176909723583455,
+          "approx_MDE_alpha05_power80": 0.13777330335406732,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 0.9134543272836357
+        },
+        "tokenFPR": {
+          "point": 0.2034833091436865,
+          "CI95_percentile": [
+            0.13971255821234296,
+            0.27428231084736887
+          ],
+          "delta_vs_control": -0.09492017416545717,
+          "paired_delta_CI95_percentile": [
+            -0.17119926215624195,
+            -0.025687185211335707
+          ],
+          "paired_delta_Bonferroni_simultaneous_CI95": [
+            -0.2107382160219827,
+            0.006908681491392618
+          ],
+          "centered_bootstrap_p_two_sided": 0.012599370031498426,
+          "paired_delta_bootstrap_SE": 0.0370690665569737,
+          "approx_MDE_alpha05_power80": 0.1038521489152633,
+          "MDE_note": "Wald/local-shift approximation for this observed paired covariance, not a universal detectable gain; null for identical predictions",
+          "bootstrap_zero_denominator_draws": 0,
+          "Holm_p_family15": 0.1889905504724764
+        }
+      },
+      "historical_CI_status": "archived conditional, no selection correction",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "No new specialist/contradiction-route experiments authorized.0VAL contradiction remains «непроверенный сценарий». Honest rebaseline missing; never mapped to common_union.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "native_lexical_own_cuts",
+      "source_path": "docs/reports/negative-results-evidence/native-lexical-correction.json",
+      "source_json_path": "/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4406779661016949,
+      "historical_tokenFPR": 0.28505079825834545,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 43,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 982,
+        "fn": 434,
+        "tn": 2463
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": "native_lexical",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "native_lexical",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 83,
+            "fp": 161,
+            "fn": 130,
+            "tn": null,
+            "precision": 0.3401639344262295,
+            "recall": 0.38967136150234744,
+            "f1": 0.36323851203501095,
+            "fpr": null,
+            "denominators": {
+              "precision": 244,
+              "recall": 213,
+              "f1": 457,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4473,
+            "fp": 5916,
+            "fn": 3025,
+            "tn": 7422,
+            "precision": 0.4305515449032631,
+            "recall": 0.5965590824219792,
+            "f1": 0.5001397663107284,
+            "fpr": 0.44354475933423304,
+            "denominators": {
+              "precision": 10389,
+              "recall": 7498,
+              "f1": 17887,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 120,
+            "fp": 119,
+            "fn": 75,
+            "tn": 237,
+            "precision": 0.502092050209205,
+            "recall": 0.6153846153846154,
+            "f1": 0.5529953917050692,
+            "fpr": 0.3342696629213483,
+            "denominators": {
+              "precision": 239,
+              "recall": 195,
+              "f1": 434,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 82,
+            "fp": 160,
+            "fn": 330,
+            "tn": 5182,
+            "precision": 0.33884297520661155,
+            "recall": 0.19902912621359223,
+            "f1": 0.25076452599388377,
+            "fpr": 0.02995132909022838,
+            "denominators": {
+              "precision": 242,
+              "recall": 412,
+              "f1": 654,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 2,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 83,
+            "fp": 119,
+            "fn": 112,
+            "tn": 237,
+            "precision": 0.41089108910891087,
+            "recall": 0.4256410256410256,
+            "f1": 0.4181360201511335,
+            "fpr": 0.3342696629213483,
+            "denominators": {
+              "precision": 202,
+              "recall": 195,
+              "f1": 397,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 83,
+            "fp": 119,
+            "fn": 112,
+            "tn": 237,
+            "precision": 0.41089108910891087,
+            "recall": 0.4256410256410256,
+            "f1": 0.4181360201511335,
+            "fpr": 0.3342696629213483,
+            "denominators": {
+              "precision": 202,
+              "recall": 195,
+              "f1": 397,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.3342696629213483,
+          "type_accuracy": 0.6144578313253012,
+          "type_correct": 51,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.36323851203501095,
+            "CI95_percentile": [
+              0.3019799272049743,
+              0.42398329764453957
+            ],
+            "bootstrap_SE": 0.031091443129772717,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12318553548023647,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.44354475933423304,
+            "CI95_percentile": [
+              0.3828849899879404,
+              0.5026262334069125
+            ],
+            "bootstrap_SE": 0.030545956080261286,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12102429407336032,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "head_registry/adapter-anchored/0",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/0/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4369747899159664,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 44,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 1028,
+        "fn": 434,
+        "tn": 2417
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/adapter-original/0",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/1/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4369747899159664,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 44,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 1028,
+        "fn": 434,
+        "tn": 2417
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/augmented/0",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/2/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4132231404958678,
+      "historical_tokenFPR": 0.29521044992743106,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 47,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1070,
+        "fp": 1017,
+        "fn": 449,
+        "tn": 2428
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/augmented/1",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/3/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4132231404958678,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 47,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1070,
+        "fp": 1028,
+        "fn": 449,
+        "tn": 2417
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/augmented/2",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/4/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4262295081967213,
+      "historical_tokenFPR": 0.3204644412191582,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 47,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1106,
+        "fp": 1104,
+        "fn": 413,
+        "tn": 2341
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/base177/0",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/5/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4098360655737705,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 48,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1070,
+        "fp": 1028,
+        "fn": 449,
+        "tn": 2417
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/base177/1",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/6/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4065040650406504,
+      "historical_tokenFPR": 0.30391872278664733,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 49,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1077,
+        "fp": 1047,
+        "fn": 442,
+        "tn": 2398
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/base177/2",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/7/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4369747899159664,
+      "historical_tokenFPR": 0.2914368650217707,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 44,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 1004,
+        "fn": 434,
+        "tn": 2441
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/lexical/2",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/8/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4166666666666667,
+      "historical_tokenFPR": 0.28505079825834545,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 46,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1070,
+        "fp": 982,
+        "fn": 449,
+        "tn": 2463
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": "native_lexical",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "native_lexical",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 83,
+            "fp": 161,
+            "fn": 130,
+            "tn": null,
+            "precision": 0.3401639344262295,
+            "recall": 0.38967136150234744,
+            "f1": 0.36323851203501095,
+            "fpr": null,
+            "denominators": {
+              "precision": 244,
+              "recall": 213,
+              "f1": 457,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4473,
+            "fp": 5916,
+            "fn": 3025,
+            "tn": 7422,
+            "precision": 0.4305515449032631,
+            "recall": 0.5965590824219792,
+            "f1": 0.5001397663107284,
+            "fpr": 0.44354475933423304,
+            "denominators": {
+              "precision": 10389,
+              "recall": 7498,
+              "f1": 17887,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 120,
+            "fp": 119,
+            "fn": 75,
+            "tn": 237,
+            "precision": 0.502092050209205,
+            "recall": 0.6153846153846154,
+            "f1": 0.5529953917050692,
+            "fpr": 0.3342696629213483,
+            "denominators": {
+              "precision": 239,
+              "recall": 195,
+              "f1": 434,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 82,
+            "fp": 160,
+            "fn": 330,
+            "tn": 5182,
+            "precision": 0.33884297520661155,
+            "recall": 0.19902912621359223,
+            "f1": 0.25076452599388377,
+            "fpr": 0.02995132909022838,
+            "denominators": {
+              "precision": 242,
+              "recall": 412,
+              "f1": 654,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 2,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 83,
+            "fp": 119,
+            "fn": 112,
+            "tn": 237,
+            "precision": 0.41089108910891087,
+            "recall": 0.4256410256410256,
+            "f1": 0.4181360201511335,
+            "fpr": 0.3342696629213483,
+            "denominators": {
+              "precision": 202,
+              "recall": 195,
+              "f1": 397,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 83,
+            "fp": 119,
+            "fn": 112,
+            "tn": 237,
+            "precision": 0.41089108910891087,
+            "recall": 0.4256410256410256,
+            "f1": 0.4181360201511335,
+            "fpr": 0.3342696629213483,
+            "denominators": {
+              "precision": 202,
+              "recall": 195,
+              "f1": 397,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.3342696629213483,
+          "type_accuracy": 0.6144578313253012,
+          "type_correct": 51,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.36323851203501095,
+            "CI95_percentile": [
+              0.3019799272049743,
+              0.42398329764453957
+            ],
+            "bootstrap_SE": 0.031091443129772717,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12318553548023647,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.44354475933423304,
+            "CI95_percentile": [
+              0.3828849899879404,
+              0.5026262334069125
+            ],
+            "bootstrap_SE": 0.030545956080261286,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12102429407336032,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "head_registry/original/0",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/9/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4132231404958678,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 47,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1070,
+        "fp": 1028,
+        "fn": 449,
+        "tn": 2417
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/original/1",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/10/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4132231404958678,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 47,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1070,
+        "fp": 1028,
+        "fn": 449,
+        "tn": 2417
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "head_registry/original/2",
+      "source_path": "docs/reports/negative-results-evidence/head-registry-original.json",
+      "source_json_path": "/workers/11/selected/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.4369747899159664,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 44,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 1028,
+        "fn": 434,
+        "tn": 2417
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Archived full-TRAIN supervised head/MLP scores are not cross-fitted predictions. Family-specific TRAIN encoder/pooled inputs plus a new refit registration are needed; a frozen full-data head is NOT honest outer OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "encoder177M_matched",
+      "source_path": "docs/reports/negative-results-evidence/encoder-comparison.json",
+      "source_json_path": "/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.43333333333333335,
+      "historical_tokenFPR": 0.2809869375907112,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 45,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 968,
+        "fn": 434,
+        "tn": 2477
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Missing prospectively fold-safe replacement-encoder TRAIN-channel/cache/refit registration in current fixed-input study; no claim of an honest replacement-encoder result.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "pooled_MLP_active_anchored",
+      "source_path": "docs/reports/negative-results-evidence/adapter-training.json",
+      "source_json_path": "/cells/2/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.34615384615384615,
+      "historical_tokenFPR": 0.19622641509433963,
+      "historical_span_counts": {
+        "tp": 18,
+        "fp": 37,
+        "fn": 31
+      },
+      "historical_token_counts": {
+        "tp": 808,
+        "fp": 676,
+        "fn": 711,
+        "tn": 2769
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "MLP is active here; historical model/policy uses VAL. Honest fold-safe pooled TRAIN features/new fit registration absent; no fabricated OOF.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "joint_verifier_active",
+      "source_path": "docs/reports/negative-results-evidence/paired-training.json",
+      "source_json_path": "/best_positive/val",
+      "historical_selection_label": "selection-inflated",
+      "historical_SpanF1": 0.42016806722689076,
+      "historical_tokenFPR": 0.3164005805515239,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 45,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1072,
+        "fp": 1090,
+        "fn": 447,
+        "tn": 2355
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Supervised fine-tuned BERT block/CLS requires a new fold-excluded encoder fit per inner/outer fold; archived final verifier is contaminated for TRAIN OOF. Current frozen-input study cannot rebaseline it honestly.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "MT_simultaneous/same_data_fresh_control",
+      "source_path": "docs/reports/v6-auxiliary-evidence/auxiliary-experiment.json",
+      "source_json_path": "/val/same_data_fresh_control",
+      "historical_selection_label": "selection-inflated (inherited VAL-exposed policy; no new search in this run)",
+      "historical_SpanF1": 0.4369747899159664,
+      "historical_tokenFPR": 0.2984034833091437,
+      "historical_span_counts": {
+        "tp": 26,
+        "fp": 44,
+        "fn": 23
+      },
+      "historical_token_counts": {
+        "tp": 1085,
+        "fp": 1028,
+        "fn": 434,
+        "tn": 2417
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": "common_control",
+      "rebaseline_scope": "conservative_OOF_recipe_reconstruction_NOT_exact_historical_refit",
+      "comparability_limit": "old full parent2584 vs conservative946; fold-local augmentation; head has no generated units; TRAIN thresholds/.40 budget; OOF551 vs old reusedVAL150. Not a matched threshold-only experiment.",
+      "honest_rebaseline_result": {
+        "arm": "common_control",
+        "population": "TRAIN gold551 honest outer OOF; not historical VAL150",
+        "metrics": {
+          "protocol_version": "1.0.0",
+          "formulas": {
+            "precision": "TP/(TP+FP)",
+            "recall": "TP/(TP+FN)",
+            "f1": "2*TP/(2*TP+FP+FN)",
+            "fpr": "FP/(FP+TN)",
+            "zero_denominator": 0
+          },
+          "n_pairs": 551,
+          "n_pairs_with_spans": 195,
+          "n_neg_pairs": 356,
+          "span_level": {
+            "tp": 80,
+            "fp": 161,
+            "fn": 133,
+            "tn": null,
+            "precision": 0.33195020746887965,
+            "recall": 0.3755868544600939,
+            "f1": 0.3524229074889868,
+            "fpr": null,
+            "denominators": {
+              "precision": 241,
+              "recall": 213,
+              "f1": 454,
+              "fpr": null
+            }
+          },
+          "token_level": {
+            "tp": 4247,
+            "fp": 5083,
+            "fn": 3251,
+            "tn": 8255,
+            "precision": 0.4551982851018221,
+            "recall": 0.5664177113897039,
+            "f1": 0.5047539814594723,
+            "fpr": 0.3810916179337232,
+            "denominators": {
+              "precision": 9330,
+              "recall": 7498,
+              "f1": 16828,
+              "fpr": 13338
+            }
+          },
+          "pair_existence": {
+            "tp": 121,
+            "fp": 115,
+            "fn": 74,
+            "tn": 241,
+            "precision": 0.5127118644067796,
+            "recall": 0.6205128205128205,
+            "f1": 0.5614849187935035,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 236,
+              "recall": 195,
+              "f1": 431,
+              "fpr": 356
+            }
+          },
+          "fragment_candidate_level": {
+            "tp": 79,
+            "fp": 161,
+            "fn": 333,
+            "tn": 5181,
+            "precision": 0.32916666666666666,
+            "recall": 0.19174757281553398,
+            "f1": 0.24233128834355827,
+            "fpr": 0.030138524897042305,
+            "denominators": {
+              "precision": 240,
+              "recall": 412,
+              "f1": 652,
+              "fpr": 5342
+            },
+            "universe_version": "audit-candidates-v1",
+            "out_of_universe_predictions": 1,
+            "candidate_universe_size": 5754
+          },
+          "legacy_pair_level": {
+            "tp": 80,
+            "fp": 115,
+            "fn": 115,
+            "tn": 241,
+            "precision": 0.41025641025641024,
+            "recall": 0.41025641025641024,
+            "f1": 0.41025641025641024,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 195,
+              "recall": 195,
+              "f1": 390,
+              "fpr": 356
+            }
+          },
+          "pair_level": {
+            "tp": 80,
+            "fp": 115,
+            "fn": 115,
+            "tn": 241,
+            "precision": 0.41025641025641024,
+            "recall": 0.41025641025641024,
+            "f1": 0.41025641025641024,
+            "fpr": 0.32303370786516855,
+            "denominators": {
+              "precision": 195,
+              "recall": 195,
+              "f1": 390,
+              "fpr": 356
+            }
+          },
+          "fpr": 0.32303370786516855,
+          "type_accuracy": 0.5875,
+          "type_correct": 47,
+          "iou_threshold": 0.5,
+          "tokenization": {
+            "pattern": "\\S+",
+            "coverage": "either token endpoint inside inclusive span"
+          },
+          "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break"
+        },
+        "uncertainty": {
+          "SpanF1": {
+            "point": 0.3524229074889868,
+            "CI95_percentile": [
+              0.29121927910340206,
+              0.4132231404958678
+            ],
+            "bootstrap_SE": 0.031036117768672385,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.12296633419696584,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          },
+          "tokenFPR": {
+            "point": 0.3810916179337232,
+            "CI95_percentile": [
+              0.325027129381207,
+              0.43693834690387173
+            ],
+            "bootstrap_SE": 0.028563689577035204,
+            "approx_MDE_two_independent_equal_precision_alpha05_power80": 0.11317047527037875,
+            "MDE_assumption": "two independent estimates of equal precision; real paired-model MDE depends on prediction disagreement/covariance"
+          }
+        },
+        "policy_selection": "disjoint inner TRAIN calibration; hard tokenFPR .40, .35 only tie preference",
+        "exact_historical_model_reproduced": false,
+        "threshold_only_bias_estimate": null
+      },
+      "honest_rebaseline_status": "measured_conservative_recipe_reconstruction_NOT_matched_bias_ablation"
+    },
+    {
+      "historical_id": "MT_simultaneous/plus_MT_silver_weight_0.20",
+      "source_path": "docs/reports/v6-auxiliary-evidence/auxiliary-experiment.json",
+      "source_json_path": "/val/plus_MT_silver_weight_0.20",
+      "historical_selection_label": "selection-inflated (inherited VAL-exposed policy; no new search in this run)",
+      "historical_SpanF1": 0.423728813559322,
+      "historical_tokenFPR": 0.2914368650217707,
+      "historical_span_counts": {
+        "tp": 25,
+        "fp": 44,
+        "fn": 24
+      },
+      "historical_token_counts": {
+        "tp": 1038,
+        "fp": 1004,
+        "fn": 481,
+        "tn": 2441
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Old simultaneous MT weak head augmentation uses an inherited VAL-exposed policy. New MT750→gold-only is separately evaluated, not this exact method.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    },
+    {
+      "historical_id": "MT_simultaneous/unchanged_lexical_alpha0_same_fixed_policy",
+      "source_path": "docs/reports/v6-auxiliary-evidence/auxiliary-experiment.json",
+      "source_json_path": "/val/unchanged_lexical_alpha0_same_fixed_policy",
+      "historical_selection_label": "selection-inflated (inherited VAL-exposed policy; no new search in this run)",
+      "historical_SpanF1": 0.4,
+      "historical_tokenFPR": 0.28824383164005807,
+      "historical_span_counts": {
+        "tp": 24,
+        "fp": 47,
+        "fn": 25
+      },
+      "historical_token_counts": {
+        "tp": 1023,
+        "fp": 993,
+        "fn": 496,
+        "tn": 2452
+      },
+      "historical_CI": null,
+      "historical_CI_status": "not available for this exact row; never borrowed from another model",
+      "reconstruction_arm": null,
+      "rebaseline_scope": "NOT_rebaselined_in_current_scope",
+      "comparability_limit": "Old simultaneous MT weak head augmentation uses an inherited VAL-exposed policy. New MT750→gold-only is separately evaluated, not this exact method.",
+      "honest_rebaseline_result": null,
+      "honest_rebaseline_status": "NOT_MEASURED_no_substituted_score"
+    }
+  ],
+  "source_reports_sha256": {
+    "docs/reports/v6-parallel-evidence/v6-front-study.json": "a2bf5831e5a117ad5220bc49b9c40f6f91d2244fc1845c3aa6433cc940fcb67d",
+    "docs/reports/v6-next-evidence/v6-next-noise.json": "a5358a572731233d5059822c7f0cba36ee26e33b21184f918003ab54fbbe0051",
+    "docs/reports/v6-next-evidence/v6-next-experiment.json": "86403995c7e49444db5890f1913059cd1e4af91fb160b50b9cc9e3a1ec14bff2",
+    "docs/reports/negative-results-evidence/native-lexical-correction.json": "abf9c7b9446dec9a464c2506f271915d24e3823ad23cd3edb079250e3db1f77a",
+    "docs/reports/negative-results-evidence/head-registry-original.json": "63d11af43bd0dc99cdb0ec6308adec4144ba1874b1c3452b2a9ddc845e9b2394",
+    "docs/reports/negative-results-evidence/encoder-comparison.json": "87e8378df96fe5b6fcaedbc5b53eb46eedeb3f3c306f3d340f70804a9b3c270e",
+    "docs/reports/negative-results-evidence/adapter-training.json": "40ab98a49b1bfc29ac6fb67fdf8904e8fbf7b18cbce585b850186b26de8cf537",
+    "docs/reports/negative-results-evidence/paired-training.json": "5bbe5e05592359d6db63110900a4edea0b8f90965cfbeaf982a682ca62cce2c1",
+    "docs/reports/v6-auxiliary-evidence/auxiliary-experiment.json": "3684eda9a75a84067b1dfa61262ddd3f731857abac9ef9ac3462cfde70fd94ed",
+    "docs/reports/negative-results-evidence/selective-recall-all106.json": "2653f10faac082de978a4361b2f119a4f75c6943b1d327f881bdd810e4a7fcd1"
+  },
+  "closed_historical_studies_reopened": false,
+  "matched_threshold_only_bias_estimate_available": false,
+  "all_requested_historical_candidates_honestly_rebaselined": false,
+  "common_limit": "All prospective results use fixed corrected gold551/213 and conservative lineage-safe parent. Historical VAL labels/controls/recipes differ; subtracting old and new F1 does not estimate causal selection inflation.",
+  "additional_policy_family": {
+    "source_path": "docs/reports/negative-results-evidence/selective-recall-all106.json",
+    "status": "106 archived VAL-selected decoder policies, NOT106 independent learned models; no new policy/contradiction search in current registration"
+  },
+  "held_opened": false,
+  "selection_run": "47558515498"
+}
