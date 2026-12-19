@@ -63,7 +63,9 @@ class Predictor(Parent):
             from spanver.pivot_cost import choices,decide
             if not hasattr(self,'targets22'):self.targets22=load('target.json.gz')
             regions22=estimate(a,d,parts,self.lm,self.targets22)
-            if family=='pool':
+            if hasattr(self,'custom_decision'):
+                prediction=self.custom_decision(ex,regions22,detected,d)
+            elif family=='pool':
                 from spanver.pivot_pool import panels,vote
                 prediction=vote(panels(ex,regions22,detected),detected,cfg)
             elif family=='syntax':
@@ -91,7 +93,7 @@ class Predictor(Parent):
             near=max(c,key=lambda x:overlap(x['lr'],lr),default=None)
             r=near['quality'] if near else estimates['all']['positive']
             return span(lr[0],lr[1],min(1.,max(0.,r)))
-        reply=result(a,d,[package(lr) for lr in prediction],'study22-'+name)
+        reply=result(a,d,[package(lr) for lr in prediction],getattr(self,'study_id','study22-'+name))
         reply['meta']['measurement_rule']=bool(detected)
         return reply
 def main():
