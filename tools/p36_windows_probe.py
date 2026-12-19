@@ -44,10 +44,22 @@ def set_two_cpu():
     if not k.SetProcessAffinityMask(handle,bits[0]|bits[1]): raise OSError('SetProcessAffinityMask failed')
     return mask.value
 
-before_registry=registry();before_services=services()
-expected=(ROOT/'package.sha256').read_text().split()[0]; archive=ROOT/'artifacts/spanver-0.2.0.zip'; sha=hashlib.sha256(archive.read_bytes()).hexdigest();assert sha==expected
-with tempfile.TemporaryDirectory() as folder:
-    with zipfile.ZipFile(archive) as z: z.extractall(folder)
+# Build from this checkout. A historical archive can belong to an earlier pin.
+sys.path.insert(0, str(ROOT))
+from tools.build_package import build
+
+expected = (ROOT/'package.sha256').read_text(encoding='utf-8').split()[0]
+with tempfile.TemporaryDirectory() as staging, tempfile.TemporaryDirectory() as folder:
+    archive = build(staging)
+    sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+    if sha != expected:
+        raise ValueError('Newly built package differs from the committed SHA-256')
+    before_registry=registry()
+    before_services=services()
+    with zipfile.ZipFile(archive) as z:
+        if z.testzip() is not None:
+            raise ValueError('Package CRC check failed')
+        z.extractall(folder)
     env={k:v for k,v in os.environ.items() if k not in ('PYTHONPATH','PYTHONHOME')};env['PYTHONDONTWRITEBYTECODE']='1'
     previous_mask=set_two_cpu()
     try:
