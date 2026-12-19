@@ -37,7 +37,7 @@ def main():
           'tools/cross23_snap_lock.json','tools/cross23_jury_lock.json']
     files+=sorted(str(p).replace('\\','/') for p in Path('spanver').glob('steady24_*.py'))
     lock=dict(version=24,protocol='55ca39b45b935faf4ed5b083bcaba605b489442c',
-              selected_stage=stage,selection_label=name,slack=not bool(rank[0]),val_thresholds_examined=total,
+              selected_stage=stage,selection_label=name,slack=bool(-rank[0]),val_thresholds_examined=total,
               chosen=computed,inputs={f:fingerprint(f) for f in files})
     dump(LOCK,lock)
     dump(OUT/'24-val.json',dict(stages=summary,chosen=computed))
