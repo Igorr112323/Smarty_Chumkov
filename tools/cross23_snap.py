@@ -51,13 +51,13 @@ def valid():
                 if not a['valid'] or not b['valid']:continue
                 names=['overall',parent,'veto-'+veto]
                 if max(a['token_fpr'],b['token_fpr'])<=.245 and min(a['token'],b['token'])>=.535:
-                    names+=['robust','robust-'+parent]
+                    names+=['stable','robust-'+parent]
                 for k in names:
                     if k not in ranks or rank>ranks[k]:ranks[k]=rank;plans[k]=dict(cfg=cfg)
     for k,z in plans.items():
         z['val']=m.measure(bags,predict(left,z['cfg']),True)[0]
         z['mirror']=m.measure(paired,predict(right,z['cfg']),True)[0]
-    storelock('snap',plans,'robust' if 'robust' in plans else 'overall')
+    storelock('snap',plans,'stable' if 'stable' in plans else 'overall')
 if __name__=='__main__':
     if '--final' in sys.argv:measure('snap',producer)
     else:valid()

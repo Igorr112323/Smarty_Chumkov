@@ -26,6 +26,8 @@ def rawformat(raw):
     return [*raw,*[round(s[q],9) for q in ('span','token','token_fpr','answer','answer_fpr','candidate_fpr')],int(s['valid'])]
 def measure(name,producer):
     lock=read(path(name))
+    if set(lock['plans'])&{'safe','robust'}:
+        raise ValueError('Variant name already reserved for a reference policy')
     ds=rows()
     wide,weak=[{(x['i'],x['j']) for x in read(OUT/'23-diagnostic.json')[group]['rows']} for group in ('wide','only_cut')]
     @lru_cache(None)
