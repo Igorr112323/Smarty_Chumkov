@@ -21,7 +21,7 @@ def prepare(a,d,p,post,cond,word,gate,rules):
     deny=DENIAL.search(a)
     sentence=pieces(a,r'[^;.!?\n]+[;.!?]*')
     pure=bool(deny) and not TRANS.search(a,deny.end()) and len(sentence)<=1
-    identical=bool(w and frac==1. and len(sentence)==1 and not deny)
+    identical=bool(panel.get('flags',{}).get('identical',False))
     # A single document-centred fallback permits strong independent support to
     # admit an answer rejected by the old gate.
     n=len(a)
