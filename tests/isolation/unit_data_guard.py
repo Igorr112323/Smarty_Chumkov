@@ -40,40 +40,7 @@ def forbidden_path(value, *, root=ROOT):
     return False
 
 
-def _windows_arguments(line):
-    """Recover canonical argv from the Windows subprocess audit event."""
-    import ctypes
-    import subprocess
-    if not line or '\0' in line:
-        raise PermissionError("unit-data-guard: empty or invalid command")
-    split = ctypes.WinDLL("shell32").CommandLineToArgvW
-    split.argtypes = [ctypes.c_wchar_p, ctypes.POINTER(ctypes.c_int)]
-    split.restype = ctypes.POINTER(ctypes.c_wchar_p)
-    free = ctypes.WinDLL("kernel32").LocalFree
-    free.argtypes = [ctypes.c_void_p]
-    free.restype = ctypes.c_void_p
-    count = ctypes.c_int()
-    raw = split(line, ctypes.byref(count))
-    if not raw:
-        raise PermissionError("unit-data-guard: cannot parse child command")
-    try:
-        args = raw[:count.value]
-    finally:
-        free(raw)
-    if not args or not args[0] or subprocess.list2cmdline(args) != line:
-        raise PermissionError("unit-data-guard: noncanonical Windows command")
-    return args
-
-
 def _check_python_child(executable, argv, cwd, environment):
-    # On Windows, Popen audits the serialized CreateProcess command and may
-    # omit lpApplicationName even when the caller passed an explicit list.
-    if os.name == "nt" and isinstance(argv, str):
-        argv = _windows_arguments(argv)
-        if executable is None:
-            executable = argv[0]
-    if executable is None:
-        raise PermissionError("unit-data-guard: missing executable")
     name = Path(os.fsdecode(executable)).name.lower()
     if not (name.startswith(("python", "pypy")) or Path(executable).resolve() == Path(sys.executable).resolve()):
         # Native processes are not instrumented by a Python audit hook.
