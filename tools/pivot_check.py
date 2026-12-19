@@ -13,11 +13,11 @@ from spanver.v7_inputs import components
 
 SERIES=('local','rank','rescue','transfer','style','geometry','blend','retain','veto')
 SUPPLEMENT='--supplement' in sys.argv
-if SUPPLEMENT:SERIES+=('target','cost','trim')
+if SUPPLEMENT:SERIES+=('target','cost','trim','conf')
 def output(stem):return OUT/(('22-extra-' if SUPPLEMENT else '22-')+stem)
 def csvfile(stem,table):
     if SUPPLEMENT:
-        table=[row for row in table if row[0] in ('plan','baseline') or row[0].startswith(('target/','cost/','trim/'))]
+        table=[row for row in table if row[0] in ('plan','baseline') or row[0].startswith(('target/','cost/','trim/','conf/'))]
     with output(stem+'.csv').open('w',encoding='utf8',newline='') as f:
         csv.writer(f,lineterminator='\n').writerows(table)
 def metrics(x):
