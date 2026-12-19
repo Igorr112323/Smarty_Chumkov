@@ -8,7 +8,7 @@ from spanver.prec_policy import produce
 from spanver.prec_evidence import Bilingual
 from spanver.compact_claims import result
 from spanver.swap_committee import source_views,vote,consensus,bid,decode
-from spanver import swap_exchange as exchange
+from spanver import swap_exchange as exchange,swap_joint as joint
 from spanver.swap_units import units,localize
 from spanver.swap_cover import alternatives,decide
 from spanver.claim_policy import overlap
@@ -32,7 +32,7 @@ class Predictor(Previous):
         self.plan=plan
         self.family,name=plan.split('/',1)
         self.rules=locks()
-        if self.family in ('units','cover'):
+        if self.family in ('units','cover','joint'):
             self.swap_cfg=json.loads((DIR/f'swap_{self.family}_lock.json').read_text('utf8'))['validation'][name]['cfg']
         elif self.family=='exchange':
             self.exchange_heads=json.loads((DIR/'swap_exchange_heads.json').read_text('utf8'))
@@ -60,7 +60,10 @@ class Predictor(Previous):
         views=source_views(a,ctx,p,u,v,median(self.choice['cuts']),heads)
         c,base,opts=views['long']
         cfg=self.swap_cfg
-        if self.family in ('units','cover'):
+        if self.family=='joint':
+            item=joint.context(a,d,evidence,ctx,c,base,opts,self.rules['budget'],0)
+            pred=decode(base,joint.offer(item,cfg),cfg['threshold'])
+        elif self.family in ('units','cover'):
             parent=cfg['parent']
             pred=base if parent=='initial' else vote('budget',self.rules['budget'][parent],0,ctx,c,base,opts,views)
             seq=units(a,d,c,evidence) if opts else []
