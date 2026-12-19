@@ -16,7 +16,7 @@ def audit(ds,baseline,chosen,rows_in,pp):
         assert not p or p==baseline[j]
     assert chosen['raw'][0]+chosen['raw'][2]==213
 
-def run(lock,targets,do_replay=False):
+def run(lock,targets,source=material):
     ds=rows();meter=Meter(ds);split=read(OUT/'22-split.json')
     @lru_cache(None)
     def independent(i,edges):
@@ -32,7 +32,7 @@ def run(lock,targets,do_replay=False):
     plans={'baseline':None,**lock['plans']}
     if targets is not None:plans={n:plans[n] for n in ['baseline',targets] if n in plans}
     for tag in ('t','c'):
-        bags,pred,scores=material(ds,tag,lock['prior'])
+        bags,pred,scores=source(ds,tag,lock['prior'])
         assert all(i in split[k][tag] and i in split[u]['t'] for k,i,u,z in bags)
         assert [[list(y) for y in p] for i,p in sorted((b[1],v) for b,v in zip(bags,pred))]==original[tag]
         paired[tag]={};coordinates[tag]={}
