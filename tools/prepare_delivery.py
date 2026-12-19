@@ -26,7 +26,12 @@ def stage(target,build=True,with_tests=True):
             current=override if override.is_file() and src.name!='__init__.py' else src
             dest=target/rel
             dest.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(current,dest)
+            if rel.as_posix() == 'spanver/__init__.py':
+                # This historical standalone release used the one-line initializer at
+                # c5f04bb, not the live package version or the in-tree namespace shim.
+                dest.write_bytes(b'__version__ = "0.2.0"\n')
+            else:
+                shutil.copyfile(current,dest)
     if not build:
         return
     if with_tests:
