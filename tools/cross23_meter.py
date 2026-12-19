@@ -17,7 +17,7 @@ def data(tag):
 
 def storelock(name,plans,selection):
     x=dict(chosen=selection,plans=plans)
-    dump(path(name),x)
+    path(name).write_text(json.dumps(x,separators=(',',':'))+'\n','utf8')
     for n,d in plans.items():
         y=d['val']
         print(n,y['raw'][:3],round(y['span'],4),round(y['token'],4),round(y['token_fpr'],4),flush=True)
