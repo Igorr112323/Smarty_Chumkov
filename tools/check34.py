@@ -169,9 +169,19 @@ def run(exe,folder,port,dev):
                 command=("Get-Process -Name spanver -ErrorAction SilentlyContinue | "
                          "Where-Object { $_.Path -eq $env:TEST_EXE -and $_.Id -ne [int]$env:TEST_PID } | "
                          "Stop-Process -ErrorAction Stop")
-                subprocess.run([str(shell),'-NoProfile','-NonInteractive','-Command',command],
-                               env=dict(env,TEST_EXE=target,TEST_PID=str(child.pid)),
-                               creationflags=subprocess.CREATE_NO_WINDOW,capture_output=True,timeout=20,check=True)
+                # Resolve 8.3 paths returned by tempfile on hosted Windows runners.
+                # Avoid an orphaned test process if PowerShell itself times out.
+                try:
+                    subprocess.run([str(shell),'-NoProfile','-NonInteractive','-Command',command],
+                                   env=dict(env,TEST_EXE=str(Path(target).resolve()),TEST_PID=str(child.pid)),
+                                   creationflags=subprocess.CREATE_NO_WINDOW,capture_output=True,timeout=75,check=True)
+                    child.wait(timeout=25)
+                except (subprocess.SubprocessError,OSError):
+                    if child.poll() is None:
+                        stop=Path(env['SYSTEMROOT'])/'System32/taskkill.exe'
+                        subprocess.run([str(stop),'/PID',str(child.pid),'/T','/F'],env=env,capture_output=True,
+                                       creationflags=subprocess.CREATE_NO_WINDOW,timeout=30,check=True)
+                    raise
             else:
                 child.terminate()
         child.communicate(timeout=20)
