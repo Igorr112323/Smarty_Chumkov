@@ -90,16 +90,56 @@ function Wait-TestSignal([string]$Flag) {
 }
 $started=$false
 $live=$null
+$server=$null
+$worker=$null
+$warmFolder=Join-Path $folder 'service-test'
+$null=New-Item -ItemType Directory -Path $warmFolder
+$warmFile=Join-Path $warmFolder 'spanver.exe'
+Copy-Item -LiteralPath $file -Destination $warmFile
+$base='http://127.0.0.1:18766'
+$httpChecks=0
 try {
     try {
         $live=Start-Process -FilePath $runtime -WindowStyle Hidden -PassThru -ArgumentList '-I','-S','-B',('"'+$helper+'"') -WorkingDirectory (Get-Location).Path
         Wait-TestSignal 'ready'
+        $server=Start-Process -FilePath $warmFile -WindowStyle Hidden -PassThru -ArgumentList 'serve','--port','18766' -WorkingDirectory $warmFolder
+        $ready=$false
+        for ($i=0;$i -lt 100;$i++) {
+            try {
+                if ((Invoke-RestMethod "$base/health" -NoProxy -TimeoutSec 2).backend -eq 'compact') {
+                    $ready=$true
+                    break
+                }
+            } catch {Start-Sleep -Milliseconds 100}
+        }
+        $children=@(Get-Process -Name spanver | Where-Object {$_.Path -eq $warmFile -and $_.Id -ne $server.Id})
+        if (!$ready -or $children.Count -ne 1 -or $server.HasExited) {throw 'Expected a live server and its launcher'}
+        $worker=$children[0]
+        Add-TestProcess 'warmLauncher' $server $warmFile
+        Add-TestProcess 'warmServer' $worker $warmFile
+        $startTicks=$worker.TotalProcessorTime.Ticks
         Add-TestProcess 'inProcess' $live $runtime
         logman start $name -o $trace -p 'Microsoft-Windows-Kernel-Registry' 0xffffffffffffffff 5 -bs 256 -nb 64 256 -ets
         if ($LASTEXITCODE) {throw 'Cannot start trace'}
         $started=$true
         $null=New-Item -ItemType File -Path (Join-Path $folder 'go')
         Wait-TestSignal 'tested'
+        foreach ($sample in @(
+            @{answer='Рейс в 16 часов.';document='Рейс в 15 часов.'},
+            @{answer=('В библиотеке показывают книги. '*30);document=('Открыта выставка в городском читальном зале. '*24)},
+            @{answer='Читатели возвращают книги вечером.';document=('Библиотека открыта с девяти до семи. '*18)}
+        )) {
+            $body=[Text.Encoding]::UTF8.GetBytes(($sample|ConvertTo-Json))
+            for ($i=0;$i -lt 8;$i++) {
+                $response=Invoke-RestMethod "$base/verify" -NoProxy -Method Post -ContentType 'application/json' -Body $body
+                if ($response.meta.answer_len -ne $sample.answer.Length -or $response.meta.backend -ne 'compact') {throw 'HTTP verification failed'}
+                if ($sample.answer.Length -eq 16 -and ($response.spans[0].start -ne 7 -or $response.spans[0].end -ne 8)) {throw 'Bad coordinates'}
+                $httpChecks++
+            }
+        }
+        $worker.Refresh()
+        $cpuMs=($worker.TotalProcessorTime.Ticks-$startTicks)/10000
+        if ($cpuMs -le 0 -or $server.HasExited -or $worker.HasExited) {throw 'Warm process did not execute'}
         foreach ($control in @(
             @{label='system';image=$stock;options=@('/?')},
             @{label='emptyPython';image=$runtime;options=@('-I','-S','-B','-c','pass')},
@@ -122,6 +162,12 @@ try {
                 if ($LASTEXITCODE) {throw 'Cannot flush trace'}
             }
         } finally {
+            if ($server) {
+                Get-Process -Name spanver -ErrorAction SilentlyContinue | Where-Object {
+                    $_.Path -eq $warmFile -and $_.Id -ne $server.Id
+                } | Stop-Process
+                if (!$server.WaitForExit(15000)) {throw 'Warm launcher failed to exit'}
+            }
             $null=New-Item -ItemType File -Path (Join-Path $folder 'release')
             if ($live -and !$live.WaitForExit(10000)) {throw 'Interpreter failed to exit'}
         }
@@ -150,11 +196,15 @@ try {
         else {$r.unknown++}
     }
     $report=@{sha=(Get-FileHash -LiteralPath $file).Hash;os=[Environment]::OSVersion.VersionString;tests=$records;verifiedCalls=24}
+    $report.warmHttp=$httpChecks
+    $report.warmCpuMs=$cpuMs
     Write-Output ('REGISTRY36 '+($report|ConvertTo-Json -Depth 8 -Compress))
     if ($live.ExitCode -ne 0 -or !$records.inProcess.reads) {throw 'No process coverage'}
     foreach ($key in $records.Keys) {
         $r=$records[$key]
-        if (!$r.events) {throw 'Control trace missing'}
+        # A warmed server may have no events. The interpreter's known read is
+        # the positive control. HTTP count and CPU delta confirm active PIDs.
+        if (!$r.events -and $key -notin 'warmServer','warmLauncher') {throw 'Control trace missing'}
         if ($key -in 'system','emptyPython') {continue}
         if ($r.unknown -or $r.otherChanges -or $r.setValues.Count -or $r.info.Count -or $r.create.Count) {
             throw 'Unresolved registry activity or incomplete trace. See REGISTRY36.'
