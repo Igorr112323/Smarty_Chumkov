@@ -1,0 +1,313 @@
+{
+ "stage": 3,
+ "lock_sha": "3f4d1ffc7db3d26dfc54e9f64420b1ba95687b5efde9af59f3f4d889e180b96d",
+ "chosen": "vote_local@0.37",
+ "parent": {
+  "stage": 2,
+  "weight": 0,
+  "cuts": [
+   0.6062171608240645,
+   0.47985942831256234,
+   0.45575538269323834,
+   0.3522081683517982,
+   0.35148001542675633
+  ],
+  "mode": "local",
+  "extra": 1,
+  "minimum": 0.5,
+  "floors": [
+   0.5491150000000001,
+   0.5846230000000001,
+   0.49452700000000005,
+   0.47180500000000003,
+   0.49704600000000004
+  ]
+ },
+ "baseline": {
+  "span": {
+   "TP": 63,
+   "FP": 99,
+   "FN": 150,
+   "TN": null,
+   "F1": 0.336,
+   "FPR": null
+  },
+  "token": {
+   "TP": 4085,
+   "FP": 4089,
+   "FN": 3413,
+   "TN": 9249,
+   "F1": 0.5213118938233793,
+   "FPR": 0.3065677013045434
+  },
+  "answer": {
+   "TP": 94,
+   "FP": 66,
+   "FN": 101,
+   "TN": 290,
+   "F1": 0.5295774647887324,
+   "FPR": 0.1853932584269663
+  },
+  "candidate": {
+   "TP": 62,
+   "FP": 99,
+   "FN": 350,
+   "TN": 5243,
+   "FPR": 0.01853238487457881,
+   "outside": 1
+  },
+  "density": {
+   "pred": 162,
+   "gold": 213,
+   "needed_tp": 94,
+   "short": 31,
+   "extra_if_perfect": 41,
+   "multi": 2
+  }
+ },
+ "before": {
+  "span": {
+   "TP": 71,
+   "FP": 120,
+   "FN": 142,
+   "TN": null,
+   "F1": 0.35148514851485146,
+   "FPR": null
+  },
+  "token": {
+   "TP": 4666,
+   "FP": 4624,
+   "FN": 2832,
+   "TN": 8714,
+   "F1": 0.5558732427924709,
+   "FPR": 0.34667866246813617
+  },
+  "answer": {
+   "TP": 108,
+   "FP": 78,
+   "FN": 87,
+   "TN": 278,
+   "F1": 0.5669291338582677,
+   "FPR": 0.21910112359550563
+  },
+  "candidate": {
+   "TP": 70,
+   "FP": 120,
+   "FN": 342,
+   "TN": 5222,
+   "FPR": 0.022463496817671284,
+   "outside": 1
+  },
+  "density": {
+   "pred": 191,
+   "gold": 213,
+   "needed_tp": 101,
+   "short": 30,
+   "extra_if_perfect": 40,
+   "multi": 5
+  }
+ },
+ "micro": {
+  "span": {
+   "TP": 72,
+   "FP": 167,
+   "FN": 141,
+   "TN": null,
+   "F1": 0.3185840707964602,
+   "FPR": null
+  },
+  "token": {
+   "TP": 4359,
+   "FP": 4459,
+   "FN": 3139,
+   "TN": 8879,
+   "F1": 0.5343221377788674,
+   "FPR": 0.33430799220272905
+  },
+  "answer": {
+   "TP": 129,
+   "FP": 108,
+   "FN": 66,
+   "TN": 248,
+   "F1": 0.5972222222222222,
+   "FPR": 0.30337078651685395
+  },
+  "candidate": {
+   "TP": 71,
+   "FP": 167,
+   "FN": 341,
+   "TN": 5175,
+   "FPR": 0.03126169973792587,
+   "outside": 1
+  },
+  "density": {
+   "pred": 239,
+   "gold": 213,
+   "needed_tp": 113,
+   "short": 41,
+   "extra_if_perfect": 55,
+   "multi": 2
+  }
+ },
+ "vs_parent": {
+  "recovered": 14,
+  "lost": 13,
+  "FP_delta": 47,
+  "token_FP_delta": -165
+ },
+ "vs_baseline": {
+  "recovered": 19,
+  "lost": 10,
+  "FP_delta": 68,
+  "token_FP_delta": 370
+ },
+ "order": "span TP FP FN, token / answer / fixed candidate TP FP FN TN",
+ "folds": [
+  [
+   13,
+   19,
+   25,
+   874,
+   669,
+   506,
+   1864,
+   17,
+   15,
+   19,
+   60,
+   13,
+   19,
+   54,
+   953
+  ],
+  [
+   8,
+   28,
+   27,
+   347,
+   856,
+   498,
+   1919,
+   14,
+   22,
+   18,
+   56,
+   8,
+   28,
+   61,
+   920
+  ],
+  [
+   14,
+   34,
+   37,
+   1086,
+   927,
+   939,
+   1655,
+   31,
+   16,
+   16,
+   47,
+   14,
+   34,
+   87,
+   1115
+  ],
+  [
+   17,
+   48,
+   24,
+   839,
+   1220,
+   430,
+   2040,
+   31,
+   33,
+   4,
+   42,
+   16,
+   48,
+   66,
+   1132
+  ],
+  [
+   20,
+   38,
+   28,
+   1213,
+   787,
+   766,
+   1401,
+   36,
+   22,
+   9,
+   43,
+   20,
+   38,
+   73,
+   1055
+  ]
+ ],
+ "verified": true,
+ "audit": {
+  "original_groups": {
+   "accepted": {
+    "before": 63,
+    "matched": 53,
+    "missed": 10
+   },
+   "final_cut": {
+    "before": 41,
+    "matched": 12,
+    "missed": 29
+   },
+   "filtered": {
+    "before": 11,
+    "missed": 11
+   },
+   "risk": {
+    "before": 81,
+    "missed": 75,
+    "matched": 6
+   },
+   "rank": {
+    "before": 14,
+    "missed": 13,
+    "matched": 1
+   },
+   "alignment": {
+    "before": 1,
+    "missed": 1
+   },
+   "support": {
+    "before": 1,
+    "missed": 1
+   },
+   "widened": {
+    "before": 1,
+    "missed": 1
+   }
+  },
+  "new_FN": {
+   "silent": 70,
+   "overlap_or_competition": 55,
+   "disjoint": 16
+  },
+  "new_FN_types": {
+   "Oversight": 9,
+   "Contradiction": 25,
+   "Unconfirmed": 41,
+   "Missing": 17,
+   "Partial": 38,
+   "unverifiable": 3,
+   "Excess": 6,
+   "invented": 1,
+   "contradictory": 1
+  },
+  "FP": {
+   "on_clean": 108,
+   "on_error": 59
+  }
+ }
+}
