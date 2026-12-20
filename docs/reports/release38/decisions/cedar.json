@@ -1,0 +1,45 @@
+{
+ "development": {
+  "arm": "general-evidence",
+  "family": "mixed",
+  "study": "fusion-c"
+ },
+ "id": "cedar",
+ "reason": "Альтернативная архитектура с обучаемой оценкой утверждения, локальными и общими признаками, сравнением внутри документа и внешним источником parallel. Максимум заранее заданной оценки для группы открытых экспериментов frontier-contrast. Использование допускается только при отсутствии общего прохождения у первой модели. Результаты закрытой части в выборе не участвуют.",
+ "settings": {
+  "advanced": true,
+  "encoder": "native",
+  "guard": true,
+  "heads": [
+   "deem"
+  ],
+  "mode": "fusion",
+  "policy": {
+   "response": {
+    "gate": "guarded",
+    "shape": "coupled",
+    "threshold": 0.42
+   },
+   "switch": "evidence",
+   "units": {
+    "score": "linked",
+    "threshold": 0.4875
+   }
+  },
+  "readouts": {
+   "mix": {
+    "deem": 1.0
+   }
+  },
+  "threads": 3
+ },
+ "validation_digest": "7c24580cf2e63d81c95e07f2d6bbc9e2fb984db6cb63b8528203b40b402c7956",
+ "validation_file": "fusion-c.json",
+ "validation_keys": [
+  "results",
+  "general-evidence",
+  "val",
+  "M",
+  "total"
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "development": {
+  "arm": "neutral",
+  "family": "stable",
+  "study": "stable-a"
+ },
+ "id": "atlas",
+ "reason": "Вложенная настройка по пяти группам обучения и двум половинам валидации. Профили neutral и transfer сошлись на одном пороге и одном правиле подтверждённых соседей. Первый семантический контроль без обученных на локальных метках классификаторов.",
+ "settings": {
+  "encoder": "native",
+  "experts": [],
+  "guard": true,
+  "mode": "anchors",
+  "policy": {
+   "gate": "half",
+   "heuristic": "sensitive",
+   "shape": {
+    "anchor": 0.76,
+    "margin": 0.12,
+    "minimum": 0.47,
+    "style": "together"
+   },
+   "threshold": 0.59
+  },
+  "threads": 3
+ },
+ "validation_digest": "fd9a8e5429dd6e839aeca8fbb1bc96e2843b89e96c9c4da4905536d70a3ceaa4",
+ "validation_file": "stable-a.json",
+ "validation_keys": [
+  "profiles",
+  "neutral",
+  "M",
+  "val",
+  "total"
+ ]
+}

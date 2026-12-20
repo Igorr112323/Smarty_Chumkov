@@ -1,0 +1,171 @@
+{
+ "alignment": "positives require 1:1 segmentation, length ratio 0.27..3.2, min 6 characters",
+ "auxiliary_includes_parallel": true,
+ "excluded": {
+  "cross_split_purge": 616,
+  "duplicate": 18,
+  "language": 46,
+  "length": 207,
+  "projection": 717
+ },
+ "grouping": "SHA256 document partition modulo 11. Remove training rows sharing any component with challenge.",
+ "labels": "English weak sentence labels projected by ordinal position under alignment checks",
+ "license": "CC-BY-4.0",
+ "original": "https://huggingface.co/datasets/galileo-ai/ragbench",
+ "outputs": {
+  "auxiliary": {
+   "by_domain": {
+    "covidqa": {
+     "multiple": 15,
+     "n": 988,
+     "positives": 141,
+     "spans": 158
+    },
+    "cuad": {
+     "multiple": 6,
+     "n": 564,
+     "positives": 7,
+     "spans": 18
+    },
+    "delucionqa": {
+     "multiple": 15,
+     "n": 903,
+     "positives": 39,
+     "spans": 65
+    },
+    "expertqa": {
+     "multiple": 227,
+     "n": 867,
+     "positives": 296,
+     "spans": 785
+    },
+    "hagrid": {
+     "multiple": 41,
+     "n": 2390,
+     "positives": 269,
+     "spans": 321
+    },
+    "hotpotqa": {
+     "multiple": 8,
+     "n": 1629,
+     "positives": 129,
+     "spans": 137
+    }
+   },
+   "bytes": 17809479,
+   "n": 7341,
+   "positives": 881,
+   "sha256": "86602194a7e1a07c87637f8ad13e1cac8cee5c360f220a384593e7e452003fc1",
+   "spans": 1484
+  },
+  "challenge": {
+   "by_domain": {
+    "covidqa": {
+     "multiple": 2,
+     "n": 116,
+     "positives": 18,
+     "spans": 20
+    },
+    "cuad": {
+     "multiple": 0,
+     "n": 57,
+     "positives": 1,
+     "spans": 1
+    },
+    "delucionqa": {
+     "multiple": 0,
+     "n": 140,
+     "positives": 5,
+     "spans": 5
+    },
+    "expertqa": {
+     "multiple": 30,
+     "n": 92,
+     "positives": 37,
+     "spans": 93
+    },
+    "hagrid": {
+     "multiple": 4,
+     "n": 210,
+     "positives": 22,
+     "spans": 28
+    },
+    "hotpotqa": {
+     "multiple": 1,
+     "n": 167,
+     "positives": 14,
+     "spans": 15
+    }
+   },
+   "bytes": 1876876,
+   "n": 782,
+   "positives": 97,
+   "sha256": "6bead268dd226f8f40da4575f7c724a96155d33201da83831fba5b4a02f6ba95",
+   "spans": 162
+  },
+  "parallel": {
+   "by_domain": {
+    "covidqa": {
+     "multiple": 4,
+     "n": 104,
+     "positives": 52,
+     "spans": 56
+    },
+    "cuad": {
+     "multiple": 1,
+     "n": 53,
+     "positives": 1,
+     "spans": 3
+    },
+    "delucionqa": {
+     "multiple": 15,
+     "n": 91,
+     "positives": 39,
+     "spans": 65
+    },
+    "expertqa": {
+     "multiple": 33,
+     "n": 104,
+     "positives": 52,
+     "spans": 124
+    },
+    "hagrid": {
+     "multiple": 9,
+     "n": 104,
+     "positives": 52,
+     "spans": 62
+    },
+    "hotpotqa": {
+     "multiple": 4,
+     "n": 104,
+     "positives": 52,
+     "spans": 56
+    }
+   },
+   "bytes": 1238326,
+   "n": 560,
+   "positives": 248,
+   "sha256": "a61ee7cbbae26b1645cff00b9de26773d04ee521756c7c0e5953c2aba099e9c3",
+   "spans": 366
+  }
+ },
+ "raw": {
+  "covidqa": 1252,
+  "cuad": 749,
+  "delucionqa": 1458,
+  "expertqa": 1493,
+  "hagrid": 2892,
+  "hotpotqa": 1883
+ },
+ "revision": "4eeefd34887702f6c07e7ef0348ce2eddc90dd6b",
+ "sha256": {
+  "covidqa": "819a8e821f992e89a52ab785b3a427fd130edb10a1160223659bf85b37568a92",
+  "cuad": "23d124d505250d3607ddd3d1f93f0a64dce4450ebbd568a4064e87b3ac0dbc9f",
+  "delucionqa": "746065b788ce19bb3b6370a634e8e56df7080a8777b1a599de0ac8c3d987670e",
+  "expertqa": "787492949e73c8873620ac6b841ed8a0194130bf2a345e62fdd2367ca2e88fe7",
+  "hagrid": "ec83c7183b1ff483bbd83b6eafbf14674199d76385ddad71367e08dc9f3720bb",
+  "hotpotqa": "c7db7e57a7ca456ee165079148950b15c318bef8cab7fb2b04b0ecb9f43592da"
+ },
+ "source": "https://huggingface.co/datasets/CMCenjoyer/ragbench-ru",
+ "train_file_template": "{domain}/train-00000-of-00001.parquet"
+}

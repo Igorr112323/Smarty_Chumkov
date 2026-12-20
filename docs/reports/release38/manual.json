@@ -1,0 +1,77 @@
+{
+ "counts": {
+  "manual QA 0": 192,
+  "manual QA 1": 192,
+  "manual Summary 0": 192,
+  "manual Summary 1": 192,
+  "manualval QA 0": 42,
+  "manualval QA 1": 42,
+  "manualval Summary 0": 42,
+  "manualval Summary 1": 42
+ },
+ "data": "English RAGTruth train only. Human labels. No translation. QA and summaries. At most one answer per document. Source text verified for every original annotation. C1 conversion. No Data2txt.",
+ "diagnostics": "manualval",
+ "fields": {
+  "eligible_train": 14942
+ },
+ "fit": "manual",
+ "license": "MIT License\n\nCopyright (c) 2023 Particle Media\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+ "limits": {
+  "manual": 192,
+  "manualval": 42
+ },
+ "outputs": {
+  "manual": {
+   "by_domain": {
+    "RAGTruth-QA": {
+     "multiple": 48,
+     "n": 384,
+     "positives": 192,
+     "spans": 261
+    },
+    "RAGTruth-Summary": {
+     "multiple": 29,
+     "n": 384,
+     "positives": 192,
+     "spans": 222
+    }
+   },
+   "bytes": 880522,
+   "n": 768,
+   "positives": 384,
+   "sha256": "046c7ca8ae4bce460e27c68ef7c85411b7778d5b4c0679b5915936cf4333fdbb",
+   "spans": 483
+  },
+  "manualval": {
+   "by_domain": {
+    "RAGTruth-QA": {
+     "multiple": 8,
+     "n": 84,
+     "positives": 42,
+     "spans": 50
+    },
+    "RAGTruth-Summary": {
+     "multiple": 10,
+     "n": 84,
+     "positives": 42,
+     "spans": 53
+    }
+   },
+   "bytes": 203358,
+   "n": 168,
+   "positives": 84,
+   "sha256": "a9eb7d1e3b54718c5925e822f293834bc9e450f7e3bb985cad419bd954194ec1",
+   "spans": 103
+  }
+ },
+ "repo": "https://github.com/ParticleMedia/RAGTruth",
+ "revision": "c103204b9ce28d6bbad859304bf30de72b8ed8fe",
+ "script": "f0e253aa68a9f13b29a7c441779e6ec25642797004df15599dd43253b873ac06",
+ "sha256": {
+  "LICENSE": "b7fd7d6bdfe0cbba63c63a310914beb4a4acb8bf08da73849219f45385f5b244",
+  "dataset/response.jsonl": "e4c2e4ac24fff676d8984cc61c35d791612fadc58015335d97dd632375e18073",
+  "dataset/source_info.jsonl": "0dffc26ea9f3c1c3d7c7e8336b56ef1646e3cec876edffcca3c9c624d12d578b"
+ },
+ "split": "SHA-256(truth38: + normalized-document signature) first 8 hex modulo 5 equals 1 for manualval. No document or normalized answer reused.",
+ "strengths": "A language-transfer experiment, not an additional test for the contract. No estimate of Russian prevalence."
+}

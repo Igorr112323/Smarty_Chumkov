@@ -1,0 +1,62 @@
+{
+ "attribution": "RuFacts by akozlova and collaborators. Training split via Hugging Face.",
+ "license": "CC BY 4.0",
+ "n_available": 4677,
+ "outputs": {
+  "russian": {
+   "by_domain": {
+    "RuFacts": {
+     "multiple": 0,
+     "n": 820,
+     "positives": 410,
+     "spans": 410
+    }
+   },
+   "bytes": 100659,
+   "n": 820,
+   "positives": 410,
+   "sha256": "5a4b5c165b31e1e200aac4028e9b0265ebe3c33059ee3f965547aed6ea6d5ddf",
+   "spans": 410
+  },
+  "russianval": {
+   "by_domain": {
+    "RuFacts": {
+     "multiple": 0,
+     "n": 192,
+     "positives": 96,
+     "spans": 96
+    }
+   },
+   "bytes": 23068,
+   "n": 192,
+   "positives": 96,
+   "sha256": "13194598d3660cc1aec56d490e7819a0bffa4bda7589fd0aaafac0cb3cfba395",
+   "spans": 96
+  }
+ },
+ "path": "raw/train.json",
+ "prior": [
+  "auxiliary",
+  "mixture",
+  "authored",
+  "challenge",
+  "diverse",
+  "contrast",
+  "rewrite",
+  "manual",
+  "manualval",
+  "workshop"
+ ],
+ "raw_counts": {
+  "russian-0": 410,
+  "russian-1": 410,
+  "russianval-0": 96,
+  "russianval-1": 96
+ },
+ "raw_sha256": "8d5b69761f953dc701e23bdc7d4e018faa7e2af32e2daf207f3c556ddcfe4f77",
+ "scope": "One eligible statement per unique answer and normalized source. 0=consistent, 1=inconsistent. Project a positive to its entire single statement. No gold offsets available. Omission-only and noisy labels may persist.",
+ "script": "d249dc2bcad26d7575a0ab69d3472e851f79f4cf235098b081e701ae93115412",
+ "selection": "First eight digits of SHA-256(factual38: + normalized document signature) modulo five equals two for russianval. Development validation only. Take up to half hard pairs, by within-pair lexical overlap, balance classes.",
+ "source": "https://huggingface.co/datasets/akozlova/RuFacts",
+ "version": "e7479e7a64b58c410a6da6e350d34066fef3e493"
+}

@@ -1,0 +1,73 @@
+{
+ "cluster_rule": "sha256(paired38:<cluster>)[:8] modulo 5 == 1 for contrast; no cluster repeated",
+ "clusters": {
+  "contrast": 118,
+  "diverse": 488
+ },
+ "dataset": "https://huggingface.co/datasets/Vikhrmodels/Grounded-RAG-QA-RU",
+ "file": "data/train-00000-of-00002.parquet",
+ "license": "Apache-2.0 as declared by dataset producer",
+ "outputs": {
+  "contrast": {
+   "by_domain": {
+    "joint": {
+     "multiple": 46,
+     "n": 164,
+     "positives": 82,
+     "spans": 146
+    },
+    "single": {
+     "multiple": 0,
+     "n": 36,
+     "positives": 0,
+     "spans": 0
+    }
+   },
+   "bytes": 401000,
+   "n": 200,
+   "positives": 82,
+   "sha256": "808743c9571f9543401902f50e57cf42393af18aa482f86e59cf8d7df603a0d9",
+   "spans": 146
+  },
+  "diverse": {
+   "by_domain": {
+    "joint": {
+     "multiple": 177,
+     "n": 712,
+     "positives": 356,
+     "spans": 646
+    },
+    "single": {
+     "multiple": 0,
+     "n": 132,
+     "positives": 0,
+     "spans": 0
+    }
+   },
+   "bytes": 1659780,
+   "n": 844,
+   "positives": 356,
+   "sha256": "fcf75ec466ced6373873a17f70765500bca764015b35dc51a4003af844d9de1c",
+   "spans": 646
+  }
+ },
+ "quotas_met": true,
+ "requested_quotas": {
+  "contrast": [
+   82,
+   36
+  ],
+  "diverse": [
+   356,
+   132
+  ]
+ },
+ "revision": "9e46479d3f7b6216e28c06ae25d54135a796afec",
+ "scanned": 6880,
+ "script": "6c61ffd924758fccf7cdea2cee4619f2100c57466eb773305411d1da3abe93e7",
+ "sha256": "dac1cfd45e665a0cb4ae105f063d0d9642c217c843fd1625d98f3a22d688a34c",
+ "shared_keys": 0,
+ "supervision": "weak evidence withdrawal from synthetic answers; C1 localization. Distinct from official data. No parquets redistributed.",
+ "training": "diverse",
+ "validation": "contrast"
+}

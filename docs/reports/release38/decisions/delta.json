@@ -1,0 +1,56 @@
+{
+ "development": {
+  "arm": "cautious-any-joint",
+  "family": "scope",
+  "study": "a"
+ },
+ "id": "delta",
+ "reason": "Первое место по заранее определённой оценке переноса frontier-stage. Смена ансамбля, независимое сравнение с вложенной фразой без расширения, контроль на валидации и при полном исключении источника.",
+ "settings": {
+  "advanced": true,
+  "encoder": "native",
+  "guard": true,
+  "heads": [
+   "mixednet"
+  ],
+  "mode": "fusion",
+  "policy": {
+   "response": {
+    "gate": "hybrid",
+    "shape": "coupled",
+    "threshold": 0.42
+   },
+   "switch": "evidence",
+   "units": {
+    "score": "confirmed",
+    "threshold": 0.4375
+   }
+  },
+  "readouts": {
+   "mix": {
+    "mixednet": 1.0
+   }
+  },
+  "refine": {
+   "heads": [
+    "preciseclaim"
+   ],
+   "kind": "joint",
+   "scope": "any",
+   "threshold": -0.14
+  },
+  "regions": [
+   "preciseclaim"
+  ],
+  "threads": 3
+ },
+ "validation_digest": "8b65d1d0295b0f9e2b3d378a1f2ac9d0633279d5db277bf53071e0c0196ef82d",
+ "validation_file": "scope-a.json",
+ "validation_keys": [
+  "results",
+  "cautious-any-joint",
+  "val",
+  "M",
+  "total"
+ ]
+}
