@@ -1,0 +1,13 @@
+EXTENDED OPEN-SLICE GRID (risk thresholds up to 0.90, padding up to 300, two-tier policies)
+OPEN SLICES ONLY: val 150 and gold_v3 train 551; rule = gold-centric coverage (intersection/gold_length >= 0.5)
+PASS = fragments F1>=0.50, tokens F1>=0.50 & FPR<=0.40, answers F1>=0.50 & FPR<=0.40 on BOTH slices
+
+PASS single pad120 thr=0.40                       both=+0.0000 | val cov=0.5294 tok=0.5262/0.3315 ans=0.5510/0.2404 | g3 cov=0.5605 tok=0.5982/0.4000 ans=0.6592/0.2921
+PASS single whole thr=0.45                        both=+0.0008 | val cov=0.5155 tok=0.5008/0.3541 ans=0.5161/0.2212 | g3 cov=0.6516 tok=0.6219/0.3743 ans=0.6408/0.2388
+PASS single cand_union thr=0.45                   both=+0.0008 | val cov=0.5155 tok=0.5008/0.3541 ans=0.5161/0.2212 | g3 cov=0.6516 tok=0.6219/0.3743 ans=0.6408/0.2388
+PASS single pad300 thr=0.45                       both=+0.0100 | val cov=0.5102 tok=0.5100/0.3350 ans=0.5161/0.2212 | g3 cov=0.5983 tok=0.6145/0.3636 ans=0.6408/0.2388
+PASS two-tier lo=0.37 hi=0.60 pad120/clause_overlap both=+0.0140 | val cov=0.5283 tok=0.5318/0.3388 ans=0.5686/0.2596 | g3 cov=0.5499 tok=0.6028/0.3860 ans=0.6521/0.3174
+PASS two-tier lo=0.37 hi=0.60 pad120/sentence_overlap both=+0.0119 | val cov=0.5283 tok=0.5355/0.3402 ans=0.5686/0.2596 | g3 cov=0.5386 tok=0.5935/0.3881 ans=0.6521/0.3174
+PASS two-tier lo=0.37 hi=0.60 pad120/pad40        both=+0.0097 | val cov=0.5283 tok=0.5321/0.3390 ans=0.5686/0.2596 | g3 cov=0.5414 tok=0.5941/0.3903 ans=0.6521/0.3174
+
+configs evaluated: single 63, two-tier 180; passing both open slices: 7
