@@ -1,0 +1,20 @@
+Product risk-threshold sweep (frozen compact output, no retraining).
+Columns: cov=span_cover (diagnostic coverage>=.5) F1 (tp/fp/fn); strict=span_strict (protocol IoU>=.5); tokF1 tokFPR ansF1 ansFPR candFPR
+val  risk>=0.0 cov=0.593 (35/34/14) strict=0.492 (29/40/20) tokF1=0.596 tokFPR=0.298 ansF1=0.667 ansFPR=0.288 candFPR=0.0272
+val  risk>=0.3 cov=0.569 (33/34/16) strict=0.483 (28/39/21) tokF1=0.587 tokFPR=0.293 ansF1=0.643 ansFPR=0.288 candFPR=0.0264
+val  risk>=0.4 cov=0.471 (24/29/25) strict=0.373 (19/34/30) tokF1=0.518 tokFPR=0.235 ansF1=0.551 ansFPR=0.240 candFPR=0.0225
+val  risk>=0.5 cov=0.421 (20/26/29) strict=0.337 (16/30/33) tokF1=0.459 tokFPR=0.199 ansF1=0.484 ansFPR=0.221 candFPR=0.0209
+val  risk>=0.6 cov=0.346 (14/18/35) strict=0.272 (11/21/38) tokF1=0.396 tokFPR=0.135 ansF1=0.416 ansFPR=0.144 candFPR=0.0155
+val  risk>=0.7 cov=0.261 (9/11/40) strict=0.232 (8/12/41) tokF1=0.319 tokFPR=0.061 ansF1=0.277 ansFPR=0.096 candFPR=0.0093
+g3   risk>=0.0 cov=0.488 (137/216/71) strict=0.439 (123/230/85) tokF1=0.558 tokFPR=0.382 ansF1=0.653 ansFPR=0.396 candFPR=0.0308
+g3   risk>=0.3 cov=0.492 (137/212/71) strict=0.442 (123/226/85) tokF1=0.561 tokFPR=0.375 ansF1=0.650 ansFPR=0.390 candFPR=0.0303
+g3   risk>=0.4 cov=0.497 (126/173/82) strict=0.454 (115/184/93) tokF1=0.569 tokFPR=0.289 ansF1=0.659 ansFPR=0.292 candFPR=0.0236
+g3   risk>=0.5 cov=0.486 (111/138/97) strict=0.451 (103/146/105) tokF1=0.553 tokFPR=0.193 ansF1=0.641 ansFPR=0.208 candFPR=0.0170
+g3   risk>=0.6 cov=0.462 (94/105/114) strict=0.432 (88/111/120) tokF1=0.535 tokFPR=0.107 ansF1=0.613 ansFPR=0.132 candFPR=0.0115
+g3   risk>=0.7 cov=0.357 (64/87/144) strict=0.345 (62/89/146) tokF1=0.388 tokFPR=0.069 ansF1=0.498 ansFPR=0.093 candFPR=0.0079
+held risk>=0.0 cov=0.325 (75/138/173) strict=0.239 (55/158/193) tokF1=0.417 tokFPR=0.355 ansF1=0.616 ansFPR=0.454 candFPR=0.0304
+held risk>=0.3 cov=0.328 (75/135/173) strict=0.240 (55/155/193) tokF1=0.418 tokFPR=0.351 ansF1=0.622 ansFPR=0.440 candFPR=0.0297
+held risk>=0.4 cov=0.280 (59/114/189) strict=0.200 (42/131/206) tokF1=0.355 tokFPR=0.292 ansF1=0.572 ansFPR=0.353 candFPR=0.0253
+held risk>=0.5 cov=0.236 (46/96/202) strict=0.174 (34/108/214) tokF1=0.320 tokFPR=0.231 ansF1=0.535 ansFPR=0.271 candFPR=0.0208
+held risk>=0.6 cov=0.190 (34/75/214) strict=0.151 (27/82/221) tokF1=0.251 tokFPR=0.167 ansF1=0.465 ansFPR=0.198 candFPR=0.0159
+held risk>=0.7 cov=0.160 (27/63/221) strict=0.136 (23/67/225) tokF1=0.214 tokFPR=0.129 ansF1=0.386 ansFPR=0.174 candFPR=0.0128

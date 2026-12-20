@@ -1,0 +1,196 @@
+{
+  "comparison": {
+    "all_counters_equal": true,
+    "f1_fpr_equal": true,
+    "reference": "docs/reports/release37/result.json",
+    "reference_sha256": "d970dc2897ce84fff450ffa90156e06918c95a258df58fb2303b51a0d2724456"
+  },
+  "config": {
+    "ci_acceptance": false,
+    "evaluator": "spanver.evaluate.metrics",
+    "expected": {
+      "bytes": 2394677,
+      "pairs": 351,
+      "sha256": "27be1f7e2ab2576764b57c5e8f74b733eec30145cc6ce39e61ffcd69658ea981",
+      "spans": 248
+    },
+    "note": "repeat confirmation of the unchanged release-37 configuration; not a new independent trial and not a substitute for release-37 result.json",
+    "os": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "package": "0.2.3",
+    "package_bytes": 392364,
+    "package_sha256": "d914388828fe505412fc6b81494dea68148dbf34e2f8ea17903a2ea29a52b7ec",
+    "predictor": "spanver.product.verify(answer, document, backend='compact') from ZIP",
+    "predictor_environment": {
+      "imported_from_zip": true,
+      "product_file": "/tmp/tmpnjk_wa3m/spanver/product.py"
+    },
+    "protocol": "1.0.0",
+    "python": "3.11.2",
+    "registry_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+    "source": "artifacts/gold1200_v3.jsonl",
+    "source_blob": "f6a99da1cdd1f86ede235d6a2cd3a37db41c4a1c",
+    "source_sha256": "910398513413d8a2896fdc8e1d13b716220ce0199a81c29cd39472e87951a9e5",
+    "source_tree": "a6b026490c53656b232cc400e41268e3d3535ba7",
+    "tree_resolved_via": "HEAD (shallow clone; pinned tree unavailable locally)"
+  },
+  "data_version": "data-v4.1.0",
+  "integrity": {
+    "comparisons": [
+      {
+        "document_answer_intersection": 0,
+        "document_key_intersection": 0,
+        "left": "held",
+        "pair_id_intersection": 0,
+        "right": "train"
+      },
+      {
+        "document_answer_intersection": 0,
+        "document_key_intersection": 0,
+        "left": "held",
+        "pair_id_intersection": 0,
+        "right": "val"
+      },
+      {
+        "document_answer_intersection": 0,
+        "document_key_intersection": 0,
+        "left": "train",
+        "pair_id_intersection": 0,
+        "right": "val"
+      }
+    ],
+    "ok": true
+  },
+  "intent_sha256": "9d4bd9c7c2193c8465799dd9a0aa183f846f406321a99cbdfe0326783f3e4bc8",
+  "predictor_calls": 351,
+  "qc": {
+    "normalized_input_repeats": 2,
+    "ok": true,
+    "pairs": 351,
+    "spans": 248
+  },
+  "results": {
+    "formulas": {
+      "f1": "2*TP/(2*TP+FP+FN)",
+      "fpr": "FP/(FP+TN)",
+      "precision": "TP/(TP+FP)",
+      "recall": "TP/(TP+FN)",
+      "zero_denominator": 0
+    },
+    "fpr": 0.45410628019323673,
+    "fragment_candidate_level": {
+      "candidate_universe_size": 4685,
+      "denominators": {
+        "f1": 716,
+        "fpr": 4143,
+        "precision": 174,
+        "recall": 542
+      },
+      "f1": 0.1340782122905028,
+      "fn": 494,
+      "fp": 126,
+      "fpr": 0.03041274438812455,
+      "out_of_universe_predictions": 39,
+      "precision": 0.27586206896551724,
+      "recall": 0.08856088560885608,
+      "tn": 4017,
+      "tp": 48,
+      "universe_version": "audit-candidates-v1"
+    },
+    "iou_threshold": 0.5,
+    "legacy_pair_level": {
+      "denominators": {
+        "f1": 293,
+        "fpr": 207,
+        "precision": 149,
+        "recall": 144
+      },
+      "f1": 0.37542662116040953,
+      "fn": 89,
+      "fp": 94,
+      "fpr": 0.45410628019323673,
+      "precision": 0.3691275167785235,
+      "recall": 0.3819444444444444,
+      "tn": 113,
+      "tp": 55
+    },
+    "n_neg_pairs": 207,
+    "n_pairs": 351,
+    "n_pairs_with_spans": 144,
+    "pair_existence": {
+      "denominators": {
+        "f1": 344,
+        "fpr": 207,
+        "precision": 200,
+        "recall": 144
+      },
+      "f1": 0.6162790697674418,
+      "fn": 38,
+      "fp": 94,
+      "fpr": 0.45410628019323673,
+      "precision": 0.53,
+      "recall": 0.7361111111111112,
+      "tn": 113,
+      "tp": 106
+    },
+    "pair_level": {
+      "denominators": {
+        "f1": 293,
+        "fpr": 207,
+        "precision": 149,
+        "recall": 144
+      },
+      "f1": 0.37542662116040953,
+      "fn": 89,
+      "fp": 94,
+      "fpr": 0.45410628019323673,
+      "precision": 0.3691275167785235,
+      "recall": 0.3819444444444444,
+      "tn": 113,
+      "tp": 55
+    },
+    "protocol_version": "1.0.0",
+    "span_level": {
+      "denominators": {
+        "f1": 461,
+        "fpr": null,
+        "precision": 213,
+        "recall": 248
+      },
+      "f1": 0.2386117136659436,
+      "fn": 193,
+      "fp": 158,
+      "fpr": null,
+      "precision": 0.25821596244131456,
+      "recall": 0.2217741935483871,
+      "tn": null,
+      "tp": 55
+    },
+    "span_matching": "predicted order; unmatched gold with maximum IoU; original gold index tie-break",
+    "token_level": {
+      "denominators": {
+        "f1": 12175,
+        "fpr": 9905,
+        "precision": 6049,
+        "recall": 6126
+      },
+      "f1": 0.41659137577002053,
+      "fn": 3590,
+      "fp": 3513,
+      "fpr": 0.3546693589096416,
+      "precision": 0.4192428500578608,
+      "recall": 0.4139732288605942,
+      "tn": 6392,
+      "tp": 2536
+    },
+    "tokenization": {
+      "coverage": "either token endpoint inside inclusive span",
+      "pattern": "\\S+"
+    },
+    "type_accuracy": 0.6181818181818182,
+    "type_correct": 34
+  },
+  "source_rows": 1200,
+  "split_bytes": 2394677,
+  "split_sha256": "27be1f7e2ab2576764b57c5e8f74b733eec30145cc6ce39e61ffcd69658ea981",
+  "utc": "2026-12-20T12:02:51.272755+00:00"
+}
