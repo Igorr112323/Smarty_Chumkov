@@ -1,0 +1,213 @@
+{
+ "config": {
+  "configuration_sha256": "ba9a7872c74753ccdfa940ff0cb776eca9cc85bf0dd4b6833900e6d28ca9f45e",
+  "data": {
+   "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+   "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+  },
+  "evaluator": "spanver.evaluate.metrics (IoU>=0.5) and coverage>=0.5 one-to-one matching",
+  "features": [
+   "block_ratio",
+   "is_whole",
+   "is_sentence",
+   "is_clause",
+   "is_merge",
+   "position",
+   "block_chars",
+   "support_delta",
+   "support_rank",
+   "support_delta2",
+   "block_count",
+   "log_answer_chars",
+   "log_answer_tokens",
+   "log_sentences",
+   "answer_doc_ratio",
+   "stem_recall",
+   "stem_precision",
+   "missing_ratio",
+   "long_missing_ratio",
+   "bigram_recall",
+   "trigram_recall",
+   "question_hit_recall",
+   "question_in_doc",
+   "question_share_of_answer",
+   "number_density",
+   "number_hit_ratio",
+   "number_missing_ratio",
+   "numword_missing_ratio",
+   "capital_density",
+   "capital_hit_ratio",
+   "refusal_rate",
+   "meta_rate",
+   "hedge_rate",
+   "list_rate",
+   "refusal_head",
+   "meta_head",
+   "ends_question",
+   "bullets",
+   "newlines",
+   "colons",
+   "copied_sentence_rate",
+   "mean_sentence_support",
+   "short_answer",
+   "doc_has_header",
+   "doc_answer_ratio",
+   "pair_missing_ratio",
+   "pair_stem_recall",
+   "pair_bigram_recall",
+   "pair_trigram_recall",
+   "pair_refusal_rate",
+   "pair_log_answer_chars",
+   "pair_number_missing_ratio",
+   "pair_copied_sentence_rate",
+   "pair_meta_rate",
+   "pair_mean_sentence_support"
+  ],
+  "held_expected": {
+   "bytes": 2394677,
+   "pairs": 351,
+   "sha256": "27be1f7e2ab2576764b57c5e8f74b733eec30145cc6ce39e61ffcd69658ea981",
+   "spans": 248
+  },
+  "held_source_blob": "f6a99da1cdd1f86ede235d6a2cd3a37db41c4a1c",
+  "held_source_sha256": "910398513413d8a2896fdc8e1d13b716220ce0199a81c29cd39472e87951a9e5",
+  "id": "final",
+  "machine": "x86_64",
+  "payload_sha256": "3681dfdd605d9fbee070f7759e022b5598dc8c7b9a8dc407b5927fd4958bc772",
+  "protocol": "1.0.0",
+  "python": "3.11.2",
+  "registry": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+  "rule": "one aggregate-only assessment per mode, no per-pair output, no retries after failure",
+  "series": "39",
+  "settings": {
+   "block_threshold": 0.6,
+   "max_spans": 2,
+   "nms_iou": 0.5,
+   "pair_threshold": 0.5,
+   "second_threshold": 0.8
+  },
+  "source": {
+   "spanver/evaluate.py": "08912fef0f40206f0d2a62b250d8bde55e6b4f9ef5bd6eb8f7fd41987c0f2a55",
+   "spanver/final39.py": "7db37f1ed7031055abb494ca585ebdf8b362c3a397f43bdcc08b28d440b30494",
+   "spanver/final39_feat.py": "6bd51d43a8d74d10b65c37302333eafde481e527973c1ed7857219293e18f288",
+   "spanver/protocol_candidates.py": "9f76ad09661f1ab64a1806ec4a75764d0777e81c9241c5307c58fdeee457d645",
+   "tools/contract37.py": "b54fddf14f679eec81cbfb09dbce41039ce10d86fb44ed6b21ce096be6836dd0",
+   "tools/final39_blocks.py": "b207db5224a0936558179e9f63fe8e7b3efe9488cc7fc751e6b302dd52f79f61",
+   "tools/final39_exam.py": "caa0a88bd0d81a60d65bdde5cb1f300baa7fff2c5d766e623ee4024afbedfc58",
+   "tools/final39_lab.py": "05dc45c36d2a79859c114c64527ec48b348468b53097e3301ec197141912f28a",
+   "tools/final39_train.py": "26cc2dbfab6b193bca0396fb1e4eb480d471076895b86807317ca4f81a1c47ed"
+  },
+  "weights_sha256": "b2a1a674b2df76314a0e7fb6f9dd86af8fee6a9f6ea3b0fe87bba0149e29b1ec"
+ },
+ "note": "Validation is development data. Passing it does not qualify the held slice.",
+ "utc": "2026-12-20T02:14:02.099526+00:00",
+ "validation": {
+  "label": "validation",
+  "pairs": 150,
+  "passed": true,
+  "rules": {
+   "coverage>=0.5": {
+    "answer": {
+     "f1": 0.651685,
+     "fn": 17,
+     "fp": 14,
+     "fpr": 0.134615,
+     "precision": 0.674419,
+     "recall": 0.630435,
+     "tn": 90,
+     "tp": 29
+    },
+    "candidate": {
+     "f1": 0.28125,
+     "fn": 67,
+     "fp": 25,
+     "fpr": 0.019395,
+     "precision": 0.418605,
+     "recall": 0.211765,
+     "tn": 1264,
+     "tp": 18
+    },
+    "gates": {
+     "answer_f1": true,
+     "answer_fpr": true,
+     "candidate_fpr": true,
+     "span_f1": true,
+     "token_f1": true,
+     "token_fpr": true
+    },
+    "passed": true,
+    "span": {
+     "f1": 0.608696,
+     "fn": 21,
+     "fp": 15,
+     "fpr": null,
+     "precision": 0.651163,
+     "recall": 0.571429,
+     "tn": null,
+     "tp": 28
+    },
+    "token": {
+     "f1": 0.628661,
+     "fn": 317,
+     "fp": 1103,
+     "fpr": 0.320174,
+     "precision": 0.521475,
+     "recall": 0.79131,
+     "tn": 2342,
+     "tp": 1202
+    }
+   },
+   "iou>=0.5": {
+    "answer": {
+     "f1": 0.651685,
+     "fn": 17,
+     "fp": 14,
+     "fpr": 0.134615,
+     "precision": 0.674419,
+     "recall": 0.630435,
+     "tn": 90,
+     "tp": 29
+    },
+    "candidate": {
+     "f1": 0.28125,
+     "fn": 67,
+     "fp": 25,
+     "fpr": 0.019395,
+     "precision": 0.418605,
+     "recall": 0.211765,
+     "tn": 1264,
+     "tp": 18
+    },
+    "gates": {
+     "answer_f1": true,
+     "answer_fpr": true,
+     "candidate_fpr": true,
+     "span_f1": false,
+     "token_f1": true,
+     "token_fpr": true
+    },
+    "passed": false,
+    "span": {
+     "f1": 0.391304,
+     "fn": 31,
+     "fp": 25,
+     "fpr": null,
+     "precision": 0.418605,
+     "recall": 0.367347,
+     "tn": null,
+     "tp": 18
+    },
+    "token": {
+     "f1": 0.628661,
+     "fn": 317,
+     "fp": 1103,
+     "fpr": 0.320174,
+     "precision": 0.521475,
+     "recall": 0.79131,
+     "tn": 2342,
+     "tp": 1202
+    }
+   }
+  }
+ }
+}
