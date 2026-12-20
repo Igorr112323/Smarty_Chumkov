@@ -295,7 +295,16 @@ def generate(out_path, n_point=900, n_clean=150, n_whole=150, seed=41):
     return stats
 
 if __name__ == '__main__':
-    import sys as _s
-    out = ROOT + '/out/lab41/wave41_v2_pairs.jsonl'
-    args = [int(a) for a in _s.argv[1:4]] if len(_s.argv) >= 4 else ()
-    print(json.dumps(generate(out, *args), ensure_ascii=False, indent=1))
+    import argparse
+    from pathlib import Path
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out', default='out/lab41/wave41_v2_pairs.jsonl')
+    parser.add_argument('--pointwise', type=int, default=900)
+    parser.add_argument('--clean', type=int, default=150)
+    parser.add_argument('--whole', type=int, default=150)
+    parser.add_argument('--seed', type=int, default=41)
+    opts = parser.parse_args()
+    target = Path(opts.out if Path(opts.out).is_absolute() else ROOT + '/' + opts.out)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    stats = generate(str(target), opts.pointwise, opts.clean, opts.whole, opts.seed)
+    print(json.dumps(stats, ensure_ascii=False, indent=1))
