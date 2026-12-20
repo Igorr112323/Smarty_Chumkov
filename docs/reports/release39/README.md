@@ -24,6 +24,9 @@
 | [held.json](held.json) | `71fed5e90e78a6a3914f2a932fb348534bfddefdf5fd3f3344663a107aec9c51` | только суммарные счётчики, сверка с `release37/result.json` |
 | [val-recheck.json](val-recheck.json) | `109fcda09c2fe8eae20adacabbd075eb62e46671ff574acde8f1dfd605e9d75c` | счётчики val, сверка с `release37/preflight.json` |
 | [tools/held39.py](../../../tools/held39.py) | `b3dcf9e423156b16361f2ce6474d1c22dc70b455a94be15936cdc913fbd6c986` | скрипт повтора, режимы `dry` и `once` |
+| [tools/span_cover38.py](../../../tools/span_cover38.py) | `d3272b9b0c557994f5cb866e8c361224b2d2e75e6e52d4acf816d1faafd10a19` | декодер расширения границ (§3.1) |
+| [plan.md](plan.md) | `09317f87cf0bc34a1435afb3541a4f2dbfeaaf56f24cc828013702eb49a27581` | план серии до итога |
+| [REPRODUCE.md](REPRODUCE.md) | `1b1cf0bfbfae3403f06c885e98c80e7585e8a49521ad4170346dedcf3d266bbe` | инструкция повтора |
 
 В `held.json` сравнение с серией 37 даёт `all_counters_equal=true` и `f1_fpr_equal=true` по всем четырём уровням; в `val-recheck.json` то же самое по 150 парам. Это подтверждает воспроизводимость замороженной конфигурации, а не независимость выборки: отложенная часть была открыта в серии 37, а её сплит исторически создан в середине разработки, что уже зафиксировано в P38–P58. Поле `ci_acceptance=false` сохранено; результаты не используются для калибровки.
 
