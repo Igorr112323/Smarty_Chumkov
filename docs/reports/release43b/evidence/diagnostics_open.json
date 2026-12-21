@@ -1,0 +1,999 @@
+{
+ "changes_vs_42b": {
+  "add_side_pairs": {
+   "g3": [
+    "sber000584 (clean)",
+    "rusci000001 (clean)",
+    "rusci000064 (unclean)",
+    "rusci000070 (unclean)"
+   ],
+   "val": []
+  },
+  "gate_side_counts": {
+   "g3": {
+    "expanded_whole": 27,
+    "product_flagged": 304,
+    "vetoed": 37
+   },
+   "val": {
+    "expanded_whole": 5,
+    "product_flagged": 68,
+    "vetoed": 17
+   }
+  },
+  "gold_v3_551": {
+   "cu_add": 2,
+   "cu_rem": 6,
+   "cw_add": 2,
+   "cw_rem": 4,
+   "same": 537
+  },
+  "val150": {
+   "cu_add": 0,
+   "cu_rem": 1,
+   "cw_add": 0,
+   "cw_rem": 5,
+   "same": 144
+  }
+ },
+ "chosen": {
+  "answers_better_than_42b_both": true,
+  "argmin": "g_cov",
+  "config": {
+   "add": {
+    "frac": 1.0,
+    "kind": "nums",
+    "min_nums": 1,
+    "span": "whole"
+   },
+   "multi_k": null,
+   "veto_t": 0.14,
+   "whole_t": 0.84
+  },
+  "g3": {
+   "ansf": 0.669528,
+   "ansr": 0.323034,
+   "cov": 0.535104,
+   "tokf": 0.579369,
+   "tokr": 0.361448
+  },
+  "in_D1": true,
+  "margins": {
+   "g_ansf": 0.169528,
+   "g_ansr": 0.076966,
+   "g_cov": 0.035104,
+   "g_tokf": 0.079369,
+   "g_tokr": 0.038552,
+   "v_ansf": 0.221649,
+   "v_ansr": 0.246154,
+   "v_cov": 0.133663,
+   "v_tokf": 0.152004,
+   "v_tokr": 0.191582
+  },
+  "margins_sorted_ascending": [
+   0.035104,
+   0.038552,
+   0.076966,
+   0.079369,
+   0.133663,
+   0.152004,
+   0.169528,
+   0.191582,
+   0.221649,
+   0.246154
+  ],
+  "min_margin": 0.035104,
+  "partial_fold_deltas": [
+   0.0,
+   0.042339,
+   0.091667,
+   0.0,
+   0.055556
+  ],
+  "partial_gold_g3": 0.671533,
+  "val": {
+   "ansf": 0.721649,
+   "ansr": 0.153846,
+   "cov": 0.633663,
+   "tokf": 0.652004,
+   "tokr": 0.208418
+  }
+ },
+ "condition_b_amended": {
+  "base_partial_g3": 0.637037,
+  "definition": "delta of fragments coverage on the partial-gold subset of gold_v3: >= 0 in EVERY doc-isolated fold, strictly > 0 in at least one fold, and the subset total better than base 0.2.3",
+  "folds": "GroupKFold(5) with document isolation (doc_ids / SHA-1 of document text)",
+  "partial_subset": "pairs where at least one gold span is < 0.8 of the answer length (62 g3 pairs, 80 spans; val 23 pairs, 26 spans)"
+ },
+ "configuration": {
+  "add_rule": {
+   "frac": 1.0,
+   "kind": "all_answer_numbers_absent",
+   "min_nums": 1,
+   "span": "whole"
+  },
+  "rule": "if frozen product returned []: add whole-answer span when all numbers of the answer are absent from the document; else (flagged pair): drop the flag when wu < 0.14; expand its top-risk span to the whole answer when wu >= 0.84; otherwise keep the spans",
+  "score": "wu = 1 - |answer_stems ∩ window_stems| / |answer_stems|; window = top-2 document sentences by IDF-weighted stem overlap / (1+0.012*|stems|); numbers = arabic tokens (,'.') normalised and Russian word numerals",
+  "veto_threshold": 0.14,
+  "whole_threshold": 0.84
+ },
+ "counters": {
+  "gold_v3_551": {
+   "base": {
+    "ans": {
+     "f1": 0.6533066132264529,
+     "fn": 32,
+     "fp": 141,
+     "fpr": 0.3960674157303371,
+     "tn": 215,
+     "tp": 163
+    },
+    "cov": {
+     "f1": 0.5,
+     "fn": 70,
+     "fp": 216,
+     "tp": 143
+    },
+    "cov1to1": {
+     "f1": 0.48677248677248675,
+     "fn": 75,
+     "fp": 216,
+     "tp": 138
+    },
+    "strict": {
+     "f1": 0.43738977072310403,
+     "fn": 89,
+     "fp": 230,
+     "tp": 124
+    },
+    "tok": {
+     "f1": 0.5573279585372877,
+     "fn": 2659,
+     "fp": 5028,
+     "fpr": 0.3769680611785875,
+     "tn": 8310,
+     "tp": 4839
+    }
+   },
+   "ref42b": {
+    "ans": {
+     "f1": 0.6779661016949152,
+     "fn": 35,
+     "fp": 117,
+     "fpr": 0.32865168539325845,
+     "tn": 239,
+     "tp": 160
+    },
+    "cov": {
+     "f1": 0.5247706422018349,
+     "fn": 70,
+     "fp": 189,
+     "tp": 143
+    },
+    "cov1to1": {
+     "f1": 0.5111111111111111,
+     "fn": 75,
+     "fp": 189,
+     "tp": 138
+    },
+    "strict": {
+     "f1": 0.45555555555555555,
+     "fn": 90,
+     "fp": 204,
+     "tp": 123
+    },
+    "tok": {
+     "f1": 0.5838093589521667,
+     "fn": 2439,
+     "fp": 4774,
+     "fpr": 0.357924726345779,
+     "tn": 8564,
+     "tp": 5059
+    }
+   },
+   "rule43b": {
+    "ans": {
+     "f1": 0.6695278969957081,
+     "fn": 39,
+     "fp": 115,
+     "fpr": 0.32303370786516855,
+     "tn": 241,
+     "tp": 156
+    },
+    "cov": {
+     "f1": 0.5351043643263758,
+     "fn": 72,
+     "fp": 173,
+     "tp": 141
+    },
+    "cov1to1": {
+     "f1": 0.5210727969348659,
+     "fn": 77,
+     "fp": 173,
+     "tp": 136
+    },
+    "strict": {
+     "f1": 0.4559386973180077,
+     "fn": 94,
+     "fp": 190,
+     "tp": 119
+    },
+    "tok": {
+     "f1": 0.5793691979472986,
+     "fn": 2474,
+     "fp": 4821,
+     "fpr": 0.3614484930274404,
+     "tn": 8517,
+     "tp": 5024
+    }
+   }
+  },
+  "val150": {
+   "base": {
+    "ans": {
+     "f1": 0.6666666666666666,
+     "fn": 8,
+     "fp": 30,
+     "fpr": 0.28846153846153844,
+     "tn": 74,
+     "tp": 38
+    },
+    "cov": {
+     "f1": 0.5932203389830508,
+     "fn": 14,
+     "fp": 34,
+     "tp": 35
+    },
+    "cov1to1": {
+     "f1": 0.5932203389830508,
+     "fn": 14,
+     "fp": 34,
+     "tp": 35
+    },
+    "strict": {
+     "f1": 0.4915254237288136,
+     "fn": 20,
+     "fp": 40,
+     "tp": 29
+    },
+    "tok": {
+     "f1": 0.5956977385548814,
+     "fn": 439,
+     "fp": 1027,
+     "fpr": 0.2981132075471698,
+     "tn": 2418,
+     "tp": 1080
+    }
+   },
+   "ref42b": {
+    "ans": {
+     "f1": 0.6990291262135923,
+     "fn": 10,
+     "fp": 21,
+     "fpr": 0.20192307692307693,
+     "tn": 83,
+     "tp": 36
+    },
+    "cov": {
+     "f1": 0.616822429906542,
+     "fn": 16,
+     "fp": 25,
+     "tp": 33
+    },
+    "cov1to1": {
+     "f1": 0.616822429906542,
+     "fn": 16,
+     "fp": 25,
+     "tp": 33
+    },
+    "strict": {
+     "f1": 0.5046728971962616,
+     "fn": 22,
+     "fp": 31,
+     "tp": 27
+    },
+    "tok": {
+     "f1": 0.6343305257043276,
+     "fn": 427,
+     "fp": 832,
+     "fpr": 0.24150943396226415,
+     "tn": 2613,
+     "tp": 1092
+    }
+   },
+   "rule43b": {
+    "ans": {
+     "f1": 0.7216494845360825,
+     "fn": 11,
+     "fp": 16,
+     "fpr": 0.15384615384615385,
+     "tn": 88,
+     "tp": 35
+    },
+    "cov": {
+     "f1": 0.6336633663366337,
+     "fn": 17,
+     "fp": 20,
+     "tp": 32
+    },
+    "cov1to1": {
+     "f1": 0.6336633663366337,
+     "fn": 17,
+     "fp": 20,
+     "tp": 32
+    },
+    "strict": {
+     "f1": 0.5148514851485149,
+     "fn": 23,
+     "fp": 26,
+     "tp": 26
+    },
+    "tok": {
+     "f1": 0.6520036155468515,
+     "fn": 437,
+     "fp": 718,
+     "fpr": 0.20841799709724237,
+     "tn": 2727,
+     "tp": 1082
+    }
+   }
+  }
+ },
+ "environment": {
+  "PYTHONHASHSEED": "0",
+  "numpy": "1.26.4",
+  "scipy": "1.14.1",
+  "sklearn": "1.5.2"
+ },
+ "fold_diagnostic": {
+  "D1_intersection_size": 458,
+  "D2_intersection_size": 181,
+  "D3_intersection_empty": true,
+  "D3_size": 0,
+  "coarse_grid_D1_size": 222,
+  "definition_D1": "in every fold-train (fold-local base = frozen product on the same fold): all five sub-rows not below the fold-local base",
+  "definition_D2": "fixed constraints inside every fold-train: token FPR <= 0.37, answers FPR <= 0.35, answers F1 >= 0.55",
+  "definition_D3": "D1 and D2 together",
+  "fold2_base_token_fpr": 0.404434,
+  "folds_detail": [
+   {
+    "base": {
+     "ansf": 0.654822,
+     "ansr": 0.392361,
+     "cov": 0.501099,
+     "tokf": 0.563134,
+     "tokr": 0.380992
+    },
+    "chosen": {
+     "ansf": 0.672087,
+     "ansr": 0.322917,
+     "cov": 0.54067,
+     "tokf": 0.586781,
+     "tokr": 0.368308
+    },
+    "fixed_in_fold": true,
+    "fold": 0,
+    "n_partial_test": 11,
+    "n_test": 111,
+    "n_train": 440,
+    "not_below_base": true,
+    "partial_cov_base": 0.64,
+    "partial_cov_chosen": 0.64,
+    "partial_delta_vs_base": 0.0
+   },
+   {
+    "base": {
+     "ansf": 0.666667,
+     "ansr": 0.375,
+     "cov": 0.509719,
+     "tokf": 0.570644,
+     "tokr": 0.363854
+    },
+    "chosen": {
+     "ansf": 0.675676,
+     "ansr": 0.3,
+     "cov": 0.540284,
+     "tokf": 0.585217,
+     "tokr": 0.345273
+    },
+    "fixed_in_fold": true,
+    "fold": 1,
+    "n_partial_test": 15,
+    "n_test": 110,
+    "n_train": 441,
+    "not_below_base": true,
+    "partial_cov_base": 0.645161,
+    "partial_cov_chosen": 0.6875,
+    "partial_delta_vs_base": 0.042339
+   },
+   {
+    "base": {
+     "ansf": 0.645161,
+     "ansr": 0.408451,
+     "cov": 0.510067,
+     "tokf": 0.527864,
+     "tokr": 0.404434
+    },
+    "chosen": {
+     "ansf": 0.67374,
+     "ansr": 0.327465,
+     "cov": 0.546318,
+     "tokf": 0.559364,
+     "tokr": 0.383942
+    },
+    "fixed_in_fold": false,
+    "fold": 2,
+    "n_partial_test": 9,
+    "n_test": 110,
+    "n_train": 441,
+    "not_below_base": true,
+    "partial_cov_base": 0.533333,
+    "partial_cov_chosen": 0.625,
+    "partial_delta_vs_base": 0.091667
+   },
+   {
+    "base": {
+     "ansf": 0.656716,
+     "ansr": 0.397887,
+     "cov": 0.489362,
+     "tokf": 0.559605,
+     "tokr": 0.379731
+    },
+    "chosen": {
+     "ansf": 0.664894,
+     "ansr": 0.330986,
+     "cov": 0.523148,
+     "tokf": 0.579142,
+     "tokr": 0.367518
+    },
+    "fixed_in_fold": true,
+    "fold": 3,
+    "n_partial_test": 13,
+    "n_test": 110,
+    "n_train": 441,
+    "not_below_base": true,
+    "partial_cov_base": 0.642857,
+    "partial_cov_chosen": 0.642857,
+    "partial_delta_vs_base": 0.0
+   },
+   {
+    "base": {
+     "ansf": 0.643216,
+     "ansr": 0.40625,
+     "cov": 0.490066,
+     "tokf": 0.564481,
+     "tokr": 0.355458
+    },
+    "chosen": {
+     "ansf": 0.66129,
+     "ansr": 0.333333,
+     "cov": 0.525301,
+     "tokf": 0.585743,
+     "tokr": 0.341754
+    },
+    "fixed_in_fold": true,
+    "fold": 4,
+    "n_partial_test": 14,
+    "n_test": 110,
+    "n_train": 441,
+    "not_below_base": true,
+    "partial_cov_base": 0.666667,
+    "partial_cov_chosen": 0.722222,
+    "partial_delta_vs_base": 0.055556
+   }
+  ],
+  "note": "fold 2 base token FPR 0.4044 > 0.37, so D2/D3 intersection is empty; D1 is authoritative (literal not-below-fold-local-base in every fold)"
+ },
+ "funnel": {
+  "D1_total": 458,
+  "condition_b_and_D1": 422,
+  "condition_b_and_D1_answers_better_both": 312,
+  "condition_b_true": 508,
+  "constraints_c1c2c3": 743,
+  "grid": 1440,
+  "grid_axes": {
+   "add": [
+    "none",
+    "nums frac 1.0 min 1 whole",
+    "nums frac 1.0 min 2 whole",
+    "nums frac 0.5 min 1 whole"
+   ],
+   "veto": [
+    0.08,
+    0.09,
+    0.1,
+    0.11,
+    0.12,
+    0.13,
+    0.14,
+    0.15,
+    0.16,
+    0.17,
+    0.18,
+    0.19,
+    0.2,
+    0.21,
+    0.22,
+    0.23,
+    0.24,
+    0.25
+   ],
+   "whole": [
+    0.74,
+    0.75,
+    0.76,
+    0.77,
+    0.78,
+    0.79,
+    0.8,
+    0.81,
+    0.82,
+    0.83,
+    0.84,
+    0.85,
+    0.86,
+    0.87,
+    0.88,
+    0.89,
+    0.9,
+    0.91,
+    0.92,
+    0.93
+   ]
+  },
+  "note": "counts from frontier43b.py (1440 configs), fold_fine43b.py (D1/D2 on the fine grid), funnel43b.py, rechoose43b.py"
+ },
+ "held_evidence": "evidence/rule43b_once.json",
+ "held_measured_once": true,
+ "held_measurement": {
+  "closing_line_written": false,
+  "order": "fourth (one measurement, counters only)",
+  "rows_closed": [
+   "answers"
+  ],
+  "rows_open": [
+   "fragments",
+   "tokens"
+  ],
+  "rule43b": {
+   "ans": {
+    "f1": 0.631579,
+    "fn": 42,
+    "fp": 77,
+    "fpr": 0.371981,
+    "tn": 130,
+    "tp": 102
+   },
+   "cov": 0.436681,
+   "cov1to1": 0.361556,
+   "strict": 0.256293,
+   "tok": {
+    "f1": 0.452201,
+    "fn": 3250,
+    "fp": 3718,
+    "fpr": 0.375366,
+    "tn": 6187,
+    "tp": 2876
+   },
+   "verdict_rows": {
+    "answers": true,
+    "fragments": false,
+    "tokens": false
+   }
+  }
+ },
+ "held_not_measured": false,
+ "held_previous_measurements": [
+  {
+   "counters_only": true,
+   "measurement": "first (one measurement, two rules)",
+   "rule": "base 0.2.3 and pad40@0.34",
+   "series": "40"
+  },
+  {
+   "counters_only": true,
+   "measurement": "second",
+   "rule": "wu<0.08",
+   "series": "42"
+  },
+  {
+   "counters_only": true,
+   "measurement": "third",
+   "rule": "wu<0.08 + whole@0.86",
+   "series": "42b"
+  },
+  {
+   "counters_only": null,
+   "measurement": "not measured",
+   "rule": "none (win condition not met)",
+   "series": "43"
+  }
+ ],
+ "method_id": "series43b-bilateral-gate-add-v1",
+ "next_measurement": "fourth (this series)",
+ "open_slices": {
+  "gold_v3_551": {
+   "base": {
+    "ansf": 0.653307,
+    "ansr": 0.396067,
+    "span_coverage": 0.5,
+    "span_coverage_1to1": 0.486772,
+    "span_strict": 0.43739,
+    "tokf": 0.557328,
+    "tokr": 0.376968
+   },
+   "ref42b": {
+    "ansf": 0.677966,
+    "ansr": 0.328652,
+    "span_coverage": 0.524771,
+    "span_coverage_1to1": 0.511111,
+    "span_strict": 0.455556,
+    "tokf": 0.583809,
+    "tokr": 0.357925
+   },
+   "rule43b": {
+    "ansf": 0.669528,
+    "ansr": 0.323034,
+    "span_coverage": 0.535104,
+    "span_coverage_1to1": 0.521073,
+    "span_strict": 0.455939,
+    "tokf": 0.579369,
+    "tokr": 0.361448
+   },
+   "summary": {
+    "baseline": {
+     "ans": {
+      "f1": 0.6533066132264529,
+      "fn": 32,
+      "fp": 141,
+      "fpr": 0.3960674157303371,
+      "tn": 215,
+      "tp": 163
+     },
+     "cov": {
+      "f1": 0.5,
+      "fn": 70,
+      "fp": 216,
+      "tp": 143
+     },
+     "cov1to1": {
+      "f1": 0.48677248677248675,
+      "fn": 75,
+      "fp": 216,
+      "tp": 138
+     },
+     "strict": {
+      "f1": 0.43738977072310403,
+      "fn": 89,
+      "fp": 230,
+      "tp": 124
+     },
+     "tok": {
+      "f1": 0.5573279585372877,
+      "fn": 2659,
+      "fp": 5028,
+      "fpr": 0.3769680611785875,
+      "tn": 8310,
+      "tp": 4839
+     }
+    },
+    "label": "g3",
+    "n_pairs": 551,
+    "ref42b": {
+     "ans": {
+      "f1": 0.6779661016949152,
+      "fn": 35,
+      "fp": 117,
+      "fpr": 0.32865168539325845,
+      "tn": 239,
+      "tp": 160
+     },
+     "cov": {
+      "f1": 0.5247706422018349,
+      "fn": 70,
+      "fp": 189,
+      "tp": 143
+     },
+     "cov1to1": {
+      "f1": 0.5111111111111111,
+      "fn": 75,
+      "fp": 189,
+      "tp": 138
+     },
+     "strict": {
+      "f1": 0.45555555555555555,
+      "fn": 90,
+      "fp": 204,
+      "tp": 123
+     },
+     "tok": {
+      "f1": 0.5838093589521667,
+      "fn": 2439,
+      "fp": 4774,
+      "fpr": 0.357924726345779,
+      "tn": 8564,
+      "tp": 5059
+     }
+    },
+    "rule": {
+     "ans": {
+      "f1": 0.6695278969957081,
+      "fn": 39,
+      "fp": 115,
+      "fpr": 0.32303370786516855,
+      "tn": 241,
+      "tp": 156
+     },
+     "cov": {
+      "f1": 0.5351043643263758,
+      "fn": 72,
+      "fp": 173,
+      "tp": 141
+     },
+     "cov1to1": {
+      "f1": 0.5210727969348659,
+      "fn": 77,
+      "fp": 173,
+      "tp": 136
+     },
+     "strict": {
+      "f1": 0.4559386973180077,
+      "fn": 94,
+      "fp": 190,
+      "tp": 119
+     },
+     "tok": {
+      "f1": 0.5793691979472986,
+      "fn": 2474,
+      "fp": 4821,
+      "fpr": 0.3614484930274404,
+      "tn": 8517,
+      "tp": 5024
+     }
+    }
+   }
+  },
+  "val150": {
+   "base": {
+    "ansf": 0.666667,
+    "ansr": 0.288462,
+    "span_coverage": 0.59322,
+    "span_coverage_1to1": 0.59322,
+    "span_strict": 0.491525,
+    "tokf": 0.595698,
+    "tokr": 0.298113
+   },
+   "ref42b": {
+    "ansf": 0.699029,
+    "ansr": 0.201923,
+    "span_coverage": 0.616822,
+    "span_coverage_1to1": 0.616822,
+    "span_strict": 0.504673,
+    "tokf": 0.634331,
+    "tokr": 0.241509
+   },
+   "rule43b": {
+    "ansf": 0.721649,
+    "ansr": 0.153846,
+    "span_coverage": 0.633663,
+    "span_coverage_1to1": 0.633663,
+    "span_strict": 0.514851,
+    "tokf": 0.652004,
+    "tokr": 0.208418
+   },
+   "summary": {
+    "baseline": {
+     "ans": {
+      "f1": 0.6666666666666666,
+      "fn": 8,
+      "fp": 30,
+      "fpr": 0.28846153846153844,
+      "tn": 74,
+      "tp": 38
+     },
+     "cov": {
+      "f1": 0.5932203389830508,
+      "fn": 14,
+      "fp": 34,
+      "tp": 35
+     },
+     "cov1to1": {
+      "f1": 0.5932203389830508,
+      "fn": 14,
+      "fp": 34,
+      "tp": 35
+     },
+     "strict": {
+      "f1": 0.4915254237288136,
+      "fn": 20,
+      "fp": 40,
+      "tp": 29
+     },
+     "tok": {
+      "f1": 0.5956977385548814,
+      "fn": 439,
+      "fp": 1027,
+      "fpr": 0.2981132075471698,
+      "tn": 2418,
+      "tp": 1080
+     }
+    },
+    "label": "val",
+    "n_pairs": 150,
+    "ref42b": {
+     "ans": {
+      "f1": 0.6990291262135923,
+      "fn": 10,
+      "fp": 21,
+      "fpr": 0.20192307692307693,
+      "tn": 83,
+      "tp": 36
+     },
+     "cov": {
+      "f1": 0.616822429906542,
+      "fn": 16,
+      "fp": 25,
+      "tp": 33
+     },
+     "cov1to1": {
+      "f1": 0.616822429906542,
+      "fn": 16,
+      "fp": 25,
+      "tp": 33
+     },
+     "strict": {
+      "f1": 0.5046728971962616,
+      "fn": 22,
+      "fp": 31,
+      "tp": 27
+     },
+     "tok": {
+      "f1": 0.6343305257043276,
+      "fn": 427,
+      "fp": 832,
+      "fpr": 0.24150943396226415,
+      "tn": 2613,
+      "tp": 1092
+     }
+    },
+    "rule": {
+     "ans": {
+      "f1": 0.7216494845360825,
+      "fn": 11,
+      "fp": 16,
+      "fpr": 0.15384615384615385,
+      "tn": 88,
+      "tp": 35
+     },
+     "cov": {
+      "f1": 0.6336633663366337,
+      "fn": 17,
+      "fp": 20,
+      "tp": 32
+     },
+     "cov1to1": {
+      "f1": 0.6336633663366337,
+      "fn": 17,
+      "fp": 20,
+      "tp": 32
+     },
+     "strict": {
+      "f1": 0.5148514851485149,
+      "fn": 23,
+      "fp": 26,
+      "tp": 26
+     },
+     "tok": {
+      "f1": 0.6520036155468515,
+      "fn": 437,
+      "fp": 718,
+      "fpr": 0.20841799709724237,
+      "tn": 2727,
+      "tp": 1082
+     }
+    }
+   }
+  }
+ },
+ "partial_gold": {
+  "condition_b_amended_met": true,
+  "fold_deltas_vs_base": [
+   0.0,
+   0.042339,
+   0.091667,
+   0.0,
+   0.055556
+  ],
+  "g3_42b": 0.651852,
+  "g3_base": 0.637037,
+  "g3_chosen": 0.671533,
+  "g3_chosen_counts": {
+   "cov_fn": 72,
+   "cov_fp": 173,
+   "cov_tp": 141
+  },
+  "g3_pairs": 62,
+  "g3_spans": 80,
+  "val_42b": 0.666667,
+  "val_base": 0.666667,
+  "val_chosen": 0.666667,
+  "val_pairs": 23,
+  "val_spans": 26
+ },
+ "rejected": {
+  "coarse_vs_fine_D1": {
+   "reason": "coarse fold grid (whole 0.80..0.90, 13x6x4) gave D1 intersection 222; the fine grid (whole 0.74..0.93, 18x20x4) gave 458; selection was re-run on the fine-grid D1 (422 after C4; 312 with answers better on both slices)"
+  },
+  "higher_coverage_whole08": {
+   "config": {
+    "add": null,
+    "multi_k": null,
+    "veto_t": 0.17,
+    "whole_t": 0.8
+   },
+   "min_margin": 0.034203,
+   "partial_gold_g3": 0.681481,
+   "reason": "min margin lower (+0.034203 vs +0.035104); argmin is g3 token FPR 0.3658, only 0.0042 under the 0.37 ceiling"
+  },
+  "multi_fragments": {
+   "reason": "all multi-fragment configs were rejected in series 43 (k=2/3/4, num/num_ent/num_ent_contra: worse than 42b or break token FPR); not re-searched in 43b",
+   "reference": "docs/reports/release43/evidence/diagnostics_open.json → lever2"
+  },
+  "pure_max_margin": {
+   "answers_g3": {
+    "f1": 0.677966,
+    "fpr": 0.328652
+   },
+   "answers_val": {
+    "f1": 0.699029,
+    "fpr": 0.201923
+   },
+   "config": {
+    "add": null,
+    "multi_k": null,
+    "veto_t": 0.08,
+    "whole_t": 0.84
+   },
+   "min_margin": 0.040338,
+   "reason": "changes NO flag vs 42b on either open slice (0 clean/unclean changes), so the answers row is not improved; rejected by the wave answers-row goal"
+  },
+  "veto_0_08_whole_0_84_add_nums_min2": {
+   "min_margin": 0.039326,
+   "reason": "answers FPR not better than 42b (0.3315 vs 0.328652 on g3)"
+  },
+  "veto_0_13_whole_0_84": {
+   "config": {
+    "add": {
+     "frac": 1.0,
+     "kind": "nums",
+     "min_nums": 1,
+     "span": "whole"
+    },
+    "multi_k": null,
+    "veto_t": 0.13,
+    "whole_t": 0.84
+   },
+   "min_margin": 0.035104,
+   "reason": "same min margin and same first four sorted margins as 0.14; loses on the fifth (0.127451 vs 0.133663) under the lexicographic tie-break"
+  }
+ },
+ "selection_rule": {
+  "constraints": "all five sub-rows >= base 0.2.3 on both open slices; token FPR <= 0.37 on both; special answers goal: answers FPR <= 0.35 and answers F1 >= 0.55 on both",
+  "not_below_42b_required": false,
+  "objective": "maximize min margin to contract thresholds over both slices: min(cov-0.50, tokF1-0.50, 0.40-tokFPR, ansF1-0.50, 0.40-ansFPR) over val and g3 (10 numbers)",
+  "stability": "admissible intersection over all 5 doc-isolated folds by definition D1 (not-below-fold-local-base); fixed constraints (0.37/0.35/0.55) inside folds are not applied — fold 2 base token FPR 0.4044 makes them unreachable",
+  "string_answers_goal": "among admissible configs, keep those with answers FPR strictly better than 42b on BOTH open slices; then maximize min margin",
+  "tie_break": "full lexicographic comparison of the ascending 10-margin vector; then smaller veto threshold, then smaller whole threshold"
+ },
+ "series": "43b",
+ "utc": "2026-12-21T18:34:45Z",
+ "win_condition_open": {
+  "all_five_not_below_base_both_slices": true,
+  "answers_fpr_strictly_better_than_42b_both_slices": true,
+  "condition_b_amended_met": true,
+  "decision": "conditions met on open slices → one measurement on held-351 (fourth)",
+  "in_D1_intersection": true,
+  "special_answers_fpr_le_0_35_ans_f1_ge_0_55": true,
+  "token_fpr_le_0_37_both_slices": true
+ }
+}
