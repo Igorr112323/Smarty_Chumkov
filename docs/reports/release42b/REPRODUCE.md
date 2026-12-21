@@ -52,6 +52,6 @@ PYTHONHASHSEED=0 /tmp/venv_pin/bin/python out/lab42/build_diag42b.py
 
 ```sh
 /tmp/venv_pin/bin/python -m pytest tests/test_rule42b.py tests/test_rule42.py tests/test_rule39.py tests/test_package.py tests/test_ranker.py -q   # 21 passed
-git status --short   # новые файлы серии 42b: tools/rule42b.py, tests/test_rule42b.py, docs/reports/release42b/, docs/reports/release42/plan_dobilka.md
+git status --short   # новые файлы серии 42b: tools/rule42b.py, tests/test_rule42b.py, docs/reports/release42b/
 sha256sum tools/rule42b.py tests/test_rule42b.py docs/reports/release42b/evidence/*.json
 ```
