@@ -1,0 +1,105 @@
+{
+  "schema": "structured-independent-v4",
+  "policy": {
+    "alpha": 0.0,
+    "margin": 0.01,
+    "thresholds": {
+      "number": 0.2918548712561147,
+      "entity": 0.6275751605034461,
+      "unsupported_addition": 0.28517091494253566,
+      "contradiction": 0.28985054905785473,
+      "scope": 0.28985054905785473
+    },
+    "gate": 0.0029193536361599454,
+    "nms_iou": 0.1,
+    "max_spans": 0,
+    "secondary_threshold": 0.0,
+    "decoder": "structured-independent-v4",
+    "primary_length_power": 0.1,
+    "split_coverage": 0.8,
+    "secondary_strength": 1.0,
+    "split_min_alignment": 0.5,
+    "minimum_novel_words": 2.0,
+    "split_risk_drop": 1.0,
+    "addition_support_cutoff": 0.9,
+    "minimum_content_words": 2,
+    "allow_unaligned_units": true,
+    "novel_unit_strength": 0.7709794545843439,
+    "unaligned_unit_scope": "sentence",
+    "secondary_strength_by_type": {
+      "number": 0.0,
+      "entity": 0.0,
+      "unsupported_addition": 0.0,
+      "contradiction": 1.0,
+      "scope": 1.0
+    }
+  },
+  "span_calibration": {
+    "schema": "span-confidence-v1",
+    "scope": "fresh lexical default; not model/ai_share",
+    "fit_split": "val",
+    "prior_split": "train",
+    "prior_precision": 0.8465558194774346,
+    "total_prior_observations": 1,
+    "val_observations": 69,
+    "blocks": [
+      {
+        "risk_min": 0.2999,
+        "risk_max": 0.9379,
+        "total": 60,
+        "correct": 20,
+        "empirical_precision": 0.3333333333333333,
+        "confidence": 0.3406650831353919
+      },
+      {
+        "risk_min": 0.9401,
+        "risk_max": 0.9638,
+        "total": 3,
+        "correct": 1,
+        "empirical_precision": 0.3333333333333333,
+        "confidence": 0.3406650831353919
+      },
+      {
+        "risk_min": 0.9668,
+        "risk_max": 0.9799,
+        "total": 4,
+        "correct": 3,
+        "empirical_precision": 0.75,
+        "confidence": 0.7513793688496777
+      },
+      {
+        "risk_min": 0.9813,
+        "risk_max": 0.9813,
+        "total": 1,
+        "correct": 1,
+        "empirical_precision": 1.0,
+        "confidence": 0.997807940278249
+      },
+      {
+        "risk_min": 0.9855,
+        "risk_max": 0.9855,
+        "total": 1,
+        "correct": 1,
+        "empirical_precision": 1.0,
+        "confidence": 0.997807940278249
+      }
+    ]
+  },
+  "ranker_sha256": "372691ae7d7a32cb4dd977f67388621450d71bd81b8757397034a44e80dd474d",
+  "precision_sha256": "1f05c166c6386f17ec39634c7fc43b7971dfed78982d543a7f393f0f1103b6d3",
+  "training_data_sha256": {
+    "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+    "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+  },
+  "selection_source": {
+    "created_utc": "2026-12-04T14:53:07.179678+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47358080974",
+    "run_id": "47358080974",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "1cec86acaae548e67cdff555a154e769b3cbc14f",
+    "runner_sha": "1cec86acaae548e67cdff555a154e769b3cbc14f",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "source-mixture-share-v2",
+  "signal_schema": "sentence-copy-novelty-v1",
+  "contract_backend": "lexical",
+  "contract_applies_to": [
+    "lexical",
+    "ensemble"
+  ],
+  "scope": "Calibrated synthetic sentence-source mixture estimator; NOT proof of AI authorship",
+  "ai_origin_ground_truth": false,
+  "fit_split": "train",
+  "evaluation_split": "val",
+  "curves": {
+    "lexical": {
+      "method": "bounded-affine-least-squares-v1",
+      "slope": 1.0,
+      "intercept": 0.0,
+      "observations": 60
+    }
+  },
+  "validation_accepted": true,
+  "accepted_backends": {
+    "lexical": true,
+    "model": false
+  },
+  "model_share_status": "experimental_not_shipped",
+  "data_version": "data-v4.1.0",
+  "approved_data_manifest_sha256": "902f690f40c0a6ba8f30d935b30efddd682617fd66c20c85afab772c4edc2dcb",
+  "data_freeze_run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47175887634",
+  "training_data_sha256": {
+    "train.jsonl": "9d435b3a0cf6663bf2b6b17d304dd3e3a87248446dba63dd140b7d54b46fa00a",
+    "val.jsonl": "d2f1bccdbbe822792b8c78ced7380c5ca4518c484d25b76d71b7a344f75016e6"
+  },
+  "registry_manifest_sha256": "5df3defdd81eef6e76c1e1e64cf1190fb62eaad32f23f6c4f1441aa52431e5b3",
+  "training_split": "train",
+  "selection_split": "val",
+  "protected_data_used_for_selection": false,
+  "source_mixtures_sha256": "3fdb53b44ac260efb102572989b1d9329a9c85f482dbc3c56100beeded4e0ae4",
+  "training_source": {
+    "created_utc": "2026-12-04T02:09:03.245764+00:00",
+    "run_url": "https://github.com/Igorr112323/Smarty_Chumkov/actions/runs/47249260028",
+    "run_id": "47249260028",
+    "run_attempt": "1",
+    "actor": "Igorr112323",
+    "event": "workflow_dispatch",
+    "sha": "d84899289b8d82132912bcc337e70c5bc71fc6a7",
+    "runner_sha": "d84899289b8d82132912bcc337e70c5bc71fc6a7",
+    "ref": "refs/heads/arena/a09b0669-smarty-chumkov"
+  }
+}
