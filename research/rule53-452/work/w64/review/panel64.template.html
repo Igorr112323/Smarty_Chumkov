@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>SpanVer · Открытая проверка качества</title>
+<style>
+:root{--ink:#112c3c;--muted:#456075;--teal:#006358;--rule:#d5e0e7;--red:#952d15;--white:#fff;--panel:#edf4f7}
+*{box-sizing:border-box}body{margin:0;background:#f7f9fa;color:var(--ink);font:15px/1.52 "Segoe UI",Arial,sans-serif}
+main,header div{max-width:1440px;margin:auto;padding:0 3vw}header{padding:22px 0 26px;background:#102f42;color:white}
+h1{font-size:clamp(25px,3.3vw,40px);line-height:1.17;letter-spacing:-.025em;margin:5px 0 14px}header small{letter-spacing:.12em;color:#95e1d0;font-weight:600}
+header p{max-width:1030px;margin:0;color:#e3eef4}h2{font-size:21px;line-height:1.3;letter-spacing:-.015em;margin:0 0 10px}
+p{margin:7px 0 13px}a{color:var(--teal)}.panel{border:1px solid var(--rule);background:white;margin:20px 0;padding:20px;border-radius:9px}
+.toolbar{display:grid;grid-template-columns:1.5fr 1.3fr 1fr 1fr;gap:14px;align-items:end}
+label{font-weight:600;font-size:13px;display:block}select,button{font:inherit;line-height:1.45;color:var(--ink);background:white;padding:8px 10px;border-radius:5px;border:1px solid #95adbc;min-height:38px}
+select{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400}button{cursor:pointer;text-align:left}
+button:hover,button[aria-pressed=true]{background:#e0f3ee;border-color:var(--teal);color:#004b41}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #608cb4;outline-offset:3px}
+#shortcut{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 3px}#shortcut button{font-size:13px;padding:5px 10px;min-height:34px}
+.muted,.norm{color:var(--muted);font-size:14px}#context{margin-top:12px}.note{margin-top:13px;padding:9px 13px;border-left:4px solid #b66215;background:#fffaef;color:#693d15;font-size:14px}
+.topline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.topline span{color:var(--muted)}
+.scroll{overflow:auto}table{border-collapse:collapse;text-align:right;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{color:var(--muted);font-size:13px;background:#f2f6f8}th,td{vertical-align:middle;padding:9px 11px;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}tbody tr:hover{background:#f7fafa}
+tr:last-child td{border-bottom:0}td b{font-weight:600}.ratio{font-variant-numeric:tabular-nums}
+.yes,.no,.na{font-size:13px;padding:3px 7px;border-radius:4px;display:inline-block;text-align:center;min-width:48px;font-weight:600}
+.yes{background:#ddf3ea;color:#005747}.no{background:#ffede8;color:var(--red)}.na{color:var(--muted);background:var(--panel)}
+.track{position:relative;width:103px;height:8px;border-radius:1px;margin:0 0 0 auto;background:#e7edf0}
+.track i{display:block;height:8px;background:#0d8074}.track.close i{background:#bd5d38}
+.track b{height:16px;width:2px;top:-4px;position:absolute;background:#13384e}
+#verdict{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 15px;align-items:center}
+#verdict span{font-size:14px}.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+code{white-space:normal;overflow-wrap:anywhere;font-size:13px}details{margin:0 0 18px}summary{cursor:pointer;font-weight:600}
+li{margin:6px 0}#summary td:nth-child(4),#summary td:nth-child(5){font-family:Consolas,monospace}
+#folds button{min-height:26px;font-size:13px;padding:3px 7px}#folds tr.current{background:#eaf7f3}
+.warning{color:#7c3719;font-weight:600}#ciData{font-size:13px}#ciData td:nth-child(3),#ciData td:nth-child(4){text-align:center}
+#ciChoice{max-width:360px;margin-bottom:12px}footer{border-top:1px solid var(--rule);padding:20px 0 38px;color:var(--muted);font-size:13px}
+@media(max-width:890px){.toolbar{grid-template-columns:1fr 1fr}.panel{padding:15px}.track{width:66px}td,th{padding:8px 8px}}
+@media(max-width:510px){.toolbar{grid-template-columns:1fr;gap:8px}main,header div{padding:0 13px}.panel{padding:13px;margin:13px 0}body{font-size:14px}}
+@media print{body{font-size:10pt;background:white;color:#000}main,header div{padding:0}header{background:white;padding:0;color:#000}header small,header p{color:#000}
+#shortcut,.toolbar,.track,button.print,#ciChoice{display:none}.panel{border:0;padding:4px;margin:12px 0}.scroll{overflow:visible}
+tr{break-inside:avoid}td,th{font-size:8pt;padding:3pt}.yes,.no,.na{font-size:8pt;border:1px solid currentColor;background:none}*{print-color-adjust:exact}h2{font-size:13pt;break-after:avoid}}
+</style></head>
+<body><header><div><small>SPANVER · ЭТАП 64 / ПРОТОКОЛ 1.0.0</small>
+<h1>Проверка качества по документам</h1><p id="headline"></p></div></header>
+<main>
+<noscript><p>Для работы переключателей включите JavaScript либо откройте соседние таблицы CSV.</p></noscript>
+<section class="panel"><div class="toolbar">
+<label>Раздел<select id="tier"></select></label><label>Метод<select id="name"></select></label>
+<label>Схема и роль<select id="scope"></select></label><label>Срез<select id="fold"></select></label></div>
+<div id="shortcut"></div><div id="context" class="muted"></div>
+<div class="note">Официального подтверждения на отложенной части нет. Открытые фолды участвовали в разработке. Значения двух схем не складываются.</div></section>
+<section class="panel">
+<div class="topline"><h2 id="caption"></h2><span id="size"></span></div><div id="verdict"></div>
+<div class="scroll"><table id="summary"><thead><tr><th>Уровень</th><th>Показатель</th><th>Порог</th><th>TP / FP / FN / TN</th><th>Точно</th><th>≈</th><th>0 → 1</th><th>Статус</th><th>Дефицит</th></tr></thead><tbody></tbody></table></div>
+<div class="hint">Черта показывает порог. Числа после знака ≈ приведены для чтения. Статус вычисляется по целым счётчикам. Дефицит показывает, сколько TP не хватает при неизменной сумме числа прогнозов и эталонов, либо насколько FP превышает бюджет при данном числе отрицательных единиц.</div>
+<p class="hint" id="universe"></p>
+</section>
+<section class="panel" id="foldpane"><h2>Фолды и микросумма</h2>
+<p class="muted">Выберите фолд в первом столбце для просмотра всех его счётчиков. Последние две колонки проверяют каждую группу порогов целиком.</p>
+<div class="scroll"><table id="folds"><thead><tr><th>Фолд</th><th>Пар</th><th>Покрытие F1</th><th>1:1 F1</th><th>IoU F1</th><th>Токены F1</th><th>Ответы F1</th><th>Токены FPR</th><th>Ответы FPR</th><th>Сегменты FPR</th><th>D</th><th>M1–6</th></tr></thead><tbody></tbody></table></div></section>
+<section class="panel"><h2>Точность, полнота и ошибки</h2>
+<div class="scroll"><table id="pr"><thead><tr><th>Единица</th><th>TP</th><th>FP</th><th>FN</th><th>TN</th><th>Precision</th><th>Recall</th><th>F1</th><th>FPR</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="panel" id="bands"><h2>Парное сравнение на тех же наблюдениях</h2>
+<label id="ciChoice">Повторная выборка<select id="resample"><option value="components">По группам документов</option><option value="pairs">По парам</option></select></label>
+<p id="ciMeta" class="muted"></p>
+<div class="scroll"><table id="ciData"><thead></thead><tbody></tbody></table></div>
+<p class="hint" id="ciNote"></p></section>
+<section class="panel"><h2>Как читать результаты</h2>
+<p>В каждой из пяти итераций на трёх фолдах A обучаются компоненты, на C выбирается настройка, на T проверяется перенос. Для вложенных процедур выбор выполняется по C данного фолда. Общий выбор по C обеих схем может опираться на строки, входившие в другие T. Показатели остаются оценкой разработки.</p>
+<ul>
+<li>Основное сопоставление покрывает эталон, когда один прогноз пересекает не менее половины его длины. Учитываются оба конца интервала. Один прогноз может покрыть несколько эталонов. Неудачные прогнозы считаются отдельно.</li>
+<li>Дополнительно показано жадное сопоставление один к одному при той же доле покрытия и отдельное жадное сопоставление по IoU ≥ 1/2. Для произвольных интервалов нет конечного множества отрицательных примеров.</li>
+<li>FPR фрагментов считается только по фиксированным сегментам протокола. У токена проверяется попадание хотя бы одного из его концов. Ответ положителен при наличии фрагмента.</li>
+<li>Precision = TP/(TP+FP), recall = TP/(TP+FN), F1 = 2TP/(2TP+FP+FN), FPR = FP/(FP+TN). Нулевому знаменателю соответствует 0 по правилам оценивания. Прочерк означает неприменимость.</li>
+<li>D объединяет три F1 ≥ 1/2 и три FPR ≤ 2/5 по основному чтению. M1–M6 относятся к более строгой процедуре. Дополнительные чтения D1 показаны для сопоставления. M7, M8, интерфейсы, размер и длительность проверяются отдельно.</li>
+</ul>
+<details><summary>Источники и контрольные суммы</summary><div id="hashes"></div></details>
+<button class="print" id="print">Печать выбранного среза</button>
+</section>
+<footer id="footer"></footer></main>
+<script type="application/json" id="source">@@DATA@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), db=JSON.parse($("source").textContent);
+const tiers={fixed:"Фиксированная настройка",nested:"Вложенный выбор",reference:"Сравнение",diagnostic:"Диагностика",open:"Открытая val"};
+const scopes={"v7.C":"v7 · выбор C","v7.T":"v7 · проверка T","gkf.C":"GroupKFold · выбор C","gkf.T":"GroupKFold · проверка T",val:"val · 150 пар"};
+const labels=["Покрытие","1:1 по покрытию","Строгий IoU","Токены","Ответы","Сегменты протокола"];
+const channels=["coverage_F1","one_F1","iou_F1","tokens_F1","answers_F1","tokens_FPR","answers_FPR","audit_FPR"];
+const loc=[0,1,2,3,4,3,4,5];
+const rules=[["D1",0,1,2],["D2",3,1,2],["D3",4,1,2],["D4",5,2,5],["D5",6,2,5],["D6",7,2,5],["D1.1",1,1,2],["D1.IoU",2,1,2],["M1",2,11,20],["M2",3,29,50],["M3",4,13,20],["M4",5,7,20],["M5",6,3,10],["M6",7,1,5]];
+function output(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")}
+function choose(id,items,item){const a=$(id);a.replaceChildren();for(const [k,v] of items){a.add(new Option(v,k))} a.value=items.some(q=>q[0]===item)?item:items[0][0]}
+const entries=x=>Object.entries(x);
+function cell(t,s=""){return '<td'+(s?' class="'+s+'"':'')+'>'+t+'</td>'}
+function line(list){return "<tr>"+list.map(x=>cell(x)).join("")+"</tr>"}
+const fmt=(x,n=5)=>x.toFixed(n).replace(".",",");
+const ratio=(a,b)=>b?a+"/"+b:"0 (0/0)";
+const fraction=x=>{const [a,b=1]=String(x).split("/");return Number(a)/Number(b)};
+function badge(flag,word=""){return '<span class="'+(flag?"yes":"no")+'">'+(word?word+" · ":"")+(flag?"да":"нет")+'</span>'}
+function slices(v,j){let o=4*j;return [v[o],v[o+1],v[o+2],j>=3?v[o+3]:"—"]}
+function frac(v,k){const [p,q,r,t]=slices(v,loc[k]);return k<5?[2*p,2*p+q+r]:[q,q+t]}
+function score(v,k){const [a,b]=frac(v,k);return a/Math.max(1,b)}
+function check(v,rule){
+ const [id,k,n,d]=rule,[a,b]=frac(v,k),den=Math.max(b,1),g=k<5;
+ const ok=g?a*d>=den*n:a*d<=den*n;
+ const diff=ok?"—":!b?"нет базы":g?(Math.ceil((b*n)/(2*d))-a/2)+" TP":a-Math.floor((b*n)/d)+" FP";
+ return {a,b,ok,diff}
+}
+const common=(v,ids)=>ids.every(k=>check(v,rules[k]).ok);
+const D=(v,c=0)=>common(v,[c,1,2,3,4,5]),M=v=>common(v,[8,9,10,11,12,13]);
+function track(x,y,f){return '<div class="track '+(f?'':'close')+'"><i style="width:'+(x*100)+'%"></i><b style="left:'+(y*100)+'%"></b></div>'}
+function renderRaw(v){
+ $('summary').tBodies[0].innerHTML=rules.map(rule=>{
+   const [id,k,n,d]=rule,{a,b,ok,diff}=check(v,rule);
+   const x=score(v,k),q=labels[loc[k]];
+   return line(["<b>"+id+"</b> · "+q,k<5?"F1":"FPR",(k<5?"≥ ":"≤ ")+n+"/"+d,slices(v,loc[k]).join(" / "),ratio(a,b),fmt(x,6),track(x,n/d,ok),badge(ok),diff])
+ }).join("");
+ $('pr').tBodies[0].innerHTML=labels.map((l,j)=>{
+   const [p,q,r,t]=slices(v,j);return line([l,p,q,r,t,ratio(p,p+q),ratio(p,p+r),ratio(2*p,2*p+q+r),j<3?"—":ratio(q,q+t)])
+ }).join("");
+ $('universe').textContent="Вне фиксированного множества сегментов осталось прогнозов — "+v[24]+". В токенах, ответах и оценке свободных границ они учитываются по исходным правилам.";
+ $('size').textContent="Пар "+(v[16]+v[17]+v[18]+v[19])+" · эталонов "+(v[0]+v[2])+" · токенов "+(v[12]+v[13]+v[14]+v[15]);
+ $('verdict').innerHTML=badge(D(v),"D")+badge(M(v),"M1–M6")+badge(D(v,6),"D при 1:1")+badge(D(v,7),"D при IoU");
+}
+function renderFolds(list,selected){
+ $('foldpane').hidden=list.length===1;
+ $('folds').tBodies[0].innerHTML=list.map((v,i)=>{
+    const id=""+i, total=i===list.length-1;let s='<tr class="'+(id===selected?'current':'')+'">';
+    s+=cell('<button type="button" data-i="'+i+'" aria-pressed="'+(id===selected)+'">'+(total?"Сумма":"Фолд "+i)+'</button>');
+    s+=cell(v[16]+v[17]+v[18]+v[19]);
+    for(let k=0;k<8;k++){const [a,b]=frac(v,k);s+=cell(ratio(a,b))}
+    return s+cell(badge(D(v)))+cell(badge(M(v)))+"</tr>"
+ }).join("");
+ for(let el of $("folds").querySelectorAll("button"))el.onclick=()=>{$("fold").value=el.dataset.i;paint()}
+}
+function interval(q){
+ const exact="["+q.low+", "+q.high+"]";
+ return '<span title="'+output(exact)+'">['+fmt(fraction(q.low),4)+" … "+fmt(fraction(q.high),4)+"]</span>"
+}
+function bands(scope,name,total){
+ const block=(db.ci[scope]||{})[$('resample').value],q=block?.methods[name];$('bands').hidden=!q||!total;
+ if(!q||!total)return;
+ const keys=Object.keys(q.paired);
+ $('ciData').tHead.innerHTML="<tr>"+["Метрика","Значение","Интервал 95%",...keys.map(n=>"Разность с "+n+" · 95%")].map(s=>"<th>"+output(s)+"</th>").join("")+"</tr>";
+ $('ciData').tBodies[0].innerHTML=channels.map((k,i)=>{
+   const r=q.metrics[k];return line([labels[loc[i]]+(i<5?" F1":" FPR"),r.point,interval(r),...keys.map(t=>{let z=q.paired[t][k];return fmt(fraction(z.point),4)+" "+interval(z)})])
+ }).join("");
+ $('ciMeta').textContent=(block.scheme==="pairs"?"Пары":"Компоненты документов")+" · "+block.groups+" единиц · "+block.n+" повторов с возвращением. Разность равна оценке выбранного метода за вычетом оценки контроля. У FPR улучшение соответствует отрицательной разности.";
+ $('ciNote').textContent="Одновременное соблюдение D в "+q.passes.D+" из "+block.n+" повторов, M1–M6 в "+q.passes.M1_M6+". Интервалы описательные, без повторного обучения и поправки на перебор. Это не вероятность успешной приёмки. Наведите указатель на границы интервала для точных дробей.";
+}
+function drawOptions(prefer,part){
+ const names=db.order[$("tier").value];
+ choose("name",names.map(n=>[n,n]),prefer);
+ drawScopes(part)
+}
+function drawScopes(part){
+ const rec=db.table[$("name").value];
+ choose("scope",entries(scopes).filter(([k])=>rec[k]),part||$("scope").value);
+ drawFold(false)
+}
+function drawFold(keep){
+ const n=db.table[$("name").value][$("scope").value].length;
+ choose("fold",Array.from({length:n},(_,i)=>[String(i),i===n-1?"Микросумма":"Фолд "+i]),keep?$("fold").value:String(n-1));
+ paint()
+}
+function show(kind,name,part){$('tier').value=kind;drawOptions(name,part)}
+function paint(){
+ const scope=$("scope").value,name=$("name").value,sel=$("fold").value,tier=$("tier").value,list=db.table[name][scope],v=list[Number(sel)];
+ const desc={fixed:"Индекс фиксирован по C. Оба разбиения используют те же документы.",nested:"Каждый проверяемый фолд имеет собственный индекс настройки по его C. Это открытая оценка процедуры переноса.",reference:"Ранее рассчитанный контроль на тех же документах. ref61-rule53 переобучен на каждом A и отличается от исходной поставки.",diagnostic:"Диагностическая настройка или внешний учитель. В продуктовый отбор эта строка не входит.",open:"Повторно использованная открытая val. Старые результаты восстановлены по сохранённым наблюдениям. Выбор по этой таблице запрещён."};
+ $("context").textContent=desc[tier]+(list.length>1?" Порог D соблюдён в "+list.slice(0,5).filter(x=>D(x)).length+" фолдах из 5.":"");
+ $("caption").textContent=name+" · "+scopes[scope]+" · "+$("fold").selectedOptions[0].text;
+ renderRaw(v);renderFolds(list,sel);bands(scope,name,Number(sel)===list.length-1);
+ for(let x of $("shortcut").children)x.setAttribute("aria-pressed",String(x.dataset.name===name&&x.dataset.panel===scope));
+}
+$("tier").onchange=()=>drawOptions(null,'v7.T');$("scope").onchange=()=>drawFold(true);
+$("name").onchange=()=>drawScopes();$("fold").onchange=paint;$("resample").onchange=paint;
+$("print").onclick=()=>window.print();
+choose("tier",entries(tiers).filter(([k])=>db.order[k]?.length),db.entry[0]);
+for(let [label,kind,name,part] of db.shortcuts){
+ const b=document.createElement("button");b.textContent=label;b.dataset.name=name;b.dataset.panel=part;
+ b.onclick=()=>show(kind,name,part);$("shortcut").appendChild(b);
+}
+$("headline").textContent=db.headline;
+$("footer").textContent="Этап 64 · "+db.utc+" · Отчёт работает локально и не загружает внешние данные. В комплекте есть точные счётчики, статусы и отдельные исходные интервалы.";
+$("hashes").innerHTML=entries(db.pins).map(([k,v])=>"<p>"+output(k)+"<br><code>"+output(v)+"</code></p>").join("");
+show(...db.entry);
+</script></body></html>

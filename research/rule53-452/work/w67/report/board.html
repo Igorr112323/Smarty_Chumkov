@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>rule53 · Открытая проверка версии 452</title>
+<style>
+*{box-sizing:border-box}html{color:#203142;background:#eef2f4;font:16px/1.52 system-ui,"Segoe UI",sans-serif;scroll-behavior:auto}body{max-width:1510px;margin:0 auto;padding:26px 3.7% 52px}h1,h2,h3,p{margin:0 0 .65rem}h1{font-size:clamp(1.7rem,4vw,2.95rem);letter-spacing:-.04em;font-weight:670;line-height:1.1}h2{font-size:1.38rem;letter-spacing:-.02em}h3{font-size:1rem}strong{font-weight:660}a{color:#115979;text-underline-offset:3px}small,.muted{color:#506172}.flag{color:#8b281e;background:#ffebe7;border:1px solid #ffd1cb;border-radius:6px;display:inline-block;padding:3px 9px;font-size:.84rem;font-weight:620}
+header{padding:20px 0 10px}.eyebrow{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:#375863;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;margin-bottom:1.1rem}.lead{font-size:1.06rem;max-width:88ch}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}section,.card{background:white;border:1px solid #d7dfe3;border-radius:13px;padding:clamp(14px,2vw,26px);margin:16px 0 0;box-shadow:0 2px 2px #173d4905}section{padding:clamp(16px,2.2vw,30px)}.card{margin:0;border-top:4px solid #277568}.card.bad{border-top-color:#b74232}.card b{display:block;font-size:1.87rem;font-variant-numeric:tabular-nums;line-height:1.25;letter-spacing:-.045em;margin:.43rem 0}.card small{display:block;font-size:.86rem}.minor{font-size:.87rem;color:#536175}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}
+label{font-size:.85rem;font-weight:620}select,button{font:inherit;font-size:.91rem;color:inherit;padding:.55rem .8rem;border:1px solid #b9c7cf;background:#f8fafb;border-radius:7px;min-height:42px;cursor:pointer}
+select{display:block;margin-top:5px;max-width:100%;font-weight:450}button{background:#19465d;color:white;font-weight:550}select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #2875d6;outline-offset:2px}
+.scroller{overflow:auto;max-height:70vh;border-radius:8px;border:1px solid #d7dfe3;margin:1rem 0 0;position:relative}table{width:100%;border-collapse:separate;border-spacing:0;text-align:right;font-size:.865rem;line-height:1.42;font-variant-numeric:tabular-nums}
+td,th{padding:10px 11px;white-space:nowrap;border-bottom:1px solid #e7ecee}td:first-child,th:first-child{text-align:left}th{background:#e9eff2;font-weight:630;color:#2a4354;position:sticky;top:0;z-index:2}tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafbfc}tbody tr:hover{background:#f1f7fa}td.good{background:#ecf7f3;color:#115c4b;font-weight:660}td.fail{background:#fff0eb;color:#a63523;font-weight:660}td.group{border-left:1px solid #dde6e8}td .raw{font-size:.78rem;display:block;color:#596c79;margin-top:2px}
+code{font-size:.88rem;overflow-wrap:anywhere} [hidden]{display:none!important}.faint{font-size:.82rem;opacity:.83}.limit{border-left:4px solid #a4591c;padding:5px 14px;color:#583911;background:#fff6e6}.badge{font-size:.86rem;font-weight:600;color:#406078}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin:1.1rem 0 0}summary{cursor:pointer;font-weight:600}details{margin-top:1em}details p{margin-top:1em}footer{padding-top:16px;font-size:.88rem;overflow-wrap:anywhere}.wrap{white-space:normal;text-align:left;min-width:11rem}
+@media(max-width:900px){.grid{grid-template-columns:1fr;gap:0}.cards{grid-template-columns:repeat(2,1fr)}.scroller{max-height:73vh}}
+@media(max-width:460px){body{padding:15px 10px}.card{padding:11px}.card b{font-size:1.5rem}.card h3{font-size:.9rem}.card small{font-size:.79rem}.filters label,.filters select{width:100%}td,th{padding:8px 9px}.scroller{border-radius:3px}}
+@media print{@page{size:A3 landscape;margin:11mm}body,html{max-width:none;box-shadow:none;background:white;font-size:11pt;padding:0}.filters,.links{display:none}.scroller{max-height:none;overflow:visible}th{position:static}.grid{display:block}tr,.card{break-inside:avoid}td,th{padding:5px 6px}section{break-inside:auto;box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow"><span>Проект 117812 &nbsp; / &nbsp; rule53 &nbsp; / &nbsp; версия 452</span><span>Открытые данные &nbsp; · &nbsp; 31.12.2026 UTC</span></div>
+<h1>Проверка качества rule53</h1>
+<p class="lead">На 150 контрольных парах обе версии достигли шести основных ориентиров. У исходного rule53 выше F1 покрытия, токенов и ответов. Строгую локализацию и семантическую проверку версия 452 не прошла.</p>
+<div class="flag">Договорная приёмка не подтверждена</div>
+</header>
+<div class="cards">
+<div class="card"><h3>Основные цели на val</h3><b>6 / 6</b><small>По покрытию. На тех же весах у исходного правила тоже 6 из 6.</small></div>
+<div class="card bad"><h3>Строгие M1–M6</h3><b>2 / 6</b><small>У исходного правила 4 из 6. Самая большая потеря у 452 относится к IoU.</small></div>
+<div class="card bad"><h3>Семантика M7</h3><b>14 / 32</b><small>Не пройдено 18 случаев. Формат ответа соблюдён во всех 32.</small></div>
+<div class="card"><h3>Калибровка M8</h3><b>1/20</b><small>Максимальная ошибка при лимите 3/20. При исключении одной смеси — 0.</small></div>
+</div>
+<section>
+<h2>Счётчики и пороги</h2>
+<p class="minor">Вначале показана val для 452. Все доли точные. В последней колонке указано, сколько TP нужно добавить для F1 или сколько FP убрать для FPR при том же знаменателе. Прочерк в TN означает отсутствие определённого отрицательного класса интервалов.</p>
+<div class="filters">
+<label>Выборка<select id="part"><option value="val">val · 150 пар</option><option value="v7">v7 · пять фолдов</option><option value="gkf">gkf · пять фолдов</option><option value="all">Все проверки</option></select></label>
+<label>Вариант<select id="method">@@OPTIONS@@</select></label>
+<label>Фолд<select id="fold"><option value="sum">Микросумма</option><option value="all">Все фолды и суммы</option><option value="0">Фолд 0</option><option value="1">Фолд 1</option><option value="2">Фолд 2</option><option value="3">Фолд 3</option><option value="4">Фолд 4</option></select></label>
+<label>Цель<select id="group"><option value="all">Все критерии</option><option value="D">Основные D1–D6</option><option value="A">1 к 1 и IoU</option><option value="M">Строгие M1–M6</option><option value="fail">Только недобор</option></select></label>
+<button id="reset" type="button">Вернуть val</button>
+</div>
+<p class="badge" id="summary" aria-live="polite"></p>
+<div class="scroller" tabindex="0"><table id="data" aria-label="Показатели по выбранным критериям">
+<thead><tr><th>Проверка</th><th>Метод</th><th>Пар</th><th>Метрика</th><th>Порог</th><th>TP</th><th>FP</th><th>FN</th><th>TN</th><th>Точность</th><th>Полнота</th><th>Значение</th><th>Достигнут</th><th>Не хватает</th></tr></thead>
+<tbody id="rows">@@CONTENT@@</tbody></table></div>
+<noscript>Видны основные строки для одной конфигурации. Все значения доступны по ссылке на CSV.</noscript>
+<div class="links"><a href="ALL.csv">Таблица CSV</a><a href="public1/targets.csv">Пороги val и M7</a><a href="../wave66/ordered/e1/index.html">Все профили обучения</a><a href="../wave66/METHOD.md">Формулы и источники</a></div>
+<details><summary>Как считалось качество</summary>
+<p>F1 = 2TP / (2TP + FP + FN). FPR = FP / (FP + TN). Точность = TP / (TP + FP). Полнота = TP / (TP + FN). Для покрытия нужен один прогноз, закрывающий не меньше половины длины эталона. Он может покрыть несколько эталонов. При варианте 1 к 1 каждый прогноз и эталон используются не более раза. Для IoU требуется пересечение, делённое на объединение, не ниже 1/2. Границы включены.</p>
+<p>Для токенов учитывается попадание одного из концов непробельной последовательности в выделение, для ответа — наличие выделения. FPR фрагментов считается только по утверждённым кандидатам audit-candidates-v1. Вне их списка у 452 на val осталось 17 из 52 выданных фрагментов.</p>
+<p>Все обучаемые части для оценок фолдов подогнаны в части A, изолированной по документам. Вложенный выбор опирается на собственную C каждого фолда. Общая настройка выбрана по сводным C, которые пересекаются с другими T. Две схемы по 551 паре не складываются. Единая val уже использовалась в предыдущих работах. Статус в каждой строке относится только к её выборке и порогу.</p></details>
+</section><section>
+<h2>Сравнение на одних и тех же 150 парах</h2>
+<p class="minor">Для F1 лучше большее значение. Для FPR лучше меньшее. Разница вычислена как результат 452 минус результат контроля. Интервал по повторной выборке групп документов показывает статистическую неопределённость разности. Его границы для чтения сокращены до четырёх знаков. Все интервалы касаются нуля или пересекают его.</p>
+<div class="scroller" tabindex="0"><table aria-label="Сравнение на валидации"><thead><tr><th>Метрика</th><th>rule53</th><th>452</th><th>Разность</th><th>Интервал 95%</th><th>Повторов</th></tr></thead><tbody>@@CI@@</tbody></table></div>
+<div class="links"><a href="public1/bootstrap.csv">Оценки из 20 000 повторов</a><a href="public1/counts.csv">Счётчики val и M7</a></div>
+</section>
+<div class="grid">
+<section><h2>Смысловая проверка M7</h2>
+<p>Правильно разобраны 7 из 8 чистых ответов и 7 из 24 ответов с искажением. Верно определён тип у 0 из 7 сопоставлений по IoU. Для M7 требуется пройти каждую проверку целиком вместе с проверкой структуры вывода.</p>
+<div class="scroller"><table aria-label="Счётчики M7"><thead><tr><th>Уровень</th><th>TP/FP/FN/TN</th><th>F1</th><th>FPR</th></tr></thead><tbody>@@SEM@@</tbody></table></div>
+<div class="links"><a href="public1/M7.csv">Семантика и формат</a></div>
+</section>
+<section><h2>Доля в смеси M8</h2>
+<p>Максимум абсолютной ошибки при лимите 3/20. В единственном проходе 330 смесей, включая дополнительные профили. Сходство текста с источником не устанавливает авторство.</p>
+<div class="scroller"><table aria-label="Калибровка"><thead><tr><th>Профиль</th><th>n</th><th>Максимум</th><th>Средняя ошибка</th><th>Превышения</th></tr></thead><tbody>@@CAL@@</tbody></table></div>
+<div class="links"><a href="public1/M8.csv">Все уровни и дополнительные профили</a></div>
+</section>
+</div>
+<section>
+<h2>Сборка и испытания программы</h2>
+<p>Проверены локальные копии rule53-ordered-452. При двух сборках побайтно совпали как ZIP, так и EXE. В Windows 4 из 70 тестов остановлены механизмом запуска дочерних процессов до выполнения CLI. В отдельных четырёх вызовах CLI отработал. Ошибки первого набора сохранены.</p>
+<div class="scroller"><table aria-label="Инженерные проверки"><thead><tr><th>Проверка</th><th>Требование</th><th>Получено</th><th>Статус</th></tr></thead><tbody>@@QA@@</tbody></table></div>
+<p class="minor">Первые и прогретые вызовы показаны отдельно. Время в секундах, в каждой строке взят худший из двух интерпретаторов и всех вызовов указанного размера. Отдельно проверялись дополнительные тексты. Сценарий 10 000 знаков диагностический и не подменяет пределы ТЗ.</p>
+<div class="links"><a href="../wave66/engineering/h2/timings.csv">Все времена</a><a href="../wave66/engineering/h2/checks.csv">Проверки пакета</a><a href="../wave66/local/builds.csv">SHA-256 сборок и весов</a><a href="../wave66/COMMANDS.md">Команды исследования</a></div>
+</section>
+<section>
+<h2>Ограничения</h2>
+<p class="limit">Закрытая часть 351/248 не открывалась. Испытаний по утверждённому процессу приёмки новой версии нет. Подтверждения состава требуемого набора из 1 200 пар также нет. Замену поставки по открытым оценкам рекомендовать нельзя.</p>
+<p>Требования приведены по приложению 3 к договору, с. 11–13, пп. 4.1–4.2. D — основные ориентиры, M — внутренние критерии протокола. Контрольные данные оценены по отдельному разовому разрешению после фиксации версии. Для обучения и подбора параметров контрольные данные не используются.</p>
+<div class="links"><a href="RESULTS.md">Точный отчёт</a><a href="../wave63/REQUIREMENTS.md">Карта договора</a><a href="../wave66/FREEZE.json">Рецепт до проверки</a><a href="CONTINUE.md">Состояние работы</a></div>
+</section>
+<footer>Подтверждение суммарных счётчиков · SHA-256 <code>@@CONF@@</code></footer>
+<script>
+'use strict';
+const id=s=>document.getElementById(s), filters=['part','method','fold','group'], nodes=Array.from(id('rows').children);
+function refresh(){
+ const p=id('part'),m=id('method'),f=id('fold'),k=id('group'),publicOnly=p.value==='val';
+ f.disabled=publicOnly;if(publicOnly) f.value='sum';
+ for(const o of m.options)o.disabled=publicOnly&&!['all','452','rule53'].includes(o.value);
+ if(publicOnly&&!['all','452','rule53'].includes(m.value))m.value='452';
+ let shown=0,miss=0;
+ for (const row of nodes) {
+   const d=row.dataset;
+   let yes=(p.value==='all'||p.value===d.part)&&(m.value==='all'||m.value===d.method)&&(f.value==='all'||f.value===d.fold)&&(k.value==='all'||k.value===d.group||(k.value==='fail'&&d.pass==='0'));
+   row.hidden=!yes;
+   if(yes){shown++;miss+=Number(d.pass==='0');}
+ }
+ id('summary').textContent=shown?'Строк в таблице '+shown+'  ·  достигнут порог в '+(shown-miss)+'  ·  порог не пройден в '+miss:'Строк с недобором для выбранной комбинации нет';
+}
+for (const name of filters)id(name).addEventListener('change',refresh);
+id('reset').addEventListener('click',()=>{ for (const name of filters)id(name).value={part:'val',method:'452',fold:'sum',group:'all'}[name];refresh()});
+refresh();
+</script>
+</body>
+</html>

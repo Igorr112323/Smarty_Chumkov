@@ -1,0 +1,55 @@
+"""Before data. All gate configurations, generated parameters and made-up input only."""
+from assess65 import stable,rule53
+import numpy as np
+from pair import pair65 as t
+def encode(vals):
+    result=[len(vals)]
+    for h in vals:result.extend([h['start'],h['end'],round(h['risk']*1000000),round(h['confidence']*1000000),
+                         ('number','temporal','contradiction','entity','scope','omission','unsupported_addition').index(h['type'])])
+    return result+[0]*(25-len(result))
+def synthetic_fast(a,d,n):
+    whole,units=t.dual.evidence(a,d)
+    nlocal=len(units[0][-1]) if units else len(t.ev._FAST_PARAMS[-1])
+    return [(v,)+(0.,)*(len(whole)-1) for v in (n,n-1.5,n-1)]+[(n-.5,)+(0.,)*(nlocal-1)]
+def fake(a,d,model):
+    return model
+def run():
+    original=t.context
+    menu=t.menu()
+    assert len(menu)==len(set(menu))==15003
+    try:
+        t.context=fake
+        cases=checks=0;seen=set()
+        for a,d in [
+             ('Второй навес строят из дерева. Дорожка идёт от дома к саду.','Перед верандой расположена лестница со светильником.'),
+             ('В офисе выставка. На афише сменили дату. Курс открыт.','В офисе выставка. В зале горит красная лампа.'),
+             ('На вторник заказали 75 билетов.','На вторник заказали 72 билета.'),
+             ('Специалисты подготовили проект. Задание поставят утром. Проект утвердят в среду.','Складские запасы отгрузят после пересчёта.'),
+             ('Проект по развитию парка направили в комитет.','В комитет направили проект по развитию парка.'),
+             ('Чистая копия.','Чистая копия.'),
+             ('Длительное наблюдение. '*200,'В ожидании новой задачи.')]:
+            n=len(a)
+            q=[(3,n//2+3)]
+            for score in (-3.,.6):
+                x=synthetic_fast(a,d,score)
+                for raw in ([],[t.ev.span(1,n-1,.42,'entity')]):
+                    for ctx in [((), 'keep',.33),(q,'keep',None),([(0,0),(n-4,n-1)],'keep',.74),
+                                ((), 'clear',.27),(q,'add',.73)]:
+                        weights=(x,ctx)
+                        st=t.Evidence(raw,a,d,weights)
+                        seen.add(st.kind)
+                        grid=t.grid(raw,a,d,encode,fast=weights,prepared=st)
+                        assert grid.shape==(15003,25)
+                        assert st.use(t.BASE)==rule53.transform(raw,a,d)
+                        assert st.use(t.PRIOR)==t.wid.restore(raw,a,d,t.SEED,fast=x)
+                        for i,v in enumerate(menu):
+                            pred=stable(st.use(v),a)
+                            assert grid[i].tolist()==encode(pred),(i,v)
+                            if i in (0,1,2,1017,15002):assert pred==t.restore(raw,a,d,v,fast=weights)
+                            checks+=1
+                        cases+=1
+        assert cases==140 and checks==2100420
+        assert seen=={'left','right','both','none','stop'},seen
+        print('Paired',cases,checks,sorted(seen))
+    finally:t.context=original
+if __name__=='__main__':run()

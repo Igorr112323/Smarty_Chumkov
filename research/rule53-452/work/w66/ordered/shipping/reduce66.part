@@ -1,0 +1,9 @@
+def decode(inputs,weights,option,original):
+    p=forest(weights['E'],inputs[0])
+    rank=[]
+    if not original:
+        for (l,r),row,i,j in regions(inputs):
+            rank.append((l,r,i,j,tuple(math.fsum(a*b for a,b in zip(vec,row))for vec in weights['rank'])))
+    k,base,w,mode,t,h=option
+    where=locate(inputs,rank,original,w,mode,h)
+    return predict([None,p],option,original,where)

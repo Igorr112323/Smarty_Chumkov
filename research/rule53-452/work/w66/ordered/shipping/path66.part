@@ -1,0 +1,31 @@
+@lru_cache(maxsize=1)
+def _heads66():
+    import hashlib,json
+    from pathlib import Path
+    blob=Path(__file__).with_name('learn66.json').read_bytes()
+    if hashlib.sha256(blob).hexdigest()!=MODEL66:raise ValueError('Неверные параметры модели.')
+    obj=json.loads(blob)
+    if tuple(obj['choice'])!=OPTION66 or OPTION66!=(1,'V',.36,2,.44,0):raise ValueError('Несовместимая настройка.')
+    return obj['heads']
+
+def _gate66(a,d):
+    if not a.strip()or not d.strip()or len(a)>2500 or len(d)>24000:return False
+    from .claim66 import units
+    return bool(units(a,16))
+
+def _selected66(raw,a,d):
+    if not _gate66(a,d):return _vessel66(raw,a,d)
+    if literal(canon(a),canon(d)):return []
+    from . import local66
+    inputs=local66.encode(a,d)
+    original=_vessel66(raw,a,d)
+    return local66.decode(inputs,_heads66(),OPTION66,original)
+
+def transform(spans,answer,document,*,after=None):
+    if not _gate66(answer,document):
+        result=_vessel66(spans,answer,document)
+    else:
+        from .relation66 import resolve
+        result=resolve(answer,document)
+        if result is None:result=_selected66(spans,answer,document)
+    return result if after is None else after(result,answer,document)

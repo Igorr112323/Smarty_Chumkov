@@ -1,0 +1,84 @@
+"""Reversible whitespace edits within the product prefix, never the shared _entry64 or the plugin."""
+from pathlib import Path
+import ast,base64,hashlib,io,json,tokenize,sys,zlib,struct
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+import limits48 as s
+from limits48 import b,e
+from spaces47 import identity,recover,tokens
+sha=b.sha
+CPYTHONS=b.CPYTHONS
+PREFIX='@lru_cache(maxsize=1)\ndef _entry64():'
+def compile_same(a,b,name):
+    command="""import sys,hashlib,marshal
+a,b=sys.stdin.buffer.read().split(b'\\0')
+def image(raw):
+    co=compile(raw,sys.argv[1],'exec',dont_inherit=True,optimize=0)
+    return hashlib.sha256(marshal.dumps(co,2)).hexdigest()
+print(image(a),image(b))"""
+    results={}
+    for version,py in CPYTHONS.items():
+        flags=['-X','no_debug_ranges']if version=='3.12.14'else []
+        out=s.worker([str(py),'-I','-S','-B','-X','utf8',*flags,'-c',command,name],a+b'\0'+b)
+        results[version]=out.decode('ascii').split()
+    return results
+def compact(raw,name):
+    src=raw.decode('utf-8')
+    assert src.count(PREFIX)==1
+    stop=1+src[:src.index(PREFIX)].count('\n')
+    lines=[s+'\n'for s in src[:-1].split('\n')]
+    assert '\r'not in src and lines and src.endswith('\n')
+    # These names are external anchors for the release controller.
+    protected=('NAME = ','MODEL_SHA = ','NUMERIC_SHA = ','CALIBRATION_SHA = ','LONG = ','ROUTE_LIMITS = ','ACTIVE_VERSION = ','LIMIT=')
+    skip={i for i,v in enumerate(lines,1)if v.startswith(protected)or i>=stop}
+    pool=tokens(src)
+    for t in pool:
+        if t.end[0]!=t.start[0]:skip.update(range(t.start[0]+1,t.end[0]+1))
+    gaps=[]
+    offsets=[0]
+    for line in lines:offsets.append(offsets[-1]+len(line))
+    for i,line in enumerate(lines,1):
+        if i in skip:continue
+        n=len(line)-len(line.lstrip(' '))
+        if n and not n%4:gaps.append((offsets[i-1],n-n//4))
+    prior=None
+    for t in pool:
+        if t.type in (tokenize.INDENT,tokenize.DEDENT,tokenize.COMMENT,tokenize.NEWLINE,tokenize.NL,tokenize.ENDMARKER):
+            prior=None
+            continue
+        row,pos=t.start
+        if row not in skip and prior and prior.end[0]==row:
+            begin=prior.end[1]
+            if pos>begin and lines[row-1][begin:pos]==' '*(pos-begin):
+                # Preserve all gaps between names, numbers and strings and adjacent operator pairs.
+                if (prior.type==tokenize.OP)!=(t.type==tokenize.OP) or (prior.string in ',:([{'or t.string in ',:)]}'):
+                    if prior.string!='.'and t.string!='.':gaps.append((offsets[row-1]+begin,pos-begin))
+        prior=t
+    parts=[];field=bytearray()
+    cursor=lost=0
+    for start,size in sorted(gaps):
+        assert start>=cursor and size>0 and src[start:start+size]==' '*size
+        parts.append(src[cursor:start])
+        field.extend(struct.pack('<II',start-lost,size))
+        lost+=size
+        cursor=start+size
+    parts.append(src[cursor:])
+    target=''.join(parts)
+    assert target[target.index(PREFIX):]==src[src.index(PREFIX):]
+    metrics=dict(source=sha(raw),candidate=sha(target.encode()),lines=len(lines),removed=lost,gaps=len(gaps))
+    reason=None
+    try:
+        if identity(target)!=identity(src):reason='token mismatch'
+        elif ast.dump(ast.parse(src))!=ast.dump(ast.parse(target)):reason='AST mismatch'
+    except (SyntaxError,IndentationError,tokenize.TokenError):
+        reason='lexical mismatch'
+    if not reason:
+        checks=compile_same(raw,target.encode(),name)
+        metrics['compiled']=checks
+        if any(a!=b for a,b in checks.values()):reason='compiled forms differ'
+    if reason:
+        return raw,dict(metrics,applied=False,reason=reason,result=sha(raw))
+    fresh=target.encode('utf-8')
+    record=dict(metrics,result=sha(fresh),applied=True,positions=base64.b64encode(zlib.compress(field,9)).decode('ascii'))
+    assert recover(fresh,record)==raw
+    return fresh,record
