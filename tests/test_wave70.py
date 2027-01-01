@@ -67,12 +67,13 @@ def test_audit_passes_on_current_tree():
         code = audit.main(["--check-report", "--json-only", "--out", str(out)])
         payload = json.loads(out.read_text(encoding="utf-8"))
     assert code == 0 and payload["failures"] == []
-    assert len(payload["rows"]) == 624
+    assert len(payload["rows"]) == 780
 
 
 def test_report_states_deficit_and_does_not_claim_closure():
     text = (ROOT / "research/rule53-452/outputs/wave70/REPORT.md").read_text(encoding="utf-8")
     for needle in ("0,477679", "0,484765", "нужно FP ≤ 1000 (−81)", "нужно TP 952 (+92)",
+                   "0,561404",
                    "договор не подтверждён".capitalize()):
         assert needle in text or needle.lower() in text.lower(), needle
     for bad in audit.FORBIDDEN:
@@ -98,6 +99,8 @@ def test_plans_are_frozen_files():
     assert "Критерий выбора (зафиксирован до измерения)" in text
     assert "Порядок предпочтения" in text
     assert "0,60" in plan2.read_text(encoding="utf-8")
+    plan3 = ROOT / "research/rule53-452/work/w70/plan3.md"
+    assert plan3.is_file() and "0,40" in plan3.read_text(encoding="utf-8")
 
 
 def _run_all():

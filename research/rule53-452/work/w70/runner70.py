@@ -81,14 +81,15 @@ def widen_to_clause(spans, answer, gate=None, stem=None, document=None):
             widened.append((s, e))
             continue
         cs, ce = target
-        if gate == "support" and document is not None:
+        if gate in ("support", "support_x1") and document is not None:
+            limit = SUPPORT_THRESHOLD if gate == "support" else 0.40
             clause = answer[cs:ce + 1]
             st = stems_of(clause, stem)
             if not st:
                 widened.append((s, e))
                 continue
             present = len(set(st) & doc_stem_set(document, stem))
-            if present / len(set(st)) >= SUPPORT_THRESHOLD:
+            if present / len(set(st)) >= limit:
                 widened.append((s, e))
                 continue
         ts, te = trim(answer, cs, ce)

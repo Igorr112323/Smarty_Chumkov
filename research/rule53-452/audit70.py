@@ -30,15 +30,19 @@ OUT = W70 / "audit70.json"
 
 ARTIFACTS = {
     "counters": ("research/rule53-452/outputs/wave70/counters.json",
-                 "31726e51efe0d5f872c209646878263cb76352949ee56a198f31321d81af6ee6"),
+                 "a3c8ac43000abd6b7914fb7e636f55074091f9b0a5ff53c2e16b40ed564186f8"),
     "result_w": ("research/rule53-452/outputs/wave70/result70.json",
-                 "eb7df45b5c8c164d2929c5723b3d95606b93072e40ba837cfb58e2eb4a0c00b6"),
+                 "3054371be6a9f069032f5076a4f7ead0ace6aee7be2209c83307552decb88e8b"),
     "result_v": ("research/rule53-452/outputs/wave70/result70b.json",
-                 "1fbdb729a9b7ad7a2bfab83b97df2ee3ce11620ec9951675dee451cddae1b64f"),
+                 "b7a064544c3bfcb34a31ac82614b82ad9a1a5d770fe3ca75ac2e9725b58a2694"),
     "plan_w": ("research/rule53-452/work/w70/plan.md",
                "2588b7890cb54793ba8f6c208226033310445162210bb0a71dbf57007720847c"),
     "plan_v": ("research/rule53-452/work/w70/plan2.md",
                "cb540035b3df403d23408adf344a950e5920c85bfc4ff2c5a2911654362ec50b"),
+    "result_x": ("research/rule53-452/outputs/wave70/result70c.json",
+                 "29e802af8e471135800d1986b65fed8ec60193612ff79e26eb8a55a144cef38b"),
+    "plan_x": ("research/rule53-452/work/w70/plan3.md",
+               "c4aa238dcd9dc4de05370761733f06cd27277e284b5e6b79e8f676c53a9e5890"),
     "held_receipt": ("docs/reports/release53/evidence/rule53_once.json",
                      "a7862b6fad2aaf6a97e34a1c49d9da85d01b72364e56e922e5b2defe96ea1e93"),
     "open_receipt": ("docs/reports/release53/evidence/open_baselines_53.json",
@@ -63,6 +67,10 @@ REPORT_CHECKS = [
     ("вариант V2", "| V2 |", ("0,525424", "0,567074", "0,110961"), ()),
     ("вариант V3", "| V3 |", ("0,576271", "0,595858"), ()),
     ("вариант V4", "| V4 |", ("0,578059", "0,595114", "0,358375"), ()),
+    ("вариант X1", "| X1 |", ("0,458438", "0,495837", "0,155646"), ()),
+    ("вариант X2", "| X2 |", ("0,561404", "0,586123", "0,202504"), ()),
+    ("фолд gkf №1 варианта X2", "617/539/774/2278", ("0,484368", "0,191341"), ()),
+    ("фолд gkf №3 варианта X2", "785/852/656/2292", ("0,510071", "0,270977"), ()),
     ("фолд v7 №2 поставки", "1331/1081/694/1501", ("0,599955", "0,418668"), ()),
     ("фолд gkf №1 поставки", "860/1373/531/1444", ("0,474614", "0,487398"), ()),
     ("дефицит по FPR в фолде v7 №2", "1000", ("81",), ()),
@@ -199,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Артефакты")
         for a in artifacts:
             print(f"  {a['id']:12s} {str(a['sha256']):64s} {a['status']}")
-        print(f"\nСтрок пересчитано: {len(rows)}; срезов: core×8 вариантов×2 схемы×(5 фолдов+сумма) + val150")
+        print(f"\nСтрок пересчитано: {len(rows)}; срезов: core×10 вариантов×2 схемы×(5 фолдов+сумма) + val150×10")
         for check in report_rows:
             print(f"  [{'ok' if check['status'] == 'ok' else 'ОШИБКА'}] {check['name']}: "
                   f"{'' if check['status'] == 'ok' else check['status']}")
