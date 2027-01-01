@@ -8,7 +8,7 @@ from .protocol_candidates import candidate_spans
 _WORD = re.compile(r'\d+(?:[.,]\d+)?|[a-zа-яё]+',re.I)
 _HEADER = re.compile(r'(?m)^##[ \t][^\n]*\n')
 _SPLIT = re.compile(r'[.!?;\n]+')
-_SIGNALS = [re.compile(x,re.I) for x in [
+_SOURCE65=[
     r'нет (?:\w+ ){0,2}(?:информац|сведен|данн|ответ|упомин)|не (?:указ|говор|упом|содерж|привод|представ|предостав|наш|най|име|опис|дан|могу|сообщ|раскры|определ|раскры|удалось)|отсутств|невозможно|недостаточ|уточнит|затрудня|неизвест',
     r'контекст|документ|предоставлен|представлен|текст|фрагмент|вопрос|информаци|отрывк|источник|стать[яеи]',
     r'однако|тем не менее|несмотря|хотя|вместе с тем|только|наоборот|при этом|в то же время',
@@ -19,7 +19,39 @@ _SIGNALS = [re.compile(x,re.I) for x in [
     r'\d|перв|втор|треть|один|одн[оуа]|дв[ае]|три\b|больш|меньш|часть|более|менее|количест|несколько|мног',
     r'\*|[;\n]|\d[.)]\s', r'[«»"]', r'\b(?:согласно|следует|вывод|исходя|основе|сказано|говори|содержит|описан)',
     r'\b(?:цель|роль|влиян|значен|связ|фактор|важн|основн|проблем|причин|характер|отношен|качеств|процесс|метод|услов)',
-]]
+]
+_PREFIX65=(('нет ', 'не ', 'отсутств', 'невозможно', 'недостаточ', 'уточнит', 'затрудня', 'неизвест'), ('контекст', 'документ', 'предоставлен', 'представлен', 'текст', 'фрагмент', 'вопрос', 'информаци', 'отрывк', 'источник', 'стать'), ('однако', 'тем не менее', 'несмотря', 'хотя', 'вместе с тем', 'только', 'наоборот', 'при этом', 'в то же время'), ('например', 'в частности', 'кроме того', 'следовательно', 'таким образом', 'можно', 'позволя', 'также', 'это ', 'в целом'), ('не', 'ни', 'без', 'нет', 'никогда', 'всегда', 'кажд', 'все', 'лишь', 'исключительно', 'всех', 'долж', 'обяз'), ('мож', 'могут', 'могло', 'могл', 'вероятно', 'возможн', 'зависит', 'как правило', 'обычно', 'чаще всего'), ('да', 'нет', 'такие как', 'включа', 'следующ', 'перечисл', 'выделя'), (), (), (), ('согласно', 'следует', 'вывод', 'исходя', 'основе', 'сказано', 'говори', 'содержит', 'описан'), ('цель', 'роль', 'влиян', 'значен', 'связ', 'фактор', 'важн', 'основн', 'проблем', 'причин', 'характер', 'отношен', 'качеств', 'процесс', 'метод', 'услов'))
+_SAFE65=frozenset(map(chr,range(128)))|frozenset(map(chr,range(1040,1104)))|frozenset('Ёё—–…«» ')
+_SLOTS65=[None]*len(_SOURCE65)
+def _pattern65(i,cache):
+    rule=cache[i]
+    if rule is None:
+        cache[i]=rule=re.compile(_SOURCE65[i],re.I)
+    return rule
+def _scan65(s,cache):
+    folded=s.casefold() if set(s)<=_SAFE65 else None
+    values=[]
+    for i,prefixes in enumerate(_PREFIX65):
+        rule=cache[i]
+        if rule is None:
+            if folded is not None and prefixes and not any(x in folded for x in prefixes):
+                values.append(0)
+                continue
+            rule=_pattern65(i,cache)
+        values.append(int(bool(rule.search(s))))
+    return values
+def _signal_flags65(s):
+    if '_SIGNALS' in globals():
+        return [int(bool(rule.search(s))) for rule in _SIGNALS]
+    return _scan65(s,_SLOTS65)
+def __getattr__(key):
+    if key=='_SIGNALS':
+        rules=[_pattern65(i,_SLOTS65) for i in range(len(_SOURCE65))]
+        return globals().setdefault(key,rules)
+    raise AttributeError(key)
+def __dir__():
+    return sorted(set(globals())|{'_SIGNALS'})
+
 _norm = stem
 
 def words(s):
@@ -110,7 +142,7 @@ class Alignment:
               len(nums),len(nums-self.raw),len(nums-nearraw),len(names),sum(w not in self.freq for w in names),
               int(('не' in bag) != ('не' in nearraw)),int('не' in bag),len(ws),len(s),divide(len(s),len(self.text)),
               divide(n,self.size),divide(sum(map(len,ws)),len(ws)),s.count(','),len(_SPLIT.findall(s))]
-        x += [int(bool(rule.search(s))) for rule in _SIGNALS]
+        x += _signal_flags65(s)
         return x
 
 def features(answer,document):

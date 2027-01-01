@@ -13,7 +13,9 @@ button,textarea{font:inherit;color:inherit}
 button{border:0;cursor:pointer;background:none;display:inline-flex;justify-content:center;align-items:center;gap:8px;font-weight:550;transition:background .18s,box-shadow .18s,transform .18s,color .18s;padding:8px 10px;border-radius:10px}
 button:hover{background:#eff1f6}
 button:active{transform:scale(.98)}
-button:focus-visible,mark:focus-visible,summary:focus-visible{outline:3px solid #97b1ff;outline-offset:3px}
+mark.long:focus-visible{outline:none}
+mark.long>span{border-radius:inherit;border-bottom:2px solid transparent}
+button:focus-visible,mark:focus-visible,mark.long:focus-visible>span,summary:focus-visible{outline:3px solid #97b1ff;outline-offset:3px}
 button:disabled{cursor:wait;opacity:.68}
 svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;width:19px;height:19px;flex-shrink:0}
 [hidden]{display:none!important}
@@ -65,11 +67,11 @@ h3{font-size:16px;letter-spacing:-.02em}
 #annotated{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;font-size:17px;border-block:1px solid var(--line);padding:20px 0;margin-bottom:18px;max-height:380px;overflow:auto}
 mark{color:#163693;background:#e1e9ff;border-bottom:2px solid #6b8eff;border-radius:3px;cursor:pointer}
 mark.active{background:var(--blue);color:white}
-.details{display:grid;gap:8px}
+.details{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .row{width:100%;text-align:left;justify-content:flex-start;gap:14px;padding:12px 14px;font-size:14px;color:var(--muted);font-weight:400;flex-wrap:wrap;border:1px solid var(--line)}
 .row.active{border-color:#b6c8fc;background:#f6f9ff}
 .row strong{color:var(--ink);font-weight:600}
-.row .quote{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1 1 24%;color:var(--ink)}
+.row .quote{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1 1 24%;color:var(--ink)}
 .number{width:25px;height:25px;justify-content:center;background:var(--pale);color:var(--blue);border-radius:7px;font-weight:600}
 small{display:block;margin-top:16px;color:var(--muted);font-size:13px}
 dialog{width:min(480px,94vw);color:var(--ink);padding:28px;box-shadow:0 14px 64px #17191e26}
@@ -134,11 +136,17 @@ const pct=p=>new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigit
 const number=n=>n.toLocaleString('ru-RU');
 function form(n,words){return words[n%10===1&&n%100!==11?0:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?1:2]}
 function chars(s){let n=0;for(const c of s)n++;return n}
-function invalidate(){generation++;last=null;report.hidden=true;$('error').textContent='';$('annotated').replaceChildren();$('details').replaceChildren()}
+function invalidate(){generation++;last=null;$('annotated').onscroll=null;report.hidden=true;$('error').textContent='';$('annotated').replaceChildren();$('details').replaceChildren()}
 const update=[];
 document.querySelectorAll('.panel').forEach(panel=>{
  const area=panel.querySelector('textarea'), clear=panel.querySelector('.clear'), count=panel.querySelector('.tray span'), file=panel.querySelector('input');
- function refresh(){invalidate();const n=chars(area.value);clear.disabled=!n;count.textContent=number(n)+' '+form(n,['знак','знака','знаков']);count.classList.toggle('error',n>2000000)}
+ function refresh(){
+  invalidate();
+  const value=area.value, n=chars(value);
+  // A single very long token has no ordinary word boundary to search for.
+  area.style.lineBreak=n>16384&&!/\s/.test(value.trim())?'anywhere':'';
+  clear.disabled=!n;count.textContent=number(n)+' '+form(n,['знак','знака','знаков']);count.classList.toggle('error',n>2000000)
+ }
  update.push(refresh);area.oninput=refresh;clear.onclick=()=>{area.value='';refresh();area.focus()};
  panel.querySelector('.tray button').onclick=()=>file.click();
  async function read(f){
@@ -164,8 +172,77 @@ $('example').onclick=()=>{
 $('help').onclick=()=>guide.showModal();guide.querySelector('button').onclick=()=>guide.close();
 $('save').onclick=()=>{if(!last)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));a.download='spanver.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 function el(name,text,cls){const n=document.createElement(name);n.textContent=text;if(cls)n.className=cls;return n}
+// API boundaries count Unicode code points. Keep the direct path for short answers.
+// For large answers retain only the UTF-16 offsets needed by visible highlights.
+function answerSlices(answer,visible){
+ if(!visible.length)return {rest:()=>answer};
+ if(answer.length<=65536){
+  const points=Array.from(answer);
+  return {range:(start,end)=>points.slice(start,end).join(''),
+          quote:span=>points.slice(span.start,span.end+1).join(''),
+          rest:start=>points.slice(start).join('')}
+ }
+ const offsets=new Map([[0,0]]);
+ let pos=0,offset=0;
+ for(const end of visible.flatMap(s=>[s.start,s.end+1]).sort((a,b)=>a-b)){
+  while(pos<end&&offset<answer.length){
+   offset+=answer.codePointAt(offset)>0xffff?2:1;
+   pos++
+  }
+  offsets.set(end,offset)
+ }
+ const range=(start,end)=>answer.slice(offsets.get(start),offsets.get(end));
+ return {range,quote:s=>range(s.start,s.end+1),rest:start=>answer.slice(offsets.get(start))}
+}
+// Keep text nodes bounded. Adjacent Text nodes add neither characters nor line breaks.
+function appendText(parent,text){
+ let start=0;
+ while(text.length-start>16384){
+  let cut=start+8192;
+  const space=text.slice(cut,cut+8192).indexOf(' ');
+  if(space>=0)cut+=space+1;
+  else if(/[\ud800-\udbff]/.test(text[cut-1]))cut++;
+  parent.append(text.slice(start,cut));
+  start=cut
+ }
+ parent.append(text.slice(start))
+}
+// Keep one focus target. Trace only the visible part of an exceptionally
+// long inline outline. Both ends lie outside the scroller unless actually visible.
+function markText(mark,text){
+ appendText(mark,text);
+ if(text.length<=65536)return;
+ const panel=$('annotated'), nodes=Array.from(mark.childNodes), range=new Range();
+ const outline=document.createElement('span');
+ function clipFocus(){
+  if(!mark.matches(':focus-visible')||!getSelection().isCollapsed)return;
+  const view=panel.getBoundingClientRect();
+  if(outline.parentNode){
+   const rect=outline.getBoundingClientRect();
+   if((!outline.previousSibling||rect.top<view.top-64)&&
+      (!outline.nextSibling||rect.bottom>view.bottom+64))return
+  }
+  function edge(index){range.selectNodeContents(nodes[index]);return range.getBoundingClientRect()}
+  let left=0,right=nodes.length-1;
+  while(left<right){
+   const mid=(left+right)>>1;
+   if(edge(mid).bottom<view.top-64)left=mid+1;else right=mid
+  }
+  let end=left;
+  while(end+1<nodes.length&&edge(end).bottom<view.bottom+64)end++;
+  left=Math.max(0,left-1);end=Math.min(nodes.length-1,end+1);
+  if(outline.parentNode)outline.replaceWith(...outline.childNodes);
+  nodes[left].before(outline);
+  outline.append(...nodes.slice(left,end+1));
+  mark.classList.add('long')
+ }
+ mark.onfocus=()=>{clipFocus();panel.onscroll=clipFocus};
+ mark.addEventListener('keydown',clipFocus);
+ mark.onblur=()=>{panel.onscroll=null}
+}
 function display(data,answer){
  const spans=data.spans.slice().sort((a,b)=>a.start-b.start), n=spans.length, output=$('annotated'), details=$('details'), facts=$('facts');
+ output.style.lineBreak=box.style.lineBreak;
  const types={number:'Число или дата',temporal:'Время',entity:'Название',contradiction:'Противоречие',omission:'Пропуск',scope:'Уточнение',unsupported_addition:'Нет опоры'};
  $('result').textContent=n?number(n)+' '+form(n,['фрагмент','фрагмента','фрагментов'])+' для сверки':'Расхождений не найдено';
  facts.replaceChildren();output.replaceChildren();details.replaceChildren();
@@ -177,19 +254,20 @@ function display(data,answer){
  const note=el('span','Доля ИИ отражает долю предложений без точной копии в документе. Авторство неизвестно.');
  note.style.flexBasis='100%';facts.append(note);
  $('limitNote').hidden=n<=200;
- const points=Array.from(answer), marks=[],rows=[];let pos=0;
- spans.slice(0,200).forEach((span,i)=>{
-  const text=points.slice(span.start,span.end+1).join('');
-  output.append(points.slice(pos,span.start).join(''));pos=span.end+1;
-  const mark=el('mark',text);mark.tabIndex=0;mark.setAttribute('role','button');marks.push(mark);output.append(mark);
-  const row=el('button','','row');rows.push(row);
+ const visible=spans.slice(0,200), slices=answerSlices(answer,visible), marks=[],rows=[];let pos=0;
+ visible.forEach((span,i)=>{
+  const text=slices.quote(span);
+  appendText(output,slices.range(pos,span.start));pos=span.end+1;
+  const mark=el('mark','');markText(mark,text);mark.tabIndex=0;mark.setAttribute('role','button');marks.push(mark);output.append(mark);
+  const row=el('button','','row'), quote=el('span','','quote');rows.push(row);
+  appendText(quote,text);
   const label=span.start===span.end?number(span.start+1):number(span.start+1)+'–'+number(span.end+1);
-  row.append(el('span',i+1,'number'),el('strong',types[span.type]||'Сверить'),el('span',text,'quote'),el('span','Позиция '+label),el('span','Риск '+pct(span.risk)),el('span','Уверенность '+pct(span.confidence)));
+  row.append(el('span',i+1,'number'),el('strong',types[span.type]||'Сверить'),quote,el('span','Позиция '+label),el('span','Риск '+pct(span.risk)),el('span','Уверенность '+pct(span.confidence)));
   details.append(row);
   function activate(target){[marks,rows].forEach(group=>group.forEach((e,j)=>e.classList.toggle('active',i===j)));target.scrollIntoView({block:'nearest'})}
   row.onclick=()=>activate(mark);mark.onclick=()=>activate(row);mark.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();mark.click()}}
  });
- output.append(points.slice(pos).join(''));report.hidden=false;
+ appendText(output,slices.rest(pos));report.hidden=false;
  $('result').focus({preventScroll:true});report.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest'})
 }
 async function check(){
